@@ -3383,9 +3383,28 @@ func _power_grid_hud_text() -> String:
 	return "\nEnergia %d/%d consumidores · capacidade %d · %d sem energia · %d fora da rede" % [int(power_grid_status.get("powered", 0)), int(power_grid_status.get("demand", 0)), int(power_grid_status.get("capacity", 0)), int(power_grid_status.get("unpowered", 0)), int(power_grid_status.get("unconnected", 0))]
 
 
+func _fuel_logistics_hud_text() -> String:
+	var refined_fuel_on_belts := 0
+	var blocked_refineries := 0
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		var building: Dictionary = buildings[cell]
+		var kind := str(building.get("kind", ""))
+		if kind == "belt" and str(building.get("cargo", "")) == "refined_fuel":
+			refined_fuel_on_belts += 1
+		elif kind == "refinery" and float(building.get("timer", 0.0)) >= REFINERY_SECONDS:
+			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
+			if buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and not str(buildings[output_cell].get("cargo", "")).is_empty():
+				blocked_refineries += 1
+	if refined_fuel_on_belts == 0 and blocked_refineries == 0:
+		return ""
+	return "\nCombustível na esteira %d · refinarias aguardando saída %d" % [refined_fuel_on_belts, blocked_refineries]
+
+
 func _advance_factory(delta: float) -> void:
 	var powered_consumers := _advance_power_grid(delta)
 	var cells: Array = buildings.keys()
+	cells.sort_custom(Callable(self, "_power_cell_before"))
 	for cell_variant in cells:
 		var cell: Vector2i = cell_variant
 		if not buildings.has(cell):
@@ -3462,16 +3481,26 @@ func _advance_factory(delta: float) -> void:
 			var can_refine_from_tank := input_tank_cell.x >= 0
 			var can_refine_from_inventory := int(inventory.get("crude_oil", 0)) >= 2
 			if can_refine_from_tank or can_refine_from_inventory:
-				building["timer"] = float(building.get("timer", 0.0)) + delta
+				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, REFINERY_SECONDS)
 				if float(building["timer"]) >= REFINERY_SECONDS:
-					building["timer"] = 0.0
-					if can_refine_from_tank and buildings.has(input_tank_cell):
-						var input_tank: Dictionary = buildings[input_tank_cell]
-						input_tank["crude_oil"] = int(input_tank.get("crude_oil", 0)) - 2
-						buildings[input_tank_cell] = input_tank
-					else:
-						inventory["crude_oil"] = int(inventory.get("crude_oil", 0)) - 2
-					inventory["refined_fuel"] = int(inventory.get("refined_fuel", 0)) + 1
+					var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
+					var has_output_belt := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt"
+					var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
+					var output_ready := not has_output_belt or str(output_belt.get("cargo", "")).is_empty()
+					if output_ready:
+						building["timer"] = 0.0
+						if can_refine_from_tank and buildings.has(input_tank_cell):
+							var input_tank: Dictionary = buildings[input_tank_cell]
+							input_tank["crude_oil"] = int(input_tank.get("crude_oil", 0)) - 2
+							buildings[input_tank_cell] = input_tank
+						else:
+							inventory["crude_oil"] = int(inventory.get("crude_oil", 0)) - 2
+						if has_output_belt:
+							output_belt["cargo"] = "refined_fuel"
+							output_belt["timer"] = 0.0
+							buildings[output_cell] = output_belt
+						else:
+							inventory["refined_fuel"] = int(inventory.get("refined_fuel", 0)) + 1
 			else:
 				building["timer"] = 0.0
 			buildings[cell] = building
@@ -3495,6 +3524,14 @@ func _advance_factory(delta: float) -> void:
 						if _ore_buffer_count(ore_buffer) < 6:
 							ore_buffer[cargo] = int(ore_buffer.get(cargo, 0)) + 1
 							destination["ore_buffer"] = ore_buffer
+							buildings[destination_cell] = destination
+							building["cargo"] = ""
+							building["timer"] = 0.0
+					elif str(destination.get("kind", "")) == "power_generator":
+						var fuel_charge := 1 if cargo == "carbon_ore" else REFINED_FUEL_VALUE if cargo == "refined_fuel" else 0
+						var generator_charge := clampi(int(destination.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY)
+						if fuel_charge > 0 and POWER_GENERATOR_CHARGE_CAPACITY - generator_charge >= fuel_charge:
+							destination["power_charge"] = generator_charge + fuel_charge
 							buildings[destination_cell] = destination
 							building["cargo"] = ""
 							building["timer"] = 0.0
@@ -4323,7 +4360,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
-		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text()
+		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text() + _fuel_logistics_hud_text()
 		hud_panel.size = Vector2(660.0, 710.0)
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]

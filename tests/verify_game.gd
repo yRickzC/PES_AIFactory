@@ -949,13 +949,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_power_grid(dungeon_probe):
 		return
+	if not _verify_fuel_belt_logistics(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, oil and power networks, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -2725,6 +2727,184 @@ func _verify_power_grid(game: Node) -> bool:
 	if not _expect(powered.is_empty() and int(status.get("unpowered", -1)) == 3 and int(status.get("unconnected", -1)) == 1, "A conductor network without a charged generator should leave connected machines unpowered."):
 		return false
 	return true
+
+
+func _verify_fuel_belt_logistics(game: Node) -> bool:
+	var directions: Array = game.get("DIRECTIONS")
+	var east := directions.find(Vector2i(1, 0))
+	var south := directions.find(Vector2i(0, 1))
+	if not _expect(east >= 0 and south >= 0, "Fuel logistics should use the established cardinal belt directions."):
+		return false
+	var refinery_cell := Vector2i(10, 10)
+	var belt_cell := Vector2i(11, 10)
+	var generator_cell := Vector2i(12, 10)
+	var refinery := _test_factory_building("refinery", east)
+	refinery["timer"] = 5.5
+	var belt := _test_factory_building("belt", east)
+	var generator := _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	var buildings: Dictionary = {refinery_cell: refinery, belt_cell: belt, generator_cell: generator}
+	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["crude_oil"] = 4
+	inventory["refined_fuel"] = 0
+	game.set("buildings", buildings)
+	game.set("inventory", inventory)
+	game.call("_advance_factory", 0.5)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "refined_fuel" and int(inventory.get("crude_oil", -1)) == 2 and int(inventory.get("refined_fuel", -1)) == 0 and is_equal_approx(float(buildings[refinery_cell].get("timer", -1.0)), 0.0), "A refinery with a directed empty belt should send exactly one refined fuel without duplicating its inventory output."):
+		return false
+	var logistics_hud := str(game.call("_fuel_logistics_hud_text"))
+	if not _expect(logistics_hud.contains("Combustível na esteira 1") and logistics_hud.contains("refinarias aguardando saída 0"), "The fuel logistics HUD should report refined fuel moving on a belt."):
+		return false
+	game.call("_advance_factory", 0.2)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and int(buildings[generator_cell].get("power_charge", -1)) == 6, "A belt should load refined fuel into a generator when all three charge units fit."):
+		return false
+
+	refinery = _test_factory_building("refinery", east)
+	refinery["timer"] = 5.5
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	buildings = {refinery_cell: refinery, generator_cell: generator}
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["crude_oil"] = 2
+	inventory["refined_fuel"] = 0
+	game.set("buildings", buildings)
+	game.set("inventory", inventory)
+	game.call("_advance_factory", 0.5)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 1 and is_equal_approx(float(buildings[refinery_cell].get("timer", -1.0)), 0.0), "Without an output belt, the refinery should preserve its existing inventory output behavior."):
+		return false
+
+	refinery = _test_factory_building("refinery", east)
+	refinery["timer"] = 6.0
+	belt = _test_factory_building("belt", east)
+	belt["cargo"] = "carbon_ore"
+	belt["timer"] = 0.64
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 5
+	buildings = {refinery_cell: refinery, belt_cell: belt, generator_cell: generator}
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["crude_oil"] = 2
+	inventory["refined_fuel"] = 0
+	game.set("buildings", buildings)
+	game.set("inventory", inventory)
+	logistics_hud = str(game.call("_fuel_logistics_hud_text"))
+	if not _expect(logistics_hud.contains("refinarias aguardando saída 1"), "The fuel logistics HUD should identify a refinery blocked by an occupied output belt."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(is_equal_approx(float(buildings[refinery_cell].get("timer", -1.0)), 6.0) and int(inventory.get("crude_oil", -1)) == 2 and int(inventory.get("refined_fuel", -1)) == 0 and str(buildings[belt_cell].get("cargo", "")) == "" and int(buildings[generator_cell].get("power_charge", -1)) == 6, "A blocked refinery should retain its completed batch until the occupied belt clears, while the belt delivers its carbon without loss."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "refined_fuel" and int(inventory.get("crude_oil", -1)) == 0 and is_equal_approx(float(buildings[refinery_cell].get("timer", -1.0)), 0.0), "The refinery should resume exactly once after its output belt becomes free."):
+		return false
+
+	belt = _test_factory_building("belt", east)
+	belt["cargo"] = "refined_fuel"
+	belt["timer"] = 0.64
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 4
+	buildings = {belt_cell: belt, generator_cell: generator}
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "refined_fuel" and float(buildings[belt_cell].get("timer", 0.0)) >= 0.65 and int(buildings[generator_cell].get("power_charge", -1)) == 4, "A refined-fuel belt should hold its cargo when the generator has fewer than three free charge units."):
+		return false
+	generator = buildings[generator_cell]
+	generator["power_charge"] = 3
+	buildings[generator_cell] = generator
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and int(buildings[generator_cell].get("power_charge", -1)) == 6, "A blocked refined-fuel belt should resume once the complete charge fits."):
+		return false
+
+	belt = _test_factory_building("belt", east)
+	belt["cargo"] = "carbon_ore"
+	belt["timer"] = 0.64
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 5
+	buildings = {belt_cell: belt, generator_cell: generator}
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and int(buildings[generator_cell].get("power_charge", -1)) == 6, "Carbon should use the final single free generator charge."):
+		return false
+
+	var north_belt_cell := Vector2i(12, 9)
+	var west_belt_cell := Vector2i(11, 10)
+	var north_belt := _test_factory_building("belt", south)
+	north_belt["cargo"] = "carbon_ore"
+	north_belt["timer"] = 0.64
+	var west_belt := _test_factory_building("belt", east)
+	west_belt["cargo"] = "carbon_ore"
+	west_belt["timer"] = 0.64
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 5
+	buildings = {west_belt_cell: west_belt, north_belt_cell: north_belt, generator_cell: generator}
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[north_belt_cell].get("cargo", "")) == "" and str(buildings[west_belt_cell].get("cargo", "")) == "carbon_ore" and int(buildings[generator_cell].get("power_charge", -1)) == 6, "Concurrent belts should use a stable row-major order when only one carbon charge fits."):
+		return false
+
+	refinery = _test_factory_building("refinery", east)
+	refinery["timer"] = 6.0
+	belt = _test_factory_building("belt", east)
+	belt["cargo"] = "carbon_ore"
+	belt["timer"] = 0.64
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 5
+	buildings = {refinery_cell: refinery, belt_cell: belt, generator_cell: generator}
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["crude_oil"] = 2
+	inventory["refined_fuel"] = 0
+	game.set("buildings", buildings)
+	game.set("inventory", inventory)
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the blocked fuel logistics save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Fuel logistics should persist without changing save version 13."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings.get(belt_cell, {}).get("cargo", "")) == "carbon_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) >= 5.99 and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) < 6.0 and int(inventory.get("crude_oil", -1)) == 2 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 5, "Save/load should preserve a blocked belt, the refinery's near-complete progress, inputs and generator charge in v13."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and int(buildings[generator_cell].get("power_charge", -1)) == 6 and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 2, "A loaded blocked fuel route should let the belt feed the generator and preserve the refinery batch."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "refined_fuel" and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 0, "A loaded refinery should finish once its saved output belt clears."):
+		return false
+	return true
+
+func _test_factory_building(kind: String, direction: int = 0) -> Dictionary:
+	return {
+		"kind": kind,
+		"direction": direction,
+		"cargo": "",
+		"ore_buffer": {},
+		"timer": 0.0,
+		"crop_state": "empty",
+		"crop_timer": 0.0,
+		"fluid_cargo": "",
+		"fluid_timer": 0.0,
+		"crude_oil": 0,
+		"power_charge": 0,
+		"power_timer": 0.0,
+	}
 
 
 func _first_crude_deposit_cell(game: Node) -> Vector2i:

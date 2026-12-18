@@ -50,23 +50,24 @@ Levar combustível refinado da refinaria ao gerador por esteiras, preservando a 
 - [x] Registrar o Update 0.14 estável (`fa3d29f`/run #40 e `9fded5c`/run #41).
 - [x] Fechar o caminho de saída, bloqueio sem perda, aceitação no gerador, ordem estável e compatibilidade v13.
 - [x] Fazer o primeiro push desta versão apenas com documentação (`6d92b17`, Actions run #42 verde).
+- [x] Consolidar os novos pontos da visão e corrigir o estado do Brain no push documental `6826e79` (Actions run #43 verde).
 
 ### Produção
 
-- [ ] Direcionar combustível da refinaria à esteira quando ela estiver à frente, mantendo saída no inventário sem esteira.
-- [ ] Bloquear o lote sem consumir petróleo quando a esteira de saída estiver cheia.
-- [ ] Consumir carbono/combustível refinado entregue ao gerador só quando a carga completa couber no buffer.
-- [ ] Manter o transporte pausado e retomável, sem duplicar ou perder combustível.
-- [ ] Mostrar bloqueio de saída e carga do gerador em estados legíveis.
+- [x] Direcionar combustível da refinaria à esteira quando ela estiver à frente, mantendo saída no inventário sem esteira.
+- [x] Bloquear o lote sem consumir petróleo quando a esteira de saída estiver cheia.
+- [x] Consumir carbono/combustível refinado entregue ao gerador só quando a carga completa couber no buffer.
+- [x] Manter o transporte pausado e retomável, sem duplicar ou perder combustível.
+- [x] Mostrar bloqueio de saída e carga do gerador em estados legíveis.
 
 ### Verificação e entrega
 
-- [ ] Testar saída pelo inventário e pela esteira direcionada.
-- [ ] Testar bloqueio do produto com petróleo e timer preservados.
-- [ ] Testar carga automática com carbono e combustível refinado, buffer insuficiente e retomada.
-- [ ] Testar duas esteiras concorrentes e ordem estável de aceitação.
-- [ ] Salvar/carregar com carga na esteira, refinaria bloqueada e gerador parcialmente abastecido sem duplicação; manter v13.
-- [ ] Rodar Graphify, importação Godot, gameplay e smoke local.
+- [x] Testar saída pelo inventário e pela esteira direcionada.
+- [x] Testar bloqueio do produto com petróleo e timer preservados.
+- [x] Testar carga automática com carbono e combustível refinado, buffer insuficiente e retomada.
+- [x] Testar duas esteiras concorrentes e ordem estável de aceitação.
+- [x] Salvar/carregar com carga na esteira, refinaria bloqueada e gerador parcialmente abastecido sem duplicação; manter v13.
+- [x] Rodar Graphify, gameplay e smoke local.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -82,6 +83,6 @@ Levar combustível refinado da refinaria ao gerador por esteiras, preservando a 
 
 - **Estabilidade anterior:** Update 0.14, documentação `fa3d29f` (Actions run #40) e código `9fded5c` (Actions run #41) verdes.
 - **Push documental:** `6d92b17` (Actions run #42 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
-- **Verificação local:** pendente.
+- **Verificação local:** Graphify, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
