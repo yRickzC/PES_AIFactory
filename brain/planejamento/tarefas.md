@@ -65,12 +65,31 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Cobrir ferro, produção de placa, fio, circuito, desmontagem e migração de save no smoke test.
 - [x] Rodar importação e smoke test localmente com Godot 4.7.2.
 - [x] Atualizar Graphify.
-- [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+- [x] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages; commit `c0197b4`, run #17.
 
-## Backlog depois de 0.1
+## Update 0.3 — Cavernas, combate e guardião
 
-- [ ] 0.2 — cadeias de fabricação, receitas equivalentes, inventário e save robusto.
-- [ ] 0.3 — cavernas, combate, mini-chefe/chefe e dungeons persistentes.
+### Documentação
+
+- [x] Fechar escopo de combate, sala procedural, recompensa, persistência e critérios de saída antes do código.
+- [x] Fazer o primeiro push documental do update 0.3 em `master`.
+
+### Produção
+
+- [ ] Gerar uma sala de dungeon reproduzível por seed e conectá-la à caverna.
+- [ ] Implementar lâmina, ataque direcional, esquiva, vida e HUD de combate.
+- [ ] Implementar guardião com investida e golpe em área telegrafados, recuperação e segunda fase.
+- [ ] Abrir a saída e melhorar a habilidade da arma uma única vez ao vencer.
+- [ ] Persistir vida, dano/vitória do guardião e melhoria da arma; migrar saves 0.1 e 0.2.
+
+### Verificação e entrega
+
+- [ ] Cobrir geração, alcance/recarga de ataque, esquiva, padrões, derrota, recompensa única e reload.
+- [ ] Rodar importação e smoke test localmente.
+- [ ] Atualizar Graphify, fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+
+## Backlog depois de 0.3
+
 - [ ] 0.4 — criaturas procedurais, captura, catálogo e batalha automática.
 - [ ] 0.5 — aldeias, NPCs, relações, cidades e defesas.
 - [ ] 0.6 — veículo terrestre e logística intermediária.

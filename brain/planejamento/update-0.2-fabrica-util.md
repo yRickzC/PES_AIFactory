@@ -48,3 +48,11 @@ Minerar cobre, carbono ou ferro → usar mineradora e esteira → fundir em insu
 ## Fora do escopo
 
 Sem novos planetas, petróleo, líquidos, energia, robôs, trem, espaço, criaturas, cidade, multiplayer ou tabela periódica completa. Essas partes ficam no roadmap e só entram quando sua atualização tiver escopo próprio.
+
+## Resultado da entrega
+
+- Push documental: `f0ace9ff60eeee9c371b45d5fa3c6bc8a4ae1007`.
+- Push de código: `c0197b4ea7df7f4c61072c542a45b3663ec1440b`.
+- Godot 4.7.2 local importou o projeto e passou o smoke test de cobre/carbono/ferro, crafting, melhoria, desmontagem, migração de save e jazida compartilhada.
+- GitHub Actions run [#17](https://github.com/yRickzC/PES_AIFactory/actions/runs/50262518507) passou no smoke test, exports Android/Web/Windows, uploads e deploy do GitHub Pages.
+- Estado: estável; próximo pacote começa pela documentação do Update 0.3.

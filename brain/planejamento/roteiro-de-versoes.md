@@ -28,14 +28,16 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 
 **Critério de saída:** uma cadeia pode funcionar sem alimentação manual constante e o jogador tem motivo para redesenhar sua logística.
 
+**Estado:** concluído e estável; entrega detalhada e evidências estão em [`update-0.2-fabrica-util.md`](update-0.2-fabrica-util.md).
+
 ## Update 0.3 — Cavernas, equipamentos e chefes
 
 **Objetivo:** dar à exploração uma progressão comparável à indústria.
 
 - Camada subterrânea persistente, escadas/transições e depósitos sincronizados.
-- Mineração manual de veios e geodos, inimigo básico e sala de dungeon modular.
-- Ataque, defesa/esquiva e habilidade de arma.
-- Chefe com padrão curto e recompensa de poder útil para mais de uma rota.
+- Mineração manual de veios subterrâneos e uma sala de dungeon modular com guardião.
+- Ataque direcional, esquiva com janela de invulnerabilidade e habilidade de arma melhorável.
+- Chefe com investida e golpe em área telegrafados; vitória libera a sala e uma melhoria de arma.
 - Regras para dungeon indestrutível até derrotar o guardião.
 
 **Critério de saída:** explorar a caverna e automatizar a superfície são atividades diferentes, mas ambas progridem o personagem.
