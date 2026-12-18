@@ -259,7 +259,7 @@ Plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
 
 Plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-correias.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local verificada; push documental `c6d96f6` e Actions run #58 verdes. Push de código e Actions ainda pendentes.
 
 ## Update 1.0 — Era planetária
 

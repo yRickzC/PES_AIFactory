@@ -45,22 +45,22 @@ Permitir que uma linha de esteira distribua itens alternadamente por duas saída
 
 - [x] Registrar o Update 0.21 estável (`6ace460`, Actions run #57).
 - [x] Definir a geometria T, custo, orientação, alternância, bloqueio, save v18 e migração v17.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação; commit `c6d96f6`, Actions run #58 verde.
 
 ### Produção
 
-- [ ] Adicionar seleção, custo, desenho e rotação do distribuidor.
-- [ ] Receber carga apenas pela entrada traseira alinhada e enviar pelas saídas laterais alinhadas.
-- [ ] Alternar saídas disponíveis, tentar a alternativa e reter a unidade quando ambas bloquearem.
-- [ ] Persistir a preferência em v18 e migrar v17 com preferência inicial válida.
-- [ ] Devolver a carga do buffer ao desmontar.
+- [x] Adicionar seleção, custo, desenho e rotação do distribuidor.
+- [x] Receber carga apenas pela entrada traseira alinhada e enviar pelas saídas laterais alinhadas.
+- [x] Alternar saídas disponíveis, tentar a alternativa e reter a unidade quando ambas bloquearem.
+- [x] Persistir a preferência em v18 e migrar v17 com preferência inicial válida.
+- [x] Devolver a carga do buffer ao desmontar.
 
 ### Verificação e entrega
 
-- [ ] Testar colocação, custo, orientação, carga válida e recusa de entrada desalinhada.
-- [ ] Testar alternância entre os dois lados, fallback quando um lado bloqueia, retenção quando ambos bloqueiam e retomada sem perda.
-- [ ] Testar desmontagem, save/load v18 e migração v17 preservando os dados antigos.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar colocação, custo, orientação, carga válida e recusa de entrada desalinhada.
+- [x] Testar alternância entre os dois lados, fallback quando um lado bloqueia, retenção quando ambos bloqueiam e retomada sem perda.
+- [x] Testar desmontagem, save/load v18 e migração v17 preservando os dados antigos.
+- [x] Rodar Graphify, gameplay e smoke local.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -74,7 +74,7 @@ Permitir que uma linha de esteira distribua itens alternadamente por duas saída
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.21, código `6ace460`, Actions run #57 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `c6d96f6`, Actions run #58 verde.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou; `godot --headless --path . --quit-after 2` passou; `git diff --check` passa. `graphify update .` executado; sem mudança na topologia AST.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

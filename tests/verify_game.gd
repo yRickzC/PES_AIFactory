@@ -5,7 +5,7 @@ const SAVE_PATH: String = "user://pes_aifactory_save.json"
 const TILE_SIZE: float = 32.0
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 17
+const CURRENT_SAVE_VERSION: int = 18
 
 
 func _initialize() -> void:
@@ -691,7 +691,7 @@ func _run_checks() -> void:
 	var restored_inventory: Dictionary = dungeon_probe.get("inventory")
 	var restored_battle: Dictionary = dungeon_probe.get("creature_battle")
 	var restored_companion: Dictionary = creature_catalog[0] if not creature_catalog.is_empty() else {}
-	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v17 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
+	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v18 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
 		return
 	var dynamic_wildlife_restored := true
 	for saved_id_variant in saved_wild_ids:
@@ -703,14 +703,14 @@ func _run_checks() -> void:
 			break
 	if not _expect(dynamic_wildlife_restored, "A 0.4 save should retain wildlife movement state, health and positions."):
 		return
-	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v17 save should restore the active battle, tonic inventory and cooldown."):
+	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v18 save should restore the active battle, tonic inventory and cooldown."):
 		return
 	var current_save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(current_save_file != null, "Could not read the current v17 save for the migration check."):
+	if not _expect(current_save_file != null, "Could not read the current v18 save for the migration check."):
 		return
 	var legacy_v7: Variant = JSON.parse_string(current_save_file.get_as_text())
 	current_save_file.close()
-	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current creature save should use version 17."):
+	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current creature save should use version 18."):
 		return
 	legacy_v7["save_version"] = 7
 	var legacy_inventory: Dictionary = legacy_v7.get("inventory", {}).duplicate(true)
@@ -963,13 +963,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_storage_depot(dungeon_probe):
 		return
+	if not _verify_belt_splitter(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depot, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depot, belt splitter, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -1135,7 +1137,7 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current save should use version 17."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current save should use version 18."):
 		return false
 	game.set("city_buildings", {})
 	game.set("raid_units", {})
@@ -1309,7 +1311,7 @@ func _verify_vehicle(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-17 save."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-18 save."):
 		return false
 	var saved_vehicle_row: Dictionary = saved_payload.get("vehicle_state", {})
 	var saved_position_row: Array = saved_vehicle_row.get("position", [])
@@ -1542,11 +1544,11 @@ func _verify_villager_employment(game: Node) -> bool:
 		return false
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the current v17 employment save."):
+	if not _expect(save_file != null, "Could not read the current v18 employment save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Villager employment should be stored in save version 17."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Villager employment should be stored in save version 18."):
 		return false
 	var saved_companion_rows: Array = saved_payload.get("creature_catalog", [])
 	if not _expect(saved_companion_rows.size() == 1 and str(saved_companion_rows[0].get("id", "")) == "employment-companion", "The v9 fixture should persist its companion catalog row."):
@@ -1557,7 +1559,7 @@ func _verify_villager_employment(game: Node) -> bool:
 			saved_worker_row = row_variant
 			break
 	var saved_job: Array = saved_worker_row.get("job_building_cell", [])
-	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v17 save should record the worker's assigned smelter cell."):
+	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v18 save should record the worker's assigned smelter cell."):
 		return false
 	game.call("_load_game")
 	villagers = game.get("villagers")
@@ -1566,7 +1568,7 @@ func _verify_villager_employment(game: Node) -> bool:
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
 	var saved_machine_restored := (game.get("buildings") as Dictionary).has(smelter_cell)
 	var restored_companion_id := str(restored_companions[0].get("id", "")) if not restored_companions.is_empty() else ""
-	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v17 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
+	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v18 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
 		return false
 	var legacy_v8: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v8["save_version"] = 8
@@ -1797,11 +1799,11 @@ func _verify_farming(game: Node) -> bool:
 	game.set("vehicle_state", {"exists": true, "position": _cell_center(game.get("spawn_cell")), "fuel": 2, "fuel_timer": 12.0, "mounted": false})
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the current v17 farm save."):
+	if not _expect(save_file != null, "Could not read the current v18 farm save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Farming should preserve the current save at v17."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Farming should preserve the current save at v18."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
@@ -1809,7 +1811,7 @@ func _verify_farming(game: Node) -> bool:
 	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
 	var restored_companions: Array = game.get("creature_catalog")
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
-	if not _expect(str(saved_plot.get("crop_state", "")) == "growing" and is_equal_approx(float(saved_plot.get("crop_timer", 0.0)), 30.0) and int((game.get("inventory") as Dictionary).get("field_food", 0)) == 1 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and restored_companions.size() == 1 and str(restored_companions[0].get("id", "")) == "farm-migration-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "A v17 save should restore crop progress and retain existing village, factory, companion and vehicle data."):
+	if not _expect(str(saved_plot.get("crop_state", "")) == "growing" and is_equal_approx(float(saved_plot.get("crop_timer", 0.0)), 30.0) and int((game.get("inventory") as Dictionary).get("field_food", 0)) == 1 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and restored_companions.size() == 1 and str(restored_companions[0].get("id", "")) == "farm-migration-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "A v18 save should restore crop progress and retain existing village, factory, companion and vehicle data."):
 		return false
 	var legacy_v9: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v9["save_version"] = 9
@@ -1995,7 +1997,7 @@ func _verify_farmer_employment(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Farmer employment should use save version 17."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Farmer employment should use save version 18."):
 		return false
 	var saved_farmer_row: Dictionary = {}
 	for row_variant in saved_payload.get("villagers", []):
@@ -2010,7 +2012,7 @@ func _verify_farmer_employment(game: Node) -> bool:
 	farmer = villagers[farmer_id]
 	buildings = game.get("buildings")
 	plot = buildings.get(farm_cell, {})
-	if not _expect(farmer.get("job_building_cell", Vector2i(-1, -1)) == farm_cell and str(plot.get("crop_state", "")) == "growing" and is_equal_approx(float(plot.get("crop_timer", 0.0)), 30.0), "Loading v17 should restore the farmer contract and the current crop's growth."):
+	if not _expect(farmer.get("job_building_cell", Vector2i(-1, -1)) == farm_cell and str(plot.get("crop_state", "")) == "growing" and is_equal_approx(float(plot.get("crop_timer", 0.0)), 30.0), "Loading v18 should restore the farmer contract and the current crop's growth."):
 		return false
 	player.position = farmer.get("position", Vector2.ZERO)
 	game.call("_input", hire_event)
@@ -2228,11 +2230,11 @@ func _verify_local_market(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_payload.get("inventory", {}).get("credits", -1)) == 37, "The market balance should persist in save version 17."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_payload.get("inventory", {}).get("credits", -1)) == 37, "The market balance should persist in save version 18."):
 		return false
 	game.set("market_open", false)
 	game.call("_load_game")
-	if not _expect(int((game.get("inventory") as Dictionary).get("credits", -1)) == 37 and not bool(game.get("market_open")), "Loading v17 should restore credits but keep the market interface closed."):
+	if not _expect(int((game.get("inventory") as Dictionary).get("credits", -1)) == 37 and not bool(game.get("market_open")), "Loading v18 should restore credits but keep the market interface closed."):
 		return false
 	var legacy_v10: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v10["save_version"] = 10
@@ -2475,20 +2477,20 @@ func _verify_oil_industry(game: Node) -> bool:
 		if row_variant is Dictionary and str(row_variant.get("kind", "")) == "power_generator":
 			saved_generator_row = row_variant
 			break
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_payload.get("inventory", {}).get("crude_oil", -1)) == 2 and int(saved_payload.get("inventory", {}).get("refined_fuel", -1)) >= 1 and int(saved_generator_row.get("power_charge", -1)) == 4 and is_equal_approx(float(saved_generator_row.get("power_timer", -1.0)), 47.5), "A v17 save should persist petroleum inventory and generator charge state."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_payload.get("inventory", {}).get("crude_oil", -1)) == 2 and int(saved_payload.get("inventory", {}).get("refined_fuel", -1)) >= 1 and int(saved_generator_row.get("power_charge", -1)) == 4 and is_equal_approx(float(saved_generator_row.get("power_timer", -1.0)), 47.5), "A v18 save should persist petroleum inventory and generator charge state."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	resources = game.get("resources")
-	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "crude_oil" and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.4) and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 3 and int(resources.get(first_oil_cell, {}).get("remaining", -1)) == saved_oil_remaining and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 4 and is_equal_approx(float(buildings.get(generator_cell, {}).get("power_timer", -1.0)), 47.5), "A v17 load should restore fluid state, the oil reserve and generator charge."):
+	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "crude_oil" and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.4) and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 3 and int(resources.get(first_oil_cell, {}).get("remaining", -1)) == saved_oil_remaining and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 4 and is_equal_approx(float(buildings.get(generator_cell, {}).get("power_timer", -1.0)), 47.5), "A v18 load should restore fluid state, the oil reserve and generator charge."):
 		return false
-	var invalid_v17: Dictionary = (saved_payload as Dictionary).duplicate(true)
-	var invalid_inventory: Dictionary = invalid_v17.get("inventory", {}).duplicate(true)
+	var invalid_v18: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	var invalid_inventory: Dictionary = invalid_v18.get("inventory", {}).duplicate(true)
 	invalid_inventory["crude_oil"] = -4
 	invalid_inventory["refined_fuel"] = -1
-	invalid_v17["inventory"] = invalid_inventory
+	invalid_v18["inventory"] = invalid_inventory
 	var invalid_building_rows: Array = []
-	for row_variant in invalid_v17.get("buildings", []):
+	for row_variant in invalid_v18.get("buildings", []):
 		if not row_variant is Dictionary:
 			continue
 		var invalid_row: Dictionary = row_variant.duplicate(true)
@@ -2506,17 +2508,17 @@ func _verify_oil_industry(game: Node) -> bool:
 			invalid_row["power_charge"] = 99
 			invalid_row["power_timer"] = 99.0
 		invalid_building_rows.append(invalid_row)
-	invalid_v17["buildings"] = invalid_building_rows
-	invalid_v17["save_version"] = CURRENT_SAVE_VERSION
+	invalid_v18["buildings"] = invalid_building_rows
+	invalid_v18["save_version"] = CURRENT_SAVE_VERSION
 	var invalid_save_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not _expect(invalid_save_file != null, "Could not create the invalid fluid save fixture."):
 		return false
-	invalid_save_file.store_string(JSON.stringify(invalid_v17))
+	invalid_save_file.store_string(JSON.stringify(invalid_v18))
 	invalid_save_file.close()
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")
-	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "" and int(buildings.get(pipe_cell, {}).get("direction", -1)) == 3 and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.0) and float(buildings.get(pipe_cell, {}).get("timer", 99.0)) <= 0.0 and float(buildings.get(pump_cell, {}).get("timer", 99.0)) < 3.0 and float(buildings.get(refinery_cell, {}).get("timer", 99.0)) < 6.0 and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 8 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 6 and float(buildings.get(generator_cell, {}).get("power_timer", 99.0)) < 60.0 and int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 0, "A v17 load should clamp invalid fluid, charge, timers, direction and inventory values."):
+	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "" and int(buildings.get(pipe_cell, {}).get("direction", -1)) == 3 and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.0) and float(buildings.get(pipe_cell, {}).get("timer", 99.0)) <= 0.0 and float(buildings.get(pump_cell, {}).get("timer", 99.0)) < 3.0 and float(buildings.get(refinery_cell, {}).get("timer", 99.0)) < 6.0 and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 8 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 6 and float(buildings.get(generator_cell, {}).get("power_timer", 99.0)) < 60.0 and int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 0, "A v18 load should clamp invalid fluid, charge, timers, direction and inventory values."):
 		return false
 	var legacy_v12: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v12["save_version"] = 12
@@ -2541,7 +2543,7 @@ func _verify_oil_industry(game: Node) -> bool:
 	if not _expect(str(buildings.get(pump_cell, {}).get("kind", "")) == "pumpjack" and str(buildings.get(refinery_cell, {}).get("kind", "")) == "refinery" and not buildings.has(generator_cell) and int((game.get("resources") as Dictionary).get(first_oil_cell, {}).get("remaining", 0)) == saved_oil_remaining, "A v12 migration should preserve the complete oil line without inventing power buildings."):
 		return false
 	var restore_save_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not _expect(restore_save_file != null, "Could not restore the valid v17 fluid fixture."):
+	if not _expect(restore_save_file != null, "Could not restore the valid v18 fluid fixture."):
 		return false
 	restore_save_file.store_string(JSON.stringify(saved_payload))
 	restore_save_file.close()
@@ -2885,12 +2887,12 @@ func _verify_fuel_belt_logistics(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Fuel logistics should persist without changing save version 17."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Fuel logistics should persist without changing save version 18."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")
-	if not _expect(str(buildings.get(belt_cell, {}).get("cargo", "")) == "carbon_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) >= 5.99 and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) < 6.0 and int(inventory.get("crude_oil", -1)) == 2 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 5, "Save/load should preserve a blocked belt, the refinery's near-complete progress, inputs and generator charge in v17."):
+	if not _expect(str(buildings.get(belt_cell, {}).get("cargo", "")) == "carbon_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) >= 5.99 and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) < 6.0 and int(inventory.get("crude_oil", -1)) == 2 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 5, "Save/load should preserve a blocked belt, the refinery's near-complete progress, inputs and generator charge in v18."):
 		return false
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
@@ -3064,12 +3066,12 @@ func _verify_electric_drilling(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The electric drill should keep save version 17 without new fields."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The electric drill should keep save version 18 without new fields."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	resources = game.get("resources")
-	if not _expect(str(buildings.get(drill_cell, {}).get("kind", "")) == "electric_drill" and is_equal_approx(float(buildings.get(drill_cell, {}).get("timer", -1.0)), 0.549) and str(buildings.get(belt_cell, {}).get("cargo", "")) == "copper_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and int(buildings.get(save_generator_cell, {}).get("power_charge", -1)) == 3 and int(resources.get(drill_cell, {}).get("remaining", -1)) == 3, "Save/load should preserve the electric drill, its near-complete cycle, moving ore, deposit and generator charge in v17."):
+	if not _expect(str(buildings.get(drill_cell, {}).get("kind", "")) == "electric_drill" and is_equal_approx(float(buildings.get(drill_cell, {}).get("timer", -1.0)), 0.549) and str(buildings.get(belt_cell, {}).get("cargo", "")) == "copper_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and int(buildings.get(save_generator_cell, {}).get("power_charge", -1)) == 3 and int(resources.get(drill_cell, {}).get("remaining", -1)) == 3, "Save/load should preserve the electric drill, its near-complete cycle, moving ore, deposit and generator charge in v18."):
 		return false
 	game.call("_advance_factory", 0.02)
 	buildings = game.get("buildings")
@@ -3231,11 +3233,11 @@ func _verify_copper_wire_mill(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The wire mill should keep save version 17 without a schema migration."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The wire mill should keep save version 18 without a schema migration."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[save_smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)) == 1 and is_equal_approx(float(buildings[save_smelter_cell].get("timer", -1.0)), 2.2) and str(buildings[save_belt_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_belt_cell].get("timer", -1.0)), 0.4) and str(buildings[save_mill_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_mill_cell].get("timer", -1.0)), 0.7), "Save/load should preserve queued ore, a full belt and a partially processed wire-mill input in v17."):
+	if not _expect(int(buildings[save_smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)) == 1 and is_equal_approx(float(buildings[save_smelter_cell].get("timer", -1.0)), 2.2) and str(buildings[save_belt_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_belt_cell].get("timer", -1.0)), 0.4) and str(buildings[save_mill_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_mill_cell].get("timer", -1.0)), 0.7), "Save/load should preserve queued ore, a full belt and a partially processed wire-mill input in v18."):
 		return false
 	var resumed_belt: Dictionary = buildings[save_belt_cell]
 	resumed_belt["cargo"] = ""
@@ -3350,57 +3352,57 @@ func _verify_wire_output_logistics(game: Node) -> bool:
 	if not _expect(not buildings.has(removal_cell) and int(inventory.get("copper_wire", 0)) == 5 and int(inventory.get("copper_plate", 0)) == 5, "Dismantling the wire mill should return its pending wires and input plate to inventory."):
 		return false
 
-	var mill_v17_cell := Vector2i(60, 60)
-	var input_v17_cell := Vector2i(59, 60)
-	var output_v17_cell := Vector2i(61, 60)
-	var downstream_v17_cell := Vector2i(62, 60)
-	var mill_v17 := _test_factory_building("wire_mill", east)
-	mill_v17["wire_output"] = 1
-	var input_v17 := _test_factory_building("belt", east)
-	input_v17["cargo"] = "copper_plate"
-	input_v17["timer"] = 0.7
-	var output_v17 := _test_factory_building("belt", east)
-	output_v17["cargo"] = "iron_plate"
-	output_v17["timer"] = 0.4
-	var downstream_v17 := _test_factory_building("belt", east)
-	game.set("buildings", {input_v17_cell: input_v17, mill_v17_cell: mill_v17, output_v17_cell: output_v17, downstream_v17_cell: downstream_v17})
+	var mill_v18_cell := Vector2i(60, 60)
+	var input_v18_cell := Vector2i(59, 60)
+	var output_v18_cell := Vector2i(61, 60)
+	var downstream_v18_cell := Vector2i(62, 60)
+	var mill_v18 := _test_factory_building("wire_mill", east)
+	mill_v18["wire_output"] = 1
+	var input_v18 := _test_factory_building("belt", east)
+	input_v18["cargo"] = "copper_plate"
+	input_v18["timer"] = 0.7
+	var output_v18 := _test_factory_building("belt", east)
+	output_v18["cargo"] = "iron_plate"
+	output_v18["timer"] = 0.4
+	var downstream_v18 := _test_factory_building("belt", east)
+	game.set("buildings", {input_v18_cell: input_v18, mill_v18_cell: mill_v18, output_v18_cell: output_v18, downstream_v18_cell: downstream_v18})
 	inventory = (game.get("inventory") as Dictionary).duplicate(true)
 	inventory["copper_wire"] = 0
 	game.set("inventory", inventory)
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the v17 wire-output save."):
+	if not _expect(save_file != null, "Could not read the v18 wire-output save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
 	var saved_mill_row: Dictionary = {}
 	if saved_payload is Dictionary:
 		for row_variant in saved_payload.get("buildings", []):
-			if row_variant is Dictionary and int(row_variant.get("x", -1)) == mill_v17_cell.x and int(row_variant.get("y", -1)) == mill_v17_cell.y:
+			if row_variant is Dictionary and int(row_variant.get("x", -1)) == mill_v18_cell.x and int(row_variant.get("y", -1)) == mill_v18_cell.y:
 				saved_mill_row = row_variant
 				break
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_mill_row.get("wire_output", -1)) == 1, "Save v17 should persist one pending wire in the machine-specific output buffer."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_mill_row.get("wire_output", -1)) == 1, "Save v18 should persist one pending wire in the machine-specific output buffer."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[mill_v17_cell].get("wire_output", -1)) == 1 and str(buildings[input_v17_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[input_v17_cell].get("timer", -1.0)), 0.7) and str(buildings[output_v17_cell].get("cargo", "")) == "iron_plate" and is_equal_approx(float(buildings[output_v17_cell].get("timer", -1.0)), 0.4), "Loading v17 should restore pending output, a held input plate and the occupied output belt."):
+	if not _expect(int(buildings[mill_v18_cell].get("wire_output", -1)) == 1 and str(buildings[input_v18_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[input_v18_cell].get("timer", -1.0)), 0.7) and str(buildings[output_v18_cell].get("cargo", "")) == "iron_plate" and is_equal_approx(float(buildings[output_v18_cell].get("timer", -1.0)), 0.4), "Loading v18 should restore pending output, a held input plate and the occupied output belt."):
 		return false
 	game.call("_advance_factory", 0.02)
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[mill_v17_cell].get("wire_output", -1)) == 1 and str(buildings[input_v17_cell].get("cargo", "")) == "copper_plate", "A loaded output queue should keep waiting while its saved output belt remains occupied."):
+	if not _expect(int(buildings[mill_v18_cell].get("wire_output", -1)) == 1 and str(buildings[input_v18_cell].get("cargo", "")) == "copper_plate", "A loaded output queue should keep waiting while its saved output belt remains occupied."):
 		return false
-	output_v17 = buildings[output_v17_cell]
-	output_v17["cargo"] = ""
-	output_v17["timer"] = 0.0
-	buildings[output_v17_cell] = output_v17
+	output_v18 = buildings[output_v18_cell]
+	output_v18["cargo"] = ""
+	output_v18["timer"] = 0.0
+	buildings[output_v18_cell] = output_v18
 	game.set("buildings", buildings)
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[mill_v17_cell].get("wire_output", -1)) == 0 and str(buildings[output_v17_cell].get("cargo", "")) == "copper_wire" and str(buildings[input_v17_cell].get("cargo", "")) == "copper_plate", "A loaded machine should resume output first and retain its next plate until the queue is empty."):
+	if not _expect(int(buildings[mill_v18_cell].get("wire_output", -1)) == 0 and str(buildings[output_v18_cell].get("cargo", "")) == "copper_wire" and str(buildings[input_v18_cell].get("cargo", "")) == "copper_plate", "A loaded machine should resume output first and retain its next plate until the queue is empty."):
 		return false
 	game.call("_advance_factory", 0.02)
 	buildings = game.get("buildings")
-	if not _expect(str(buildings[input_v17_cell].get("cargo", "")).is_empty() and str(buildings[mill_v17_cell].get("cargo", "")) == "copper_plate", "The input belt should resume once the loaded output buffer is clear."):
+	if not _expect(str(buildings[input_v18_cell].get("cargo", "")).is_empty() and str(buildings[mill_v18_cell].get("cargo", "")) == "copper_plate", "The input belt should resume once the loaded output buffer is clear."):
 		return false
 
 	var migration_mill_cell := Vector2i(40, 60)
@@ -3410,7 +3412,7 @@ func _verify_wire_output_logistics(game: Node) -> bool:
 	game.set("buildings", {migration_mill_cell: migration_mill})
 	game.call("_save_game")
 	save_file = FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the v17 wire-mill migration fixture."):
+	if not _expect(save_file != null, "Could not read the v18 wire-mill migration fixture."):
 		return false
 	var legacy_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
@@ -3571,11 +3573,11 @@ func _verify_circuit_assembler(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
 				saved_row = row_variant
 				break
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_row.get("input_buffer", {}).get("copper_wire", 0)) == 2 and int(saved_row.get("input_buffer", {}).get("iron_plate", 0)) == 1 and is_equal_approx(float(saved_row.get("timer", -1.0)), 0.7), "Save v17 should preserve the assembler input buffer and partial cycle progress."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_row.get("input_buffer", {}).get("copper_wire", 0)) == 2 and int(saved_row.get("input_buffer", {}).get("iron_plate", 0)) == 1 and is_equal_approx(float(saved_row.get("timer", -1.0)), 0.7), "Save v18 should preserve the assembler input buffer and partial cycle progress."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[save_cell].get("input_buffer", {}).get("copper_wire", 0)) == 2 and int(buildings[save_cell].get("input_buffer", {}).get("iron_plate", 0)) == 1 and is_equal_approx(float(buildings[save_cell].get("timer", -1.0)), 0.7), "Loading v17 should restore the full recipe and its partial progress."):
+	if not _expect(int(buildings[save_cell].get("input_buffer", {}).get("copper_wire", 0)) == 2 and int(buildings[save_cell].get("input_buffer", {}).get("iron_plate", 0)) == 1 and is_equal_approx(float(buildings[save_cell].get("timer", -1.0)), 0.7), "Loading v18 should restore the full recipe and its partial progress."):
 		return false
 	game.call("_advance_factory", 0.8)
 	buildings = game.get("buildings")
@@ -3696,11 +3698,11 @@ func _verify_circuit_assembler_belt_output(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_assembler_cell.x and int(row_variant.get("y", -1)) == save_assembler_cell.y:
 				saved_row = row_variant
 				break
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_row.get("circuit_output", 0)) == 1, "Save v17 should preserve the circuit assembler's pending output."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_row.get("circuit_output", 0)) == 1, "Save v18 should preserve the circuit assembler's pending output."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[save_assembler_cell].get("circuit_output", 0)) == 1 and int(buildings[save_assembler_cell].get("input_buffer", {}).get("copper_wire", 0)) == 1 and int(buildings[save_depot_cell].get("stored_items", {}).get("circuit", 0)) == 2 and int(buildings[save_mill_cell].get("wire_output", 0)) == 1, "Loading v17 should restore the pending circuit while retaining existing depot and wire-mill data."):
+	if not _expect(int(buildings[save_assembler_cell].get("circuit_output", 0)) == 1 and int(buildings[save_assembler_cell].get("input_buffer", {}).get("copper_wire", 0)) == 1 and int(buildings[save_depot_cell].get("stored_items", {}).get("circuit", 0)) == 2 and int(buildings[save_mill_cell].get("wire_output", 0)) == 1, "Loading v18 should restore the pending circuit while retaining existing depot and wire-mill data."):
 		return false
 	save_output_belt = buildings[save_output_cell]
 	save_output_belt["cargo"] = ""
@@ -3883,11 +3885,11 @@ func _verify_storage_depot(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
 				saved_row = row_variant
 				break
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_row.get("stored_items", {}).get("copper_wire", 0)) == 2 and int(saved_row.get("stored_items", {}).get("iron_plate", 0)) == 3, "Save v17 should persist every stored item in the depot."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_row.get("stored_items", {}).get("copper_wire", 0)) == 2 and int(saved_row.get("stored_items", {}).get("iron_plate", 0)) == 3, "Save v18 should persist every stored item in the depot."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[save_cell].get("stored_items", {}).get("copper_wire", 0)) == 2 and int(buildings[save_cell].get("stored_items", {}).get("iron_plate", 0)) == 3, "Loading v17 should restore the depot's stored items."):
+	if not _expect(int(buildings[save_cell].get("stored_items", {}).get("copper_wire", 0)) == 2 and int(buildings[save_cell].get("stored_items", {}).get("iron_plate", 0)) == 3, "Loading v18 should restore the depot's stored items."):
 		return false
 
 	var migration_depot_cell := Vector2i(50, 30)
@@ -3924,6 +3926,202 @@ func _verify_storage_depot(game: Node) -> bool:
 	return true
 
 
+func _verify_belt_splitter(game: Node) -> bool:
+	var directions: Array = game.get("DIRECTIONS")
+	var east := directions.find(Vector2i(1, 0))
+	var west := directions.find(Vector2i(-1, 0))
+	var north := directions.find(Vector2i(0, -1))
+	var south := directions.find(Vector2i(0, 1))
+	if not _expect(east >= 0 and west >= 0 and north >= 0 and south >= 0, "The belt splitter should use all four established directions."):
+		return false
+	var player: Node2D = game.get_node("Player")
+	var build_cell := Vector2i(15, 26)
+	player.position = _cell_center(build_cell)
+	game.set("current_layer", "surface")
+	game.set("buildings", {})
+	game.set("vehicle_state", {"exists": false, "position": Vector2.ZERO, "fuel": 0, "fuel_timer": 0.0, "mounted": false})
+	var resources: Dictionary = (game.get("resources") as Dictionary).duplicate(true)
+	resources.erase(build_cell)
+	game.set("resources", resources)
+	var terrain: Dictionary = (game.get("terrain") as Dictionary).duplicate(true)
+	terrain[build_cell] = 0
+	game.set("terrain", terrain)
+	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["iron_plate"] = 4
+	inventory["circuit"] = 2
+	game.set("inventory", inventory)
+	var build_key := InputEventKey.new()
+	build_key.pressed = true
+	build_key.keycode = KEY_F11
+	game.call("_input", build_key)
+	game.call("_place_building", build_cell)
+	var buildings: Dictionary = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings.get(build_cell, {}).get("kind", "")) == "belt_splitter" and int(inventory.get("iron_plate", -1)) == 2 and int(inventory.get("circuit", -1)) == 1 and str(game.call("_building_name", "belt_splitter")) == "Distribuidor de correias", "F11 should place the splitter for two iron plates and one circuit."):
+		return false
+
+	var splitter_cell := Vector2i(25, 26)
+	var input_cell := splitter_cell + Vector2i(-1, 0)
+	var misaligned_cell := splitter_cell + Vector2i(1, 0)
+	var splitter := _test_factory_building("belt_splitter", east)
+	var misaligned_belt := _test_factory_building("belt", west)
+	misaligned_belt["cargo"] = "iron_plate"
+	misaligned_belt["timer"] = 0.64
+	game.set("buildings", {splitter_cell: splitter, misaligned_cell: misaligned_belt})
+	game.call("_advance_factory", 0.66)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[splitter_cell].get("cargo", "")).is_empty() and str(buildings[misaligned_cell].get("cargo", "")) == "iron_plate" and str(game.call("_factory_status")) == "Distribuidor bloqueado: alinhe a esteira à entrada traseira.", "A splitter should reject cargo from a side that is not its rear input."):
+		return false
+	var input_belt := _test_factory_building("belt", east)
+	input_belt["cargo"] = "copper_wire"
+	input_belt["timer"] = 0.64
+	game.set("buildings", {splitter_cell: splitter, input_cell: input_belt})
+	game.call("_advance_factory", 0.66)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[splitter_cell].get("cargo", "")) == "copper_wire" and str(buildings[input_cell].get("cargo", "")).is_empty(), "A splitter should accept one registered item from a belt aligned with its rear input."):
+		return false
+
+	var left_direction := posmod(east - 1, directions.size())
+	var right_direction := posmod(east + 1, directions.size())
+	var left_cell: Vector2i = splitter_cell + directions[left_direction]
+	var right_cell: Vector2i = splitter_cell + directions[right_direction]
+	splitter = _test_factory_building("belt_splitter", east)
+	splitter["cargo"] = "copper_ore"
+	var left_belt := _test_factory_building("belt", left_direction)
+	var right_belt := _test_factory_building("belt", right_direction)
+	game.set("buildings", {splitter_cell: splitter, left_cell: left_belt, right_cell: right_belt})
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[left_cell].get("cargo", "")) == "copper_ore" and str(buildings[right_cell].get("cargo", "")).is_empty() and int(buildings[splitter_cell].get("splitter_next_output", -1)) == 1, "The splitter should start at its left exit and alternate its next preference after a successful delivery."):
+		return false
+	left_belt = buildings[left_cell]
+	left_belt["cargo"] = ""
+	left_belt["timer"] = 0.0
+	buildings[left_cell] = left_belt
+	splitter = buildings[splitter_cell]
+	splitter["cargo"] = "iron_plate"
+	buildings[splitter_cell] = splitter
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[right_cell].get("cargo", "")) == "iron_plate" and int(buildings[splitter_cell].get("splitter_next_output", -1)) == 0, "Two clear exits should receive items in alternating order."):
+		return false
+
+	left_belt = buildings[left_cell]
+	left_belt["cargo"] = "iron_plate"
+	left_belt["timer"] = 0.0
+	buildings[left_cell] = left_belt
+	right_belt = buildings[right_cell]
+	right_belt["cargo"] = ""
+	right_belt["timer"] = 0.0
+	buildings[right_cell] = right_belt
+	splitter = buildings[splitter_cell]
+	splitter["cargo"] = "copper_wire"
+	splitter["splitter_next_output"] = 0
+	buildings[splitter_cell] = splitter
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[right_cell].get("cargo", "")) == "copper_wire" and str(buildings[left_cell].get("cargo", "")) == "iron_plate" and int(buildings[splitter_cell].get("splitter_next_output", -1)) == 1, "When the preferred side is occupied, the splitter should use the clear side and advance its preference."):
+		return false
+
+	left_belt = buildings[left_cell]
+	left_belt["cargo"] = "iron_plate"
+	left_belt["timer"] = 0.0
+	buildings[left_cell] = left_belt
+	right_belt = buildings[right_cell]
+	right_belt["cargo"] = "copper_ore"
+	right_belt["timer"] = 0.0
+	buildings[right_cell] = right_belt
+	splitter = buildings[splitter_cell]
+	splitter["cargo"] = "circuit"
+	splitter["splitter_next_output"] = 1
+	input_belt["cargo"] = "copper_wire"
+	input_belt["timer"] = 0.64
+	buildings[splitter_cell] = splitter
+	buildings[input_cell] = input_belt
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[splitter_cell].get("cargo", "")) == "circuit" and str(buildings[input_cell].get("cargo", "")) == "copper_wire" and str(game.call("_factory_status")) == "Distribuidor aguardando espaço nas saídas.", "When both exits are blocked, the splitter should retain one item and block the input belt."):
+		return false
+	buildings.erase(input_cell)
+	right_belt = buildings[right_cell]
+	right_belt["cargo"] = ""
+	right_belt["timer"] = 0.0
+	buildings[right_cell] = right_belt
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[splitter_cell].get("cargo", "")).is_empty() and str(buildings[right_cell].get("cargo", "")) == "circuit" and int(buildings[splitter_cell].get("splitter_next_output", -1)) == 0, "Clearing one exit should release the retained item without loss."):
+		return false
+
+	var save_splitter_cell := Vector2i(80, 30)
+	var save_splitter := _test_factory_building("belt_splitter", south)
+	save_splitter["cargo"] = "iron_plate"
+	save_splitter["splitter_next_output"] = 1
+	var save_assembler_cell := Vector2i(81, 30)
+	var save_assembler := _test_factory_building("circuit_assembler", east)
+	save_assembler["input_buffer"] = {"copper_wire": 1}
+	save_assembler["circuit_output"] = 1
+	var save_depot_cell := Vector2i(82, 30)
+	var save_depot := _test_factory_building("storage_depot", east)
+	save_depot["stored_items"] = {"circuit": 2}
+	var save_mill_cell := Vector2i(83, 30)
+	var save_mill := _test_factory_building("wire_mill", east)
+	save_mill["wire_output"] = 1
+	game.set("buildings", {save_splitter_cell: save_splitter, save_assembler_cell: save_assembler, save_depot_cell: save_depot, save_mill_cell: save_mill})
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the v18 splitter save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	var saved_splitter_row: Dictionary = {}
+	if saved_payload is Dictionary:
+		for row_variant in saved_payload.get("buildings", []):
+			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_splitter_cell.x and int(row_variant.get("y", -1)) == save_splitter_cell.y:
+				saved_splitter_row = row_variant
+				break
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(saved_splitter_row.get("cargo", "")) == "iron_plate" and int(saved_splitter_row.get("splitter_next_output", -1)) == 1, "Save v18 should preserve the splitter's cargo and next output preference."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[save_splitter_cell].get("cargo", "")) == "iron_plate" and int(buildings[save_splitter_cell].get("splitter_next_output", -1)) == 1 and int(buildings[save_assembler_cell].get("circuit_output", -1)) == 1 and int(buildings[save_depot_cell].get("stored_items", {}).get("circuit", 0)) == 2 and int(buildings[save_mill_cell].get("wire_output", 0)) == 1, "Loading v18 should restore the splitter and keep existing assembler, depot and wire-mill data."):
+		return false
+
+	var legacy_payload: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 17
+	for row_variant in legacy_payload.get("buildings", []):
+		if row_variant is Dictionary:
+			row_variant.erase("splitter_next_output")
+	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the v17 splitter migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_payload))
+	legacy_file.close()
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[save_splitter_cell].get("splitter_next_output", -1)) == 0 and str(buildings[save_splitter_cell].get("cargo", "")) == "iron_plate" and int(buildings[save_assembler_cell].get("circuit_output", 0)) == 1 and int(buildings[save_assembler_cell].get("input_buffer", {}).get("copper_wire", 0)) == 1 and int(buildings[save_depot_cell].get("stored_items", {}).get("circuit", 0)) == 2 and int(buildings[save_mill_cell].get("wire_output", 0)) == 1, "A v17 save should initialize the splitter preference and preserve all earlier factory buffers."):
+		return false
+
+	var removal_cell := Vector2i(85, 30)
+	var removal_splitter := _test_factory_building("belt_splitter", east)
+	removal_splitter["cargo"] = "circuit"
+	player.position = _cell_center(removal_cell)
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["iron_plate"] = 0
+	inventory["circuit"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", {removal_cell: removal_splitter})
+	game.call("_remove_building", removal_cell)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(not buildings.has(removal_cell) and int(inventory.get("iron_plate", 0)) == 1 and int(inventory.get("circuit", 0)) == 1, "Dismantling a splitter should return its buffered item and half of its iron-plate cost."):
+		return false
+	return true
+
+
 func _storage_count_for_test(stored_items: Dictionary) -> int:
 	var total := 0
 	for item in stored_items:
@@ -3939,6 +4137,7 @@ func _test_factory_building(kind: String, direction: int = 0) -> Dictionary:
 		"wire_output": 0,
 		"input_buffer": {},
 		"circuit_output": 0,
+		"splitter_next_output": 0,
 		"stored_items": {},
 		"ore_buffer": {},
 		"timer": 0.0,
