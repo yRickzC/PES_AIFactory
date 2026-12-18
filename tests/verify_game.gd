@@ -953,13 +953,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_electric_drilling(dungeon_probe):
 		return
+	if not _verify_copper_wire_mill(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -3070,6 +3072,184 @@ func _verify_electric_drilling(game: Node) -> bool:
 	buildings = game.get("buildings")
 	resources = game.get("resources")
 	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "copper_ore" and int(resources[drill_cell].get("remaining", 0)) == 2, "The saved electric drill should resume once its output belt is clear."):
+		return false
+	return true
+
+
+func _verify_copper_wire_mill(game: Node) -> bool:
+	var directions: Array = game.get("DIRECTIONS")
+	var east := directions.find(Vector2i(1, 0))
+	if not _expect(east >= 0, "The copper-wire line should use the established east-facing direction."):
+		return false
+	var mill_cell := Vector2i(12, 20)
+	var player: Node2D = game.get_node("Player")
+	player.position = _cell_center(mill_cell)
+	game.set("current_layer", "surface")
+	game.set("direction_index", east)
+	game.set("buildings", {})
+	var resources: Dictionary = (game.get("resources") as Dictionary).duplicate(true)
+	resources.erase(mill_cell)
+	game.set("resources", resources)
+	var terrain: Dictionary = (game.get("terrain") as Dictionary).duplicate(true)
+	terrain[mill_cell] = 0
+	game.set("terrain", terrain)
+	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["iron_plate"] = 2
+	inventory["circuit"] = 1
+	inventory["copper_plate"] = 0
+	inventory["copper_wire"] = 0
+	game.set("inventory", inventory)
+	var build_key := InputEventKey.new()
+	build_key.pressed = true
+	build_key.keycode = KEY_F8
+	game.call("_input", build_key)
+	game.call("_place_building", mill_cell)
+	var buildings: Dictionary = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings.get(mill_cell, {}).get("kind", "")) == "wire_mill" and int(inventory.get("iron_plate", -1)) == 0 and int(inventory.get("circuit", -1)) == 0 and str(game.call("_building_name", "wire_mill")) == "Estiradora de fio", "F8 should select the copper-wire mill and construction should charge two iron plates and one circuit."):
+		return false
+
+	var smelter_cell := Vector2i(10, 20)
+	var belt_cell := Vector2i(11, 20)
+	var smelter := _test_factory_building("smelter", east)
+	smelter["ore_buffer"] = {"copper_ore": 1}
+	smelter["timer"] = 2.19
+	var belt := _test_factory_building("belt", east)
+	game.set("buildings", {smelter_cell: smelter, belt_cell: belt, mill_cell: buildings[mill_cell]})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(buildings[smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)) == 0 and str(buildings[belt_cell].get("cargo", "")) == "copper_plate" and int(inventory.get("copper_plate", -1)) == 0, "A completed smelter should send its plate to the facing empty belt instead of duplicating it in inventory; ore=%d cargo=%s inventory=%d." % [int(buildings[smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)), str(buildings[belt_cell].get("cargo", "")), int(inventory.get("copper_plate", -1))]):
+		return false
+	game.call("_advance_factory", 0.65)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and str(buildings[mill_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[mill_cell].get("timer", -1.0)), 0.65), "The belt should transfer one copper plate into the empty wire mill and its processing timer should advance."):
+		return false
+	game.call("_advance_factory", 0.36)
+	inventory = game.get("inventory")
+	buildings = game.get("buildings")
+	if not _expect(int(inventory.get("copper_wire", 0)) == 2 and str(buildings[mill_cell].get("cargo", "")) == "", "One processed copper plate should yield exactly two wires after one second."):
+		return false
+
+	var fallback_cell := Vector2i(30, 20)
+	var fallback_smelter := _test_factory_building("smelter", east)
+	fallback_smelter["ore_buffer"] = {"carbon_ore": 1}
+	fallback_smelter["timer"] = 2.19
+	game.set("buildings", {fallback_cell: fallback_smelter})
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["copper_plate"] = 0
+	game.set("inventory", inventory)
+	game.call("_advance_factory", 0.02)
+	inventory = game.get("inventory")
+	buildings = game.get("buildings")
+	if not _expect(int(inventory.get("copper_plate", 0)) == 1 and int(buildings[fallback_cell].get("ore_buffer", {}).get("carbon_ore", 0)) == 0, "Without a belt in its output direction, the smelter should preserve the existing inventory fallback and carbon equivalence."):
+		return false
+
+	var blocked_smelter_cell := Vector2i(20, 30)
+	var blocked_belt_cell := Vector2i(21, 30)
+	var downstream_belt_cell := Vector2i(22, 30)
+	var blocked_smelter := _test_factory_building("smelter", east)
+	blocked_smelter["ore_buffer"] = {"iron_ore": 1}
+	blocked_smelter["timer"] = 2.2
+	var occupied_belt := _test_factory_building("belt", east)
+	occupied_belt["cargo"] = "refined_fuel"
+	occupied_belt["timer"] = 0.64
+	var downstream_belt := _test_factory_building("belt", east)
+	game.set("buildings", {blocked_smelter_cell: blocked_smelter, blocked_belt_cell: occupied_belt, downstream_belt_cell: downstream_belt})
+	if not _expect(str(game.call("_factory_status")) == "Fundidora aguardando espaço na esteira de saída.", "The factory status should explain when a completed smelter is blocked by a full output belt."):
+		return false
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[blocked_smelter_cell].get("ore_buffer", {}).get("iron_ore", 0)) == 1 and is_equal_approx(float(buildings[blocked_smelter_cell].get("timer", 0.0)), 2.2) and str(buildings[downstream_belt_cell].get("cargo", "")) == "refined_fuel", "A blocked smelter should retain its ore and completed progress while the belt preserves and moves its existing cargo."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[blocked_smelter_cell].get("ore_buffer", {}).get("iron_ore", 0)) == 0 and str(buildings[blocked_belt_cell].get("cargo", "")) == "iron_plate", "The smelter should resume once the occupied output belt clears and deliver one plate exactly once."):
+		return false
+
+	var incompatible_belt_cell := Vector2i(49, 40)
+	var incompatible_mill_cell := Vector2i(50, 40)
+	var incompatible_belt := _test_factory_building("belt", east)
+	incompatible_belt["cargo"] = "iron_plate"
+	incompatible_belt["timer"] = 0.64
+	var empty_mill := _test_factory_building("wire_mill")
+	game.set("buildings", {incompatible_belt_cell: incompatible_belt, incompatible_mill_cell: empty_mill})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[incompatible_belt_cell].get("cargo", "")) == "iron_plate" and str(buildings[incompatible_mill_cell].get("cargo", "")).is_empty() and str(game.call("_factory_status")) == "Estiradora bloqueada: aceita apenas placa de cobre.", "An iron plate should stay on its belt when aimed at the copper-only wire mill, with a clear status message."):
+		return false
+
+	var full_belt_cell := Vector2i(59, 40)
+	var full_mill_cell := Vector2i(60, 40)
+	var full_belt := _test_factory_building("belt", east)
+	full_belt["cargo"] = "copper_plate"
+	full_belt["timer"] = 0.64
+	var loaded_mill := _test_factory_building("wire_mill")
+	loaded_mill["cargo"] = "copper_plate"
+	loaded_mill["timer"] = 0.95
+	game.set("buildings", {full_belt_cell: full_belt, full_mill_cell: loaded_mill})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[full_belt_cell].get("cargo", "")) == "copper_plate" and str(buildings[full_mill_cell].get("cargo", "")) == "copper_plate" and str(game.call("_factory_status")) == "Estiradora aguardando espaço na entrada.", "A belt should retain its copper plate while the wire mill already has an input."):
+		return false
+	game.call("_advance_factory", 0.04)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[full_belt_cell].get("cargo", "")) == "copper_plate" and str(buildings[full_mill_cell].get("cargo", "")).is_empty(), "The mill should process its existing plate before the belt can deliver the next one."):
+		return false
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[full_belt_cell].get("cargo", "")).is_empty() and str(buildings[full_mill_cell].get("cargo", "")) == "copper_plate", "The waiting belt should resume automatically after the wire mill clears its input."):
+		return false
+
+	var save_smelter_cell := Vector2i(40, 30)
+	var save_belt_cell := Vector2i(41, 30)
+	var save_mill_cell := Vector2i(42, 30)
+	var save_smelter := _test_factory_building("smelter", east)
+	save_smelter["ore_buffer"] = {"copper_ore": 1}
+	save_smelter["timer"] = 2.2
+	var save_belt := _test_factory_building("belt", east)
+	save_belt["cargo"] = "copper_plate"
+	save_belt["timer"] = 0.4
+	var save_mill := _test_factory_building("wire_mill")
+	save_mill["cargo"] = "copper_plate"
+	save_mill["timer"] = 0.7
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["copper_wire"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", {save_smelter_cell: save_smelter, save_belt_cell: save_belt, save_mill_cell: save_mill})
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the smelter and wire-mill save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The wire mill should keep save version 13 without a schema migration."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[save_smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)) == 1 and is_equal_approx(float(buildings[save_smelter_cell].get("timer", -1.0)), 2.2) and str(buildings[save_belt_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_belt_cell].get("timer", -1.0)), 0.4) and str(buildings[save_mill_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_mill_cell].get("timer", -1.0)), 0.7), "Save/load should preserve queued ore, a full belt and a partially processed wire-mill input in v13."):
+		return false
+	var resumed_belt: Dictionary = buildings[save_belt_cell]
+	resumed_belt["cargo"] = ""
+	resumed_belt["timer"] = 0.0
+	buildings[save_belt_cell] = resumed_belt
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[save_smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)) == 0 and str(buildings[save_belt_cell].get("cargo", "")) == "copper_plate" and is_equal_approx(float(buildings[save_mill_cell].get("timer", 0.0)), 0.71), "The saved smelter should resume into the cleared belt while the saved mill continues its cycle."):
+		return false
+	game.call("_advance_factory", 0.30)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("copper_wire", 0)) == 2 and str(buildings[save_belt_cell].get("cargo", "")) == "copper_plate" and str(buildings[save_mill_cell].get("cargo", "")).is_empty(), "After loading, the mill should finish its first plate while the belt safely waits with the next one."):
+		return false
+	game.call("_advance_factory", 0.35)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[save_belt_cell].get("cargo", "")).is_empty() and str(buildings[save_mill_cell].get("cargo", "")) == "copper_plate", "A saved belt should deliver the waiting plate once the restored wire mill becomes free."):
+		return false
+	game.call("_advance_factory", 0.66)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("copper_wire", 0)) == 4 and str((game.get("buildings") as Dictionary)[save_mill_cell].get("cargo", "")).is_empty(), "The resumed line should finish the next plate into exactly two additional wires."):
 		return false
 	return true
 

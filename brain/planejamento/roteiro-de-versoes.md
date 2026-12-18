@@ -201,7 +201,7 @@ Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
 
 Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local e gameplay verificados. Plano documental `906ab9d` (Actions run #48 verde); smoke headless local passou em Godot 4.7.2. Implementação e testes aguardam push.
 
 ## Update 1.0 — Era planetária
 

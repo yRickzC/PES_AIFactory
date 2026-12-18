@@ -49,24 +49,24 @@ Montar a primeira rota física completa para transformar minério em fio útil: 
 
 - [x] Registrar o Update 0.16 estável (`69c3de1`/run #46 e correção `288edf0`/run #47).
 - [x] Definir entrada, saída, bloqueio e utilidade do fio produzido.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde (`906ab9d`, run #48).
 
 ### Produção
 
-- [ ] Direcionar placas da fundidora à esteira e conservar inventário como fallback.
-- [ ] Bloquear a fundidora sem consumir minério quando a saída estiver ocupada.
-- [ ] Adicionar a estiradora e alimentar sua entrada com uma placa de cobre pela esteira.
-- [ ] Produzir exatamente dois fios após um segundo e conservar a carga se estiver ocupada ou incompatível.
-- [ ] Atualizar nome, custo, desenho, controle F8 e estado legível da fábrica.
-- [ ] Preservar o crafting manual e o bônus do ferreiro.
+- [x] Direcionar placas da fundidora à esteira e conservar inventário como fallback.
+- [x] Bloquear a fundidora sem consumir minério quando a saída estiver ocupada.
+- [x] Adicionar a estiradora e alimentar sua entrada com uma placa de cobre pela esteira.
+- [x] Produzir exatamente dois fios após um segundo e conservar a carga se estiver ocupada ou incompatível.
+- [x] Atualizar nome, custo, desenho, controle F8 e estado legível da fábrica.
+- [x] Preservar o crafting manual e o bônus do ferreiro.
 
 ### Verificação e entrega
 
-- [ ] Testar placa no inventário sem esteira e placa em esteira direcionada.
-- [ ] Testar saída bloqueada da fundidora com minério e progresso preservados.
-- [ ] Testar conversão de placa de cobre em dois fios, carga ocupada e placa incompatível.
-- [ ] Testar save/load v13 com fundidora pausada, carga na esteira e placa dentro da estiradora.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar placa no inventário sem esteira e placa em esteira direcionada.
+- [x] Testar saída bloqueada da fundidora com minério e progresso preservados.
+- [x] Testar conversão de placa de cobre em dois fios, carga ocupada e placa incompatível.
+- [x] Testar save/load v13 com fundidora pausada, carga na esteira e placa dentro da estiradora.
+- [x] Rodar Graphify, gameplay e smoke local em Godot 4.7.2.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -81,7 +81,7 @@ Montar a primeira rota física completa para transformar minério em fio útil: 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.16, plano `95f96c9` (Actions run #45), feature `69c3de1` (run #46) e correção de estado `288edf0` (run #47) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `906ab9d` (Actions run #48 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
+- **Verificação local:** `graphify update .`, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
