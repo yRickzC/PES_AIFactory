@@ -179,7 +179,18 @@ Plano: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
 
 Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-automatizado.md).
 
-- **Status:** documentação publicada em `6d92b17` (Actions run #42 verde); implementação em andamento localmente.
+- **Status:** estável. Plano `6d92b17` (Actions run #42), consolidação da visão `6826e79` (run #43) e código `9825601` (run #44) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.16 — Mineração elétrica de superfície
+
+- Adicionar uma perfuradora elétrica para depósitos minerais da superfície, alimentada pela rede existente e com saída para uma esteira direcionada.
+- Manter as perfuradoras mecânicas como opção barata e funcional sem eletricidade.
+- Preservar depósito e progresso quando a máquina estiver sem energia ou sua esteira de saída estiver ocupada.
+- Usar prioridade determinística da rede e indicador existente de consumidores sem energia; manter save v13 sem novos campos.
+
+Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 

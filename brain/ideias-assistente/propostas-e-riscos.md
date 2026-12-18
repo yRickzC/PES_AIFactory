@@ -39,6 +39,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 27. **Modelar retaliação por relações persistentes:** antes de simular NPCs hostis perseguindo o jogador por galáxias, representar o conflito como uma relação e um evento com facção, motivo, alcance e custo. Isso mantém a fantasia de consequência sem exigir que cada NPC simule uma viagem completa em tempo real.
 28. **Manter buracos negros como infraestrutura de navegação controlada:** usar ligações entre escalas só quando o jogador tiver equipamento, combustível e informação para a travessia. Se virarem teletransporte grátis, anulam a rota de cargueiros, a autonomia limitada e a exploração.
 29. **Dar espaço ao PvP sem deixá-lo dominar a primeira fatia:** manter em aberto se o formato será duelo, invasão ou mundo compartilhado. Primeiro provar combate, saves e geração determinística; escolher uma fatia pequena antes de desenhar rede persistente, proteção de bases e regras anti-abuso.
+30. **Dar uma finalidade industrial à energia com uma perfuradora elétrica:** testar um consumidor claro na mineração, deixando a máquina mecânica ativa como alternativa sem energia. Limitar o update a uma máquina, um recurso mineral e a esteira existente para validar a rede antes de energizar toda a fábrica.
 
 ## Riscos que precisam de revisão por update
 

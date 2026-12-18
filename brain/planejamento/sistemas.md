@@ -32,6 +32,7 @@ Receitas futuras podem aceitar grupos de insumos com função semelhante. Exempl
 - Gases, outros fluidos e subprodutos ficam para depois que o transporte e o armazenamento de petróleo tiverem sido validados.
 - O plano do Update 0.14 adiciona um primeiro circuito elétrico somente à extração e ao refino de petróleo. A rede usa postes com alcance, geradores com capacidade limitada e carbono/combustível refinado como carga; mineração, esteiras, fundição e fazenda continuam mecânicas neste pacote.
 - O plano do Update 0.15 fecha uma rota automática da refinaria ao gerador usando a esteira existente. Se houver correia à frente, o combustível ocupa esse fluxo; se ela estiver bloqueada, a refinaria preserva insumos e progresso. Sem correia de saída, o produto continua no inventário. O gerador só recebe uma unidade da correia quando consegue guardar todo o valor energético, evitando perda em um buffer quase cheio.
+- O Update 0.16 é uma proposta do assistente para validar um consumidor elétrico de mineração em uma única máquina. A perfuradora mecânica permanece disponível; a variante elétrica só extrai se estiver alimentada, tiver depósito mineral válido e conseguir transferir para uma esteira de saída.
 - Cada fábrica precisa de uma finalidade: equipamento, construção, energia, comércio, missão ou pesquisa.
 - Mineração e agricultura podem formar zonas dedicadas. Trabalhadores ajudam tarefas de bancada e alimentação de máquinas em versões próprias.
 - Robôs de logística e construção entram depois que a logística manual por máquina/veículo já é divertida.

@@ -68,7 +68,7 @@ Levar combustível refinado da refinaria ao gerador por esteiras, preservando a 
 - [x] Testar duas esteiras concorrentes e ordem estável de aceitação.
 - [x] Salvar/carregar com carga na esteira, refinaria bloqueada e gerador parcialmente abastecido sem duplicação; manter v13.
 - [x] Rodar Graphify, gameplay e smoke local.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (`9825601`, run #44).
 
 ## Critérios de saída
 
@@ -82,7 +82,7 @@ Levar combustível refinado da refinaria ao gerador por esteiras, preservando a 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.14, documentação `fa3d29f` (Actions run #40) e código `9fded5c` (Actions run #41) verdes.
-- **Push documental:** `6d92b17` (Actions run #42 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
+- **Push documental:** plano `6d92b17` (Actions run #42); consolidação da visão `6826e79` (run #43); ambos verdes.
 - **Verificação local:** Graphify, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `9825601`.
+- **Actions do código:** run #44 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
