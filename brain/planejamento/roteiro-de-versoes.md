@@ -156,7 +156,7 @@ Plano: [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
 
 Plano: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
 
-- **Status:** planejado; este é o primeiro push da versão e publica o escopo antes do código. Implementação e verificação de gameplay ainda não iniciadas.
+- **Status:** em produção. Plano `c297f90` (Actions run #38) passou em gameplay, Android, Web, Windows, uploads e Pages; implementação e push de código em andamento.
 
 ## Update 1.0 — Era planetária
 

@@ -53,7 +53,7 @@ Criar uma jazida finita de petróleo bruto e permitir automatizar a conversão d
 - Avançar o formato atual de save v11 para v12.
 - Persistir inventário de petróleo bruto e combustível refinado, jazidas e quantidade restante, conteúdo e timer de cada tubo, quantidade do tanque e timers da bomba/refinaria.
 - Um save v11 migra para v12 com petróleo bruto e combustível refinado zerados, mantendo seed, posição, NPCs, mercado, fábrica, veículo e os demais estados.
-- Corrigir valores fora do limite ao carregar: tanque de 0 a 8, tubo vazio ou com uma unidade válida, direção cardinal válida e timers dentro de seus períodos.
+- Corrigir valores fora do limite ao carregar: tanque de 0 a 8, tubo vazio ou com uma unidade válida, direção cardinal válida e timers da bomba, do tubo e da refinaria limitados ao período correto.
 
 ## Fora do escopo
 
@@ -70,25 +70,25 @@ Criar uma jazida finita de petróleo bruto e permitir automatizar a conversão d
 - [x] Registrar o encerramento estável do Update 0.12 com os pushes e o Actions run #37.
 - [x] Fechar escopo, decisões, riscos, save v12 e critérios de teste do primeiro circuito de petróleo.
 - [x] Atualizar o roadmap, o caderno de sistemas e o quadro de tarefas.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde (`c297f90`, run #38).
 
 ### Produção
 
-- [ ] Gerar jazidas seedadas de petróleo em terreno válido e impedir extração manual.
-- [ ] Adicionar bomba extratora, tubos direcionais, tanque e refinaria com custo, colocação, HUD, desenho e desmontagem.
-- [ ] Implementar transferência discreta com backpressure e sem perda em destino cheio.
-- [ ] Criar combustível refinado e sua vantagem energética ao abastecer o rastreador, mantendo o carbono como fallback.
-- [ ] Salvar/carregar o circuito em v12 e migrar v11 para v12 sem perda de estado existente.
+- [x] Gerar jazidas seedadas de petróleo em terreno válido e impedir extração manual.
+- [x] Adicionar bomba extratora, tubos direcionais, tanque e refinaria com custo, colocação, HUD, desenho e desmontagem.
+- [x] Implementar transferência discreta com backpressure e sem perda em destino cheio.
+- [x] Criar combustível refinado e sua vantagem energética ao abastecer o rastreador, mantendo o carbono como fallback.
+- [x] Salvar/carregar o circuito em v12 e migrar v11 para v12 sem perda de estado existente.
 
 ### Verificação e entrega
 
-- [ ] Testar que a mesma seed reproduz as jazidas e seeds diferentes podem mudar suas posições; confirmar ao menos uma descoberta inicial alcançável.
-- [ ] Testar que mão, mineradora de minério e máquinas não extratoras não removem petróleo; só a bomba sobre jazida ativa produz.
-- [ ] Testar bloqueio de saída, tubos direcionais, carga unitária, capacidade do tanque, parada cheia e retomada sem duplicar ou perder petróleo.
-- [ ] Testar receita 2:1, tempo de refino, consumo de tanque/inventário e desmontagem recuperando carga.
-- [ ] Testar combustível refinado até +3, limite de 4, preferência pelo carbono na última vaga e fallback quando não houver carbono.
-- [ ] Testar save v12, estado da linha após carregar e migração de save v11 sem apagar estado antigo.
-- [ ] Rodar Graphify, importação Godot, gameplay e smoke local.
+- [x] Testar que a mesma seed reproduz as jazidas e seeds diferentes podem mudar suas posições; confirmar ao menos uma descoberta inicial alcançável.
+- [x] Testar que mão, mineradora de minério e máquinas não extratoras não removem petróleo; só a bomba sobre jazida ativa produz.
+- [x] Testar bloqueio de saída, tubos direcionais, carga unitária, capacidade do tanque, parada cheia e retomada sem duplicar ou perder petróleo.
+- [x] Testar receita 2:1, tempo de refino, consumo de tanque/inventário e desmontagem recuperando carga.
+- [x] Testar combustível refinado até +3, limite de 4, preferência pelo carbono na última vaga e fallback quando não houver carbono.
+- [x] Testar save v12, estado da linha após carregar, limites de dados inválidos e migração de save v11 sem apagar estado antigo.
+- [x] Rodar Graphify, importação Godot, gameplay e smoke local.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -104,7 +104,8 @@ Criar uma jazida finita de petróleo bruto e permitir automatizar a conversão d
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.12, plano `b42e876` (Actions run #36) e código `4c31808` (Actions run #37) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `c297f90` em `master`.
+- **Actions da documentação:** run #38 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.
+- **Verificação local:** Graphify atualizado; importação, gameplay e smoke Godot passaram. A suíte cobre geração, fluxo, bloqueio, refino, combustível, desmontagem e saves.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

@@ -64,12 +64,21 @@ const VILLAGE_RAIDER_SPEED: float = 42.0
 const VEHICLE_FUEL_CAPACITY: int = 4
 const VEHICLE_FUEL_SECONDS: float = 45.0
 const VEHICLE_SPEED_MULTIPLIER: float = 1.6
+const OIL_TANK_CAPACITY: int = 8
+const PUMPJACK_SECONDS: float = 3.0
+const FLUID_PIPE_SECONDS: float = 0.8
+const REFINERY_SECONDS: float = 6.0
+const REFINED_FUEL_VALUE: int = 3
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
 	"belt": {"wood": 1, "stone": 1},
 	"smelter": {"wood": 2, "stone": 3},
 	"farm_plot": {"wood": 2, "stone": 1},
+	"pumpjack": {"iron_plate": 2, "circuit": 1},
+	"fluid_pipe": {"iron_plate": 1, "copper_plate": 1},
+	"oil_tank": {"iron_plate": 3, "stone": 2},
+	"refinery": {"iron_plate": 4, "circuit": 2},
 }
 
 @onready var player: Node2D = $Player
@@ -99,6 +108,7 @@ var inventory: Dictionary = {
 	"bio_capsule": 0,
 	"bond_charm": 0, "bond_tonic": 0,
 	"crop_seed": 1, "field_food": 0, "credits": 0,
+	"crude_oil": 0, "refined_fuel": 0,
 }
 var market_open: bool = false
 var market_side: String = "buy"
@@ -224,6 +234,14 @@ func _input(event: InputEvent) -> void:
 				_select_building("rover")
 			KEY_8:
 				_select_building("farm_plot")
+			KEY_9:
+				_select_building("pumpjack")
+			KEY_0:
+				_select_building("fluid_pipe")
+			KEY_F1:
+				_select_building("oil_tank")
+			KEY_F2:
+				_select_building("refinery")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -391,6 +409,7 @@ func _generate_world() -> void:
 	_generate_dungeon()
 	_generate_wildlife()
 	_generate_village()
+	_generate_oil_deposits()
 	_initialize_village_raid()
 
 
@@ -411,6 +430,89 @@ func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
 		"remaining": amount,
 		"deposit_id": "%s_%d_%d" % [kind, cell.x, cell.y],
 	}
+
+
+func _generate_oil_deposits() -> void:
+	var oil_noise := FastNoiseLite.new()
+	oil_noise.seed = world_seed + 503
+	oil_noise.frequency = 0.055
+	oil_noise.fractal_octaves = 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed + 701
+	var reachable := _surface_reachable_cells(spawn_cell)
+	var near_candidates: Array[Vector2i] = []
+	var starter_oil_cell := Vector2i(-1, -1)
+	for y in range(WORLD_SIZE):
+		for x in range(WORLD_SIZE):
+			var cell := Vector2i(x, y)
+			var distance := Vector2(cell).distance_to(Vector2(spawn_cell))
+			if distance < 14.0 or distance > 24.0 or not reachable.has(cell):
+				continue
+			if not _oil_cell_has_clear_lane(cell):
+				continue
+			if village_center != Vector2i.ZERO and Vector2(cell).distance_to(Vector2(village_center)) < 8.0:
+				continue
+			near_candidates.append(cell)
+	if not near_candidates.is_empty():
+		var starter_index := posmod(world_seed * 31 + 17, near_candidates.size())
+		starter_oil_cell = near_candidates[starter_index]
+		_set_resource(starter_oil_cell, "crude_oil", rng.randi_range(18, 24))
+
+	for y in range(WORLD_SIZE):
+		for x in range(WORLD_SIZE):
+			var cell := Vector2i(x, y)
+			if Vector2(cell).distance_to(Vector2(spawn_cell)) < 9.0 or resources.has(cell):
+				continue
+			if starter_oil_cell.x >= 0 and Vector2(cell).distance_to(Vector2(starter_oil_cell)) < 4.0:
+				continue
+			if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or not _oil_cell_has_clear_lane(cell):
+				continue
+			if village_center != Vector2i.ZERO and Vector2(cell).distance_to(Vector2(village_center)) < 8.0:
+				continue
+			if oil_noise.get_noise_2d(float(x), float(y)) > 0.73 and rng.randf() < 0.018:
+				_set_resource(cell, "crude_oil", rng.randi_range(12, 22))
+
+
+func _oil_cell_has_clear_lane(cell: Vector2i) -> bool:
+	for direction_index_value in range(DIRECTIONS.size()):
+		var direction: Vector2i = DIRECTIONS[direction_index_value]
+		var pipe_cell := cell + direction
+		var tank_cell := pipe_cell + direction
+		var refinery_cell := tank_cell + DIRECTIONS[(direction_index_value + 1) % DIRECTIONS.size()]
+		if _oil_cell_can_host_building(pipe_cell) and _oil_cell_can_host_building(tank_cell) and _oil_cell_can_host_building(refinery_cell):
+			return true
+	return false
+
+
+func _oil_cell_can_host_building(cell: Vector2i) -> bool:
+	return (
+		cell.x >= 0 and cell.y >= 0 and cell.x < WORLD_SIZE and cell.y < WORLD_SIZE
+		and int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_WATER
+		and not resources.has(cell) and not buildings.has(cell)
+		and not village_buildings.has(cell) and not city_buildings.has(cell)
+		and not village_paths.has(cell)
+	)
+
+
+func _surface_reachable_cells(start: Vector2i) -> Dictionary:
+	var reachable: Dictionary = {}
+	if int(terrain.get(start, TERRAIN_WATER)) == TERRAIN_WATER:
+		return reachable
+	var queue: Array[Vector2i] = [start]
+	reachable[start] = true
+	var queue_index := 0
+	while queue_index < queue.size():
+		var current: Vector2i = queue[queue_index]
+		queue_index += 1
+		for direction in DIRECTIONS:
+			var next_cell := current + direction
+			if next_cell.x < 0 or next_cell.y < 0 or next_cell.x >= WORLD_SIZE or next_cell.y >= WORLD_SIZE:
+				continue
+			if reachable.has(next_cell) or int(terrain.get(next_cell, TERRAIN_WATER)) == TERRAIN_WATER:
+				continue
+			reachable[next_cell] = true
+			queue.append(next_cell)
+	return reachable
 
 
 func _generate_dungeon() -> void:
@@ -962,6 +1064,9 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 		"iron_ore":
 			draw_colored_polygon(PackedVector2Array([center + Vector2(-10, 6), center + Vector2(-7, -7), center + Vector2(2, -9), center + Vector2(10, -3), center + Vector2(9, 8)]), Color("9aa5a2"))
 			draw_circle(center + Vector2(3, -2), 2.5, Color("d8ded3"))
+		"crude_oil":
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-11, 0), center + Vector2(-7, -6), center + Vector2(1, -7), center + Vector2(9, -3), center + Vector2(11, 2), center + Vector2(4, 7), center + Vector2(-7, 6)]), Color("302b30"))
+			draw_circle(center + Vector2(-3, -1), 2.5, Color("62534b"))
 
 
 func _draw_cave_entrance(tile_rect: Rect2) -> void:
@@ -1090,6 +1195,27 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_circle(center, 3.0, Color("f3d877"))
 		return
 	match kind:
+		"pumpjack":
+			draw_rect(outer, Color("62584c"))
+			draw_rect(Rect2(center + Vector2(-3, -10), Vector2(6, 20)), Color("302f35"))
+			draw_line(center + Vector2(-8, -8), center + Vector2(8, -8), Color("d2b276"), 3.0)
+			draw_line(center, center + Vector2(DIRECTIONS[int(building.get("direction", 0))]) * 11.0, Color("e5c176"), 2.0)
+		"fluid_pipe":
+			draw_rect(outer, Color("52636a"))
+			var fluid_arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
+			draw_line(center - fluid_arrow * 8.0, center + fluid_arrow * 8.0, Color("c7d0c8"), 3.0)
+			if not str(building.get("fluid_cargo", "")).is_empty():
+				draw_circle(center, 4.0, Color("302b30"))
+		"oil_tank":
+			draw_rect(outer, Color("68757a"))
+			draw_rect(Rect2(center + Vector2(-8, -8), Vector2(16, 16)), Color("3c4549"))
+			var tank_fill := clampf(float(building.get("crude_oil", 0)) / float(OIL_TANK_CAPACITY), 0.0, 1.0)
+			if tank_fill > 0.0:
+				draw_rect(Rect2(center + Vector2(-6, 6.0 - tank_fill * 12.0), Vector2(12, tank_fill * 12.0)), Color("393038"))
+		"refinery":
+			draw_rect(outer, Color("665f69"))
+			draw_rect(Rect2(center + Vector2(-8, -7), Vector2(16, 14)), Color("42454b"))
+			draw_circle(center, 4.0, Color("e5a15a"))
 		"belt":
 			draw_rect(outer, Color("a17645"))
 			var arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
@@ -1166,6 +1292,10 @@ func _place_building(cell: Vector2i) -> void:
 		if deposit.is_empty() or not ORE_KINDS.has(str(deposit.get("kind", ""))) or int(deposit.get("remaining", 0)) <= 0:
 			status_message = "A mineradora precisa ficar sobre um depósito de minério ativo."
 			return
+	elif selected_building == "pumpjack":
+		if deposit.is_empty() or str(deposit.get("kind", "")) != "crude_oil" or int(deposit.get("remaining", 0)) <= 0:
+			status_message = "A bomba extratora precisa ficar sobre uma jazida ativa de petróleo."
+			return
 	elif not deposit.is_empty() and int(deposit.get("remaining", 0)) > 0:
 		status_message = "Coloque a máquina em um espaço livre."
 		return
@@ -1186,6 +1316,9 @@ func _place_building(cell: Vector2i) -> void:
 		"timer": 0.0,
 		"crop_state": "empty",
 		"crop_timer": 0.0,
+		"fluid_cargo": "",
+		"fluid_timer": 0.0,
+		"crude_oil": 0,
 	}
 	if selected_building == "advanced_drill":
 		goal_complete = true
@@ -1257,7 +1390,7 @@ func _place_rover(cell: Vector2i) -> void:
 		"fuel_timer": 0.0,
 		"mounted": false,
 	}
-	status_message = "Rastreador montado. Abasteça com carbono e pressione V para dirigir."
+	status_message = "Rastreador montado. Abasteça com carbono ou combustível refinado e pressione V para dirigir."
 	queue_redraw()
 
 
@@ -1307,15 +1440,30 @@ func _refuel_vehicle() -> void:
 	if not _is_near_vehicle():
 		status_message = "Chegue perto do rastreador para abastecer."
 		return
-	if int(vehicle_state.get("fuel", 0)) >= VEHICLE_FUEL_CAPACITY:
+	var current_fuel := clampi(int(vehicle_state.get("fuel", 0)), 0, VEHICLE_FUEL_CAPACITY)
+	var free_capacity := VEHICLE_FUEL_CAPACITY - current_fuel
+	if free_capacity <= 0:
 		status_message = "O tanque do rastreador já está cheio."
 		return
-	if int(inventory.get("carbon_ore", 0)) <= 0:
+	if int(inventory.get("refined_fuel", 0)) > 0 and free_capacity >= 2:
+		inventory["refined_fuel"] = int(inventory.get("refined_fuel", 0)) - 1
+		var refined_gain := mini(REFINED_FUEL_VALUE, free_capacity)
+		vehicle_state["fuel"] = current_fuel + refined_gain
+		status_message = "Combustível refinado abasteceu %d pontos: %d/%d." % [refined_gain, int(vehicle_state["fuel"]), VEHICLE_FUEL_CAPACITY]
+		queue_redraw()
+		return
+	if int(inventory.get("carbon_ore", 0)) > 0:
+		inventory["carbon_ore"] = int(inventory.get("carbon_ore", 0)) - 1
+		vehicle_state["fuel"] = current_fuel + 1
+		status_message = "Rastreador abastecido com carbono: %d/%d." % [int(vehicle_state["fuel"]), VEHICLE_FUEL_CAPACITY]
+		queue_redraw()
+		return
+	if int(inventory.get("refined_fuel", 0)) <= 0:
 		status_message = "Falta carbono para abastecer o rastreador."
 		return
-	inventory["carbon_ore"] = int(inventory.get("carbon_ore", 0)) - 1
-	vehicle_state["fuel"] = int(vehicle_state.get("fuel", 0)) + 1
-	status_message = "Rastreador abastecido: %d/%d de carbono." % [int(vehicle_state["fuel"]), VEHICLE_FUEL_CAPACITY]
+	inventory["refined_fuel"] = int(inventory.get("refined_fuel", 0)) - 1
+	vehicle_state["fuel"] = current_fuel + free_capacity
+	status_message = "Combustível refinado completou %d pontos: %d/%d." % [free_capacity, int(vehicle_state["fuel"]), VEHICLE_FUEL_CAPACITY]
 	queue_redraw()
 
 
@@ -1435,6 +1583,9 @@ func _mine_cell(cell: Vector2i) -> bool:
 		status_message = "Esse depósito se esgotou."
 		return false
 	var kind := str(deposit.get("kind", ""))
+	if kind == "crude_oil":
+		status_message = "Petróleo bruto exige uma bomba extratora."
+		return false
 	deposit["remaining"] = remaining - 1
 	resources[cell] = deposit
 	inventory[kind] = int(inventory.get(kind, 0)) + 1
@@ -2960,6 +3111,11 @@ func _remove_building(cell: Vector2i) -> void:
 			inventory[ore_kind] = int(inventory.get(ore_kind, 0)) + int(ore_buffer[ore_kind])
 	elif int(ore_buffer) > 0:
 		inventory["copper_ore"] = int(inventory.get("copper_ore", 0)) + int(ore_buffer)
+	var fluid_cargo := str(building.get("fluid_cargo", ""))
+	if fluid_cargo == "crude_oil":
+		inventory["crude_oil"] = int(inventory.get("crude_oil", 0)) + 1
+	if kind == "oil_tank":
+		inventory["crude_oil"] = int(inventory.get("crude_oil", 0)) + clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY)
 	if kind == "farm_plot":
 		match str(building.get("crop_state", "empty")):
 			"growing":
@@ -3018,6 +3174,69 @@ func _advance_factory(delta: float) -> void:
 					belt["cargo"] = ore_kind
 					belt["timer"] = 0.0
 					building["timer"] = 0.0
+			buildings[cell] = building
+		elif kind == "pumpjack":
+			var deposit: Dictionary = resources.get(cell, {})
+			var output_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
+			var output_ready := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "fluid_pipe" and str(buildings[output_cell].get("fluid_cargo", "")).is_empty()
+			if str(deposit.get("kind", "")) == "crude_oil" and int(deposit.get("remaining", 0)) > 0:
+				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, PUMPJACK_SECONDS)
+				if output_ready and float(building["timer"]) >= PUMPJACK_SECONDS:
+					deposit["remaining"] = int(deposit["remaining"]) - 1
+					resources[cell] = deposit
+					var output_pipe: Dictionary = buildings[output_cell]
+					output_pipe["fluid_cargo"] = "crude_oil"
+					output_pipe["fluid_timer"] = 0.0
+					buildings[output_cell] = output_pipe
+					building["timer"] = 0.0
+			else:
+				building["timer"] = 0.0
+			buildings[cell] = building
+		elif kind == "fluid_pipe":
+			var fluid_cargo := str(building.get("fluid_cargo", ""))
+			if fluid_cargo.is_empty():
+				building["fluid_timer"] = 0.0
+			else:
+				building["fluid_timer"] = minf(float(building.get("fluid_timer", 0.0)) + delta, FLUID_PIPE_SECONDS)
+				if float(building["fluid_timer"]) >= FLUID_PIPE_SECONDS:
+					var destination_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
+					if buildings.has(destination_cell):
+						var destination: Dictionary = buildings[destination_cell]
+						var accepted := false
+						if str(destination.get("kind", "")) == "fluid_pipe" and str(destination.get("fluid_cargo", "")).is_empty():
+							destination["fluid_cargo"] = fluid_cargo
+							destination["fluid_timer"] = 0.0
+							accepted = true
+						elif str(destination.get("kind", "")) == "oil_tank" and int(destination.get("crude_oil", 0)) < OIL_TANK_CAPACITY:
+							destination["crude_oil"] = int(destination.get("crude_oil", 0)) + 1
+							accepted = true
+						if accepted:
+							buildings[destination_cell] = destination
+							building["fluid_cargo"] = ""
+							building["fluid_timer"] = 0.0
+			buildings[cell] = building
+		elif kind == "refinery":
+			var input_tank_cell := Vector2i(-1, -1)
+			for direction in DIRECTIONS:
+				var tank_cell := cell + direction
+				if buildings.has(tank_cell) and str(buildings[tank_cell].get("kind", "")) == "oil_tank" and int(buildings[tank_cell].get("crude_oil", 0)) >= 2:
+					input_tank_cell = tank_cell
+					break
+			var can_refine_from_tank := input_tank_cell.x >= 0
+			var can_refine_from_inventory := int(inventory.get("crude_oil", 0)) >= 2
+			if can_refine_from_tank or can_refine_from_inventory:
+				building["timer"] = float(building.get("timer", 0.0)) + delta
+				if float(building["timer"]) >= REFINERY_SECONDS:
+					building["timer"] = 0.0
+					if can_refine_from_tank and buildings.has(input_tank_cell):
+						var input_tank: Dictionary = buildings[input_tank_cell]
+						input_tank["crude_oil"] = int(input_tank.get("crude_oil", 0)) - 2
+						buildings[input_tank_cell] = input_tank
+					else:
+						inventory["crude_oil"] = int(inventory.get("crude_oil", 0)) - 2
+					inventory["refined_fuel"] = int(inventory.get("refined_fuel", 0)) + 1
+			else:
+				building["timer"] = 0.0
 			buildings[cell] = building
 		elif kind == "belt":
 			var cargo := str(building.get("cargo", ""))
@@ -3412,6 +3631,8 @@ func _deserialize_vehicle_state(value: Variant) -> Dictionary:
 
 func _save_game() -> void:
 	inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
+	inventory["crude_oil"] = maxi(0, int(inventory.get("crude_oil", 0)))
+	inventory["refined_fuel"] = maxi(0, int(inventory.get("refined_fuel", 0)))
 	var resource_rows: Array = []
 	for cell_variant in resources.keys():
 		var cell: Vector2i = cell_variant
@@ -3421,7 +3642,7 @@ func _save_game() -> void:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"], "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0))})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"], "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -3439,7 +3660,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 11,
+		"save_version": 12,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -3497,9 +3718,15 @@ func _load_game() -> void:
 	if not payload is Dictionary:
 		status_message = "O arquivo de save não é válido."
 		return
+	var saved_version := int(payload.get("save_version", 0))
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
-	if int(payload.get("save_version", 0)) >= 5:
+	var generated_oil_resources: Dictionary = {}
+	for cell_variant in resources.keys():
+		var cell: Vector2i = cell_variant
+		if str(resources[cell].get("kind", "")) == "crude_oil":
+			generated_oil_resources[cell] = (resources[cell] as Dictionary).duplicate(true)
+	if saved_version >= 5:
 		world_clock = fposmod(float(payload.get("world_clock", 0.0)), VILLAGE_DAY_LENGTH)
 		village_reputation = clampi(int(payload.get("village_reputation", 0)), -100, 100)
 		blacksmith_upgrade_used = bool(payload.get("blacksmith_upgrade_used", false))
@@ -3515,7 +3742,7 @@ func _load_game() -> void:
 				var villager_id := str(row.get("id", ""))
 				if villagers.has(villager_id):
 					villagers[villager_id] = _deserialize_villager(row, villagers[villager_id])
-	if int(payload.get("save_version", 0)) >= 6:
+	if saved_version >= 6:
 		city_integrity = clampi(int(payload.get("city_integrity", 100)), 1, 100)
 		world_day_count = maxi(0, int(payload.get("world_day_count", 0)))
 		village_discovered = bool(payload.get("village_discovered", false))
@@ -3543,7 +3770,7 @@ func _load_game() -> void:
 				var unit := _deserialize_raid_unit(row_variant)
 				if not unit.is_empty() and int(unit.get("health", 0)) > 0:
 					raid_units[str(unit["id"])] = unit
-	if int(payload.get("save_version", 0)) >= 7:
+	if saved_version >= 7:
 		vehicle_state = _deserialize_vehicle_state(payload.get("vehicle_state", {}))
 	resources.clear()
 	for row_variant in payload.get("resources", []):
@@ -3551,7 +3778,13 @@ func _load_game() -> void:
 			continue
 		var row: Dictionary = row_variant
 		var cell := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
+		if saved_version < 12 and str(row.get("kind", "")) == "crude_oil":
+			continue
 		resources[cell] = {"kind": str(row.get("kind", "")), "remaining": int(row.get("remaining", 0)), "deposit_id": str(row.get("deposit_id", ""))}
+	if saved_version < 12:
+		for cell_variant in generated_oil_resources:
+			if not resources.has(cell_variant):
+				resources[cell_variant] = generated_oil_resources[cell_variant]
 	buildings.clear()
 	for row_variant in payload.get("buildings", []):
 		if not row_variant is Dictionary:
@@ -3566,6 +3799,8 @@ func _load_game() -> void:
 			# Save 0.1 used a single integer for the copper-only smelter queue.
 			ore_buffer["copper_ore"] = int(saved_buffer)
 		var kind := str(row.get("kind", ""))
+		if saved_version < 12 and ["pumpjack", "fluid_pipe", "oil_tank", "refinery"].has(kind):
+			continue
 		var crop_state := str(row.get("crop_state", "empty"))
 		if not ["empty", "growing", "ripe"].has(crop_state):
 			crop_state = "empty"
@@ -3575,15 +3810,29 @@ func _load_game() -> void:
 			crop_timer = FARM_CROP_GROW_SECONDS
 		elif crop_state == "empty":
 			crop_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": int(row.get("direction", 0)), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": float(row.get("timer", 0.0)), "crop_state": crop_state, "crop_timer": crop_timer}
+		var fluid_cargo := str(row.get("fluid_cargo", ""))
+		if kind != "fluid_pipe" or fluid_cargo != "crude_oil":
+			fluid_cargo = ""
+		var fluid_timer := clampf(float(row.get("fluid_timer", 0.0)), 0.0, FLUID_PIPE_SECONDS - 0.001) if not fluid_cargo.is_empty() else 0.0
+		var tank_crude := clampi(int(row.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY) if kind == "oil_tank" else 0
+		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
+		if kind == "pumpjack":
+			building_timer = clampf(building_timer, 0.0, PUMPJACK_SECONDS - 0.001)
+		elif kind == "refinery":
+			building_timer = clampf(building_timer, 0.0, REFINERY_SECONDS - 0.001)
+		elif kind == "fluid_pipe" or kind == "oil_tank":
+			building_timer = 0.0
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
+		inventory["crude_oil"] = maxi(0, int(inventory.get("crude_oil", 0)))
+		inventory["refined_fuel"] = maxi(0, int(inventory.get("refined_fuel", 0)))
 	creature_catalog.clear()
 	var saved_catalog: Variant = payload.get("creature_catalog", [])
 	if saved_catalog is Array:
@@ -3774,7 +4023,7 @@ func _vehicle_hud_text() -> String:
 		return "\nRastreador: ausente · construir com 7"
 	var state_text := "montado" if _vehicle_is_mounted() else "estacionado"
 	var fuel := int(vehicle_state.get("fuel", 0))
-	var fuel_text := "tanque vazio · caminhe até o rastreador e abasteça" if fuel <= 0 else "%d/%d carbono · próximo consumo em %.0f s" % [fuel, VEHICLE_FUEL_CAPACITY, maxf(0.0, VEHICLE_FUEL_SECONDS - float(vehicle_state.get("fuel_timer", 0.0)))]
+	var fuel_text := "tanque vazio · E abastecer: C %d / R %d" % [int(inventory.get("carbon_ore", 0)), int(inventory.get("refined_fuel", 0))] if fuel <= 0 else "%d/%d energia · C %d / R %d · próximo consumo em %.0f s" % [fuel, VEHICLE_FUEL_CAPACITY, int(inventory.get("carbon_ore", 0)), int(inventory.get("refined_fuel", 0)), maxf(0.0, VEHICLE_FUEL_SECONDS - float(vehicle_state.get("fuel_timer", 0.0)))]
 	return "\nRastreador %s · %s" % [state_text, fuel_text]
 
 
@@ -3827,15 +4076,42 @@ func _refresh_hud() -> void:
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
+		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
 		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text()
-		hud_panel.size = Vector2(660.0, 650.0)
-		hud_label.size = Vector2(630.0, 630.0)
-	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
-	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.12\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+		hud_panel.size = Vector2(660.0, 690.0)
+		hud_label.size = Vector2(630.0, 670.0)
+	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
+	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.13\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+
+
+func _fluid_factory_status() -> String:
+	var pump_count := 0
+	var pipe_count := 0
+	var loaded_pipe_count := 0
+	var tank_count := 0
+	var stored_crude := 0
+	var refinery_count := 0
+	for building_variant in buildings.values():
+		var building: Dictionary = building_variant
+		match str(building.get("kind", "")):
+			"pumpjack":
+				pump_count += 1
+			"fluid_pipe":
+				pipe_count += 1
+				if not str(building.get("fluid_cargo", "")).is_empty():
+					loaded_pipe_count += 1
+			"oil_tank":
+				tank_count += 1
+				stored_crude += clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY)
+			"refinery":
+				refinery_count += 1
+	if pump_count + pipe_count + tank_count + refinery_count == 0:
+		return "bomba 9 · tubo 0 · tanque F1 · refinaria F2"
+	return "bombas %d · tubos %d (%d carregados) · tanques %d · petróleo %d/%d · refinarias %d" % [pump_count, pipe_count, loaded_pipe_count, tank_count, stored_crude, tank_count * OIL_TANK_CAPACITY, refinery_count]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -3900,6 +4176,14 @@ func _building_name(kind: String) -> String:
 			return "Fundidora"
 		"farm_plot":
 			return "Canteiro"
+		"pumpjack":
+			return "Bomba extratora"
+		"fluid_pipe":
+			return "Tubo de fluido"
+		"oil_tank":
+			return "Tanque de petróleo"
+		"refinery":
+			return "Refinaria"
 	return kind
 
 
@@ -3915,6 +4199,10 @@ func _item_name(kind: String) -> String:
 			return "minério de carbono"
 		"iron_ore":
 			return "minério de ferro"
+		"crude_oil":
+			return "petróleo bruto"
+		"refined_fuel":
+			return "combustível refinado"
 		"copper_plate":
 			return "placa de cobre"
 		"iron_plate":
