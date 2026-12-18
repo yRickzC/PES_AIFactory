@@ -76,7 +76,7 @@ Fazer o jogador posicionar e abastecer um gerador, conduzir energia por postes e
 - [x] Testar bomba/refinaria sem energia, preservação de jazida/carga/timer e retomada ao reconectar.
 - [x] Testar save v13, valores fora de limite e migração de save v12 com uma linha de petróleo já instalada.
 - [x] Rodar Graphify, importação Godot, gameplay e smoke local.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (`9fded5c`, run #41).
 
 ## Critérios de saída
 
@@ -92,5 +92,6 @@ Fazer o jogador posicionar e abastecer um gerador, conduzir energia por postes e
 - **Estabilidade anterior:** Update 0.13, plano `c297f90` (Actions run #38) e código `6f711d3` (Actions run #39) verdes.
 - **Push documental:** `fa3d29f` em `master`; Actions run #40 verde em gameplay, Android, Web, Windows, uploads e Pages.
 - **Verificação local:** Graphify atualizado; importação Godot, `tests/verify_game.gd` e smoke headless passaram. Os testes cobrem abastecimento, faixa, sobrecarga determinística, pausa, save v13 e migração v12.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `9fded5c` em `master`.
+- **Actions do código:** run #41 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.
+- **Resultado:** Update 0.14 estável; energia alimenta a linha de petróleo e respeita alcance, capacidade, combustível e saves existentes.

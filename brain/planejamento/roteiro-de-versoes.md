@@ -168,7 +168,18 @@ Plano: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combusti
 
 Plano: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
 
-- **Status:** planejado; a publicação documental é o primeiro push desta versão.
+- **Status:** estável. Plano `fa3d29f` (Actions run #40) e código `9fded5c` (Actions run #41) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.15 — Combustível em esteira e gerador automático
+
+- Permitir à refinaria entregar combustível refinado numa esteira à frente, mantendo a saída no inventário quando não houver esteira.
+- Transportar combustível refinado e carbono pelas esteiras até um gerador, convertendo os itens em carga sem duplicação ou perda quando o buffer não tiver espaço.
+- Se a esteira de saída estiver bloqueada, a refinaria espera com insumos e progresso preservados até conseguir transferir o produto.
+- Fechar o ciclo petróleo → combustível refinado → energia sem introduzir novas receitas, máquinas ou campos de save.
+
+Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-automatizado.md).
+
+- **Status:** planejado; publicação documental pendente.
 
 ## Update 1.0 — Era planetária
 

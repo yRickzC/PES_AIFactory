@@ -30,6 +30,7 @@ Receitas futuras podem aceitar grupos de insumos com função semelhante. Exempl
 - O plano do Update 0.13 prova essa infraestrutura com um único fluido: petróleo bruto segue por tubos direcionais até um tanque e uma refinaria. Sem pressão, ramificações ou química extensa nesta primeira fatia.
 - Gases, outros fluidos e subprodutos ficam para depois que o transporte e o armazenamento de petróleo tiverem sido validados.
 - O plano do Update 0.14 adiciona um primeiro circuito elétrico somente à extração e ao refino de petróleo. A rede usa postes com alcance, geradores com capacidade limitada e carbono/combustível refinado como carga; mineração, esteiras, fundição e fazenda continuam mecânicas neste pacote.
+- O plano do Update 0.15 fecha uma rota automática da refinaria ao gerador usando a esteira existente. Se houver correia à frente, o combustível ocupa esse fluxo; se ela estiver bloqueada, a refinaria preserva insumos e progresso. Sem correia de saída, o produto continua no inventário. O gerador só recebe uma unidade da correia quando consegue guardar todo o valor energético, evitando perda em um buffer quase cheio.
 - Cada fábrica precisa de uma finalidade: equipamento, construção, energia, comércio, missão ou pesquisa.
 - Mineração e agricultura podem formar zonas dedicadas. Trabalhadores ajudam tarefas de bancada e alimentação de máquinas em versões próprias.
 - Robôs de logística e construção entram depois que a logística manual por máquina/veículo já é divertida.
