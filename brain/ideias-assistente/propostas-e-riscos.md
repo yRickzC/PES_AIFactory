@@ -23,6 +23,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 11. **Visual e som econômicos:** usar inicialmente formas geométricas, tilemaps simples e paleta curta. Dar prioridade a animações funcionais e efeitos de leitura. O usuário aprovou som em pequena quantidade; reaproveitar alguns efeitos curtos e evitar geração externa em lote de áudio ou imagem.
 12. **Título:** manter nome de trabalho `PES_AIFactory` até uma rodada de nomes original, depois de provar o protótipo.
 13. **Itens de apoio em batalhas de criaturas:** quando essa camada chegar, começar com um slot curto de consumíveis e poucos efeitos legíveis (por exemplo, cura ou bônus temporário). Em batalha em tempo real, limitar recarga e quantidade para a escolha do jogador importar sem virar spam de poção.
+14. **Defesa urbana em uma fatia:** associar a primeira invasão a uma dungeon ativa dentro de uma distância curta. Dar aviso e oportunidade de resposta; se a vila não tiver estrutura defensiva, permitir dano limitado, mas não destruir a base do jogador nem bloquear o save.
 
 ## Riscos que precisam de revisão por update
 

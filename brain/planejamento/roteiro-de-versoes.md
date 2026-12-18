@@ -64,16 +64,17 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Rotina curta em um relógio comprimido; os moradores caminham entre casa, trabalho e ponto de encontro.
 - Pedidos de recursos e uma troca profissional que usa itens existentes.
 - Reputação coletiva e relação individual; ajudar abre o serviço do ferreiro, intimidar fecha confiança e serviço.
-- **Status:** em implementação local; o smoke test de gameplay já cobre a vila e passou. O segundo push aguarda a conferência final e o Actions.
+- **Status:** estável. Smoke local e Actions run #23 passaram em gameplay, exports Android/Web/Windows e deploy Pages; código `d15a79f28e3fa2491f79d6cbcf3dca42ee1f3037`.
 
-## Update 0.6 — Cidades, defesa e conflito
+## Update 0.6 — Expansão da vila e defesa
 
-**Objetivo:** converter uma vila acolhedora ou dominada em uma cidade que exige decisões e proteção.
+**Objetivo:** deixar o assentamento fisicamente ampliável e provar um evento de defesa que nasce de uma dungeon próxima.
 
-- Construir moradia, oficina, mercado e estruturas defensivas com materiais já úteis.
-- Um ataque de origem legível (dungeon ou grupo hostil) pode danificar a cidade e pedir resposta.
-- Reputação e dominação alteram comércio, trabalho, fuga, sabotagem e retaliação.
-- **Status:** planejado.
+- Construir segmentos de muralha e uma torre de vigia com itens já existentes, dentro do raio da vila.
+- Um ataque ligado a uma dungeon próxima tem aviso, origem, participantes, janela de resposta e resultado persistente.
+- Moradores procuram abrigo; o jogador e as defesas locais podem repelir o grupo ou reduzir o dano à cidade.
+- Preservar a rota cooperativa e as consequências sociais da intimidação. Sistema amplo de governo e trabalho forçado fica para um pacote próprio.
+- **Status:** documentado; pronto para implementação após o push deste plano.
 
 ## Update 0.7 — Veículos e logística de mundo
 
@@ -96,6 +97,13 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Preservar batalhas automáticas legíveis e recompensas equivalentes às demais rotas.
 
 **Status:** planejado a partir da visão do usuário; ordem e escopo serão revisados depois de 0.6–0.7.
+
+## Update 0.9 — Trabalho, rotas e autonomia dos moradores
+
+- Abrir trabalhos simples para moradores com efeitos observáveis em fazenda, oficina e fábrica.
+- Diferenciar acordos cooperativos de trabalho forçado por benefícios, fuga, sabotagem e risco de retaliação.
+- Ligar a produção local ao transporte terrestre sem inutilizar o veículo após o próximo avanço.
+- **Status:** planejado; expandir depois que construção e defesa urbana funcionarem.
 
 ## Update 1.0 — Era planetária
 

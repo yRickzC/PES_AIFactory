@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 13 files · ~11,796 words
+- 14 files · ~13,224 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 201 nodes · 207 edges · 16 communities
+- 223 nodes · 230 edges · 16 communities
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `93dd7085`
+- Built from commit: `d15a79f2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - GitHub Pages Deployment
 - Export Toolchain
 - Build and deploy pipeline
-- Update 0.1 — Primeiro planeta jogável
+- Update 0.3 — Cavernas, combate e guardião
 - Caderno de sistemas
 - Update 0.2 — Circuito e materiais equivalentes
 - Android Release Setup
@@ -28,22 +28,22 @@
 - Roadmap de versões
 - Visão do jogo
 - Propostas e riscos do assistente
-- Update 0.3 — Cavernas, combate e guardião
+- Update 0.6 — Expansão da vila e defesa
 - Update 0.4 — Vida selvagem e criaturas
 - Update 0.5 — Vila viva, ofícios e relações
 - Update 0.1 — Primeiro planeta jogável
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 13 edges
-2. `Caderno de sistemas` - 11 edges
-3. `Visão do jogo` - 11 edges
-4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+1. `Roadmap de versões` - 14 edges
+2. `Visão do jogo` - 11 edges
+3. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+4. `Caderno de sistemas` - 11 edges
 5. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 6. `Build and deploy pipeline` - 10 edges
-7. `with` - 9 edges
-8. `Quadro de tarefas` - 8 edges
+7. `Quadro de tarefas` - 9 edges
+8. `with` - 9 edges
 9. `Update 0.5 — Vila viva, ofícios e relações` - 8 edges
-10. `deploy-web` - 8 edges
+10. `Update 0.6 — Expansão da vila e defesa` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GitHub Pages` --references--> `deploy-web`  [INFERRED]
@@ -76,9 +76,9 @@ Nodes (16): steps, steps, id, if, name, run, uses, with (+8 more)
 Cohesion: 0.12
 Nodes (19): on, pull_request, push, workflow_dispatch, branches, branches, GitHub Actions artifacts, Android ARM64 (+11 more)
 
-### Community 4 - "Update 0.1 — Primeiro planeta jogável"
-Cohesion: 0.24
-Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual
+### Community 4 - "Update 0.3 — Cavernas, combate e guardião"
+Cohesion: 0.10
+Nodes (16): Combate, Critérios de saída, Fora do escopo, Geração da caverna e dungeon, Interface e recursos, Loop do jogador, Objetivo, Persistência e compatibilidade (+8 more)
 
 ### Community 5 - "Caderno de sistemas"
 Cohesion: 0.12
@@ -93,24 +93,24 @@ Cohesion: 0.67
 Nodes (3): Android App Bundle, Google Play Store, Android release key
 
 ### Community 8 - "Update 0.1 — Primeiro planeta jogável"
-Cohesion: 0.08
-Nodes (24): Arte e áudio, Backlog depois de 0.5, Design, Documentação, Documentação, Documentação, Documentação, Produção (+16 more)
+Cohesion: 0.07
+Nodes (28): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Documentação, Documentação, Documentação, Documentação (+20 more)
 
 ### Community 9 - "Roadmap de versões"
-Cohesion: 0.15
-Nodes (13): Roadmap de versões, Update 0.1 — Primeiro planeta jogável, Update 0.2 — Fábrica útil, Update 0.3 — Cavernas, equipamentos e chefes, Update 0.4 — Vida selvagem e criaturas, Update 0.5 — Vila viva, ofícios e relações, Update 0.6 — Cidades, defesa e conflito, Update 0.7 — Veículos e logística de mundo (+5 more)
+Cohesion: 0.14
+Nodes (14): Roadmap de versões, Update 0.1 — Primeiro planeta jogável, Update 0.2 — Fábrica útil, Update 0.3 — Cavernas, equipamentos e chefes, Update 0.4 — Vida selvagem e criaturas, Update 0.5 — Vila viva, ofícios e relações, Update 0.6 — Expansão da vila e defesa, Update 0.7 — Veículos e logística de mundo (+6 more)
 
 ### Community 10 - "Visão do jogo"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+3 more)
 
 ### Community 11 - "Propostas e riscos do assistente"
 Cohesion: 0.29
 Nodes (6): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Propostas e riscos do assistente, Recomendações de design, Riscos que precisam de revisão por update
 
-### Community 12 - "Update 0.3 — Cavernas, combate e guardião"
-Cohesion: 0.18
-Nodes (11): Combate, Critérios de saída, Fora do escopo, Geração da caverna e dungeon, Interface e recursos, Loop do jogador, Objetivo, Persistência e compatibilidade (+3 more)
+### Community 12 - "Update 0.6 — Expansão da vila e defesa"
+Cohesion: 0.12
+Nodes (16): Construção do assentamento, Critérios de saída, Design e documentação, Escopo, Fora deste pacote, Interface e áudio, Invasão com causa persistente, Objetivo (+8 more)
 
 ### Community 13 - "Update 0.4 — Vida selvagem e criaturas"
 Cohesion: 0.12
@@ -126,22 +126,22 @@ Nodes (7): Controles propostos, Critérios de saída, Depois da implementação,
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 146 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 162 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `Update 0.1 — Primeiro planeta jogável`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+- **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `Update 0.3 — Cavernas, combate e guardião`?**
+  _High betweenness centrality (0.138) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Export Toolchain` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Why does `Update 0.4 — Vida selvagem e criaturas` connect `Update 0.4 — Vida selvagem e criaturas` to `Update 0.1 — Primeiro planeta jogável`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+- **Why does `Update 0.4 — Vida selvagem e criaturas` connect `Update 0.4 — Vida selvagem e criaturas` to `Update 0.3 — Cavernas, combate e guardião`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
 - **Should `Build and deploy pipeline` be split into smaller, more focused modules?**
   _Cohesion score 0.12280701754385964 - nodes in this community are weakly interconnected._
-- **Why does `Update 0.5 — Vila viva, ofícios e relações` connect `Update 0.5 — Vila viva, ofícios e relações` to `Update 0.1 — Primeiro planeta jogável`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Should `Update 0.3 — Cavernas, combate e guardião` be split into smaller, more focused modules?**
+  _Cohesion score 0.09881422924901186 - nodes in this community are weakly interconnected._
 - **Should `Caderno de sistemas` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._

@@ -138,16 +138,37 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Cobrir geração, rotinas, pedidos, escolhas, reputação, serviço e migração no smoke test.
 - [x] Rodar importação e smoke test localmente com Godot 4.7.2.
 - [x] Atualizar Graphify e conferir o diff.
-- [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+- [x] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
 
-## Backlog depois de 0.5
+**Entrega estável:** commit `d15a79f28e3fa2491f79d6cbcf3dca42ee1f3037`; Actions run #23 verde para smoke, Android, Web, Windows e Pages.
 
-- [ ] 0.6 — expansão da vila, cidade, defesa, ataques e custo sistêmico da dominação.
+## Update 0.6 — Expansão da vila e defesa
+
+### Documentação
+
+- [x] Fechar estruturas, causa/alcance do ataque, resposta defensiva, migração de save e limites de escopo.
+- [x] Publicar [`update-0.6-cidade-e-defesa.md`](update-0.6-cidade-e-defesa.md) em `master` antes do código.
+
+### Produção
+
+- [ ] Construir muralhas e torre de vigia com materiais existentes.
+- [ ] Ligar evento de invasão persistente à dungeon ativa próxima.
+- [ ] Permitir vencer/absorver ataque com defesa e preservar moradores/serviços.
+- [ ] Atualizar save para v6 e migrar saves 0.1–0.5.
+
+### Verificação e entrega
+
+- [ ] Cobrir posicionamento, condições da dungeon, aviso, vitória/derrota e migrações.
+- [ ] Rodar importação, smoke e Graphify local.
+- [ ] Fazer o segundo push de código e confirmar Actions para Android/Web/Windows e Pages.
+
+## Backlog depois de 0.6
+
 - [ ] 0.7 — veículo terrestre e logística intermediária.
 - [ ] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
+- [ ] 0.9 — trabalho de moradores, rota cooperativa/dominação e consequências de fuga/sabotagem.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
 - [ ] Minijogos, encontros dinâmicos e eventos com causa, local, participantes, janela de resposta e consequência.
-- [ ] Níveis, evolução, acessórios, tipos e itens de apoio para criaturas; adicionar somente quando cada sistema tiver uso claro.
 - [ ] Definir formato, número de jogadores e sincronização para PvP.
 - [ ] Catalogar os elementos químicos com função real e progressão, sem criar itens sem uso.

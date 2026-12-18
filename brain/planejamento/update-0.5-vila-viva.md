@@ -93,4 +93,6 @@ As ideias de cidade, defesa e dominação permanecem no sistema/roadmap e serão
 - [x] Adicionar testes de geração, rotina, escolhas, recompensa, serviço e migração.
 - [x] Rodar importação e smoke test local com Godot 4.7.2.
 - [x] Atualizar Graphify e conferir o diff.
-- [ ] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
+- [x] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
+
+**Entrega estável:** código em `d15a79f28e3fa2491f79d6cbcf3dca42ee1f3037`; Actions run #23 passou no smoke test, exports Android/Web/Windows, uploads e deploy Pages.
