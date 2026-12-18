@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build:
-    name: Export Android, Web and Linux
+    name: Export Android, Web and Windows
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -68,10 +68,10 @@ jobs:
 
       - name: Export all targets
         run: |
-          mkdir -p build/android build/web build/desktop
+          mkdir -p build/android build/web build/windows
           godot --headless --verbose --path . --export-debug "Android" build/android/PES_AIFactory.apk
           godot --headless --path . --export-release "Web" build/web/index.html
-          godot --headless --path . --export-release "Linux" build/desktop/PES_AIFactory.x86_64
+          godot --headless --path . --export-release "Windows Desktop" build/windows/PES_AIFactory.exe
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
@@ -87,11 +87,11 @@ jobs:
           path: build/web/
           if-no-files-found: error
 
-      - name: Upload Linux desktop build
+      - name: Upload Windows desktop build
         uses: actions/upload-artifact@v4
         with:
-          name: PES_AIFactory-linux
-          path: build/desktop/
+          name: PES_AIFactory-windows
+          path: build/windows/
           if-no-files-found: error
 
       - name: Prepare GitHub Pages artifact
