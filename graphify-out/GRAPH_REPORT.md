@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 46 files · ~53,436 words
+- 47 files · ~54,223 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 733 nodes · 799 edges · 53 communities (52 shown, 1 thin omitted)
+- 746 nodes · 813 edges · 54 communities (53 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cdec09ee`
+- Built from commit: `74ec3ea0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -68,6 +68,7 @@
 - Android debug APK
 - Update 0.37 — Silício e wafer
 - Update 0.38 — Alumínio industrial
+- Update 0.39 — Pilares sincronizados
 
 ## God Nodes (most connected - your core abstractions)
 1. `Roadmap de versões` - 40 edges
@@ -78,8 +79,8 @@
 6. `Caderno de sistemas` - 11 edges
 7. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 8. `Build and deploy pipeline` - 10 edges
-9. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
-10. `Update 0.6 — Expansão da vila e defesa` - 9 edges
+9. `Update 0.38 — Alumínio industrial` - 9 edges
+10. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GitHub Pages` --references--> `deploy-web`  [INFERRED]
@@ -94,7 +95,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (53 total, 1 thin omitted)
+## Communities (54 total, 1 thin omitted)
 
 ### Community 0 - "godot-build.yml"
 Cohesion: 0.20
@@ -301,25 +302,29 @@ Cohesion: 0.18
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e decisão de escopo, Produção, Registro de execução (+3 more)
 
 ### Community 52 - "Update 0.38 — Alumínio industrial"
+Cohesion: 0.17
+Nodes (12): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e decisão de escopo, Produção, Registro de execução (+4 more)
+
+### Community 53 - "Update 0.39 — Pilares sincronizados"
 Cohesion: 0.18
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e decisão de escopo, Produção, Registro de execução (+3 more)
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 550 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 560 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `README.md`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _High betweenness centrality (0.106) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `README.md`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Should `roteiro-de-versoes.md` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**

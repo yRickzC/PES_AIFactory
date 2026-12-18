@@ -46,7 +46,7 @@ Dar sequência ao pedido de uma indústria com muitos elementos úteis, começan
 - [x] Testar mineração manual/mecânica, receita automática/escolhida, placa via esteira, reconhecimento e filtro do depósito, mais custo da esteira rápida.
 - [x] Testar saves v30 e migração v29.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages: commit `74ec3ea`, run #91.
 
 ## Critérios de saída
 
@@ -56,9 +56,14 @@ Dar sequência ao pedido de uma indústria com muitos elementos úteis, começan
 - Saves v29 carregam sem perda e recebem depósitos apenas em células livres.
 - Gameplay, exports Android/Web/Windows, uploads e Pages passam no Actions.
 
+## Resultado estável
+
+- Código: `74ec3ea`; Actions run #91 concluído com sucesso, incluindo gameplay, exports Android/Web/Windows, uploads e Pages.
+- Plano: `d20c7b2`; Actions run #90 concluído com sucesso.
+
 ## Registro de execução
 
 - **Push documental:** commit `d20c7b2` em `master`; Actions run #90 verde antes da implementação.
 - **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** commit `74ec3ea` em `master`.
+- **Actions do código:** run #91 verde, com gameplay, exports Android/Web/Windows, uploads e Pages.
