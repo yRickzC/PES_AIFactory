@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 18 files · ~18,716 words
+- 18 files · ~18,753 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 306 nodes · 319 edges · 19 communities
+- 307 nodes · 320 edges · 19 communities
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ab2a7722`
+- Built from commit: `bf29867b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -104,8 +104,8 @@ Cohesion: 0.13
 Nodes (15): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.1 — Primeiro planeta jogável, Update 0.2 — Fábrica útil, Update 0.3 — Cavernas, equipamentos e chefes, Update 0.4 — Vida selvagem e criaturas, Update 0.5 — Vila viva, ofícios e relações, Update 0.6 — Expansão da vila e defesa (+7 more)
 
 ### Community 10 - "Update 0.10 — Cultivo e comida de campo"
-Cohesion: 0.15
-Nodes (13): Canteiro e controles, Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e escolhas, Produção (+5 more)
+Cohesion: 0.14
+Nodes (14): Canteiro e controles, Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e escolhas, Produção (+6 more)
 
 ### Community 11 - "Propostas e riscos do assistente"
 Cohesion: 0.29
@@ -141,7 +141,7 @@ Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fanta
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 222 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 223 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

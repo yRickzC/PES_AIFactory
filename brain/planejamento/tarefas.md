@@ -243,15 +243,15 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Adicionar canteiro, controles de plantio/colheita e uma fruta solar.
-- [ ] Adicionar semente renovável, progresso de crescimento e persistência v10.
-- [ ] Usar a comida para uma cura útil e limitada.
+- [x] Adicionar canteiro, controles de plantio/colheita e uma fruta solar.
+- [x] Adicionar semente renovável, progresso de crescimento e persistência v10.
+- [x] Usar a comida para uma cura útil e limitada.
 
 ### Verificação e entrega
 
-- [ ] Testar custo, plantio, maturidade, colheita, cura, desmontagem e ausência de duplicação.
-- [ ] Migrar v9 para v10 preservando veículo, fábrica, vila, criaturas e relações.
-- [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Testar custo, plantio, maturidade, colheita, cura, desmontagem e ausência de duplicação.
+- [x] Migrar v9 para v10 preservando veículo, fábrica, vila, criaturas e relações.
+- [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
 ## Backlog depois de 0.6

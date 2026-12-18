@@ -34,6 +34,8 @@ const BLACKSMITH_REPUTATION_REQUIREMENT: int = 20
 const BLACKSMITH_RELATIONSHIP_REQUIREMENT: int = 15
 const BLACKSMITH_SMELTER_RADIUS_TILES: float = 10.0
 const BLACKSMITH_SMELTER_SPEED_MULTIPLIER: float = 1.5
+const FARM_CROP_GROW_SECONDS: float = 90.0
+const FARM_FOOD_HEAL: int = 2
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
@@ -53,6 +55,7 @@ const BUILDING_COSTS: Dictionary = {
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
 	"belt": {"wood": 1, "stone": 1},
 	"smelter": {"wood": 2, "stone": 3},
+	"farm_plot": {"wood": 2, "stone": 1},
 }
 
 @onready var player: Node2D = $Player
@@ -81,6 +84,7 @@ var inventory: Dictionary = {
 	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
 	"bio_capsule": 0,
 	"bond_charm": 0, "bond_tonic": 0,
+	"crop_seed": 1, "field_food": 0,
 }
 var hud_label: Label
 var hud_panel: Panel
@@ -162,14 +166,8 @@ func _input(event: InputEvent) -> void:
 			return
 		match event.keycode:
 			KEY_E:
-				var nearby_villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6) if current_layer == "surface" else ""
-				var vehicle_position: Vector2 = vehicle_state.get("position", Vector2.ZERO)
-				var villager_position: Vector2 = villagers.get(nearby_villager_id, {}).get("position", Vector2.ZERO)
-				var is_closer_to_vehicle := nearby_villager_id.is_empty() or player.global_position.distance_to(vehicle_position) <= player.global_position.distance_to(villager_position)
-				if current_layer == "surface" and _is_near_vehicle() and is_closer_to_vehicle:
-					_refuel_vehicle()
-				elif current_layer == "surface" and not nearby_villager_id.is_empty():
-					_interact_villager()
+				if current_layer == "surface":
+					_interact_surface_target()
 				else:
 					_mine_at_mouse()
 			KEY_V:
@@ -197,6 +195,8 @@ func _input(event: InputEvent) -> void:
 				_select_building("watchtower")
 			KEY_7:
 				_select_building("rover")
+			KEY_8:
+				_select_building("farm_plot")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -211,6 +211,8 @@ func _input(event: InputEvent) -> void:
 				_craft_bond_tonic()
 			KEY_H:
 				_use_bond_tonic()
+			KEY_N:
+				_eat_field_food()
 			KEY_G:
 				_capture_nearest_creature()
 			KEY_B:
@@ -775,6 +777,8 @@ func _draw() -> void:
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
+		elif selected_building == "farm_plot" and (int(terrain.get(hovered_cell, TERRAIN_WATER)) != TERRAIN_GRASS or resources.has(hovered_cell) or buildings.has(hovered_cell) or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
+			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		draw_rect(preview, preview_color)
 
 
@@ -1067,6 +1071,20 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("65616a"))
 			draw_circle(center, 8.0, Color("eb8552"))
 			draw_circle(center, 4.0, Color("ffc77a"))
+		"farm_plot":
+			draw_rect(outer, Color("71553b"))
+			draw_rect(Rect2(outer.position + Vector2(4.0, 4.0), outer.size - Vector2(8.0, 8.0)), Color("8d6947"))
+			var crop_state := str(building.get("crop_state", "empty"))
+			if crop_state == "growing":
+				draw_line(center + Vector2(0.0, 7.0), center + Vector2(0.0, -5.0), Color("85bf69"), 3.0)
+				draw_circle(center + Vector2(-4.0, -2.0), 3.0, Color("9bd47d"))
+				draw_circle(center + Vector2(4.0, -4.0), 3.0, Color("9bd47d"))
+			elif crop_state == "ripe":
+				draw_line(center + Vector2(0.0, 8.0), center + Vector2(0.0, -6.0), Color("85bf69"), 3.0)
+				draw_circle(center + Vector2(-5.0, -4.0), 4.0, Color("f4be58"))
+				draw_circle(center + Vector2(5.0, -2.0), 4.0, Color("f4be58"))
+			else:
+				draw_circle(center, 3.0, Color("d2ba85"))
 
 
 func _draw_player_goal() -> void:
@@ -1103,6 +1121,16 @@ func _place_building(cell: Vector2i) -> void:
 	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
 		status_message = "Não dá para construir na água."
 		return
+	if selected_building == "farm_plot":
+		if int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_GRASS:
+			status_message = "O canteiro precisa ficar em grama aberta."
+			return
+		if resources.has(cell):
+			status_message = "O canteiro precisa de grama sem recurso."
+			return
+		if city_buildings.has(cell) or village_buildings.has(cell):
+			status_message = "O canteiro precisa de uma célula livre, fora de construções da vila."
+			return
 
 	var deposit: Dictionary = resources.get(cell, {})
 	if selected_building == "drill" or selected_building == "advanced_drill":
@@ -1127,6 +1155,8 @@ func _place_building(cell: Vector2i) -> void:
 		"cargo": "",
 		"ore_buffer": {},
 		"timer": 0.0,
+		"crop_state": "empty",
+		"crop_timer": 0.0,
 	}
 	if selected_building == "advanced_drill":
 		goal_complete = true
@@ -1846,6 +1876,100 @@ func _nearest_villager(position: Vector2, max_distance: float) -> String:
 			closest_distance = distance
 			closest_id = str(villager_id)
 	return closest_id
+
+
+func _interact_surface_target() -> void:
+	var action := ""
+	var best_distance := INF
+	if _is_near_vehicle():
+		action = "vehicle"
+		best_distance = player.global_position.distance_to(Vector2(vehicle_state.get("position", Vector2.ZERO)))
+	var villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6)
+	if not villager_id.is_empty():
+		var villager_position: Vector2 = villagers[villager_id].get("position", Vector2.ZERO)
+		var villager_distance := player.global_position.distance_to(villager_position)
+		if villager_distance < best_distance:
+			action = "villager"
+			best_distance = villager_distance
+	var farm_cell := _nearest_farm_plot(player.global_position, TILE_SIZE * 1.6)
+	if farm_cell.x >= 0:
+		var farm_distance := player.global_position.distance_to(_cell_center(farm_cell))
+		if farm_distance < best_distance:
+			action = "farm_plot"
+	match action:
+		"vehicle":
+			_refuel_vehicle()
+		"villager":
+			_interact_villager()
+		"farm_plot":
+			_interact_farm_plot(farm_cell)
+		_:
+			_mine_at_mouse()
+
+
+func _nearest_farm_plot(position: Vector2, max_distance: float) -> Vector2i:
+	var closest_cell := Vector2i(-1, -1)
+	var closest_distance := max_distance
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "farm_plot":
+			continue
+		var distance := position.distance_to(_cell_center(cell))
+		if distance < closest_distance:
+			closest_cell = cell
+			closest_distance = distance
+	return closest_cell
+
+
+func _interact_farm_plot(cell: Vector2i) -> void:
+	if current_layer != "surface" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "farm_plot":
+		return
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 1.6:
+		status_message = "Chegue perto do canteiro para plantar ou colher."
+		return
+	var building: Dictionary = buildings[cell]
+	var crop_state := str(building.get("crop_state", "empty"))
+	match crop_state:
+		"empty":
+			if int(inventory.get("crop_seed", 0)) <= 0:
+				status_message = "Falta uma semente para plantar no canteiro."
+				return
+			inventory["crop_seed"] = int(inventory.get("crop_seed", 0)) - 1
+			building["crop_state"] = "growing"
+			building["crop_timer"] = 0.0
+			status_message = "Semente plantada; a fruta solar amadurece em %.0f s." % FARM_CROP_GROW_SECONDS
+		"growing":
+			var remaining := maxi(0, ceili(FARM_CROP_GROW_SECONDS - float(building.get("crop_timer", 0.0))))
+			status_message = "A fruta solar ainda cresce: %d s restantes." % remaining
+			return
+		"ripe":
+			inventory["field_food"] = int(inventory.get("field_food", 0)) + 2
+			inventory["crop_seed"] = int(inventory.get("crop_seed", 0)) + 1
+			building["crop_state"] = "empty"
+			building["crop_timer"] = 0.0
+			status_message = "Colheita: +2 frutas solares e +1 semente."
+		_:
+			building["crop_state"] = "empty"
+			building["crop_timer"] = 0.0
+			status_message = "O canteiro foi recuperado; plante uma nova semente."
+	buildings[cell] = building
+	queue_redraw()
+
+
+func _eat_field_food() -> void:
+	if bool(creature_battle.get("active", false)):
+		status_message = "Comida de campo não pode ser usada durante uma batalha de criaturas."
+		return
+	if player_hp >= PLAYER_MAX_HP:
+		status_message = "Sua vida já está cheia; a comida foi preservada."
+		return
+	if int(inventory.get("field_food", 0)) <= 0:
+		status_message = "Você não tem comida de campo."
+		return
+	inventory["field_food"] = int(inventory.get("field_food", 0)) - 1
+	var healed := mini(FARM_FOOD_HEAL, PLAYER_MAX_HP - player_hp)
+	player_hp += healed
+	status_message = "Fruta solar consumida: +%d de vida." % healed
 
 
 func _interact_villager() -> void:
@@ -2595,6 +2719,13 @@ func _remove_building(cell: Vector2i) -> void:
 			inventory[ore_kind] = int(inventory.get(ore_kind, 0)) + int(ore_buffer[ore_kind])
 	elif int(ore_buffer) > 0:
 		inventory["copper_ore"] = int(inventory.get("copper_ore", 0)) + int(ore_buffer)
+	if kind == "farm_plot":
+		match str(building.get("crop_state", "empty")):
+			"growing":
+				inventory["crop_seed"] = int(inventory.get("crop_seed", 0)) + 1
+			"ripe":
+				inventory["crop_seed"] = int(inventory.get("crop_seed", 0)) + 1
+				inventory["field_food"] = int(inventory.get("field_food", 0)) + 2
 	if kind == "smelter":
 		_clear_smelter_worker_contract(cell)
 	buildings.erase(cell)
@@ -2688,6 +2819,12 @@ func _advance_factory(delta: float) -> void:
 			else:
 				building["timer"] = 0.0
 			building["ore_buffer"] = ore_buffer
+			buildings[cell] = building
+		elif kind == "farm_plot" and str(building.get("crop_state", "empty")) == "growing":
+			var crop_timer := minf(FARM_CROP_GROW_SECONDS, float(building.get("crop_timer", 0.0)) + delta)
+			building["crop_timer"] = crop_timer
+			if crop_timer >= FARM_CROP_GROW_SECONDS:
+				building["crop_state"] = "ripe"
 			buildings[cell] = building
 
 
@@ -3024,7 +3161,7 @@ func _save_game() -> void:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"]})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"], "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0))})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -3042,7 +3179,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 9,
+		"save_version": 10,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -3166,14 +3303,24 @@ func _load_game() -> void:
 		elif int(saved_buffer) > 0:
 			# Save 0.1 used a single integer for the copper-only smelter queue.
 			ore_buffer["copper_ore"] = int(saved_buffer)
-		buildings[cell] = {"kind": str(row.get("kind", "")), "direction": int(row.get("direction", 0)), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": float(row.get("timer", 0.0))}
+		var kind := str(row.get("kind", ""))
+		var crop_state := str(row.get("crop_state", "empty"))
+		if not ["empty", "growing", "ripe"].has(crop_state):
+			crop_state = "empty"
+		var crop_timer := clampf(float(row.get("crop_timer", 0.0)), 0.0, FARM_CROP_GROW_SECONDS)
+		if crop_state == "ripe" or (kind == "farm_plot" and crop_timer >= FARM_CROP_GROW_SECONDS):
+			crop_state = "ripe"
+			crop_timer = FARM_CROP_GROW_SECONDS
+		elif crop_state == "empty":
+			crop_timer = 0.0
+		buildings[cell] = {"kind": kind, "direction": int(row.get("direction", 0)), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": float(row.get("timer", 0.0)), "crop_state": crop_state, "crop_timer": crop_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food"]:
 			if not inventory.has(item):
-				inventory[item] = 0
+				inventory[item] = 1 if item == "crop_seed" else 0
 	creature_catalog.clear()
 	var saved_catalog: Variant = payload.get("creature_catalog", [])
 	if saved_catalog is Array:
@@ -3355,6 +3502,22 @@ func _vehicle_hud_text() -> String:
 	return "\nRastreador %s · %s" % [state_text, fuel_text]
 
 
+func _farm_plot_hud_text() -> String:
+	var status := "nenhum canteiro próximo"
+	var cell := _nearest_farm_plot(player.global_position, TILE_SIZE * 1.6)
+	if cell.x >= 0:
+		var building: Dictionary = buildings[cell]
+		match str(building.get("crop_state", "empty")):
+			"growing":
+				var remaining := maxi(0, ceili(FARM_CROP_GROW_SECONDS - float(building.get("crop_timer", 0.0))))
+				status = "crescendo · %d s · E consultar" % remaining
+			"ripe":
+				status = "maduro · E colher"
+			_:
+				status = "vazio · E plantar"
+	return "\nVida %d/%d · sementes %d · frutas solares %d\nCanteiro próximo: %s" % [player_hp, PLAYER_MAX_HP, int(inventory.get("crop_seed", 0)), int(inventory.get("field_food", 0)), status]
+
+
 func _refresh_hud() -> void:
 	if hud_label == null:
 		return
@@ -3369,7 +3532,7 @@ func _refresh_hud() -> void:
 	var combat_text := ""
 	if current_layer == "cave":
 		movement_controls = "WASD mover · Mouse mirar · F voltar à superfície"
-		action_controls = "Espaço/clique atacar · Shift esquivar · X habilidade de arma"
+		action_controls = "Espaço/clique atacar · Shift esquivar · X habilidade · N comer"
 		var boss_text := "vencido · saída aberta" if boss_defeated else "%d/%d HP" % [boss_hp, BOSS_MAX_HP]
 		var skill_text := "%.1f s" % weapon_skill_cooldown if weapon_skill_cooldown > 0.0 else "pronta"
 		combat_text = "\nVida %d/%d · Guardião %s · Arco Nv.%d: %s" % [player_hp, PLAYER_MAX_HP, boss_text, weapon_skill_level, skill_text]
@@ -3379,18 +3542,19 @@ func _refresh_hud() -> void:
 		hud_panel.size = Vector2(660.0, 340.0)
 		hud_label.size = Vector2(630.0, 320.0)
 	else:
-		movement_controls = "WASD mover · Mouse mirar · E colher · F caverna"
+		movement_controls = "WASD mover · Mouse mirar · E interagir/colher · F caverna"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
+		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar ferreiro"
-		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text()
-		hud_panel.size = Vector2(660.0, 590.0)
-		hud_label.size = Vector2(630.0, 570.0)
+		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text()
+		hud_panel.size = Vector2(660.0, 630.0)
+		hud_label.size = Vector2(630.0, 610.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.9\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.10\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -3453,6 +3617,8 @@ func _building_name(kind: String) -> String:
 			return "Esteira"
 		"smelter":
 			return "Fundidora"
+		"farm_plot":
+			return "Canteiro"
 	return kind
 
 

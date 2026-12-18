@@ -53,25 +53,31 @@ Criar um ciclo curto que seja possível testar no planeta atual: construir um ca
 
 ### Produção
 
-- [ ] Adicionar canteiro, custo, placement e interação contextual com `E`.
-- [ ] Adicionar semente inicial, crescimento, colheita renovável e comida útil.
-- [ ] Implementar `N` para curar sem gastar itens quando a vida estiver cheia ou a batalha estiver ativa.
-- [ ] Persistir canteiros em save v10 e migrar v9 sem apagar sistemas existentes.
-- [ ] Desenhar estágios do cultivo com formas simples e atualizar o HUD.
+- [x] Adicionar canteiro, custo, placement e interação contextual com `E`.
+- [x] Adicionar semente inicial, crescimento, colheita renovável e comida útil.
+- [x] Implementar `N` para curar sem gastar itens quando a vida estiver cheia ou a batalha estiver ativa.
+- [x] Persistir canteiros em save v10 e migrar v9 sem apagar sistemas existentes.
+- [x] Desenhar estágios do cultivo com formas simples e atualizar o HUD.
+
+### Verificação local
+
+- O push documental `bf29867` passou no Actions run #32: smoke, exports Android/Web/Windows, uploads e Pages.
+- Importação Godot, `tests/verify_game.gd` e smoke headless passaram para a implementação local.
+- O push de código e o Actions correspondente ainda estão pendentes.
 
 ### Critérios de saída
 
-- [ ] Plantar consome uma semente; uma colheita madura devolve exatamente 2 comidas e 1 semente.
-- [ ] Comida restaura até 2 HP, respeita o máximo e não é consumida em condições inválidas.
-- [ ] Construção inválida, falta de materiais e tentativa de colher antes da maturidade não alteram inventário.
-- [ ] Desmontagem devolve os itens ainda plantados ou maduros sem duplicar produção.
-- [ ] Save v10 retém canteiros e progresso; save v9 migra com uma semente quando necessário.
-- [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Plantar consome uma semente; uma colheita madura devolve exatamente 2 comidas e 1 semente.
+- [x] Comida restaura até 2 HP, respeita o máximo e não é consumida em condições inválidas.
+- [x] Construção inválida, falta de materiais e tentativa de colher antes da maturidade não alteram inventário.
+- [x] Desmontagem devolve os itens ainda plantados ou maduros sem duplicar produção.
+- [x] Save v10 retém canteiros e progresso; save v9 migra com uma semente e conserva vila, relação de trabalho, fábrica, companheiro e veículo.
+- [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 - [ ] Fazer o segundo push de código em `master`; confirmar Actions verde para smoke, Android, Web, Windows, uploads e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.9, commit `ab2a772`, Actions run #31 verde.
-- **Push documental:** este plano, antes do código.
+- **Push documental:** `bf29867`, antes do código; Actions run #32 verde.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
