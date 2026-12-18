@@ -45,3 +45,10 @@ Explorar um terreno gerado por seed → colher madeira, pedra e cobre → coloca
 ## Depois da implementação
 
 Revisar esta página e [`tarefas.md`](tarefas.md), registrar o resultado do build e do workflow, atualizar o Graphify e fazer o push de implementação para `master`. Bugs que bloqueiem os critérios de saída pertencem ao mesmo update e devem ser corrigidos antes de avançar.
+
+## Resultado entregue
+
+- Documentação publicada em `master` no commit `6c276a3`.
+- Código publicado em `master` no commit `193622f`.
+- Smoke test de gameplay passou localmente e no GitHub Actions.
+- Workflow run #15 passou na importação, no smoke test, nos exports Android/Web/Windows, nos uploads e no deploy Web em GitHub Pages.

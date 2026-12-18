@@ -27,5 +27,6 @@ Não iniciar uma atualização sem revisar o Brain. Não misturar propostas do a
 
 - Repositório: `PES_AIFactory`, branch `master`.
 - Projeto: Godot; o workflow existente prepara exports Android, Web e Windows.
-- O Update 0.1 implementa o primeiro loop jogável de mundo por seed, coleta e linha de cobre. A visão de espaço, cidades, criaturas, PvP e catálogo químico completo continua sendo roadmap, não conteúdo entregue.
+- O Update 0.1 está estável: mundo por seed, coleta, linha de cobre, save/load e passagem para a caverna; smoke test, exports Android/Web/Windows e deploy Web passaram no Actions, run #15. A visão de espaço, cidades, criaturas, PvP e catálogo químico completo continua sendo roadmap, não conteúdo entregue.
 - A visão completa está em [`planejamento/visao-do-jogo.md`](planejamento/visao-do-jogo.md); o escopo de gameplay atual está em [`planejamento/update-0.1-primeiro-planeta.md`](planejamento/update-0.1-primeiro-planeta.md).
+- Próximo pacote: [`planejamento/update-0.2-fabrica-util.md`](planejamento/update-0.2-fabrica-util.md), documentado antes do código.
