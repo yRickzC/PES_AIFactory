@@ -217,4 +217,4 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Usar o RNG do mundo para manter sete animais e reproduzir espécies/posições por seed; os dados já salvos de animais continuam válidos e não exigem migração.
 - **Risco:** regiões pequenas ou terreno bloqueado podem deixar um arquétipo sem lugar adequado. Limitar tentativas e usar fallback em uma célula transitável não ocupada; garantir sobreposição entre predadores e presas.
 - **Limite:** sem animais novos, nomes/atributos novos, plantas, drops, equipamento, IA de clima, itens, áudio ou campos de save. Reavaliar variedade após observar as três sementes de teste.
-- **Estado:** plano documental do Update 0.34 publicado; aguardando Actions. Código não iniciado.
+- **Estado:** documentação `b1282d7`/Actions #82 verde; implementação e verificação local concluídas, push de código pendente.

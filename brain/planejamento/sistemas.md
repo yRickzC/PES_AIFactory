@@ -66,7 +66,7 @@ Comportamento sugerido para uma primeira escada de IA:
 
 Atualizar IA distante em intervalos maiores e manter decisões táticas locais em frequência alta. Isso conserva a sensação de inteligência sem simular cada entidade complexamente a cada quadro.
 
-A proposta do Update 0.34 conecta a fauna à geografia: os mesmos sete indivíduos e arquétipos recebem preferências de habitat na escolha de onde surgem. A distribuição usa as três regiões já geradas por seed e mantém presas e predadores próximos o suficiente para que a IA existente continue encontrando alvos. Não acrescentar templates, campos de save ou decisões por quadro nesta etapa.
+O Update 0.34 conecta a fauna à geografia: os mesmos sete indivíduos e arquétipos recebem preferências de habitat na escolha de onde surgem. A distribuição usa as três regiões já geradas por seed e mantém presas e predadores próximos o suficiente para que a IA existente continue encontrando alvos. A movimentação não fica limitada ao habitat; templates, campos de save e decisões por quadro não mudam.
 
 ## 6. NPCs, relações e cidades
 

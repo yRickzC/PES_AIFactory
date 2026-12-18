@@ -436,7 +436,7 @@ Plano: [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
 
 Plano: [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
 
-- **Status:** plano documental publicado; código não iniciado.
+- **Status:** documentação `b1282d7`/Actions #82 verde; smoke local passou, push de código pendente.
 
 ## Update 1.0 — Era planetária
 

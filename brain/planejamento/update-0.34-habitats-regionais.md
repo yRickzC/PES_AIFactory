@@ -40,22 +40,22 @@ Os pesos exatos devem ser pequenos e explícitos no código. A rolagem final con
 ### Documentação
 
 - [x] Relacionar habitats regionais à visão de fauna procedural e aos biomas do Update 0.33.
-- [ ] Enviar o plano documental para `master` e esperar o Actions verde.
+- [x] Enviar o plano documental para `master` e esperar o Actions verde.
 
 ### Produção
 
-- [ ] Substituir a distribuição uniforme por uma seleção de células ponderada pelo arquétipo e pelo bioma.
-- [ ] Preservar contagem, identidade por seed e proteção contra terreno bloqueado, água, dungeon, vila e duplicação de posições.
-- [ ] Manter a movimentação livre e a IA existente depois do surgimento.
-- [ ] Manter saves existentes e novos na versão atual.
+- [x] Substituir a distribuição uniforme por uma seleção de células ponderada pelo arquétipo e pelo bioma.
+- [x] Preservar contagem, identidade por seed e proteção contra terreno bloqueado, água, dungeon, vila e duplicação de posições.
+- [x] Manter a movimentação livre e a IA existente depois do surgimento.
+- [x] Manter saves existentes e novos na versão atual.
 
 ### Verificação e entrega
 
-- [ ] Confirmar que as seeds testadas reproduzem os mesmos sete animais, nomes, tipos e posições.
-- [ ] Confirmar preferência regional dos três arquétipos e sobreposição suficiente entre predadores e presas.
-- [ ] Confirmar fallback quando uma busca de habitat não acha célula adequada e rejeitar água/células bloqueadas.
-- [ ] Confirmar que captura, catálogo, comportamento de caça e save/load continuam funcionais sem migração.
-- [ ] Rodar teste de gameplay, inicialização headless, `graphify update .` e `git diff --check` localmente.
+- [x] Confirmar que as seeds 12345, 12346 e 12347 reproduzem os mesmos sete animais, nomes, tipos e posições.
+- [x] Confirmar preferência regional dos três arquétipos e sobreposição suficiente entre predadores e presas.
+- [x] Confirmar fallback quando uma busca de habitat não acha célula adequada e rejeitar água/células bloqueadas.
+- [x] Confirmar que captura, catálogo, comportamento de caça e save/load continuam funcionais sem migração.
+- [x] Rodar teste de gameplay, inicialização headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Fazer o push de código e confirmar Actions verde para smoke, exports Android/Web/Windows, artifacts e Pages.
 
 ## Critérios de saída
@@ -70,7 +70,13 @@ Os pesos exatos devem ser pequenos e explícitos no código. A rolagem final con
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.33, documentação `f8bb4a5`/Actions #80 e código `b09e890`/Actions #81 verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `b1282d7`, Actions run #82 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Distribuição:** `grazer` prefere floresta (`1.0`) e terras altas (`0.78`); `skitter` prefere deserto (`1.0`) e bordas florestais (`0.82`); `stalker` prefere floresta e terras altas (`0.84`). Pesos menores mantêm encontros possíveis fora das regiões favorecidas.
+- **Segurança de surgimento:** candidatos precisam estar em grama transitável e fora de recursos, dungeon, corredor da caverna, edifícios, caminhos e raio central da vila; indivíduos respeitam distância mínima entre si. A vila e os depósitos de petróleo são gerados antes da fauna para que a seleção os considere.
+- **Fallback:** se nenhuma célula passar a rolagem de preferência, a busca determinística seleciona a melhor célula válida, mantendo os sete lugares ocupados sem prender a IA depois.
+- **Persistência:** não há novo campo nem migração; fauna já salva mantém posições, IDs e atributos.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou. Testa população, habitats nas três seeds, identidades/posições repetíveis, exclusões e fallback, além da captura, batalha, save e migrações existentes.
+- **Godot:** inicialização `godot --headless --path . --quit` passou.
+- **Graphify:** `graphify update .` reconstruiu o grafo sem erro; arquivos GDScript continuam fora dos tipos que o analisador classifica.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

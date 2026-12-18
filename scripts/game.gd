@@ -41,6 +41,11 @@ const CREATURE_TONIC_COOLDOWN: float = 4.0
 const CREATURE_TONIC_HEAL: int = 2
 const VILLAGE_DAY_LENGTH: float = 240.0
 const VILLAGE_NPC_ROLES: Array[String] = ["farmer", "blacksmith", "trader", "scout"]
+const WILDLIFE_HABITAT_WEIGHTS: Dictionary = {
+	"grazer": {BIOME_FOREST: 1.0, BIOME_DESERT: 0.18, BIOME_HIGHLANDS: 0.78},
+	"skitter": {BIOME_FOREST: 0.42, BIOME_DESERT: 1.0, BIOME_HIGHLANDS: 0.25},
+	"stalker": {BIOME_FOREST: 0.84, BIOME_DESERT: 0.32, BIOME_HIGHLANDS: 0.84},
+}
 const VILLAGER_NAME_PREFIXES: Array[String] = ["Aru", "Bel", "Cai", "Daro", "Ena", "Feli", "Gora", "Ivo", "Luma", "Miri"]
 const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "savi", "melo", "rune", "tali", "voren", "kesh"]
 const VILLAGE_SOCIAL_OFFSETS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
@@ -476,9 +481,9 @@ func _generate_world() -> void:
 	terrain[cave_entrance] = TERRAIN_GRASS
 	resources.erase(cave_entrance)
 	_generate_dungeon()
-	_generate_wildlife()
 	_generate_village()
 	_generate_oil_deposits()
+	_generate_wildlife()
 	_initialize_village_raid()
 
 
@@ -691,7 +696,7 @@ func _generate_wildlife() -> void:
 	var occupied: Array[Vector2i] = []
 	for creature_index in range(WILDLIFE_SPAWN_SEQUENCE.size()):
 		var template := WILDLIFE_SPAWN_SEQUENCE[creature_index]
-		var spawn_cell := _find_wildlife_spawn(rng, occupied)
+		var spawn_cell := _find_wildlife_spawn(rng, occupied, template)
 		if spawn_cell == Vector2i(-1, -1):
 			continue
 		occupied.append(spawn_cell)
@@ -700,18 +705,47 @@ func _generate_wildlife() -> void:
 		wild_creatures[str(creature["id"])] = creature
 
 
-func _find_wildlife_spawn(rng: RandomNumberGenerator, occupied: Array[Vector2i]) -> Vector2i:
+func _find_wildlife_spawn(rng: RandomNumberGenerator, occupied: Array[Vector2i], template: String) -> Vector2i:
+	var fallback_cell := Vector2i(-1, -1)
+	var fallback_weight := -1.0
 	for _attempt in range(160):
 		var candidate := spawn_cell + Vector2i(rng.randi_range(-23, 23), rng.randi_range(-23, 23))
-		if _is_valid_wildlife_spawn(candidate, occupied):
+		if not _is_valid_wildlife_spawn(candidate, occupied):
+			continue
+		var habitat_weight := _wildlife_habitat_weight(template, candidate)
+		if habitat_weight > fallback_weight:
+			fallback_cell = candidate
+			fallback_weight = habitat_weight
+		if rng.randf() <= habitat_weight:
 			return candidate
 	for radius in range(10, 24):
 		for y_offset in range(-radius, radius + 1):
 			for x_offset in range(-radius, radius + 1):
 				var candidate := spawn_cell + Vector2i(x_offset, y_offset)
-				if _is_valid_wildlife_spawn(candidate, occupied):
-					return candidate
-	return Vector2i(-1, -1)
+				if not _is_valid_wildlife_spawn(candidate, occupied):
+					continue
+				var habitat_weight := _wildlife_habitat_weight(template, candidate)
+				if habitat_weight > fallback_weight:
+					fallback_cell = candidate
+					fallback_weight = habitat_weight
+	return fallback_cell
+
+
+func _wildlife_habitat_weight(template: String, cell: Vector2i) -> float:
+	var biome := str(biomes.get(cell, BIOME_FOREST))
+	var weights: Dictionary = WILDLIFE_HABITAT_WEIGHTS.get(template, {})
+	var weight := float(weights.get(biome, 0.0))
+	if template == "skitter" and biome == BIOME_FOREST and _is_biome_border(cell):
+		weight = maxf(weight, 0.82)
+	return weight
+
+
+func _is_biome_border(cell: Vector2i) -> bool:
+	var biome := str(biomes.get(cell, BIOME_FOREST))
+	for direction in DIRECTIONS:
+		if str(biomes.get(cell + direction, biome)) != biome:
+			return true
+	return false
 
 
 func _is_valid_wildlife_spawn(cell: Vector2i, occupied: Array[Vector2i]) -> bool:
@@ -723,6 +757,12 @@ func _is_valid_wildlife_spawn(cell: Vector2i, occupied: Array[Vector2i]) -> bool
 	if _cell_center(cell).distance_to(_cell_center(cave_entrance)) < TILE_SIZE * 7.0:
 		return false
 	if int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_GRASS or resources.has(cell) or buildings.has(cell):
+		return false
+	if dungeon_floor_cells.has(cell) or dungeon_wall_cells.has(cell) or cave_carved_cells.has(cell):
+		return false
+	if village_buildings.has(cell) or city_buildings.has(cell) or village_paths.has(cell):
+		return false
+	if _cell_center(cell).distance_to(_cell_center(village_center)) < TILE_SIZE * 6.0:
 		return false
 	for existing_cell in occupied:
 		if _cell_center(cell).distance_to(_cell_center(existing_cell)) < TILE_SIZE * 3.2:

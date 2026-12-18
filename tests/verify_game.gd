@@ -27,6 +27,11 @@ func _run_checks() -> void:
 	var dungeon_probe: Node = MAIN_SCENE.instantiate()
 	root.add_child(dungeon_probe)
 	await process_frame
+	var habitat_counts: Dictionary = {
+		"grazer": {"forest": 0, "desert": 0, "highlands": 0},
+		"skitter": {"forest": 0, "desert": 0, "highlands": 0},
+		"stalker": {"forest": 0, "desert": 0, "highlands": 0},
+	}
 	for seed in [12345, 12346, 12347]:
 		dungeon_probe.set("world_seed", seed)
 		dungeon_probe.call("_generate_world")
@@ -67,6 +72,7 @@ func _run_checks() -> void:
 		wildlife_ids.sort()
 		var first_snapshot: Array = []
 		var unique_ids: Dictionary = {}
+		var occupied_wildlife_cells: Array[Vector2i] = []
 		for wildlife_id_variant in wildlife_ids:
 			var wildlife_id := str(wildlife_id_variant)
 			var creature: Dictionary = first_wildlife[wildlife_id]
@@ -74,7 +80,22 @@ func _run_checks() -> void:
 			if not _expect(not unique_ids.has(wildlife_id) and not str(creature.get("species_id", "")).is_empty() and not str(creature.get("name", "")).is_empty(), "Generated creatures need unique stable identities and generated names."):
 				return
 			unique_ids[wildlife_id] = true
+			var wildlife_cell: Vector2i = dungeon_probe.call("_world_to_cell", position)
+			if not _expect(bool(dungeon_probe.call("_is_valid_wildlife_spawn", wildlife_cell, occupied_wildlife_cells)), "Generated wildlife must avoid water, deposits, dungeon cells, the village, buildings and one another."):
+				return
+			occupied_wildlife_cells.append(wildlife_cell)
+			var template := str(creature.get("template", ""))
+			var counts: Dictionary = habitat_counts.get(template, {})
+			var wildlife_biome := str(first_biomes.get(wildlife_cell, ""))
+			counts[wildlife_biome] = int(counts.get(wildlife_biome, 0)) + 1
+			habitat_counts[template] = counts
 			first_snapshot.append([wildlife_id, str(creature.get("species_id", "")), str(creature.get("name", "")), position.x, position.y])
+		var fallback_rng := RandomNumberGenerator.new()
+		fallback_rng.seed = seed + 991
+		var fallback_occupied: Array[Vector2i] = []
+		var fallback_cell: Vector2i = dungeon_probe.call("_find_wildlife_spawn", fallback_rng, fallback_occupied, "unmapped_template")
+		if not _expect(fallback_cell.x >= 0 and bool(dungeon_probe.call("_is_valid_wildlife_spawn", fallback_cell, fallback_occupied)), "Wildlife spawning should fall back to a safe cell if a template has no preferred habitat."):
+			return
 		var first_center: Vector2i = dungeon_probe.get("dungeon_center")
 		var first_dungeon_id := str(dungeon_probe.get("dungeon_id"))
 		dungeon_probe.call("_generate_world")
@@ -93,6 +114,15 @@ func _run_checks() -> void:
 			second_snapshot.append([wildlife_id, str(creature.get("species_id", "")), str(creature.get("name", "")), position.x, position.y])
 		if not _expect(second_snapshot == first_snapshot, "The same world seed should reproduce wildlife species, names and spawn points."):
 			return
+	var grazer_habitats: Dictionary = habitat_counts.get("grazer", {})
+	var skitter_habitats: Dictionary = habitat_counts.get("skitter", {})
+	var stalker_habitats: Dictionary = habitat_counts.get("stalker", {})
+	if not _expect(int(grazer_habitats.get("forest", 0)) + int(grazer_habitats.get("highlands", 0)) > int(grazer_habitats.get("desert", 0)), "Seeded herbivores should favor forest and highland habitats."):
+		return
+	if not _expect(int(skitter_habitats.get("forest", 0)) + int(skitter_habitats.get("desert", 0)) > int(skitter_habitats.get("highlands", 0)), "Seeded small wildlife should favor deserts and forest borders."):
+		return
+	if not _expect(int(stalker_habitats.get("forest", 0)) + int(stalker_habitats.get("highlands", 0)) > int(stalker_habitats.get("desert", 0)), "Seeded predators should favor regions where herbivores also appear."):
+		return
 	var copper_cell := Vector2i(45, 40)
 	var carbon_cell := Vector2i(45, 36)
 	var iron_cell := Vector2i(45, 44)
