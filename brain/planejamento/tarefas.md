@@ -308,10 +308,13 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.32 — identificar visualmente o modo em cada fundidora para facilitar a leitura de linhas paralelas; estável no código `fcce576`, Actions run #79 verde. Plano `4dfb456`: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
 - [x] 0.33 — introduzir floresta, deserto e terras altas com distribuições regionais dos recursos existentes; estável no código `b09e890`, Actions run #81. Documentação `f8bb4a5`, run #80. [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
 - [x] 0.34 — direcionar a geração dos sete animais existentes por preferência de habitat, conservando a IA, os encontros e o save atual; estável no código `52e6786`, Actions run #83. Plano `b1282d7`, run #82. [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
-- [ ] 0.35 — ligar dois depósitos por uma rota ferroviária reta com carga real, buffers locais, combustível finito e um único trem; rastreador permanece transporte exploratório. [`update-0.35-trem-de-carga.md`](update-0.35-trem-de-carga.md).
-- [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
-- [ ] 1.0 — experiência planetária com ato pré-espaço completo.
-- [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
-- [ ] Minijogos, encontros dinâmicos e eventos com causa, local, participantes, janela de resposta e consequência.
-- [ ] Definir formato, número de jogadores e sincronização para PvP.
-- [ ] Catalogar os elementos químicos com função real e progressão, sem criar itens sem uso.
+- [ ] 0.35 — ligar dois depósitos por uma rota ferroviária reta com carga real, buffers locais, combustível finito e um único trem; rastreador permanece transporte exploratório. Código concluído localmente; push/Actions pendentes. [`update-0.35-trem-de-carga.md`](update-0.35-trem-de-carga.md).
+- [ ] Antes de 1.0 — concluir cidades, relações, profissões, trabalho na fábrica e rotas morais de coerção, fuga e sabotagem.
+- [ ] Antes de 1.0 — ampliar o mundo procedural para planetas e luas habitáveis/inóspitos, biomas e camadas sincronizadas com veios equivalentes de superfície e caverna.
+- [ ] Antes de 1.0 — evoluir a fauna procedural com espécies catalogadas, regras de geração, caça/abrigo/fuga e tomada de decisão; ampliar captura, combate em tempo real, equipamentos e progressão de criaturas.
+- [ ] Antes de 1.0 — completar aventura e RPG: mais dungeons e chefes, padrões adaptativos, combate de armas e habilidades, equipamento e progressão em vários tiers.
+- [ ] Antes de 1.0 — ampliar a indústria com equivalência de minérios, subprodutos e cadeias úteis para todos os elementos pedidos; incluir transporte terrestre escalonado, trem e lançamentos de foguete.
+- [ ] Antes de 1.0 — construir a etapa espacial pedida pelo usuário: naves e órbitas, combustível e peso, outros planetas/luas, espécies procedurais, comércio, postos e logística/interceptação de cargueiros com origem e destino coerentes.
+- [ ] Antes de 1.0 — completar eventos dinâmicos com causa, local, participantes, resposta e consequência; incluir minijogos e encontros que guiem exploração.
+- [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
+- [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois dele, as ideias do assistente começam a partir da 1.0.

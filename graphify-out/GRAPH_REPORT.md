@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 43 files · ~50,845 words
+- 43 files · ~50,935 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 696 nodes · 759 edges · 45 communities (44 shown, 1 thin omitted)
+- 697 nodes · 760 edges · 45 communities (44 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `52e67865`
+- Built from commit: `39001cee`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -65,13 +65,13 @@
 1. `Roadmap de versões` - 40 edges
 2. `Propostas e riscos do assistente` - 22 edges
 3. `Quadro de tarefas` - 14 edges
-4. `Caderno de sistemas` - 11 edges
-5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
-6. `Visão do jogo` - 11 edges
+4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+5. `Visão do jogo` - 11 edges
+6. `Caderno de sistemas` - 11 edges
 7. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 8. `Build and deploy pipeline` - 10 edges
-9. `Update 0.34 — Habitats regionais da fauna` - 9 edges
-10. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
+9. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
+10. `Update 0.6 — Expansão da vila e defesa` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GitHub Pages` --references--> `deploy-web`  [INFERRED]
@@ -261,8 +261,8 @@ Cohesion: 0.29
 Nodes (7): Controles propostos, Critérios de saída, Depois da implementação, Escopo, Loop desta versão, Resultado entregue, Update 0.1 — Primeiro planeta jogável
 
 ### Community 44 - "Brain do PES_AIFactory"
-Cohesion: 0.40
-Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual
+Cohesion: 0.33
+Nodes (6): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual, Marco de versão 1.0
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
@@ -273,7 +273,7 @@ Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar 
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `README.md`?**
-  _High betweenness centrality (0.112) - this node is a cross-community bridge._
+  _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Build and deploy pipeline` be split into smaller, more focused modules?**

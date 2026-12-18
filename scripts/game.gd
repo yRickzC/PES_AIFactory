@@ -73,7 +73,10 @@ const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
 }
-const VEHICLE_COSTS: Dictionary = {"rover": {"iron_plate": 6, "circuit": 2, "wood": 4}}
+const VEHICLE_COSTS: Dictionary = {
+	"rover": {"iron_plate": 6, "circuit": 2, "wood": 4},
+	"rail_locomotive": {"steel_plate": 4, "circuit": 2},
+}
 const VILLAGE_BUILD_RADIUS_TILES: int = 10
 const VILLAGE_RAID_RADIUS_TILES: int = 16
 const VILLAGE_RAID_WARNING_SECONDS: float = 12.0
@@ -95,6 +98,10 @@ const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
 const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate"]
 const REFINED_FUEL_VALUE: int = 3
+const RAIL_TRAIN_CAPACITY: int = 8
+const RAIL_TRAIN_FUEL_CAPACITY: int = 4
+const RAIL_TRAIN_TRANSFER_SECONDS: float = BELT_SECONDS
+const RAIL_TRAIN_MOVE_SECONDS: float = BELT_SECONDS
 const POWER_GENERATOR_CAPACITY: int = 2
 const POWER_GENERATOR_CHARGE_CAPACITY: int = 6
 const POWER_GENERATOR_SECONDS_PER_CHARGE: float = 60.0
@@ -109,6 +116,7 @@ const BUILDING_COSTS: Dictionary = {
 	"belt_splitter": {"iron_plate": 2, "circuit": 1},
 	"belt_merger": {"iron_plate": 2, "circuit": 1},
 	"belt_crossing": {"iron_plate": 2, "circuit": 1},
+	"rail_track": {"iron_plate": 1, "wood": 1},
 	"smelter": {"wood": 2, "stone": 3},
 	"wire_mill": {"iron_plate": 2, "circuit": 1},
 	"circuit_assembler": {"iron_plate": 2, "circuit": 1},
@@ -138,6 +146,7 @@ var terrain: Dictionary = {}
 var biomes: Dictionary = {}
 var resources: Dictionary = {}
 var buildings: Dictionary = {}
+var rail_train: Dictionary = {"exists": false, "route": [], "cargo": [], "fuel": 0}
 var terrain_noise: FastNoiseLite
 var copper_noise: FastNoiseLite
 var carbon_noise: FastNoiseLite
@@ -274,9 +283,9 @@ func _input(event: InputEvent) -> void:
 			KEY_4:
 				_select_building("advanced_drill")
 			KEY_5:
-				_select_building("wall")
+				_select_building("rail_track" if event.shift_pressed else "wall")
 			KEY_6:
-				_select_building("watchtower")
+				_select_building("rail_locomotive" if event.shift_pressed else "watchtower")
 			KEY_7:
 				_select_building("rover")
 			KEY_8:
@@ -370,6 +379,7 @@ func _generate_world() -> void:
 	biomes.clear()
 	resources.clear()
 	buildings.clear()
+	rail_train = _default_rail_train_state()
 	power_consumer_states.clear()
 	power_grid_status = {"capacity": 0, "demand": 0, "powered": 0, "unpowered": 0, "unconnected": 0}
 	wild_creatures.clear()
@@ -1024,6 +1034,7 @@ func _draw() -> void:
 		_draw_village()
 		_draw_city_buildings()
 		_draw_vehicle()
+		_draw_rail_train()
 		_draw_wildlife()
 		_draw_raid_units()
 	_draw_player_goal()
@@ -1032,6 +1043,8 @@ func _draw() -> void:
 		var preview := Rect2(Vector2(hovered_cell) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))
 		var preview_color := Color(0.9, 0.95, 0.75, 0.25)
 		if selected_building == "rover" and not _can_place_rover(hovered_cell):
+			preview_color = Color(0.95, 0.3, 0.25, 0.35)
+		elif selected_building == "rail_locomotive" and not _can_place_rail_locomotive(hovered_cell):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
@@ -1326,6 +1339,25 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 	var center := tile_rect.position + tile_rect.size * 0.5
 	var kind := str(building.get("kind", ""))
 	var outer := Rect2(tile_rect.position + Vector2(3, 3), tile_rect.size - Vector2(6, 6))
+	if kind == "rail_track":
+		draw_rect(outer, Color("5b5142"))
+		var horizontal := false
+		for direction in [0, 2]:
+			var neighbor := cell + DIRECTIONS[direction]
+			if buildings.has(neighbor) and ["rail_track", "storage_depot"].has(str(buildings[neighbor].get("kind", ""))):
+				horizontal = true
+				break
+		if horizontal:
+			for offset in [-8.0, 8.0]:
+				draw_line(center + Vector2(-14.0, offset), center + Vector2(14.0, offset), Color("c3b9a2"), 2.0)
+			for offset in [-10.0, 0.0, 10.0]:
+				draw_line(center + Vector2(offset, -11.0), center + Vector2(offset, 11.0), Color("79694f"), 2.0)
+		else:
+			for offset in [-8.0, 8.0]:
+				draw_line(center + Vector2(offset, -14.0), center + Vector2(offset, 14.0), Color("c3b9a2"), 2.0)
+			for offset in [-10.0, 0.0, 10.0]:
+				draw_line(center + Vector2(-11.0, offset), center + Vector2(11.0, offset), Color("79694f"), 2.0)
+		return
 	if kind == "drill" or kind == "advanced_drill" or kind == "electric_drill":
 		var drill_color := Color("4d6673") if kind == "drill" else Color("8a7251") if kind == "advanced_drill" else Color("477d86")
 		draw_rect(outer, drill_color)
@@ -1491,10 +1523,316 @@ func _draw_player_goal() -> void:
 	draw_rect(world_rect, Color("141a1d"), false, 4.0)
 
 
+func _default_rail_train_state() -> Dictionary:
+	return {
+		"exists": false,
+		"route": [],
+		"station_a": Vector2i(-1, -1),
+		"station_b": Vector2i(-1, -1),
+		"axis_direction": 0,
+		"track_index": 0,
+		"target_index": 0,
+		"phase": "",
+		"travel_direction": 0,
+		"travel_progress": 0.0,
+		"timer": 0.0,
+		"cargo": [],
+		"fuel": 0,
+	}
+
+
+func _scan_rail_side(start_cell: Vector2i, direction: int) -> Dictionary:
+	if not buildings.has(start_cell) or str(buildings[start_cell].get("kind", "")) != "rail_track":
+		return {"valid": false, "error": "A locomotiva precisa ficar sobre um trilho."}
+	var track_cells: Array = [start_cell]
+	var cursor := start_cell
+	var side_directions: Array[int] = [posmod(direction + 1, DIRECTIONS.size()), posmod(direction + 3, DIRECTIONS.size())]
+	for _step in range(WORLD_SIZE):
+		for side_direction in side_directions:
+			var side_cell := cursor + DIRECTIONS[side_direction]
+			if not buildings.has(side_cell):
+				continue
+			var side_kind := str(buildings[side_cell].get("kind", ""))
+			if side_kind == "rail_track" or side_kind == "storage_depot":
+				return {"valid": false, "error": "A linha não pode ter curvas ou ramificações."}
+		var next_cell := cursor + DIRECTIONS[direction]
+		if not buildings.has(next_cell):
+			return {"valid": false, "error": "A linha precisa terminar em dois depósitos conectados."}
+		var next_kind := str(buildings[next_cell].get("kind", ""))
+		if next_kind == "storage_depot":
+			return {"valid": true, "station": next_cell, "tracks": track_cells}
+		if next_kind != "rail_track":
+			return {"valid": false, "error": "A linha precisa ser contínua até os dois depósitos."}
+		track_cells.append(next_cell)
+		cursor = next_cell
+	return {"valid": false, "error": "A rota ficou maior que o limite do mundo."}
+
+
+func _rail_station_has_only_route_link(station: Vector2i, link_direction: int) -> bool:
+	for direction in range(DIRECTIONS.size()):
+		if direction == link_direction:
+			continue
+		var neighbor := station + DIRECTIONS[direction]
+		if not buildings.has(neighbor):
+			continue
+		var neighbor_kind := str(buildings[neighbor].get("kind", ""))
+		if neighbor_kind == "rail_track" or neighbor_kind == "storage_depot":
+			return false
+	return true
+
+
+func _build_rail_route(start_cell: Vector2i, direction: int) -> Dictionary:
+	if direction < 0 or direction >= DIRECTIONS.size():
+		return {"valid": false, "error": "Escolha uma orientação válida para a locomotiva."}
+	var forward := _scan_rail_side(start_cell, direction)
+	if not bool(forward.get("valid", false)):
+		return forward
+	var reverse_direction := posmod(direction + 2, DIRECTIONS.size())
+	var backward := _scan_rail_side(start_cell, reverse_direction)
+	if not bool(backward.get("valid", false)):
+		return backward
+	var station_a: Vector2i = backward.get("station", Vector2i(-1, -1))
+	var station_b: Vector2i = forward.get("station", Vector2i(-1, -1))
+	if station_a == station_b:
+		return {"valid": false, "error": "A rota precisa ligar dois depósitos distintos."}
+	if not _rail_station_has_only_route_link(station_a, direction) or not _rail_station_has_only_route_link(station_b, reverse_direction):
+		return {"valid": false, "error": "Cada depósito da rota precisa ter uma única ligação de trilho."}
+	var route: Array = []
+	var backward_tracks: Array = backward.get("tracks", [])
+	for index in range(backward_tracks.size() - 1, -1, -1):
+		route.append(backward_tracks[index])
+	var forward_tracks: Array = forward.get("tracks", [])
+	for index in range(1, forward_tracks.size()):
+		route.append(forward_tracks[index])
+	if route.size() < 2:
+		return {"valid": false, "error": "A rota precisa de pelo menos dois segmentos de trilho."}
+	return {"valid": true, "route": route, "station_a": station_a, "station_b": station_b, "axis_direction": direction}
+
+
+func _can_place_rail_locomotive(cell: Vector2i) -> bool:
+	if current_layer != "surface" or bool(rail_train.get("exists", false)) or not buildings.has(cell):
+		return false
+	if str(buildings[cell].get("kind", "")) != "rail_track" or player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		return false
+	for item in VEHICLE_COSTS["rail_locomotive"]:
+		if int(inventory.get(item, 0)) < int(VEHICLE_COSTS["rail_locomotive"][item]):
+			return false
+	return bool(_build_rail_route(cell, direction_index).get("valid", false))
+
+
+func _place_rail_locomotive(cell: Vector2i) -> void:
+	if current_layer != "surface":
+		status_message = "A locomotiva só pode ser instalada na superfície."
+		return
+	if bool(rail_train.get("exists", false)):
+		status_message = "Este mundo já tem uma locomotiva de carga."
+		return
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para instalar a locomotiva."
+		return
+	var route_data := _build_rail_route(cell, direction_index)
+	if not bool(route_data.get("valid", false)):
+		status_message = str(route_data.get("error", "A rota do trem não é válida."))
+		return
+	var cost: Dictionary = VEHICLE_COSTS["rail_locomotive"]
+	for item in cost:
+		if int(inventory.get(item, 0)) < int(cost[item]):
+			status_message = "Faltam materiais: %s." % _cost_text(cost)
+			return
+	for item in cost:
+		inventory[item] = int(inventory.get(item, 0)) - int(cost[item])
+	var route: Array = route_data["route"]
+	var track_index: int = route.find(cell)
+	var last_index := route.size() - 1
+	var target_index := 0 if track_index <= last_index - track_index else last_index
+	var phase := "loading" if track_index == target_index else "approach"
+	rail_train = {
+		"exists": true,
+		"route": route,
+		"station_a": route_data["station_a"],
+		"station_b": route_data["station_b"],
+		"axis_direction": int(route_data["axis_direction"]),
+		"track_index": track_index,
+		"target_index": target_index,
+		"phase": phase,
+		"travel_direction": -1 if target_index == 0 else 1,
+		"travel_progress": 0.0,
+		"timer": 0.0,
+		"cargo": [],
+		"fuel": 0,
+	}
+	status_message = "Locomotiva instalada. Use E perto dela para abastecer e leve carga entre os depósitos."
+	queue_redraw()
+
+
+func _rail_train_station_at_index(track_index: int) -> Vector2i:
+	var route: Array = rail_train.get("route", [])
+	if route.is_empty():
+		return Vector2i(-1, -1)
+	return rail_train.get("station_a", Vector2i(-1, -1)) if track_index <= 0 else rail_train.get("station_b", Vector2i(-1, -1))
+
+
+func _begin_rail_train_trip() -> void:
+	if not bool(rail_train.get("exists", false)):
+		return
+	var route: Array = rail_train.get("route", [])
+	var last_index := route.size() - 1
+	var track_index := clampi(int(rail_train.get("track_index", 0)), 0, last_index)
+	var target_index := last_index if track_index == 0 else 0
+	rail_train["target_index"] = target_index
+	rail_train["travel_direction"] = 1 if target_index > track_index else -1
+	rail_train["travel_progress"] = 0.0
+	rail_train["timer"] = 0.0
+	if int(rail_train.get("fuel", 0)) <= 0:
+		rail_train["phase"] = "waiting_fuel"
+		status_message = "O trem aguarda combustível na estação."
+		return
+	rail_train["fuel"] = int(rail_train.get("fuel", 0)) - 1
+	rail_train["phase"] = "moving"
+	status_message = "O trem partiu com carga para o outro depósito."
+
+
+func _advance_rail_train(delta: float) -> void:
+	if not bool(rail_train.get("exists", false)):
+		return
+	var phase := str(rail_train.get("phase", ""))
+	var route: Array = rail_train.get("route", [])
+	if route.size() < 2:
+		return
+	if phase == "approach" or phase == "moving":
+		var progress := clampf(float(rail_train.get("travel_progress", 0.0)) + delta / RAIL_TRAIN_MOVE_SECONDS, 0.0, float(route.size()))
+		var travel_direction := int(rail_train.get("travel_direction", 1))
+		var target_index := clampi(int(rail_train.get("target_index", 0)), 0, route.size() - 1)
+		var track_index := int(rail_train.get("track_index", 0))
+		while progress >= 1.0 and track_index != target_index:
+			track_index += travel_direction
+			progress -= 1.0
+			if track_index == target_index:
+				progress = 0.0
+				phase = "loading" if phase == "approach" or (rail_train.get("cargo", []) as Array).is_empty() else "unloading"
+				rail_train["timer"] = 0.0
+				break
+		rail_train["track_index"] = track_index
+		rail_train["travel_progress"] = progress
+		rail_train["phase"] = phase
+		return
+	if phase == "waiting_fuel":
+		return
+	var timer := float(rail_train.get("timer", 0.0)) + delta
+	while timer >= RAIL_TRAIN_TRANSFER_SECONDS:
+		timer -= RAIL_TRAIN_TRANSFER_SECONDS
+		phase = str(rail_train.get("phase", ""))
+		var track_index := int(rail_train.get("track_index", 0))
+		var station_cell := _rail_train_station_at_index(track_index)
+		if not buildings.has(station_cell) or str(buildings[station_cell].get("kind", "")) != "storage_depot":
+			return
+		var station: Dictionary = buildings[station_cell]
+		var cargo: Array = rail_train.get("cargo", [])
+		if phase == "loading":
+			if cargo.size() >= RAIL_TRAIN_CAPACITY:
+				_begin_rail_train_trip()
+				return
+			var stored_items := _normalize_storage_buffer(station.get("stored_items", {}))
+			var choice := _storage_depot_output_choice(stored_items, int(station.get("storage_output_next_item", 0)), str(station.get("storage_output_filter", "")))
+			var item := str(choice.get("item", ""))
+			if item.is_empty():
+				if not cargo.is_empty():
+					_begin_rail_train_trip()
+					return
+				timer = 0.0
+				break
+			stored_items[item] = int(stored_items.get(item, 0)) - 1
+			if int(stored_items[item]) <= 0:
+				stored_items.erase(item)
+			cargo.append(item)
+			station["stored_items"] = stored_items
+			station["storage_output_next_item"] = int(choice.get("next_index", 0))
+			buildings[station_cell] = station
+			rail_train["cargo"] = cargo
+		elif phase == "unloading":
+			if cargo.is_empty():
+				_begin_rail_train_trip()
+				return
+			var stored_items := _normalize_storage_buffer(station.get("stored_items", {}))
+			if _storage_buffer_count(stored_items) >= STORAGE_DEPOT_CAPACITY:
+				status_message = "O trem aguarda espaço no depósito de destino."
+				timer = 0.0
+				break
+			var item := str(cargo[0])
+			if not STORAGE_ITEM_KINDS.has(item):
+				cargo.remove_at(0)
+				rail_train["cargo"] = cargo
+				continue
+			stored_items[item] = int(stored_items.get(item, 0)) + 1
+			station["stored_items"] = stored_items
+			buildings[station_cell] = station
+			cargo.remove_at(0)
+			rail_train["cargo"] = cargo
+			if cargo.is_empty():
+				_begin_rail_train_trip()
+				return
+	rail_train["phase"] = phase
+	rail_train["timer"] = minf(timer, RAIL_TRAIN_TRANSFER_SECONDS - 0.001)
+
+
+func _rail_train_world_position() -> Vector2:
+	if not bool(rail_train.get("exists", false)):
+		return Vector2.ZERO
+	var route: Array = rail_train.get("route", [])
+	if route.is_empty():
+		return Vector2.ZERO
+	var track_index := clampi(int(rail_train.get("track_index", 0)), 0, route.size() - 1)
+	var position := _cell_center(route[track_index])
+	var phase := str(rail_train.get("phase", ""))
+	var progress := clampf(float(rail_train.get("travel_progress", 0.0)), 0.0, 1.0)
+	var next_index := track_index + int(rail_train.get("travel_direction", 0))
+	if (phase == "approach" or phase == "moving") and progress > 0.0 and next_index >= 0 and next_index < route.size():
+		position = position.lerp(_cell_center(route[next_index]), progress)
+	return position
+
+
+func _draw_rail_train() -> void:
+	if not bool(rail_train.get("exists", false)):
+		return
+	var center := _rail_train_world_position()
+	var direction: Vector2 = DIRECTIONS[int(rail_train.get("axis_direction", 0))]
+	var half_length := Vector2(11.0, 6.0) if direction.x != 0.0 else Vector2(6.0, 11.0)
+	draw_rect(Rect2(center - half_length, half_length * 2.0), Color("333940"))
+	var cabin_center := center - direction * 3.0
+	var cabin_half := Vector2(5.0, 4.0) if direction.x != 0.0 else Vector2(4.0, 5.0)
+	draw_rect(Rect2(cabin_center - cabin_half, cabin_half * 2.0), Color("a17c4e"))
+	draw_circle(center + direction * 7.0, 3.0, Color("edbd62"))
+	draw_rect(Rect2(center - Vector2(10.0, 10.0), Vector2(20.0, 2.0)), Color("181c20"))
+
+
+func _rail_train_hud_text() -> String:
+	if not bool(rail_train.get("exists", false)):
+		return "Trem: ausente · trilho Shift+5 · locomotiva Shift+6"
+	var phase := str(rail_train.get("phase", ""))
+	var phase_label := "carregando"
+	match phase:
+		"approach":
+			phase_label = "indo à estação"
+		"moving":
+			phase_label = "em trânsito"
+		"unloading":
+			phase_label = "descarregando"
+		"waiting_fuel":
+			phase_label = "aguardando combustível"
+	var destination := _rail_train_station_at_index(int(rail_train.get("target_index", rail_train.get("track_index", 0))))
+	if phase == "loading" or phase == "unloading":
+		destination = _rail_train_station_at_index(int(rail_train.get("track_index", 0)))
+	return "Trem: %s · destino %d,%d · carga %d/%d · combustível %d/%d" % [phase_label, destination.x, destination.y, (rail_train.get("cargo", []) as Array).size(), RAIL_TRAIN_CAPACITY, int(rail_train.get("fuel", 0)), RAIL_TRAIN_FUEL_CAPACITY]
+
+
 func _select_building(kind: String) -> void:
 	selected_building = kind
 	if kind == "rover":
 		status_message = "Rastreador selecionado; clique em uma célula livre da superfície."
+	elif kind == "rail_locomotive":
+		status_message = "Locomotiva selecionada; R orienta uma linha reta entre dois depósitos."
+	elif kind == "rail_track":
+		status_message = "Trilho selecionado; conecte dois depósitos com uma linha reta."
 	else:
 		status_message = "%s selecionada; R gira e clique coloca." % _building_name(kind)
 
@@ -1502,6 +1840,9 @@ func _select_building(kind: String) -> void:
 func _place_building(cell: Vector2i) -> void:
 	if selected_building == "rover":
 		_place_rover(cell)
+		return
+	if selected_building == "rail_locomotive":
+		_place_rail_locomotive(cell)
 		return
 	if CITY_BUILDING_COSTS.has(selected_building):
 		_place_city_building(cell)
@@ -1743,6 +2084,42 @@ func _refuel_vehicle() -> void:
 	inventory["refined_fuel"] = int(inventory.get("refined_fuel", 0)) - 1
 	vehicle_state["fuel"] = current_fuel + free_capacity
 	status_message = "Combustível refinado completou %d pontos: %d/%d." % [free_capacity, int(vehicle_state["fuel"]), VEHICLE_FUEL_CAPACITY]
+	queue_redraw()
+
+
+func _refuel_rail_train() -> void:
+	if not bool(rail_train.get("exists", false)):
+		return
+	if current_layer != "surface" or player.global_position.distance_to(_rail_train_world_position()) > TILE_SIZE * 1.6:
+		status_message = "Chegue perto da locomotiva para abastecer o trem."
+		return
+	var fuel := clampi(int(rail_train.get("fuel", 0)), 0, RAIL_TRAIN_FUEL_CAPACITY)
+	var free_capacity := RAIL_TRAIN_FUEL_CAPACITY - fuel
+	if free_capacity <= 0:
+		status_message = "A reserva do trem já está cheia."
+		return
+	var refined_fuel := int(inventory.get("refined_fuel", 0))
+	var carbon := int(inventory.get("carbon_ore", 0))
+	if refined_fuel > 0 and free_capacity >= REFINED_FUEL_VALUE:
+		inventory["refined_fuel"] = refined_fuel - 1
+		fuel += REFINED_FUEL_VALUE
+		status_message = "Combustível refinado abasteceu três trechos do trem."
+	elif carbon > 0:
+		inventory["carbon_ore"] = carbon - 1
+		fuel += 1
+		status_message = "Carbono abasteceu um trecho do trem."
+	elif refined_fuel > 0:
+		inventory["refined_fuel"] = refined_fuel - 1
+		fuel += mini(REFINED_FUEL_VALUE, free_capacity)
+		status_message = "Combustível refinado completou a reserva disponível."
+	else:
+		status_message = "Falta carbono ou combustível refinado para o trem."
+		return
+	rail_train["fuel"] = clampi(fuel, 0, RAIL_TRAIN_FUEL_CAPACITY)
+	if str(rail_train.get("phase", "")) == "waiting_fuel":
+		rail_train["fuel"] = int(rail_train["fuel"]) - 1
+		rail_train["phase"] = "moving"
+		status_message = "Trem abastecido; a viagem foi retomada."
 	queue_redraw()
 
 
@@ -2362,6 +2739,11 @@ func _interact_surface_target() -> void:
 		if generator_distance < best_distance:
 			action = "power_generator"
 			best_distance = generator_distance
+	if bool(rail_train.get("exists", false)):
+		var train_distance := player.global_position.distance_to(_rail_train_world_position())
+		if train_distance < TILE_SIZE * 1.6 and train_distance < best_distance:
+			action = "rail_train"
+			best_distance = train_distance
 	var depot_cell := _nearest_storage_depot(player.global_position, TILE_SIZE * 1.6)
 	if depot_cell.x >= 0:
 		var depot_distance := player.global_position.distance_to(_cell_center(depot_cell))
@@ -2395,6 +2777,8 @@ func _interact_surface_target() -> void:
 			_interact_farm_plot(farm_cell)
 		"power_generator":
 			_refuel_power_generator(generator_cell)
+		"rail_train":
+			_refuel_rail_train()
 		"storage_depot":
 			_collect_storage_depot(depot_cell)
 		"belt_splitter":
@@ -3637,6 +4021,14 @@ func _craft_circuit() -> void:
 	status_message = "Circuito montado. Use 4 para instalar uma mineradora avançada."
 
 
+func _rail_train_uses_cell(cell: Vector2i) -> bool:
+	if not bool(rail_train.get("exists", false)):
+		return false
+	if cell == rail_train.get("station_a", Vector2i(-1, -1)) or cell == rail_train.get("station_b", Vector2i(-1, -1)):
+		return true
+	return (rail_train.get("route", []) as Array).has(cell)
+
+
 func _remove_building(cell: Vector2i) -> void:
 	if bool(vehicle_state.get("exists", false)) and _world_to_cell(Vector2(vehicle_state.get("position", Vector2.ZERO))) == cell:
 		_remove_rover(cell)
@@ -3651,6 +4043,9 @@ func _remove_building(cell: Vector2i) -> void:
 		return
 	var building: Dictionary = buildings[cell]
 	var kind := str(building.get("kind", ""))
+	if (kind == "rail_track" or kind == "storage_depot") and _rail_train_uses_cell(cell):
+		status_message = "Mantenha os trilhos e os dois depósitos da rota enquanto o trem estiver instalado."
+		return
 	var cost: Dictionary = BUILDING_COSTS.get(kind, {})
 	for item in cost:
 		var refund := int(floor(float(cost[item]) * 0.5))
@@ -4289,6 +4684,7 @@ func _advance_factory(delta: float) -> void:
 				building["crop_timer"] = 0.0
 				status_message = "%s colheu duas frutas solares e guardou uma semente." % str(farmer.get("name", "O fazendeiro"))
 			buildings[cell] = building
+	_advance_rail_train(delta)
 
 
 func _ore_buffer_count(ore_buffer: Dictionary) -> int:
@@ -4978,6 +5374,93 @@ func _deserialize_village_raid(value: Variant, generated: Dictionary) -> Diction
 	return raid
 
 
+func _serialize_rail_train() -> Dictionary:
+	if not bool(rail_train.get("exists", false)):
+		return {"exists": false}
+	var route_rows: Array = []
+	for cell_variant in rail_train.get("route", []):
+		var cell: Vector2i = cell_variant
+		route_rows.append([cell.x, cell.y])
+	var station_a: Vector2i = rail_train.get("station_a", Vector2i(-1, -1))
+	var station_b: Vector2i = rail_train.get("station_b", Vector2i(-1, -1))
+	var cargo: Array = []
+	for item_variant in rail_train.get("cargo", []):
+		var item := str(item_variant)
+		if STORAGE_ITEM_KINDS.has(item) and cargo.size() < RAIL_TRAIN_CAPACITY:
+			cargo.append(item)
+	return {
+		"exists": true,
+		"route": route_rows,
+		"station_a": [station_a.x, station_a.y],
+		"station_b": [station_b.x, station_b.y],
+		"axis_direction": posmod(int(rail_train.get("axis_direction", 0)), DIRECTIONS.size()),
+		"track_index": int(rail_train.get("track_index", 0)),
+		"target_index": int(rail_train.get("target_index", 0)),
+		"phase": str(rail_train.get("phase", "")),
+		"travel_direction": int(rail_train.get("travel_direction", 0)),
+		"travel_progress": clampf(float(rail_train.get("travel_progress", 0.0)), 0.0, 0.999),
+		"timer": clampf(float(rail_train.get("timer", 0.0)), 0.0, RAIL_TRAIN_TRANSFER_SECONDS - 0.001),
+		"cargo": cargo,
+		"fuel": clampi(int(rail_train.get("fuel", 0)), 0, RAIL_TRAIN_FUEL_CAPACITY),
+	}
+
+
+func _array_to_cell(value: Variant, fallback: Vector2i) -> Vector2i:
+	if value is Array and value.size() >= 2:
+		return Vector2i(int(value[0]), int(value[1]))
+	return fallback
+
+
+func _deserialize_rail_train(value: Variant) -> Dictionary:
+	if not value is Dictionary or not bool(value.get("exists", false)):
+		return _default_rail_train_state()
+	var row: Dictionary = value
+	var cargo: Array = []
+	var saved_cargo: Variant = row.get("cargo", [])
+	if saved_cargo is Array:
+		for item_variant in saved_cargo:
+			var item := str(item_variant)
+			if STORAGE_ITEM_KINDS.has(item) and cargo.size() < RAIL_TRAIN_CAPACITY:
+				cargo.append(item)
+	var saved_route: Array = []
+	var route_data: Variant = row.get("route", [])
+	if route_data is Array:
+		for cell_variant in route_data:
+			var cell := _array_to_cell(cell_variant, Vector2i(-1, -1))
+			if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
+				saved_route.clear()
+				break
+			saved_route.append(cell)
+	var track_index := clampi(int(row.get("track_index", 0)), 0, maxi(0, saved_route.size() - 1))
+	var axis_direction := posmod(int(row.get("axis_direction", 0)), DIRECTIONS.size())
+	var restored_route := _build_rail_route(saved_route[track_index], axis_direction) if saved_route.size() >= 2 else {}
+	var station_a := _array_to_cell(row.get("station_a", []), Vector2i(-1, -1))
+	var station_b := _array_to_cell(row.get("station_b", []), Vector2i(-1, -1))
+	var route_matches: bool = bool(restored_route.get("valid", false)) and (restored_route.get("route", []) as Array) == saved_route and restored_route.get("station_a", Vector2i(-1, -1)) == station_a and restored_route.get("station_b", Vector2i(-1, -1)) == station_b
+	var phase := str(row.get("phase", ""))
+	if not route_matches or not ["approach", "loading", "moving", "unloading", "waiting_fuel"].has(phase):
+		for item in cargo:
+			inventory[item] = int(inventory.get(item, 0)) + 1
+		return _default_rail_train_state()
+	var target_index := clampi(int(row.get("target_index", 0)), 0, saved_route.size() - 1)
+	var travel_direction := -1 if int(row.get("travel_direction", 1)) < 0 else 1
+	return {
+		"exists": true,
+		"route": saved_route,
+		"station_a": station_a,
+		"station_b": station_b,
+		"axis_direction": axis_direction,
+		"track_index": track_index,
+		"target_index": target_index,
+		"phase": phase,
+		"travel_direction": travel_direction,
+		"travel_progress": clampf(float(row.get("travel_progress", 0.0)), 0.0, 0.999),
+		"timer": clampf(float(row.get("timer", 0.0)), 0.0, RAIL_TRAIN_TRANSFER_SECONDS - 0.001),
+		"cargo": cargo,
+		"fuel": clampi(int(row.get("fuel", 0)), 0, RAIL_TRAIN_FUEL_CAPACITY),
+	}
+
+
 func _serialize_vehicle_state() -> Dictionary:
 	var vehicle_position: Vector2 = player.global_position if _vehicle_is_mounted() else vehicle_state.get("position", _cell_center(spawn_cell))
 	return {
@@ -5064,7 +5547,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 26,
+		"save_version": 27,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -5072,6 +5555,7 @@ func _save_game() -> void:
 		"inventory": inventory.duplicate(true),
 		"resources": resource_rows,
 		"buildings": building_rows,
+		"rail_train": _serialize_rail_train(),
 		"dungeon_id": dungeon_id,
 		"dungeon_layout_id": dungeon_layout_id,
 		"boss_hp": boss_hp,
@@ -5274,6 +5758,7 @@ func _load_game() -> void:
 		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
 		inventory["crude_oil"] = maxi(0, int(inventory.get("crude_oil", 0)))
 		inventory["refined_fuel"] = maxi(0, int(inventory.get("refined_fuel", 0)))
+	rail_train = _deserialize_rail_train(payload.get("rail_train", {})) if saved_version >= 27 else _default_rail_train_state()
 	creature_catalog.clear()
 	var saved_catalog: Variant = payload.get("creature_catalog", [])
 	if saved_catalog is Array:
@@ -5526,17 +6011,18 @@ func _refresh_hud() -> void:
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
 		action_controls += "\nF3 gerador · F4 poste · E abastecer gerador"
 		action_controls += "\nDepósito: seta + esteira exporta · M filtra · E recolhe tudo"
+		action_controls += "\nTrem: Shift+5 trilho · Shift+6 locomotiva · E abastece perto"
 		action_controls += "\nF5 perfuradora elétrica (requer rede)"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
-		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text() + _fuel_logistics_hud_text()
-		hud_panel.size = Vector2(660.0, 710.0)
-		hud_label.size = Vector2(630.0, 690.0)
+		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text() + _fuel_logistics_hud_text() + "\n" + _rail_train_hud_text()
+		hud_panel.size = Vector2(660.0, 744.0)
+		hud_label.size = Vector2(630.0, 724.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · aço %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.33\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.35\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -5639,6 +6125,10 @@ func _building_name(kind: String) -> String:
 			return "Combinador de correias"
 		"belt_crossing":
 			return "Cruzamento de esteiras"
+		"rail_track":
+			return "Trilho"
+		"rail_locomotive":
+			return "Locomotiva de carga"
 		"storage_depot":
 			return "Depósito de carga"
 		"farm_plot":

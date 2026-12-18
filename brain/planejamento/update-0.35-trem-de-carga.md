@@ -36,24 +36,24 @@ O inventário do jogador é global, então um trem que só carregasse o jogador 
 ### Documentação
 
 - [x] Ligar a ideia explícita de trens ao sistema atual de correias, depósitos e rastreador.
-- [ ] Enviar este plano para `master` e esperar o Actions verde antes do código.
+- [x] Enviar este plano para `master` e esperar o Actions verde antes do código (commit `39001ce`, run #84).
 
 ### Produção
 
-- [ ] Implementar trilhos e uma locomotiva com custos existentes, regras de orientação e validação de rota entre dois depósitos.
-- [ ] Implementar carga bidirecional até oito itens, respeitando filtro, cursor, capacidade e ritmo de transferência do depósito.
-- [ ] Implementar quatro unidades de reserva, abastecimento próximo com `E` e custo de uma unidade por trecho.
-- [ ] Desenhar e exibir status do trem sem gerar arte ou áudio.
-- [ ] Atualizar save para v27 e migrar v26 com estado vazio de trem.
+- [x] Implementar trilhos e uma locomotiva com custos existentes, regras de orientação e validação de rota entre dois depósitos.
+- [x] Implementar carga bidirecional até oito itens, respeitando filtro, cursor, capacidade e ritmo de transferência do depósito.
+- [x] Implementar quatro unidades de reserva, abastecimento próximo com `E` e custo de uma unidade por trecho.
+- [x] Desenhar e exibir status do trem sem gerar arte ou áudio.
+- [x] Atualizar save para v27 e migrar v26 com estado vazio de trem.
 
 ### Verificação e entrega
 
-- [ ] Confirmar que uma rota reta válida liga dois depósitos e que rotas interrompidas, curvadas, ramificadas ou com terceiro depósito são rejeitadas sem custo.
-- [ ] Confirmar carga de até oito itens, filtro ativo, round-robin sem filtro, depósito cheio, retorno bidirecional e concorrência com esteira sem duplicar nem perder itens.
-- [ ] Confirmar consumo de carbono e combustível refinado, limite de quatro unidades, espera sem combustível e retomada após `E`.
-- [ ] Confirmar movimentação visual e reconstrução de rota/carga/progresso/fuel ao salvar e carregar.
-- [ ] Confirmar saves v26 e funcionamento inalterado do rastreador e da logística atual.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Confirmar que uma rota reta válida liga dois depósitos e que rotas interrompidas, curvadas, ramificadas ou com terceiro depósito são rejeitadas sem custo.
+- [x] Confirmar carga de até oito itens, filtro ativo, cursor circular compartilhado, depósito cheio, retorno bidirecional e concorrência com esteira sem duplicar nem perder itens.
+- [x] Confirmar consumo de carbono e combustível refinado, limite de quatro unidades, espera sem combustível e retomada após `E`.
+- [x] Confirmar movimentação visual e reconstrução de rota/carga/progresso/fuel ao salvar e carregar.
+- [x] Confirmar saves v26 e funcionamento inalterado do rastreador e da logística atual.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Fazer push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -69,7 +69,7 @@ O inventário do jogador é global, então um trem que só carregasse o jogador 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.34, documentação `b1282d7`/Actions #82 e código `52e6786`/Actions #83 verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** commit `39001ce`, Actions run #84 verde antes de implementar.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
