@@ -212,7 +212,7 @@ Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.
 
 Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local e gameplay verificados. Plano documental `d7f078c` (Actions run #50 verde); smoke headless local passou em Godot 4.7.2. Implementação e testes aguardam push.
 
 ## Update 1.0 — Era planetária
 

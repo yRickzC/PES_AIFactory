@@ -48,24 +48,24 @@ Completar uma linha simples de cobre: minério → fundidora → placa pela este
 
 - [x] Registrar o Update 0.17 estável (`a2fa089`, Actions run #49).
 - [x] Definir entrega por unidade, fallback, bloqueio, remoção e save v14.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde (`d7f078c`, run #50).
 
 ### Produção
 
-- [ ] Adicionar e persistir o buffer `wire_output`; migrar save v13 para v14.
-- [ ] Entregar fios em sequência pela correia de saída sem duplicar ou perder unidades.
-- [ ] Manter fios no inventário se não houver correia e reter carga se ela estiver cheia.
-- [ ] Bloquear nova entrada enquanto houver fio pendente.
-- [ ] Devolver o buffer de fios ao desmontar a estiradora; atualizar seta e status da máquina.
-- [ ] Preservar crafting manual e linhas mecânicas já existentes.
+- [x] Adicionar e persistir o buffer `wire_output`; migrar save v13 para v14.
+- [x] Entregar fios em sequência pela correia de saída sem duplicar ou perder unidades.
+- [x] Manter fios no inventário se não houver correia e reter carga se ela estiver cheia.
+- [x] Bloquear nova entrada enquanto houver fio pendente.
+- [x] Devolver o buffer de fios ao desmontar a estiradora; atualizar seta e status da máquina.
+- [x] Preservar crafting manual e linhas mecânicas já existentes.
 
 ### Verificação e entrega
 
-- [ ] Testar saída para inventário e duas transferências pela correia, respeitando slots disponíveis.
-- [ ] Testar correia cheia, entrada parada e retomada automática sem duplicação.
-- [ ] Testar desmontagem com fios pendentes.
-- [ ] Testar save v13 e save/load v14 com saída parcialmente concluída.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar saída para inventário e duas transferências pela correia, respeitando slots disponíveis.
+- [x] Testar correia cheia, entrada parada e retomada automática sem duplicação.
+- [x] Testar desmontagem com fios pendentes.
+- [x] Testar save v13 e save/load v14 com saída parcialmente concluída.
+- [x] Rodar Graphify, gameplay e smoke local em Godot 4.7.2.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -80,7 +80,7 @@ Completar uma linha simples de cobre: minério → fundidora → placa pela este
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.17, plano `906ab9d` (Actions run #48) e código `a2fa089` (run #49) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `d7f078c` (Actions run #50 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
+- **Verificação local:** `graphify update .`, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
