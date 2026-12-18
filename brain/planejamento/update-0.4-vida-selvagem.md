@@ -95,7 +95,7 @@ Essas ideias permanecem no caderno de sistemas e entram em pacotes posteriores a
 - [x] Adicionar cobertura dos critérios ao smoke test existente.
 - [x] Executar importação e smoke test local com Godot 4.7.2.
 - [x] Atualizar Graphify e conferir o diff.
-- [ ] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
+- [x] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
 
 ## Implementação local
 
@@ -103,4 +103,11 @@ Essas ideias permanecem no caderno de sistemas e entram em pacotes posteriores a
 - Predadores perseguem e atacam presas, abandonam alvos fora do alcance e fogem quando feridos. Animais alimentam-se, descansam, evitam ameaças e recuperam vida sem atualizar IA em cada decisão complexa a cada quadro.
 - T monta bio-selos com materiais existentes; G captura; Tab alterna o companheiro; B inicia batalha automática com um predador próximo. Duas vitórias liberam a habilidade do companheiro.
 - Save v4 persiste fauna, catálogo, saúde, vínculo, identidade e batalha em andamento. Saves 0.1, 0.2 e 0.3 recebem uma fauna nova e coleção vazia.
-- Importação e smoke test local passaram. O segundo push e o workflow Android/Web/Windows/Pages ainda aguardam confirmação.
+- Importação e smoke test local passaram; a cobertura inclui predação, abandono, batalha, vínculo, recuperação e restauração de uma batalha ativa.
+
+## Resultado estável
+
+- Implementação entregue em `ebd98338d5a8625a7522887ac5c41d5c78dc7281`; documentação publicada antes do código em `2f46393`.
+- Actions run [#21](https://github.com/yRickzC/PES_AIFactory/actions/runs/50273807318) passou em smoke test, exports Android/Web/Windows, uploads de artefatos e deploy Pages.
+- O escopo usa sete criaturas de três templates, uma receita de captura, batalhas 1×1 e uma habilidade de vínculo; catálogo extenso, evolução, equipamentos e fauna de outros planetas ficam para depois.
+- Próximo pacote: [`update-0.5-vila-viva.md`](update-0.5-vila-viva.md), primeiro ciclo de vila, profissão, relação e reputação.

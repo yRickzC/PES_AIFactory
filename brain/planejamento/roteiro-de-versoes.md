@@ -54,19 +54,28 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Batalha observável de duas criaturas com ações próprias e habilidades limitadas.
 - Sem catálogo enorme no início: medir variedade e balanceamento com poucas combinações.
 
-**Status:** implementação e smoke test local concluídos; aguardando push de código e resultado do Actions.
+**Status:** estável. Smoke test, exports Android/Web/Windows, uploads e deploy Pages passaram no Actions run #21; código em `ebd98338d5a8625a7522887ac5c41d5c78dc7281`.
 
-## Update 0.5 — Aldeias, relações e cidade
+## Update 0.5 — Vila viva, ofícios e relações
 
 **Objetivo:** introduzir atores persistentes com rotinas e motivo para o jogador interagir.
 
-- Vila gerada com NPCs, profissões, rotina curta e reputação.
-- Missões, troca, relação positiva e hostilidade.
-- Um conjunto pequeno de estruturas de cidade: moradia, oficina/ferreiro, mercado e defesa.
-- Ataque de uma dungeon ou grupo hostil com causa legível.
-- Rota de dominação registrada como opção de design com consequências sistêmicas.
+- Um vilarejo seedado com moradores de nomes, profissões, casas e postos de trabalho persistentes.
+- Rotina curta em um relógio comprimido; os moradores caminham entre casa, trabalho e ponto de encontro.
+- Pedidos de recursos e uma troca profissional que usa itens existentes.
+- Reputação coletiva e relação individual; ajudar abre o serviço do ferreiro, intimidar fecha confiança e serviço.
+- **Status:** documentado; produção ainda não iniciada.
 
-## Update 0.6 — Veículos e logística de mundo
+## Update 0.6 — Cidades, defesa e conflito
+
+**Objetivo:** converter uma vila acolhedora ou dominada em uma cidade que exige decisões e proteção.
+
+- Construir moradia, oficina, mercado e estruturas defensivas com materiais já úteis.
+- Um ataque de origem legível (dungeon ou grupo hostil) pode danificar a cidade e pedir resposta.
+- Reputação e dominação alteram comércio, trabalho, fuga, sabotagem e retaliação.
+- **Status:** planejado.
+
+## Update 0.7 — Veículos e logística de mundo
 
 **Objetivo:** dar uma etapa intermediária entre caminhar e montar uma nave.
 
@@ -74,6 +83,8 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Trem e transporte pesado podem entrar nesta etapa ou na seguinte, dependendo do teste de ritmo.
 - Compradores, vendedores e recursos raros que tornam transporte útil.
 - Condições planetárias que mudam onde máquinas e fundações funcionam.
+
+**Status:** planejado.
 
 ## Update 1.0 — Era planetária
 

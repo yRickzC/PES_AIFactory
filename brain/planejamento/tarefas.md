@@ -113,14 +113,37 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Cobrir geração determinística, predação, captura/catálogo, batalhas, vínculo, save em batalha e migrações 0.1–0.3 no smoke test.
 - [x] Rodar importação e smoke test localmente com Godot 4.7.2.
 - [x] Atualizar Graphify.
+- [x] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+
+**Entrega estável:** código em `ebd98338d5a8625a7522887ac5c41d5c78dc7281`; Actions run #21 passou em smoke test, exports Android/Web/Windows, uploads e Pages. Registro em [`update-0.4-vida-selvagem.md`](update-0.4-vida-selvagem.md).
+
+## Update 0.5 — Vila viva, ofícios e relações
+
+### Documentação
+
+- [x] Registrar rotinas, relações, pedidos, negociação, escolhas cooperativas/hostis e persistência.
+- [x] Separar a vila viva da expansão e defesa urbana, previstas para 0.6.
+- [x] Fazer o primeiro push documental do update 0.5 em `master`.
+
+### Produção
+
+- [ ] Gerar um vilarejo seedado com quatro NPCs, identidades únicas, profissões, casas e postos de trabalho.
+- [ ] Simular rotinas determinísticas em um ciclo diário curto.
+- [ ] Implementar pedidos de recursos, reputação coletiva, relação individual e intimidação com consequências.
+- [ ] Desbloquear uma troca útil do ferreiro sem criar recurso sem função.
+- [ ] Persistir relógio, vila, rotina, pedidos, relações, serviço e migração dos saves 0.1–0.4.
+
+### Verificação e entrega
+
+- [ ] Cobrir geração, rotinas, pedidos, escolhas, reputação, serviço e migração no smoke test.
+- [ ] Rodar importação e smoke test localmente.
+- [ ] Atualizar Graphify e conferir o diff.
 - [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
 
-**Estado local:** código e smoke test concluídos; a publicação e a aprovação do workflow ainda estão pendentes.
+## Backlog depois de 0.5
 
-## Backlog depois de 0.4
-
-- [ ] 0.5 — aldeias, NPCs, relações, cidades e defesas.
-- [ ] 0.6 — veículo terrestre e logística intermediária.
+- [ ] 0.6 — expansão da vila, cidade, defesa, ataques e custo sistêmico da dominação.
+- [ ] 0.7 — veículo terrestre e logística intermediária.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
 - [ ] Minijogos, encontros dinâmicos e eventos com causa, local, participantes, janela de resposta e consequência.
