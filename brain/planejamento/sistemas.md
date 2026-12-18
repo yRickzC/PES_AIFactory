@@ -27,7 +27,8 @@ Receitas futuras podem aceitar grupos de insumos com função semelhante. Exempl
 
 - Receitas básicas devem poder ser compreendidas sem uma cadeia enorme de subprodutos.
 - A complexidade vem primeiro de layout, distância, gargalos, throughput, energia e terreno.
-- Petróleo, gases e química aparecem quando há infraestrutura para armazenar e movimentar fluidos.
+- O plano do Update 0.13 prova essa infraestrutura com um único fluido: petróleo bruto segue por tubos direcionais até um tanque e uma refinaria. Sem pressão, ramificações ou química extensa nesta primeira fatia.
+- Gases, outros fluidos e subprodutos ficam para depois que o transporte e o armazenamento de petróleo tiverem sido validados.
 - Cada fábrica precisa de uma finalidade: equipamento, construção, energia, comércio, missão ou pesquisa.
 - Mineração e agricultura podem formar zonas dedicadas. Trabalhadores ajudam tarefas de bancada e alimentação de máquinas em versões próprias.
 - Robôs de logística e construção entram depois que a logística manual por máquina/veículo já é divertida.

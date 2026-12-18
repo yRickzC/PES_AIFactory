@@ -134,7 +134,29 @@ Plano e tarefas: [`update-0.10-cultivo-e-comida.md`](update-0.10-cultivo-e-comid
 
 Plano e tarefas: [`update-0.11-fazendeiro-cooperativo.md`](update-0.11-fazendeiro-cooperativo.md).
 
-- **Status:** documentação `709c8fe` e Actions run #34 verdes; implementação local validada, segundo push de código pendente.
+- **Status:** estável. Plano `709c8fe` (Actions run #34) e código `259dd23` (Actions run #35) verdes em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.12 — Mercado local
+
+- Liberar a banca do comerciante depois de concluir seu pedido e alcançar relação suficiente.
+- Usar créditos persistentes, preços fixos e diferença entre compra e venda; a comida e os produtos industriais passam a ter um uso econômico.
+- Pausar a simulação enquanto a interface estiver aberta e migrar saves v10 para v11 sem perder a partida.
+
+Plano: [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
+
+- **Status:** estável. Plano `b42e876` (Actions run #36) e código `4c31808` (Actions run #37) verdes para gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.13 — Petróleo e combustível refinado
+
+- Introduzir um primeiro recurso fluido procedural: petróleo bruto em jazidas de superfície finitas, que não podem ser mineradas à mão.
+- Fechar uma linha industrial pequena: bomba extratora → tubos direcionais → tanque → refinaria → combustível refinado.
+- Fazer o combustível refinado abastecer o rastreador com mais energia por unidade que o carbono, sem remover o combustível de carbono já existente.
+- Persistir jazidas, conteúdo dos tubos e tanques, timers e inventário; migrar saves v11 para v12 com os novos itens zerados.
+- Usar desenhos geométricos existentes e manter química, pressão e redes ramificadas para versões futuras.
+
+Plano: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
+
+- **Status:** planejado; este é o primeiro push da versão e publica o escopo antes do código. Implementação e verificação de gameplay ainda não iniciadas.
 
 ## Update 1.0 — Era planetária
 

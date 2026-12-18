@@ -285,7 +285,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.9 — contratar um morador para operar uma máquina existente pela rota cooperativa.
 - [x] 0.10 — adicionar o primeiro ciclo de agricultura manual com comida útil; estável em `f1fa819`, Actions run #33.
 - [x] 0.11 — contratar o fazendeiro da vila para manter um canteiro; estável em `259dd23`, Actions run #35.
-- [ ] 0.12 — abrir um mercado local com o comerciante existente; plano em [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
+- [x] 0.12 — abrir um mercado local com o comerciante existente; estável em `4c31808`, Actions run #37. Plano: [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
+- [ ] 0.13 — criar o primeiro circuito fluido com petróleo, refinaria e combustível refinado; plano documental antes do código em [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

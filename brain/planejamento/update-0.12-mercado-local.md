@@ -75,7 +75,7 @@ Os preços são fixos e cada confirmação troca uma unidade. A banca não simul
 - [x] Testar compra, venda, saldo insuficiente, item ausente, spread da comida e ausência de saldos negativos.
 - [x] Testar save v11 e migração de save v10 sem créditos, preservando estado anterior.
 - [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (código `4c31808`, run #37).
 
 ## Critérios de saída
 
@@ -91,5 +91,6 @@ Os preços são fixos e cada confirmação troca uma unidade. A banca não simul
 - **Estabilidade anterior:** Update 0.11, código `259dd23`, Actions run #35 verde.
 - **Push documental:** `b42e876` em `master`, Actions run #36 verde para Android, Web, Windows, uploads e Pages.
 - **Verificação local:** Graphify, importação Godot, gameplay com comércio e migração v10→v11 e smoke passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `4c31808` em `master`.
+- **Actions do código:** run #37 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.
+- **Resultado:** Update 0.12 estável; o comerciante troca provisões e excedentes por créditos depois de estabelecer a relação.
