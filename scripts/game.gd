@@ -32,6 +32,8 @@ const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "s
 const VILLAGE_SOCIAL_OFFSETS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 const BLACKSMITH_REPUTATION_REQUIREMENT: int = 20
 const BLACKSMITH_RELATIONSHIP_REQUIREMENT: int = 15
+const BLACKSMITH_SMELTER_RADIUS_TILES: float = 10.0
+const BLACKSMITH_SMELTER_SPEED_MULTIPLIER: float = 1.5
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
@@ -174,6 +176,8 @@ func _input(event: InputEvent) -> void:
 				_toggle_vehicle()
 			KEY_K:
 				_intimidate_nearest_villager()
+			KEY_P:
+				_toggle_blacksmith_work_contract()
 			KEY_F:
 				_toggle_cave_layer()
 			KEY_R:
@@ -633,6 +637,7 @@ func _generate_village() -> void:
 			"request_item": str(request["item"]),
 			"request_quantity": int(request["quantity"]),
 			"threatened": false,
+			"job_building_cell": Vector2i(-1, -1),
 		}
 		if role == "blacksmith":
 			blacksmith_id = villager_id
@@ -1817,6 +1822,11 @@ func _village_phase_for_clock(clock_value: float) -> String:
 func _villager_phase_target(villager: Dictionary, phase: String) -> Vector2:
 	match phase:
 		"work":
+			var job_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
+			if job_cell.x >= 0 and job_cell.y >= 0 and buildings.has(job_cell) and str(buildings[job_cell].get("kind", "")) == "smelter" and str(villager.get("role", "")) == "blacksmith" and str(villager.get("request_state", "")) == "complete" and int(villager.get("relationship", 0)) >= 20 and not bool(villager.get("hostile", false)) and not bool(villager.get("threatened", false)):
+				var worker_target := _smelter_worker_target(job_cell)
+				if worker_target.x >= 0.0 and worker_target.y >= 0.0:
+					return worker_target
 			return villager.get("work_position", villager.get("home_position", Vector2.ZERO))
 		"gathering":
 			return villager.get("social_position", _cell_center(village_center))
@@ -1884,6 +1894,126 @@ func _interact_villager() -> void:
 		_:
 			status_message = "%s não tem um pedido aberto." % str(villager.get("name", "O morador"))
 	villagers[villager_id] = villager
+
+
+func _toggle_blacksmith_work_contract() -> void:
+	var villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6)
+	if villager_id.is_empty():
+		status_message = "Chegue perto do ferreiro para contratar ou dispensar."
+		return
+	var villager: Dictionary = villagers[villager_id]
+	if str(villager.get("role", "")) != "blacksmith":
+		status_message = "%s não opera fundidoras neste update." % str(villager.get("name", "Esse morador"))
+		return
+	var assigned_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
+	if assigned_cell.x >= 0 and assigned_cell.y >= 0:
+		villager["job_building_cell"] = Vector2i(-1, -1)
+		if _village_phase_for_clock(world_clock) == "work":
+			villager["target_position"] = villager.get("work_position", villager.get("home_position", Vector2.ZERO))
+			villager["routine_state"] = "walking"
+		villagers[villager_id] = villager
+		status_message = "%s foi dispensado e voltou ao posto da vila." % str(villager.get("name", "O ferreiro"))
+		return
+	if bool(villager.get("hostile", false)) or bool(villager.get("threatened", false)):
+		status_message = "%s não aceita um contrato enquanto estiver hostil ou ameaçado." % str(villager.get("name", "O ferreiro"))
+		return
+	if str(villager.get("request_state", "")) != "complete" or int(villager.get("relationship", 0)) < 20:
+		status_message = "Complete o pedido do ferreiro e alcance relação 20 antes de contratar."
+		return
+	var smelter_cell := _nearest_free_smelter(villager)
+	if smelter_cell.x < 0:
+		status_message = "Construa uma fundidora livre em até %d tiles do posto do ferreiro." % int(BLACKSMITH_SMELTER_RADIUS_TILES)
+		return
+	villager["job_building_cell"] = smelter_cell
+	if _village_phase_for_clock(world_clock) == "work":
+		villager["routine_phase"] = "work"
+		villager["target_position"] = _smelter_worker_target(smelter_cell)
+		villager["routine_state"] = "walking"
+	villagers[villager_id] = villager
+	status_message = "%s contratado para a fundidora: +50%% de velocidade quando estiver trabalhando." % str(villager.get("name", "O ferreiro"))
+
+
+func _nearest_free_smelter(villager: Dictionary) -> Vector2i:
+	var origin: Vector2 = villager.get("work_position", villager.get("position", Vector2.ZERO))
+	var best_cell := Vector2i(-1, -1)
+	var best_distance := TILE_SIZE * BLACKSMITH_SMELTER_RADIUS_TILES + 1.0
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "smelter" or _smelter_has_assigned_worker(cell):
+			continue
+		if _smelter_worker_target(cell).x < 0.0:
+			continue
+		var distance := origin.distance_to(_cell_center(cell))
+		if distance <= TILE_SIZE * BLACKSMITH_SMELTER_RADIUS_TILES and distance < best_distance:
+			best_cell = cell
+			best_distance = distance
+	return best_cell
+
+
+func _smelter_worker_target(cell: Vector2i) -> Vector2:
+	var offsets: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
+	for offset in offsets:
+		var target := _cell_center(cell + offset)
+		if _is_wild_walkable(target):
+			return target
+	return Vector2(-1.0, -1.0)
+
+
+func _smelter_has_assigned_worker(cell: Vector2i) -> bool:
+	for villager in villagers.values():
+		if villager.get("job_building_cell", Vector2i(-1, -1)) == cell:
+			return true
+	return false
+
+
+func _active_smelter_worker(cell: Vector2i) -> Dictionary:
+	if not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "smelter" or _village_phase_for_clock(world_clock) != "work":
+		return {}
+	var worker_target := _smelter_worker_target(cell)
+	if worker_target.x < 0.0:
+		return {}
+	for villager in villagers.values():
+		if villager.get("job_building_cell", Vector2i(-1, -1)) != cell:
+			continue
+		if str(villager.get("role", "")) != "blacksmith" or str(villager.get("request_state", "")) != "complete" or int(villager.get("relationship", 0)) < 20:
+			continue
+		if bool(villager.get("hostile", false)) or bool(villager.get("threatened", false)) or bool(villager.get("sheltering", false)):
+			continue
+		if str(villager.get("routine_state", "")) != "working":
+			continue
+		var worker_position: Vector2 = villager.get("position", Vector2.ZERO)
+		if worker_position.distance_to(worker_target) <= 5.0:
+			return villager
+	return {}
+
+
+func _clear_smelter_worker_contract(cell: Vector2i) -> void:
+	for villager_id in villagers.keys():
+		var villager: Dictionary = villagers[villager_id]
+		if villager.get("job_building_cell", Vector2i(-1, -1)) != cell:
+			continue
+		villager["job_building_cell"] = Vector2i(-1, -1)
+		if _village_phase_for_clock(world_clock) == "work":
+			villager["target_position"] = villager.get("work_position", villager.get("home_position", Vector2.ZERO))
+			villager["routine_state"] = "walking"
+		villagers[villager_id] = villager
+
+
+func _validate_villager_job_assignments() -> void:
+	var claimed_cells: Dictionary = {}
+	for villager_id in villagers.keys():
+		var villager: Dictionary = villagers[villager_id]
+		var cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
+		if cell.x < 0 or cell.y < 0:
+			continue
+		if str(villager.get("role", "")) != "blacksmith" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "smelter" or claimed_cells.has(cell):
+			villager["job_building_cell"] = Vector2i(-1, -1)
+			if _village_phase_for_clock(world_clock) == "work":
+				villager["target_position"] = villager.get("work_position", villager.get("home_position", Vector2.ZERO))
+				villager["routine_state"] = "walking"
+			villagers[villager_id] = villager
+			continue
+		claimed_cells[cell] = true
 
 
 func _intimidate_nearest_villager() -> void:
@@ -2465,6 +2595,8 @@ func _remove_building(cell: Vector2i) -> void:
 			inventory[ore_kind] = int(inventory.get(ore_kind, 0)) + int(ore_buffer[ore_kind])
 	elif int(ore_buffer) > 0:
 		inventory["copper_ore"] = int(inventory.get("copper_ore", 0)) + int(ore_buffer)
+	if kind == "smelter":
+		_clear_smelter_worker_contract(cell)
 	buildings.erase(cell)
 	goal_complete = _has_advanced_drill()
 	status_message = "%s desmontada; metade dos materiais foi recuperada." % _building_name(kind)
@@ -2543,7 +2675,8 @@ func _advance_factory(delta: float) -> void:
 			var ore_buffer: Dictionary = building.get("ore_buffer", {})
 			var ore_kind := _first_buffered_ore(ore_buffer)
 			if not ore_kind.is_empty():
-				building["timer"] = float(building.get("timer", 0.0)) + delta
+				var worker_multiplier := BLACKSMITH_SMELTER_SPEED_MULTIPLIER if not _active_smelter_worker(cell).is_empty() else 1.0
+				building["timer"] = float(building.get("timer", 0.0)) + delta * worker_multiplier
 				if float(building["timer"]) >= 2.2:
 					building["timer"] = 0.0
 					ore_buffer[ore_kind] = int(ore_buffer[ore_kind]) - 1
@@ -2597,6 +2730,9 @@ func _factory_status() -> String:
 		if kind == "smelter":
 			var count := _ore_buffer_count(building.get("ore_buffer", {}))
 			if count > 0:
+				var worker: Dictionary = _active_smelter_worker(cell)
+				if not worker.is_empty():
+					return "%s opera a fundidora: +50%%; fila %d." % [str(worker.get("name", "O ferreiro")), count]
 				return "Fundidora processando; fila: %d." % count
 	return "Fábrica ociosa: conecte uma mineradora, esteira e fundidora."
 
@@ -2748,6 +2884,7 @@ func _array_to_vector(value: Variant, fallback: Vector2) -> Vector2:
 
 
 func _serialize_villager(villager: Dictionary) -> Dictionary:
+	var job_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
 	return {
 		"id": str(villager.get("id", "")),
 		"name": str(villager.get("name", "")),
@@ -2767,6 +2904,7 @@ func _serialize_villager(villager: Dictionary) -> Dictionary:
 		"request_quantity": int(villager.get("request_quantity", 1)),
 		"threatened": bool(villager.get("threatened", false)),
 		"hostile": bool(villager.get("hostile", false)),
+		"job_building_cell": [job_cell.x, job_cell.y] if job_cell.x >= 0 and job_cell.y >= 0 else [],
 	}
 
 
@@ -2800,6 +2938,13 @@ func _deserialize_villager(row: Dictionary, generated: Dictionary) -> Dictionary
 	villager["request_quantity"] = clampi(int(row.get("request_quantity", generated.get("request_quantity", 1))), 1, 10)
 	villager["threatened"] = bool(row.get("threatened", false))
 	villager["hostile"] = bool(row.get("hostile", int(villager["relationship"]) <= -20))
+	var job_cell := Vector2i(-1, -1)
+	var saved_job_cell: Variant = row.get("job_building_cell", [])
+	if saved_job_cell is Array and saved_job_cell.size() >= 2:
+		var candidate_cell := Vector2i(int(saved_job_cell[0]), int(saved_job_cell[1]))
+		if candidate_cell.x >= 0 and candidate_cell.y >= 0 and candidate_cell.x < WORLD_SIZE and candidate_cell.y < WORLD_SIZE:
+			job_cell = candidate_cell
+	villager["job_building_cell"] = job_cell
 	return villager
 
 
@@ -2897,7 +3042,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 8,
+		"save_version": 9,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -3022,6 +3167,7 @@ func _load_game() -> void:
 			# Save 0.1 used a single integer for the copper-only smelter queue.
 			ore_buffer["copper_ore"] = int(saved_buffer)
 		buildings[cell] = {"kind": str(row.get("kind", "")), "direction": int(row.get("direction", 0)), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": float(row.get("timer", 0.0))}
+	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
@@ -3167,6 +3313,16 @@ func _village_hud_text() -> String:
 		var relation_state := "hostil" if bool(villager.get("hostile", false)) else "relação %d" % int(villager.get("relationship", 0))
 		nearby_text = "%s · %s · %s · %s" % [str(villager.get("name", "Morador")), _villager_role_name(str(villager.get("role", ""))), relation_state, request_text]
 	var service_text := "ferreiro: melhoria usada" if blacksmith_upgrade_used else "ferreiro: +1 dano por 2 placas Fe"
+	var blacksmith_job_text := "Ferreiro sem contrato · P contratar"
+	var blacksmith: Dictionary = villagers.get(blacksmith_id, {})
+	if not blacksmith.is_empty():
+		var job_cell: Vector2i = blacksmith.get("job_building_cell", Vector2i(-1, -1))
+		if job_cell.x >= 0 and job_cell.y >= 0:
+			var active_worker := not _active_smelter_worker(job_cell).is_empty()
+			var job_state := "bônus +50% ativo" if active_worker else "bônus pausado fora do posto/horário"
+			blacksmith_job_text = "%s · fundidora: %s" % [str(blacksmith.get("name", "Ferreiro")), job_state]
+		else:
+			blacksmith_job_text = "%s · P contratar após concluir o pedido" % str(blacksmith.get("name", "Ferreiro"))
 	var wall_count := _city_building_count("wall")
 	var tower_count := _city_building_count("watchtower")
 	var raid_state := str(village_raid.get("state", "locked"))
@@ -3187,7 +3343,7 @@ func _village_hud_text() -> String:
 			raid_text = "Invasão de %s repelida." % dungeon_id
 		"reached_town":
 			raid_text = "Grupo de %s alcançou a vila; integridade reduzida." % dungeon_id
-	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\nE conversar/entregar · K intimidar" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text]
+	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\n%s\nE conversar/entregar · K intimidar · P trabalho" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text, blacksmith_job_text]
 
 
 func _vehicle_hud_text() -> String:
@@ -3228,12 +3384,13 @@ func _refresh_hud() -> void:
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
+		action_controls += "\nP contratar/dispensar ferreiro"
 		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text()
-		hud_panel.size = Vector2(660.0, 560.0)
-		hud_label.size = Vector2(630.0, 540.0)
+		hud_panel.size = Vector2(660.0, 590.0)
+		hud_label.size = Vector2(630.0, 570.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.8\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.9\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:

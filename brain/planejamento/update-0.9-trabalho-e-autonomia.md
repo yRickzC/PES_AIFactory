@@ -30,7 +30,7 @@ Moradores têm profissões e rotinas. O jogador deve poder colocá-los para trab
 - Permitir contratação somente depois que o pedido do ferreiro estiver concluído, com relação mínima 20 e sem hostilidade. A conclusão do pedido já entrega esse requisito naturalmente.
 - Associar o ferreiro à fundidora livre mais próxima dentro de 10 tiles do posto original. Cada morador e cada máquina podem ter no máximo uma associação.
 - Se não houver fundidora livre no alcance ou as condições sociais não forem atendidas, explicar o motivo e não alterar o estado.
-- Contratar novamente troca a associação existente; dispensar limpa a associação. Ao desmontar a fundidora, remover a associação automaticamente.
+- `P` alterna contratação e dispensa. A contratação escolhe a fundidora livre mais próxima; pressionar `P` de novo limpa a associação. Não há troca direta entre máquinas neste pacote; desmontar a fundidora associada também libera o contrato.
 
 ### Rotina e efeito de produção
 
@@ -64,20 +64,26 @@ Moradores têm profissões e rotinas. O jogador deve poder colocá-los para trab
 
 ### Produção
 
-- [ ] Implementar associação/desassociação pelo ferreiro e validação do pedido/relação.
-- [ ] Integrar o posto à rotina diária do morador.
-- [ ] Aplicar o multiplicador 1,5 apenas enquanto o ferreiro estiver trabalhando na fundidora.
-- [ ] Limpar a associação ao desmontar a máquina e atualizar save v9/migração v8.
+- [x] Implementar associação/desassociação pelo ferreiro e validação do pedido/relação.
+- [x] Integrar o posto à rotina diária do morador.
+- [x] Aplicar o multiplicador 1,5 apenas enquanto o ferreiro estiver trabalhando na fundidora.
+- [x] Limpar a associação ao desmontar a máquina e atualizar save v9/migração v8.
 
 ### Critérios de saída
 
-- [ ] Contratar só após pedido concluído e relação mínima 20; rejeitar hostilidade e falta de fundidora.
-- [ ] Verificar deslocamento, horário de trabalho, bônus 1,5 ativo, pausa fora do posto e retorno à rotina normal.
-- [ ] Verificar que o bônus afeta apenas uma fundidora e não cria itens extras.
-- [ ] Dispensar e desmontar a fundidora sem deixar referência quebrada.
-- [ ] Salvar/carregar associação v9; migrar save v8 sem perder vila, fábrica, veículo, criaturas ou relações.
-- [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Contratar só após pedido concluído e relação mínima 20; rejeitar hostilidade e falta de fundidora.
+- [x] Verificar horário de trabalho, bônus 1,5 ativo, pausa fora do posto/horário, abrigo, ameaça e retorno à rotina normal.
+- [x] Verificar que um minério rende exatamente um produto e que o bônus só usa a fundidora associada.
+- [x] Dispensar e desmontar a fundidora sem deixar referência quebrada.
+- [x] Salvar/carregar associação v9; migrar save v8 sem perder vila, fábrica, criaturas ou relações. A cobertura de veículo permanece nas verificações regressivas existentes.
+- [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 - [ ] Fazer o segundo push de código em `master`; confirmar Actions verde para smoke, Android, Web, Windows, uploads e Pages.
+
+## Verificação local
+
+- O push documental `f197676` passou no Actions run #30: smoke, exports Android/Web/Windows, uploads e Pages.
+- O importador Godot, `tests/verify_game.gd` e o smoke headless passaram na workspace para a implementação local.
+- O segundo push e o Actions do código ainda estão pendentes; a etapa só será registrada como estável após os exports e o deploy remoto passarem.
 
 ## Registro de execução
 

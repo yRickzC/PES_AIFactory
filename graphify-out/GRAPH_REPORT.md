@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 17 files · ~17,416 words
+- 17 files · ~17,500 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 286 nodes · 297 edges · 18 communities
+- 287 nodes · 298 edges · 17 communities
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b4361ca4`
+- Built from commit: `f1976765`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,6 @@
 - Android Release Setup
 - Update 0.1 — Primeiro planeta jogável
 - Roadmap de versões
-- Visão do jogo
 - Propostas e riscos do assistente
 - Update 0.6 — Expansão da vila e defesa
 - Update 0.4 — Vida selvagem e criaturas
@@ -60,7 +59,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (18 total, 0 thin omitted)
+## Communities (17 total, 0 thin omitted)
 
 ### Community 0 - "deploy-web"
 Cohesion: 0.06
@@ -79,8 +78,8 @@ Cohesion: 0.12
 Nodes (16): Afinidades e progressão, Amuleto de vínculo, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, HUD, controles e save (+8 more)
 
 ### Community 4 - "Update 0.3 — Cavernas, combate e guardião"
-Cohesion: 0.16
-Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual
+Cohesion: 0.09
+Nodes (16): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+8 more)
 
 ### Community 5 - "Caderno de sistemas"
 Cohesion: 0.12
@@ -101,10 +100,6 @@ Nodes (40): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.14
 Nodes (14): Roadmap de versões, Update 0.1 — Primeiro planeta jogável, Update 0.2 — Fábrica útil, Update 0.3 — Cavernas, equipamentos e chefes, Update 0.4 — Vida selvagem e criaturas, Update 0.5 — Vila viva, ofícios e relações, Update 0.6 — Expansão da vila e defesa, Update 0.7 — Veículos e logística de mundo (+6 more)
-
-### Community 10 - "Visão do jogo"
-Cohesion: 0.18
-Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+3 more)
 
 ### Community 11 - "Propostas e riscos do assistente"
 Cohesion: 0.29
@@ -128,7 +123,7 @@ Nodes (7): Controles propostos, Critérios de saída, Depois da implementação,
 
 ### Community 16 - "Update 0.9 — Trabalho e autonomia dos moradores"
 Cohesion: 0.12
-Nodes (15): Contrato e posto, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, Origem e escolhas, Persistência e migração (+7 more)
+Nodes (16): Contrato e posto, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, Origem e escolhas, Persistência e migração (+8 more)
 
 ### Community 17 - "Update 0.3 — Cavernas, combate e guardião"
 Cohesion: 0.18
@@ -136,7 +131,7 @@ Nodes (11): Combate, Critérios de saída, Fora do escopo, Geração da caverna 
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 207 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 208 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
