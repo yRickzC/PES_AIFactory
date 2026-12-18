@@ -436,7 +436,22 @@ Plano: [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
 
 Plano: [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
 
-- **Status:** documentação `b1282d7`/Actions #82 verde; smoke local passou, push de código pendente.
+- **Status:** estável. Documentação `b1282d7`/Actions #82 e código `52e6786`/Actions #83 passaram gameplay, exports Android/Web/Windows e deploy Pages, sem migração de save.
+
+## Update 0.35 — Trem de carga entre depósitos
+
+**Objetivo:** dar transporte automatizado de volume a duas fábricas locais sem remover a utilidade do rastreador de exploração.
+
+- Usar dois depósitos existentes como terminais e trilhos contíguos para definir uma rota reta de uma única locomotiva.
+- Carregar até oito itens do depósito de origem e entregá-los ao depósito de destino, respeitando filtros, buffers e capacidade. A rota funciona nos dois sentidos.
+- Fazer o trem consumir carbono ou combustível refinado de uma reserva de quatro unidades; a falta de combustível ou espaço interrompe a viagem mantendo carga e progresso.
+- Usar recursos e receitas existentes; sem item novo nem assets gerados. O rastreador permanece rápido e livre para explorar sem trilhos.
+- Limitar esta fatia a uma linha horizontal ou vertical entre exatamente dois depósitos. Curvas, ramificações, sinais e frotas ficam para versões posteriores.
+- Persistir trilhos, rota, carga, combustível e progresso em save v27, migrando partidas v26 com estado de trem vazio.
+
+Plano: [`update-0.35-trem-de-carga.md`](update-0.35-trem-de-carga.md).
+
+- **Status:** plano documental publicado; código não iniciado.
 
 ## Update 1.0 — Era planetária
 

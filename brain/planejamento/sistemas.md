@@ -42,6 +42,7 @@ Receitas futuras podem aceitar grupos de insumos com função semelhante. Exempl
 - Mineração e agricultura podem formar zonas dedicadas. Trabalhadores ajudam tarefas de bancada e alimentação de máquinas em versões próprias.
 - Robôs de logística e construção entram depois que a logística manual por máquina/veículo já é divertida.
 - Carro, trens e transporte interplanetário devem ocupar faixas de progressão distintas; cada meio conserva alguma utilidade após o próximo desbloqueio.
+- O Update 0.35 começa a validar transporte ferroviário em uma rota curta: dois depósitos existentes compartilham uma linha reta, e uma locomotiva leva buffers de um terminal ao outro. Sem linha física, o rastreador continua sendo a opção de exploração; sem combustível ou espaço de destino, o trem retém a carga.
 
 ## 4. Elementos químicos
 

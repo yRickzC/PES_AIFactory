@@ -217,4 +217,17 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Usar o RNG do mundo para manter sete animais e reproduzir espécies/posições por seed; os dados já salvos de animais continuam válidos e não exigem migração.
 - **Risco:** regiões pequenas ou terreno bloqueado podem deixar um arquétipo sem lugar adequado. Limitar tentativas e usar fallback em uma célula transitável não ocupada; garantir sobreposição entre predadores e presas.
 - **Limite:** sem animais novos, nomes/atributos novos, plantas, drops, equipamento, IA de clima, itens, áudio ou campos de save. Reavaliar variedade após observar as três sementes de teste.
-- **Estado:** documentação `b1282d7`/Actions #82 verde; implementação e verificação local concluídas, push de código pendente.
+- **Estado:** estável; documentação `b1282d7`/Actions #82 e código `52e6786`/Actions #83 verdes.
+
+## Proposta para o Update 0.35 — Trem de carga entre depósitos
+
+- **Origem:** o usuário pediu trens para transportar carga em uma faixa posterior ao veículo terrestre. A fábrica já tem correias, buffers de depósito e um veículo exploratório; a menor demonstração útil é um trem que conecta duas linhas físicas.
+- Usar dois depósitos existentes como par de terminais. Trilhos contíguos formam uma rota reta horizontal ou vertical; um único trem percorre o trecho nos dois sentidos.
+- No terminal de partida, carregar até oito itens dos buffers locais usando a mesma ordem justa e o filtro atual do depósito. No destino, descarregar respeitando a capacidade de 20; quando o terminal estiver cheio, parar com a carga preservada.
+- Usar recursos existentes para trilhos e locomotiva, e carbono ou combustível refinado para abastecer uma reserva finita. A tecla `E` junto à locomotiva reabastece; sem combustível ela espera no terminal.
+- Preservar depósitos e exportação por correia. Ambos os meios podem consumir o mesmo estoque, mas precisam compartilhar a preferência de saída para evitar duplicação ou starvation.
+- Persistir rota, carga, combustível, estação atual e progresso em save v27; saves v26 ou anteriores carregam sem trem.
+- **Risco:** curvas, ramificações e duas locomotivas tornam a busca e os bloqueios difíceis de ler. Limitar a rota a uma linha reta e uma locomotiva; rejeitar trilhos interrompidos, cruzamentos e uma terceira estação.
+- **Risco de valor:** o inventário do jogador é global, então o transporte só faz sentido se mover buffers locais que vêm e vão por esteira. Não fazer o trem apenas como veículo visual.
+- **Limite:** um par de depósitos, uma linha reta, até oito itens e um trem. O rastreador continua para atravessar terreno não preparado; cruzamentos, múltiplos trens, automação de rotas e carga interplanetária ficam para depois.
+- **Estado:** plano documental do Update 0.35 publicado; aguardando Actions. Código não iniciado.

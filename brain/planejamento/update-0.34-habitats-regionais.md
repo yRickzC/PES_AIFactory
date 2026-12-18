@@ -56,7 +56,7 @@ Os pesos exatos devem ser pequenos e explícitos no código. A rolagem final con
 - [x] Confirmar fallback quando uma busca de habitat não acha célula adequada e rejeitar água/células bloqueadas.
 - [x] Confirmar que captura, catálogo, comportamento de caça e save/load continuam funcionais sem migração.
 - [x] Rodar teste de gameplay, inicialização headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Fazer o push de código e confirmar Actions verde para smoke, exports Android/Web/Windows, artifacts e Pages.
+- [x] Fazer o push de código e confirmar Actions verde para smoke, exports Android/Web/Windows, artifacts e Pages.
 
 ## Critérios de saída
 
@@ -78,5 +78,5 @@ Os pesos exatos devem ser pequenos e explícitos no código. A rolagem final con
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou. Testa população, habitats nas três seeds, identidades/posições repetíveis, exclusões e fallback, além da captura, batalha, save e migrações existentes.
 - **Godot:** inicialização `godot --headless --path . --quit` passou.
 - **Graphify:** `graphify update .` reconstruiu o grafo sem erro; arquivos GDScript continuam fora dos tipos que o analisador classifica.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `52e6786` em `master`.
+- **Actions do código:** run #83 verde para gameplay, exports Android/Web/Windows, uploads e Pages.

@@ -307,7 +307,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.31 — selecionar explicitamente a receita da fundidora e manter o modo automático como padrão; estável no código `7675846`, Actions run #77 verde. Plano `a36d6a4`: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
 - [x] 0.32 — identificar visualmente o modo em cada fundidora para facilitar a leitura de linhas paralelas; estável no código `fcce576`, Actions run #79 verde. Plano `4dfb456`: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
 - [x] 0.33 — introduzir floresta, deserto e terras altas com distribuições regionais dos recursos existentes; estável no código `b09e890`, Actions run #81. Documentação `f8bb4a5`, run #80. [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
-- [ ] 0.34 — direcionar a geração dos sete animais existentes por preferência de habitat, conservando a IA, os encontros e o save atual; documentação `b1282d7`/Actions #82 verde, teste local passou, push de código pendente. [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
+- [x] 0.34 — direcionar a geração dos sete animais existentes por preferência de habitat, conservando a IA, os encontros e o save atual; estável no código `52e6786`, Actions run #83. Plano `b1282d7`, run #82. [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
+- [ ] 0.35 — ligar dois depósitos por uma rota ferroviária reta com carga real, buffers locais, combustível finito e um único trem; rastreador permanece transporte exploratório. [`update-0.35-trem-de-carga.md`](update-0.35-trem-de-carga.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
