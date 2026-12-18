@@ -69,7 +69,7 @@ jobs:
       - name: Export all targets
         run: |
           mkdir -p build/android build/web build/desktop
-          godot --headless --path . --export-debug "Android" build/android/PES_AIFactory.apk
+          godot --headless --verbose --path . --export-debug "Android" build/android/PES_AIFactory.apk
           godot --headless --path . --export-release "Web" build/web/index.html
           godot --headless --path . --export-release "Linux" build/desktop/PES_AIFactory.x86_64
 
