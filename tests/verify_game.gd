@@ -6,7 +6,7 @@ const TILE_SIZE: float = 32.0
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 29
+const CURRENT_SAVE_VERSION: int = 30
 
 
 func _initialize() -> void:
@@ -18,7 +18,7 @@ func _run_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	if not _expect(int((game.get("inventory") as Dictionary).get("crop_seed", 0)) == 1 and int((game.get("inventory") as Dictionary).get("field_food", -1)) == 0 and int((game.get("inventory") as Dictionary).get("credits", -1)) == 0 and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 0 and int((game.get("inventory") as Dictionary).get("refined_fuel", -1)) == 0 and int((game.get("inventory") as Dictionary).get("steel_plate", -1)) == 0 and int((game.get("inventory") as Dictionary).get("silicon_ore", -1)) == 0 and int((game.get("inventory") as Dictionary).get("silicon_wafer", -1)) == 0, "A new world should start with a seed, no harvested food, no credits, empty fuel inventory and no steel or silicon products."):
+	if not _expect(int((game.get("inventory") as Dictionary).get("crop_seed", 0)) == 1 and int((game.get("inventory") as Dictionary).get("field_food", -1)) == 0 and int((game.get("inventory") as Dictionary).get("credits", -1)) == 0 and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 0 and int((game.get("inventory") as Dictionary).get("refined_fuel", -1)) == 0 and int((game.get("inventory") as Dictionary).get("steel_plate", -1)) == 0 and int((game.get("inventory") as Dictionary).get("silicon_ore", -1)) == 0 and int((game.get("inventory") as Dictionary).get("silicon_wafer", -1)) == 0 and int((game.get("inventory") as Dictionary).get("aluminum_ore", -1)) == 0 and int((game.get("inventory") as Dictionary).get("aluminum_plate", -1)) == 0, "A new world should start with a seed, no harvested food, no credits, empty fuel inventory and no steel, silicon or aluminum products."):
 		return
 	game.call("_refresh_hud")
 	var starting_hud: Label = game.get("hud_label")
@@ -40,15 +40,22 @@ func _run_checks() -> void:
 		var first_biomes: Dictionary = (dungeon_probe.get("biomes") as Dictionary).duplicate(true)
 		var first_resources: Dictionary = (dungeon_probe.get("resources") as Dictionary).duplicate(true)
 		var silicon_deposit_count := 0
+		var aluminum_deposit_count := 0
 		for resource_cell_variant in first_resources:
 			var resource_cell: Vector2i = resource_cell_variant
 			var resource_entry: Dictionary = first_resources[resource_cell]
-			if str(resource_entry.get("kind", "")) != "silicon_ore":
-				continue
-			silicon_deposit_count += 1
-			if not _expect(str(resource_entry.get("deposit_id", "")).begins_with("silicon_ore_") and Vector2(resource_cell).distance_to(Vector2(dungeon_probe.get("spawn_cell"))) >= 12.0, "Silicon deposits should have stable identities and stay outside the starter clearing."):
-				return
+			var resource_kind := str(resource_entry.get("kind", ""))
+			if resource_kind == "silicon_ore":
+				silicon_deposit_count += 1
+				if not _expect(str(resource_entry.get("deposit_id", "")).begins_with("silicon_ore_") and Vector2(resource_cell).distance_to(Vector2(dungeon_probe.get("spawn_cell"))) >= 12.0, "Silicon deposits should have stable identities and stay outside the starter clearing."):
+					return
+			elif resource_kind == "aluminum_ore":
+				aluminum_deposit_count += 1
+				if not _expect(str(resource_entry.get("deposit_id", "")).begins_with("aluminum_ore_") and Vector2(resource_cell).distance_to(Vector2(dungeon_probe.get("spawn_cell"))) >= 12.0, "Aluminum deposits should have stable identities and stay outside the starter clearing."):
+					return
 		if not _expect(silicon_deposit_count > 0, "Each tested world seed should provide at least one silicon deposit."):
+			return
+		if not _expect(aluminum_deposit_count > 0, "Each tested world seed should provide at least one aluminum deposit."):
 			return
 		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0}
 		var generated_terrain: Dictionary = dungeon_probe.get("terrain")
@@ -74,7 +81,7 @@ func _run_checks() -> void:
 			var resource_cell: Vector2i = guaranteed_cells[resource_kind]
 			if not _expect(str(guaranteed_resources.get(resource_cell, {}).get("kind", "")) == str(resource_kind), "The starter %s deposit should remain guaranteed for every seed." % str(resource_kind)):
 				return
-		if not _expect(float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "wood")) > float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "wood")) and float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "copper_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "copper_ore")) and float(dungeon_probe.call("_resource_spawn_multiplier", "highlands", "iron_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "iron_ore")) and float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "silicon_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "silicon_ore")), "Biomes should favor their planned existing resources and silicon."):
+		if not _expect(float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "wood")) > float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "wood")) and float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "copper_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "copper_ore")) and float(dungeon_probe.call("_resource_spawn_multiplier", "highlands", "iron_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "iron_ore")) and float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "silicon_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "silicon_ore")) and float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "aluminum_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "aluminum_ore")), "Biomes should favor their planned existing resources, silicon and aluminum."):
 			return
 		var first_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
 		if not _expect(first_wildlife.size() == 7, "Each seeded surface should place the planned small wildlife population."):
@@ -1146,13 +1153,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_silicon_save_migration(dungeon_probe):
 		return
+	if not _verify_aluminum_save_migration(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: rail route validation, depot freight, fuel, save migration, smelter recipes, steel alloy, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: rail route validation, depot freight, fuel, save migration, smelter recipes, steel alloy, silicon and aluminum chains, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -4601,6 +4610,7 @@ func _verify_belt_splitter(game: Node) -> bool:
 	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
 	inventory["iron_plate"] = 4
 	inventory["circuit"] = 2
+	inventory["aluminum_plate"] = 2
 	game.set("inventory", inventory)
 	var build_key := InputEventKey.new()
 	build_key.pressed = true
@@ -5390,7 +5400,8 @@ func _verify_fast_belt(game: Node) -> bool:
 	game.call("_place_building", build_cell)
 	var buildings: Dictionary = game.get("buildings")
 	inventory = game.get("inventory")
-	if not _expect(str(buildings.get(build_cell, {}).get("kind", "")) == "fast_belt" and int(buildings.get(build_cell, {}).get("direction", -1)) == posmod(east + 1, directions.size()) and int(inventory.get("iron_plate", -1)) == 2 and int(inventory.get("circuit", -1)) == 1 and str(game.call("_building_name", "fast_belt")) == "Esteira rápida", "Shift+2 should select a rotatable fast belt that costs two iron plates and one circuit."):
+	var fast_belt_cost: Dictionary = game.call("_building_cost", "fast_belt")
+	if not _expect(str(buildings.get(build_cell, {}).get("kind", "")) == "fast_belt" and int(buildings.get(build_cell, {}).get("direction", -1)) == posmod(east + 1, directions.size()) and int(inventory.get("iron_plate", -1)) == 2 and int(inventory.get("circuit", -1)) == 1 and int(inventory.get("aluminum_plate", -1)) == 1 and int(fast_belt_cost.get("aluminum_plate", 0)) == 1 and str(game.call("_building_name", "fast_belt")) == "Esteira rápida", "Shift+2 should select a rotatable fast belt that costs two iron plates, one circuit and one aluminum plate."):
 		return false
 	game.call("_refresh_hud")
 	var hud_label: Label = game.get("hud_label")
@@ -5484,12 +5495,13 @@ func _verify_fast_belt(game: Node) -> bool:
 	inventory = (game.get("inventory") as Dictionary).duplicate(true)
 	inventory["iron_plate"] = 0
 	inventory["circuit"] = 0
+	inventory["aluminum_plate"] = 0
 	game.set("inventory", inventory)
 	game.set("buildings", {removal_cell: removal_fast_belt})
 	game.call("_remove_building", removal_cell)
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")
-	if not _expect(not buildings.has(removal_cell) and int(inventory.get("iron_plate", 0)) == 1 and int(inventory.get("circuit", 0)) == 1, "Dismantling a fast belt should return its held item and half of its build cost."):
+	if not _expect(not buildings.has(removal_cell) and int(inventory.get("iron_plate", 0)) == 1 and int(inventory.get("circuit", 0)) == 1 and int(inventory.get("aluminum_plate", 0)) == 0, "Dismantling a fast belt should return its held item and half of its build cost."):
 		return false
 	return true
 
@@ -5502,7 +5514,7 @@ func _verify_smelter_steel_alloy(game: Node) -> bool:
 	if not _expect(east >= 0, "The steel recipe should use the existing cardinal directions."):
 		return false
 	var storage_kinds: Array = game.get("STORAGE_ITEM_KINDS")
-	if not _expect(storage_kinds.find("steel_plate") == 17 and storage_kinds.size() >= 20 and str(storage_kinds[-2]) == "silicon_ore" and str(storage_kinds[-1]) == "silicon_wafer", "Silicon items should append after steel without shifting existing storage item indices."):
+	if not _expect(storage_kinds.find("steel_plate") == 17 and storage_kinds.size() >= 22 and str(storage_kinds[-4]) == "silicon_ore" and str(storage_kinds[-3]) == "silicon_wafer" and str(storage_kinds[-2]) == "aluminum_ore" and str(storage_kinds[-1]) == "aluminum_plate", "Silicon and aluminum items should append without shifting existing storage item indices."):
 		return false
 	if not _expect(str(game.call("_smelter_product", {"iron_ore": 1, "carbon_ore": 1})) == "steel_plate", "Iron and carbon together should select steel before either single-ore recipe."):
 		return false
@@ -5680,7 +5692,7 @@ func _ore_buffer_count_for_test(ore_buffer: Dictionary) -> int:
 
 
 func _verify_smelter_recipe_modes(game: Node) -> bool:
-	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"], ["silicon_wafer", "Si"]]
+	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"], ["silicon_wafer", "Si"], ["aluminum_plate", "Al"]]
 	for badge_case in badge_cases:
 		if not _expect(str(game.call("_smelter_recipe_badge_text", str(badge_case[0]))) == str(badge_case[1]), "Each smelter mode should have its explicit short map label."):
 			return false
@@ -5716,7 +5728,7 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 	game.set("vehicle_state", distant_vehicle)
 	game.set("buildings", {near_cell: near_smelter, other_cell: other_smelter})
 	player.position = _cell_center(near_cell)
-	for expected_mode in ["copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "automatic"]:
+	for expected_mode in ["copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "automatic"]:
 		var interact_key := InputEventKey.new()
 		interact_key.pressed = true
 		interact_key.keycode = KEY_E
@@ -5729,7 +5741,7 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 			return false
 	game.call("_refresh_hud")
 	var hud_label: Label = game.get("hud_label")
-	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO → Si"), "The surface HUD should explain the smelter mode sequence."):
+	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al") and hud_label.text.contains("placa Al"), "The surface HUD should explain the aluminum recipe and show its processed stock."):
 		return false
 
 	var recipe_cell := Vector2i(50, 50)
@@ -5739,7 +5751,11 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 	recipe_inventory["iron_plate"] = 0
 	recipe_inventory["steel_plate"] = 0
 	recipe_inventory["silicon_wafer"] = 0
+	recipe_inventory["aluminum_ore"] = 0
+	recipe_inventory["aluminum_plate"] = 0
 	game.set("inventory", recipe_inventory)
+	if not _expect(str(game.call("_smelter_product", {"aluminum_ore": 1})) == "aluminum_plate" and str(game.call("_item_name", "aluminum_ore")) == "minério de alumínio" and str(game.call("_item_name", "aluminum_plate")) == "placa de alumínio", "Aluminum should have a direct automatic recipe and localized resource names."):
+		return false
 	recipe_smelter["smelter_recipe_mode"] = "copper_plate"
 	recipe_smelter["ore_buffer"] = {"copper_ore": 1, "iron_ore": 2, "carbon_ore": 1}
 	recipe_smelter["timer"] = 2.19
@@ -5773,6 +5789,23 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 	recipe_buffer = recipe_buildings[recipe_cell].get("ore_buffer", {})
 	recipe_inventory = game.get("inventory")
 	if not _expect(int(recipe_inventory.get("silicon_wafer", 0)) == 1 and int(recipe_buffer.get("silicon_ore", 0)) == 0 and int(recipe_buffer.get("iron_ore", 0)) == 1 and int(recipe_buffer.get("carbon_ore", 0)) == 1, "The silicon recipe should turn one silicon ore into a wafer and leave unrelated ores buffered."):
+		return false
+
+	recipe_smelter = _test_factory_building("smelter", east)
+	recipe_smelter["smelter_recipe_mode"] = "aluminum_plate"
+	recipe_smelter["ore_buffer"] = {"aluminum_ore": 1, "iron_ore": 1}
+	recipe_smelter["timer"] = 2.19
+	var aluminum_output_belt := _test_factory_building("belt", east)
+	game.set("buildings", {recipe_cell: recipe_smelter, recipe_cell + Vector2i(1, 0): aluminum_output_belt})
+	game.call("_advance_factory", 0.02)
+	recipe_buildings = game.get("buildings")
+	recipe_buffer = recipe_buildings[recipe_cell].get("ore_buffer", {})
+	if not _expect(str(recipe_buildings[recipe_cell + Vector2i(1, 0)].get("cargo", "")) == "aluminum_plate" and int(recipe_buffer.get("aluminum_ore", 0)) == 0 and int(recipe_buffer.get("iron_ore", 0)) == 1, "The aluminum mode should process exactly its matching ore and deliver the plate to an output belt."):
+		return false
+	var aluminum_storage: Dictionary = game.call("_normalize_storage_buffer", {"aluminum_ore": 2, "aluminum_plate": 1})
+	var aluminum_filter: Dictionary = game.call("_storage_depot_output_choice", aluminum_storage, 0, "aluminum_plate")
+	var aluminum_storage_kinds: Array = game.get("STORAGE_ITEM_KINDS")
+	if not _expect(aluminum_storage_kinds.has("aluminum_ore") and aluminum_storage_kinds.has("aluminum_plate") and int(aluminum_storage.get("aluminum_ore", 0)) == 2 and str(aluminum_filter.get("item", "")) == "aluminum_plate", "Aluminum ore and plates should be recognized in depot stock and output filtering."):
 		return false
 
 	recipe_smelter = _test_factory_building("smelter", east)
@@ -5828,28 +5861,32 @@ func _verify_silicon_save_migration(game: Node) -> bool:
 	game.call("_generate_world")
 	var generated_resources: Dictionary = game.get("resources")
 	var generated_silicon_cells: Array[Vector2i] = []
+	var generated_aluminum_cells: Array[Vector2i] = []
 	for cell_variant in generated_resources:
 		var cell: Vector2i = cell_variant
-		if str(generated_resources[cell].get("kind", "")) == "silicon_ore":
+		var resource_kind := str(generated_resources[cell].get("kind", ""))
+		if resource_kind == "silicon_ore":
 			generated_silicon_cells.append(cell)
-	if not _expect(not generated_silicon_cells.is_empty(), "The migration fixture needs generated silicon deposits."):
+		elif resource_kind == "aluminum_ore":
+			generated_aluminum_cells.append(cell)
+	if not _expect(not generated_silicon_cells.is_empty() and not generated_aluminum_cells.is_empty(), "The migration fixture needs generated silicon and aluminum deposits."):
 		return false
 	var game_inventory: Dictionary = game.get("inventory")
 	game_inventory["silicon_wafer"] = 3
 	game.set("inventory", game_inventory)
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the silicon v29 save."):
+	if not _expect(save_file != null, "Could not read the silicon and aluminum v30 save."):
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The silicon save should use schema v29."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The element save should use schema v30."):
 		return false
 	var saved_silicon_count := 0
 	for row_variant in current_payload.get("resources", []):
 		if row_variant is Dictionary and str(row_variant.get("kind", "")) == "silicon_ore":
 			saved_silicon_count += 1
-	if not _expect(saved_silicon_count == generated_silicon_cells.size() and int(current_payload.get("inventory", {}).get("silicon_wafer", 0)) == 3, "A v29 save should persist the generated deposits and wafer inventory."):
+	if not _expect(saved_silicon_count == generated_silicon_cells.size() and int(current_payload.get("inventory", {}).get("silicon_wafer", 0)) == 3, "A v30 save should persist generated silicon deposits and wafer inventory."):
 		return false
 	var legacy_v28: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_v28["save_version"] = 28
@@ -5861,7 +5898,7 @@ func _verify_silicon_save_migration(game: Node) -> bool:
 			continue
 		var row: Dictionary = row_variant
 		var resource_kind := str(row.get("kind", ""))
-		if resource_kind == "silicon_ore":
+		if resource_kind == "silicon_ore" or resource_kind == "aluminum_ore":
 			continue
 		if resource_kind == "copper_ore" and existing_copper_cell.x < 0:
 			existing_copper_cell = Vector2i(int(row.get("x", -1)), int(row.get("y", -1)))
@@ -5871,6 +5908,8 @@ func _verify_silicon_save_migration(game: Node) -> bool:
 	var legacy_inventory: Dictionary = (legacy_v28.get("inventory", {}) as Dictionary).duplicate(true)
 	legacy_inventory.erase("silicon_ore")
 	legacy_inventory.erase("silicon_wafer")
+	legacy_inventory.erase("aluminum_ore")
+	legacy_inventory.erase("aluminum_plate")
 	legacy_v28["inventory"] = legacy_inventory
 	var legacy_buildings: Array = (legacy_v28.get("buildings", []) as Array).duplicate(true)
 	legacy_buildings.append({"x": occupied_cell.x, "y": occupied_cell.y, "kind": "storage_depot", "direction": 0, "cargo": "", "stored_items": {}, "ore_buffer": {}})
@@ -5885,10 +5924,99 @@ func _verify_silicon_save_migration(game: Node) -> bool:
 	var migrated_buildings: Dictionary = game.get("buildings")
 	var migrated_inventory: Dictionary = game.get("inventory")
 	var migrated_silicon_count := 0
+	var migrated_aluminum_count := 0
 	for cell_variant in migrated_resources:
-		if str(migrated_resources[cell_variant].get("kind", "")) == "silicon_ore":
+		var resource_kind := str(migrated_resources[cell_variant].get("kind", ""))
+		if resource_kind == "silicon_ore":
 			migrated_silicon_count += 1
-	if not _expect(migrated_silicon_count > 0 and not migrated_resources.has(occupied_cell) and migrated_buildings.has(occupied_cell) and existing_copper_cell.x >= 0 and int(migrated_resources.get(existing_copper_cell, {}).get("remaining", -1)) == 7 and int(migrated_inventory.get("silicon_ore", -1)) == 0 and int(migrated_inventory.get("silicon_wafer", -1)) == 0, "A v28 save should gain generated silicon only on free cells while preserving a placed building, changed copper deposit and default empty silicon inventory."):
+		elif resource_kind == "aluminum_ore":
+			migrated_aluminum_count += 1
+	if not _expect(migrated_silicon_count > 0 and migrated_aluminum_count > 0 and not migrated_resources.has(occupied_cell) and migrated_buildings.has(occupied_cell) and existing_copper_cell.x >= 0 and int(migrated_resources.get(existing_copper_cell, {}).get("remaining", -1)) == 7 and int(migrated_inventory.get("silicon_ore", -1)) == 0 and int(migrated_inventory.get("silicon_wafer", -1)) == 0 and int(migrated_inventory.get("aluminum_ore", -1)) == 0 and int(migrated_inventory.get("aluminum_plate", -1)) == 0, "A v28 save should add missing silicon and aluminum only to free cells while preserving a placed building, changed copper deposit and empty inventories."):
+		return false
+	return true
+
+
+func _verify_aluminum_save_migration(game: Node) -> bool:
+	game.set("world_seed", 93842)
+	game.call("_generate_world")
+	var generated_resources: Dictionary = game.get("resources")
+	var generated_aluminum_cells: Array[Vector2i] = []
+	var deposit_cell := Vector2i(-1, -1)
+	for cell_variant in generated_resources:
+		var cell: Vector2i = cell_variant
+		if str(generated_resources[cell].get("kind", "")) == "aluminum_ore":
+			generated_aluminum_cells.append(cell)
+			deposit_cell = cell if deposit_cell.x < 0 else deposit_cell
+	if not _expect(not generated_aluminum_cells.is_empty(), "The v29 migration fixture needs generated aluminum deposits."):
+		return false
+	var before_mining := int(generated_resources[deposit_cell].get("remaining", 0))
+	var inventory: Dictionary = game.get("inventory")
+	var ore_before := int(inventory.get("aluminum_ore", 0))
+	game.set("current_layer", "surface")
+	if not _expect(bool(game.call("_mine_cell", deposit_cell)) and int((game.get("resources") as Dictionary)[deposit_cell].get("remaining", 0)) == before_mining - 1 and int((game.get("inventory") as Dictionary).get("aluminum_ore", 0)) == ore_before + 1, "Aluminum should be manually mineable from its generated deposit."):
+		return false
+	var east := (game.get("DIRECTIONS") as Array).find(Vector2i(1, 0))
+	var drill := _test_factory_building("drill", east)
+	var output_belt := _test_factory_building("belt", east)
+	var output_cell := deposit_cell + Vector2i(1, 0)
+	game.set("buildings", {deposit_cell: drill, output_cell: output_belt})
+	game.call("_advance_factory", 1.7)
+	var drilled_buildings: Dictionary = game.get("buildings")
+	if not _expect(str(drilled_buildings[output_cell].get("cargo", "")) == "aluminum_ore" and int((game.get("resources") as Dictionary)[deposit_cell].get("remaining", 0)) == before_mining - 2, "An ordinary surface drill should extract aluminum to a belt."):
+		return false
+	var game_inventory: Dictionary = game.get("inventory")
+	game_inventory["aluminum_plate"] = 3
+	game.set("inventory", game_inventory)
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the aluminum v30 save."):
+		return false
+	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	var saved_aluminum_count := 0
+	if current_payload is Dictionary:
+		for row_variant in current_payload.get("resources", []):
+			if row_variant is Dictionary and str(row_variant.get("kind", "")) == "aluminum_ore":
+				saved_aluminum_count += 1
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and saved_aluminum_count == generated_aluminum_cells.size() and int(current_payload.get("inventory", {}).get("aluminum_plate", 0)) == 3, "A v30 save should persist aluminum deposits and processed stock."):
+		return false
+	var legacy_v29: Dictionary = (current_payload as Dictionary).duplicate(true)
+	legacy_v29["save_version"] = 29
+	var occupied_cell: Vector2i = generated_aluminum_cells[0]
+	var legacy_resources: Array = []
+	var existing_copper_cell := Vector2i(-1, -1)
+	for row_variant in legacy_v29.get("resources", []):
+		if not row_variant is Dictionary:
+			continue
+		var row: Dictionary = row_variant
+		if str(row.get("kind", "")) == "aluminum_ore":
+			continue
+		if str(row.get("kind", "")) == "copper_ore" and existing_copper_cell.x < 0:
+			existing_copper_cell = Vector2i(int(row.get("x", -1)), int(row.get("y", -1)))
+			row["remaining"] = 7
+		legacy_resources.append(row)
+	legacy_v29["resources"] = legacy_resources
+	var legacy_inventory: Dictionary = (legacy_v29.get("inventory", {}) as Dictionary).duplicate(true)
+	legacy_inventory.erase("aluminum_ore")
+	legacy_inventory.erase("aluminum_plate")
+	legacy_v29["inventory"] = legacy_inventory
+	var legacy_buildings: Array = (legacy_v29.get("buildings", []) as Array).duplicate(true)
+	legacy_buildings.append({"x": occupied_cell.x, "y": occupied_cell.y, "kind": "storage_depot", "direction": 0, "cargo": "", "stored_items": {}, "ore_buffer": {}})
+	legacy_v29["buildings"] = legacy_buildings
+	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the v29 aluminum migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_v29))
+	legacy_file.close()
+	game.call("_load_game")
+	var migrated_resources: Dictionary = game.get("resources")
+	var migrated_buildings: Dictionary = game.get("buildings")
+	var migrated_inventory: Dictionary = game.get("inventory")
+	var migrated_aluminum_count := 0
+	for cell_variant in migrated_resources:
+		if str(migrated_resources[cell_variant].get("kind", "")) == "aluminum_ore":
+			migrated_aluminum_count += 1
+	if not _expect(migrated_aluminum_count > 0 and not migrated_resources.has(occupied_cell) and migrated_buildings.has(occupied_cell) and existing_copper_cell.x >= 0 and int(migrated_resources.get(existing_copper_cell, {}).get("remaining", -1)) == 7 and int(migrated_inventory.get("aluminum_ore", -1)) == 0 and int(migrated_inventory.get("aluminum_plate", -1)) == 0, "A v29 save should gain generated aluminum only on free cells while preserving a placed building, changed copper deposit and empty aluminum inventory."):
 		return false
 	return true
 

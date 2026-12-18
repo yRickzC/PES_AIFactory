@@ -31,21 +31,21 @@ Dar sequência ao pedido de uma indústria com muitos elementos úteis, começan
 ### Documentação
 
 - [x] Registrar o Update 0.37 estável: código `cdec09e`, Actions run #89 verde.
-- [ ] Publicar este plano em `master` e esperar Actions verde antes de implementar.
+- [x] Publicar este plano em `master` e esperar Actions verde antes de implementar: commit `d20c7b2`, run #90 verde.
 
 ### Produção
 
-- [ ] Gerar depósitos determinísticos de minério de alumínio sem invadir áreas protegidas nem cobrir recursos existentes.
-- [ ] Ligar mineração, fundição da placa e identificação visual do modo na fundidora.
-- [ ] Integrar os dois itens à logística atual e ao custo de construção da esteira rápida.
-- [ ] Salvar v30 e migrar v29 preservando estado existente.
+- [x] Gerar depósitos determinísticos de minério de alumínio sem invadir áreas protegidas nem cobrir recursos existentes.
+- [x] Ligar mineração, fundição da placa e identificação visual do modo na fundidora.
+- [x] Integrar os dois itens à logística atual e ao custo de construção da esteira rápida.
+- [x] Salvar v30 e migrar v29 preservando estado existente.
 
 ### Verificação e entrega
 
-- [ ] Testar repetibilidade por seed, distribuição regional e proteção de construções durante migração.
-- [ ] Testar mineração manual/mecânica, receita automática/escolhida, placa via esteira/depósito e custo da esteira rápida.
-- [ ] Testar saves v30 e migração v29.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Testar repetibilidade por seed, distribuição regional e proteção de construções durante migração.
+- [x] Testar mineração manual/mecânica, receita automática/escolhida, placa via esteira, reconhecimento e filtro do depósito, mais custo da esteira rápida.
+- [x] Testar saves v30 e migração v29.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -58,4 +58,7 @@ Dar sequência ao pedido de uma indústria com muitos elementos úteis, começan
 
 ## Registro de execução
 
-- Plano e implementação pendentes.
+- **Push documental:** commit `d20c7b2` em `master`; Actions run #90 verde antes da implementação.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
+- **Push de código:** pendente.
+- **Actions do código:** pendente.
