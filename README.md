@@ -8,7 +8,7 @@ Cada push na `master` e cada pull request direcionado a ela gera:
 
 - **Android:** APK de debug para dispositivos ARM64.
 - **Web:** export HTML5, publicado no GitHub Pages quando o push é feito na `master`.
-- **Desktop:** executável Linux x86_64.
+- **Desktop:** executável Windows x86_64 (.exe).
 
 Os arquivos também ficam disponíveis em **Actions → execução do workflow → Artifacts**. O workflow pode ser iniciado manualmente em **Actions → Godot builds → Run workflow**.
 
@@ -22,10 +22,10 @@ Instale Godot 4.4.1 e os templates de exportação correspondentes. Para Android
 
 ```sh
 godot --headless --editor --path . --quit
-mkdir -p build/android build/web build/desktop
+mkdir -p build/android build/web build/windows
 godot --headless --path . --export-debug "Android" build/android/PES_AIFactory.apk
 godot --headless --path . --export-release "Web" build/web/index.html
-godot --headless --path . --export-release "Linux" build/desktop/PES_AIFactory.x86_64
+godot --headless --path . --export-release "Windows Desktop" build/windows/PES_AIFactory.exe
 ```
 
 O APK do pipeline é assinado com a chave de debug e serve para desenvolvimento. Para publicar na Play Store, configure uma chave de release como secret do GitHub e ajuste o export Android para gerar um pacote de release/AAB.
