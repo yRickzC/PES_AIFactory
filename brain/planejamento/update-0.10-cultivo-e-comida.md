@@ -79,5 +79,6 @@ Criar um ciclo curto que seja possível testar no planeta atual: construir um ca
 
 - **Estabilidade anterior:** Update 0.9, commit `ab2a772`, Actions run #31 verde.
 - **Push documental:** `bf29867`, antes do código; Actions run #32 verde.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `f1fa819` em `master`.
+- **Actions do código:** run #33 verde para smoke, exports/uploads Android/Web/Windows e deploy Pages.
+- **Resultado:** ciclo manual estável; contratação de fazendeiro e automação entram no Update 0.11.

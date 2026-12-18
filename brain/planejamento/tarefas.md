@@ -252,6 +252,30 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Testar custo, plantio, maturidade, colheita, cura, desmontagem e ausência de duplicação.
 - [x] Migrar v9 para v10 preservando veículo, fábrica, vila, criaturas e relações.
 - [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages (commit `f1fa819`, run #33).
+
+## Update 0.11 — Fazendeiro cooperativo
+
+### Documentação
+
+- [x] Registrar a automação agrícola como continuação do cultivo manual estável do 0.10.
+- [x] Reusar o fazendeiro, o contrato social, a rotina e a célula de trabalho persistidos pelo sistema atual.
+- [x] Publicar [`update-0.11-fazendeiro-cooperativo.md`](update-0.11-fazendeiro-cooperativo.md) em `master` antes do código.
+- [x] Registrar o Update 0.10 como estável: código `f1fa819`, Actions run #33 verde.
+- [x] Atualizar o Graphify após consolidar o Brain.
+
+### Produção
+
+- [ ] Permitir contratar ou dispensar o fazendeiro com `P` quando os requisitos sociais forem atendidos.
+- [ ] Atribuir um fazendeiro a um canteiro livre, acessível e próximo.
+- [ ] Plantar e colher automaticamente somente quando o fazendeiro estiver trabalhando no canteiro.
+- [ ] Reusar a semente, os itens de colheita e o progresso persistente da versão atual.
+
+### Verificação e entrega
+
+- [ ] Testar vínculo com o canteiro, horário, alcance, semente insuficiente e colheita única.
+- [ ] Testar dispensa, hostilidade e desmontagem para que nenhum contrato órfão permaneça.
+- [ ] Confirmar save v10, migração anterior, teste de gameplay, smoke e Graphify.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
 ## Backlog depois de 0.6
@@ -259,7 +283,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.7 — veículo terrestre e logística intermediária.
 - [x] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
 - [x] 0.9 — contratar um morador para operar uma máquina existente pela rota cooperativa.
-- [ ] 0.10 — adicionar o primeiro ciclo de agricultura manual com comida útil.
+- [x] 0.10 — adicionar o primeiro ciclo de agricultura manual com comida útil; estável em `f1fa819`, Actions run #33.
+- [ ] 0.11 — contratar o fazendeiro da vila para manter um canteiro.
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

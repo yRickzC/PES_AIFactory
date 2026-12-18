@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 18 files · ~18,753 words
+- 19 files · ~20,248 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 307 nodes · 320 edges · 19 communities
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
+- 329 nodes · 344 edges · 20 communities
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bf29867b`
+- Built from commit: `f1fa819c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -35,18 +35,19 @@
 - Update 0.9 — Trabalho e autonomia dos moradores
 - Update 0.3 — Cavernas, combate e guardião
 - Visão do jogo
+- Update 0.11 — Fazendeiro cooperativo
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 15 edges
-2. `Quadro de tarefas` - 13 edges
+1. `Roadmap de versões` - 16 edges
+2. `Quadro de tarefas` - 14 edges
 3. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
 4. `Visão do jogo` - 11 edges
 5. `Caderno de sistemas` - 11 edges
 6. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 7. `Build and deploy pipeline` - 10 edges
-8. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
-9. `Update 0.6 — Expansão da vila e defesa` - 9 edges
-10. `with` - 9 edges
+8. `Update 0.11 — Fazendeiro cooperativo` - 9 edges
+9. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
+10. `Update 0.6 — Expansão da vila e defesa` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GitHub Pages` --references--> `deploy-web`  [INFERRED]
@@ -61,7 +62,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 0 thin omitted)
+## Communities (20 total, 0 thin omitted)
 
 ### Community 0 - "deploy-web"
 Cohesion: 0.06
@@ -96,12 +97,12 @@ Cohesion: 0.67
 Nodes (3): Android App Bundle, Google Play Store, Android release key
 
 ### Community 8 - "Update 0.1 — Primeiro planeta jogável"
-Cohesion: 0.05
-Nodes (44): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Documentação, Documentação, Documentação, Documentação (+36 more)
+Cohesion: 0.04
+Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Documentação, Documentação, Documentação, Documentação (+40 more)
 
 ### Community 9 - "Roadmap de versões"
-Cohesion: 0.13
-Nodes (15): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.1 — Primeiro planeta jogável, Update 0.2 — Fábrica útil, Update 0.3 — Cavernas, equipamentos e chefes, Update 0.4 — Vida selvagem e criaturas, Update 0.5 — Vila viva, ofícios e relações, Update 0.6 — Expansão da vila e defesa (+7 more)
+Cohesion: 0.12
+Nodes (16): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.1 — Primeiro planeta jogável, Update 0.2 — Fábrica útil, Update 0.3 — Cavernas, equipamentos e chefes, Update 0.4 — Vida selvagem e criaturas, Update 0.5 — Vila viva, ofícios e relações (+8 more)
 
 ### Community 10 - "Update 0.10 — Cultivo e comida de campo"
 Cohesion: 0.14
@@ -139,21 +140,25 @@ Nodes (11): Combate, Critérios de saída, Fora do escopo, Geração da caverna 
 Cohesion: 0.17
 Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+3 more)
 
+### Community 19 - "Update 0.11 — Fazendeiro cooperativo"
+Cohesion: 0.12
+Nodes (16): Contrato do fazendeiro, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, Objetivo, Origem e escolhas (+8 more)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 223 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 240 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `Update 0.3 — Cavernas, combate e guardião`?**
-  _High betweenness centrality (0.186) - this node is a cross-community bridge._
+  _High betweenness centrality (0.194) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `deploy-web` be split into smaller, more focused modules?**
   _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
 - **Why does `Update 0.4 — Vida selvagem e criaturas` connect `Update 0.4 — Vida selvagem e criaturas` to `Update 0.3 — Cavernas, combate e guardião`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Export Toolchain` be split into smaller, more focused modules?**

@@ -123,7 +123,18 @@ Plano e tarefas: [`update-0.9-trabalho-e-autonomia.md`](update-0.9-trabalho-e-au
 
 Plano e tarefas: [`update-0.10-cultivo-e-comida.md`](update-0.10-cultivo-e-comida.md).
 
-- **Status:** documentado; publicar este plano em `master` antes de começar o código.
+- **Status:** estável; código `f1fa819`, Actions run #33 verde para gameplay, exports/uploads Android/Web/Windows e Pages.
+
+## Update 0.11 — Fazendeiro cooperativo
+
+- Contratar o fazendeiro já presente na vila para cuidar de um canteiro construído pelo jogador.
+- Aproveitar o contrato social e a rotina de trabalho existentes; o fazendeiro planta e colhe apenas quando chega ao posto durante o expediente.
+- Reusar a semente, a cultura, o crescimento e o save v10 do Update 0.10. Não introduzir culturas, receitas ou uma nova versão de save sem necessidade.
+- Manter uma pessoa por canteiro; não simular salários, coerção, irrigação ou cadeias agrícolas neste pacote.
+
+Plano e tarefas: [`update-0.11-fazendeiro-cooperativo.md`](update-0.11-fazendeiro-cooperativo.md).
+
+- **Status:** plano documental publicado antes da implementação; executar após a verificação deste push.
 
 ## Update 1.0 — Era planetária
 

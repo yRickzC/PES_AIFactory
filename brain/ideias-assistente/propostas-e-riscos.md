@@ -30,6 +30,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 18. **Evolução legível sem arte nova:** manter a silhueta atual da criatura e usar uma segunda borda geométrica, além do ganho permanente de vida, para mostrar a evolução sem custo de geração de imagem.
 19. **Um posto antes da economia de trabalho:** provar a rotina de uma pessoa em uma máquina existente e medir o efeito em produção antes de simular salários, vários cargos, coerção, fuga ou sabotagem.
 20. **Uma cultura antes da fazenda automática:** validar semente → crescimento → colheita com uma fruta que já cura o jogador. A lavoura fica manual neste primeiro ciclo; medir duração, utilidade e renovação antes de adicionar trabalhador, irrigação, estoque de muitos alimentos ou novas culturas.
+21. **Um fazendeiro antes da cadeia agrícola:** agora que o ciclo manual passou no jogo e nos exports, reutilizar o agricultor e o contrato social existentes para cuidar de um único canteiro. O NPC só deve plantar/colher durante o expediente e quando estiver fisicamente no posto; assim o trabalho fica legível e não produz em qualquer lugar ou horário.
 
 ## Riscos que precisam de revisão por update
 
