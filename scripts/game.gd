@@ -14,6 +14,7 @@ const ORE_TO_PLATE: Dictionary = {
 	"carbon_ore": "copper_plate",
 	"iron_ore": "iron_plate",
 }
+const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
 const CREATURE_NAME_PREFIXES: Array[String] = ["va", "mo", "ki", "ra", "zu", "te", "lo", "shi"]
@@ -1464,6 +1465,7 @@ func _place_building(cell: Vector2i) -> void:
 		"cross_vertical_next_input": 0,
 		"stored_items": {},
 		"ore_buffer": {},
+		"smelter_recipe_mode": "automatic",
 		"timer": 0.0,
 		"crop_state": "empty",
 		"crop_timer": 0.0,
@@ -2270,6 +2272,12 @@ func _interact_surface_target() -> void:
 		if merger_distance < best_distance:
 			action = "belt_merger"
 			best_distance = merger_distance
+	var smelter_cell := _nearest_smelter_cell(player.global_position, TILE_SIZE * 1.6)
+	if smelter_cell.x >= 0:
+		var smelter_distance := player.global_position.distance_to(_cell_center(smelter_cell))
+		if smelter_distance < best_distance:
+			action = "smelter"
+			best_distance = smelter_distance
 	match action:
 		"vehicle":
 			_refuel_vehicle()
@@ -2285,6 +2293,8 @@ func _interact_surface_target() -> void:
 			_configure_belt_splitter_filter(splitter_cell)
 		"belt_merger":
 			_cycle_belt_merger_priority(merger_cell)
+		"smelter":
+			_cycle_smelter_recipe(smelter_cell)
 		_:
 			_mine_at_mouse()
 
@@ -2351,6 +2361,36 @@ func _nearest_belt_merger_cell(position: Vector2, max_distance: float) -> Vector
 			closest_cell = cell
 			closest_distance = distance
 	return closest_cell
+
+
+func _nearest_smelter_cell(position: Vector2, max_distance: float) -> Vector2i:
+	if current_layer != "surface":
+		return Vector2i(-1, -1)
+	var closest_cell := Vector2i(-1, -1)
+	var closest_distance := max_distance
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "smelter":
+			continue
+		var distance := position.distance_to(_cell_center(cell))
+		if distance < closest_distance:
+			closest_cell = cell
+			closest_distance = distance
+	return closest_cell
+
+
+func _cycle_smelter_recipe(cell: Vector2i) -> void:
+	if current_layer != "surface" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "smelter":
+		return
+	var smelter: Dictionary = buildings[cell]
+	var recipe_mode := _normalize_smelter_recipe_mode(smelter.get("smelter_recipe_mode", "automatic"))
+	var recipe_index := SMELTER_RECIPE_MODES.find(recipe_mode)
+	recipe_mode = SMELTER_RECIPE_MODES[(recipe_index + 1) % SMELTER_RECIPE_MODES.size()]
+	smelter["smelter_recipe_mode"] = recipe_mode
+	smelter["timer"] = 0.0
+	buildings[cell] = smelter
+	status_message = "Fundidora agora em modo %s." % _smelter_recipe_mode_name(recipe_mode)
+	queue_redraw()
 
 
 func _cycle_belt_merger_priority(cell: Vector2i) -> void:
@@ -4024,7 +4064,8 @@ func _advance_factory(delta: float) -> void:
 			buildings[cell] = building
 		elif kind == "smelter":
 			var ore_buffer: Dictionary = building.get("ore_buffer", {})
-			var product_kind := _smelter_product(ore_buffer)
+			var recipe_mode := _normalize_smelter_recipe_mode(building.get("smelter_recipe_mode", "automatic"))
+			var product_kind := _smelter_product(ore_buffer, recipe_mode)
 			if not product_kind.is_empty():
 				var worker_multiplier := BLACKSMITH_SMELTER_SPEED_MULTIPLIER if not _active_smelter_worker(cell).is_empty() else 1.0
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta * worker_multiplier, 2.2)
@@ -4034,16 +4075,10 @@ func _advance_factory(delta: float) -> void:
 				var output_ready := not has_output_belt or str(output_belt.get("cargo", "")).is_empty()
 				if float(building["timer"]) >= 2.2 and output_ready:
 					building["timer"] = 0.0
-					if product_kind == "steel_plate":
-						for required_ore in ["iron_ore", "carbon_ore"]:
-							ore_buffer[required_ore] = int(ore_buffer[required_ore]) - 1
-							if int(ore_buffer[required_ore]) <= 0:
-								ore_buffer.erase(required_ore)
-					else:
-						var ore_kind := _first_buffered_ore(ore_buffer)
-						ore_buffer[ore_kind] = int(ore_buffer[ore_kind]) - 1
-						if int(ore_buffer[ore_kind]) <= 0:
-							ore_buffer.erase(ore_kind)
+					for required_ore in _smelter_input_ores(ore_buffer, product_kind):
+						ore_buffer[required_ore] = int(ore_buffer[required_ore]) - 1
+						if int(ore_buffer[required_ore]) <= 0:
+							ore_buffer.erase(required_ore)
 					if has_output_belt:
 						output_belt["cargo"] = product_kind
 						output_belt["timer"] = 0.0
@@ -4162,11 +4197,47 @@ func _first_buffered_ore(ore_buffer: Dictionary) -> String:
 	return ""
 
 
-func _smelter_product(ore_buffer: Dictionary) -> String:
+func _smelter_product(ore_buffer: Dictionary, mode: String = "automatic") -> String:
+	match _normalize_smelter_recipe_mode(mode):
+		"copper_plate":
+			return "copper_plate" if int(ore_buffer.get("copper_ore", 0)) > 0 or int(ore_buffer.get("carbon_ore", 0)) > 0 else ""
+		"iron_plate":
+			return "iron_plate" if int(ore_buffer.get("iron_ore", 0)) > 0 else ""
+		"steel_plate":
+			return "steel_plate" if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0 else ""
 	if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0:
 		return "steel_plate"
 	var ore_kind := _first_buffered_ore(ore_buffer)
 	return str(ORE_TO_PLATE.get(ore_kind, ""))
+
+
+func _smelter_input_ores(ore_buffer: Dictionary, product_kind: String) -> Array:
+	match product_kind:
+		"steel_plate":
+			return ["iron_ore", "carbon_ore"] if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0 else []
+		"iron_plate":
+			return ["iron_ore"] if int(ore_buffer.get("iron_ore", 0)) > 0 else []
+		"copper_plate":
+			if int(ore_buffer.get("copper_ore", 0)) > 0:
+				return ["copper_ore"]
+			return ["carbon_ore"] if int(ore_buffer.get("carbon_ore", 0)) > 0 else []
+	return []
+
+
+func _normalize_smelter_recipe_mode(value: Variant) -> String:
+	var mode := str(value)
+	return mode if SMELTER_RECIPE_MODES.has(mode) else "automatic"
+
+
+func _smelter_recipe_mode_name(mode: String) -> String:
+	match _normalize_smelter_recipe_mode(mode):
+		"copper_plate":
+			return "Chapa de cobre"
+		"iron_plate":
+			return "Chapa de ferro"
+		"steel_plate":
+			return "Aço"
+	return "Automático"
 
 
 func _normalize_circuit_input_buffer(value: Variant) -> Dictionary:
@@ -4472,16 +4543,19 @@ func _factory_status() -> String:
 			return "%s ligada." % _building_name(kind)
 		if kind == "smelter":
 			var count := _ore_buffer_count(building.get("ore_buffer", {}))
-			if count > 0:
-				var product_kind := _smelter_product(building.get("ore_buffer", {}))
-				var product_name := _item_name(product_kind)
-				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-				if float(building.get("timer", 0.0)) >= 2.2 and buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
-					return "Fundidora aguardando espaço para %s na esteira." % product_name
-				var worker: Dictionary = _active_smelter_worker(cell)
-				if not worker.is_empty():
-					return "%s opera a fundidora: +50%%; produz %s; fila %d." % [str(worker.get("name", "O ferreiro")), product_name, count]
-				return "Fundidora produz %s; fila: %d." % [product_name, count]
+			var recipe_mode := _normalize_smelter_recipe_mode(building.get("smelter_recipe_mode", "automatic"))
+			var mode_name := _smelter_recipe_mode_name(recipe_mode)
+			var product_kind := _smelter_product(building.get("ore_buffer", {}), recipe_mode)
+			if product_kind.is_empty():
+				return "Fundidora (%s) aguardando minérios compatíveis; fila: %d." % [mode_name, count]
+			var product_name := _item_name(product_kind)
+			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
+			if float(building.get("timer", 0.0)) >= 2.2 and buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
+				return "Fundidora (%s) aguardando espaço para %s na esteira." % [mode_name, product_name]
+			var worker: Dictionary = _active_smelter_worker(cell)
+			if not worker.is_empty():
+				return "%s opera a fundidora (%s): +50%%; produz %s; fila %d." % [str(worker.get("name", "O ferreiro")), mode_name, product_name, count]
+			return "Fundidora (%s) produz %s; fila: %d." % [mode_name, product_name, count]
 		if kind == "belt_splitter":
 			var splitter_filter := str(building.get("splitter_filter_item", ""))
 			if STORAGE_ITEM_KINDS.has(splitter_filter):
@@ -4844,8 +4918,9 @@ func _save_game() -> void:
 		var storage_output_filter := str(building.get("storage_output_filter", "")) if kind == "storage_depot" else ""
 		if not STORAGE_ITEM_KINDS.has(storage_output_filter):
 			storage_output_filter = ""
+		var smelter_recipe_mode := _normalize_smelter_recipe_mode(building.get("smelter_recipe_mode", "automatic")) if kind == "smelter" else "automatic"
 		var building_timer := clampf(float(building.get("timer", 0.0)), 0.0, CIRCUIT_ASSEMBLER_SECONDS) if kind == "circuit_assembler" and _circuit_recipe_ready(input_buffer) else 0.0 if kind == "circuit_assembler" else float(building.get("timer", 0.0))
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": building["ore_buffer"], "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -4863,7 +4938,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 25,
+		"save_version": 26,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -5046,6 +5121,7 @@ func _load_game() -> void:
 		var storage_output_filter := str(row.get("storage_output_filter", "")) if saved_version >= 24 and kind == "storage_depot" else ""
 		if not STORAGE_ITEM_KINDS.has(storage_output_filter):
 			storage_output_filter = ""
+		var smelter_recipe_mode := _normalize_smelter_recipe_mode(row.get("smelter_recipe_mode", "automatic")) if saved_version >= 26 and kind == "smelter" else "automatic"
 		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
 		if kind == "smelter":
 			building_timer = clampf(building_timer, 0.0, 2.2)
@@ -5061,7 +5137,7 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": ore_buffer, "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:

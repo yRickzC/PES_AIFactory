@@ -39,25 +39,25 @@ Permitir ao jogador escolher o produto de cada fundidora para que uma entrada co
 
 ### Documentação
 
-- [ ] Registrar o modo da fundidora, fechar o Update 0.30 como estável e publicar o primeiro push documental em `master`.
-- [ ] Confirmar Actions verde antes de iniciar código.
+- [x] Registrar o modo da fundidora, fechar o Update 0.30 como estável e publicar o primeiro push documental em `master`.
+- [x] Confirmar Actions verde antes de iniciar código.
 
 ### Produção
 
-- [ ] Adicionar modos `automatic`, `copper_plate`, `iron_plate` e `steel_plate`; manter `automatic` como padrão.
-- [ ] Integrar `E` ao alvo de interação de superfície mais próximo, sem disparar duas ações.
-- [ ] Fazer receitas específicas aguardarem ingredientes e preservar excedentes e saídas bloqueadas.
-- [ ] Exibir modo atual e resultado previsto no status da fundidora e confirmar a troca.
-- [ ] Salvar em v26 e migrar v25 ou anterior para modo automático.
+- [x] Adicionar modos `automatic`, `copper_plate`, `iron_plate` e `steel_plate`; manter `automatic` como padrão.
+- [x] Integrar `E` ao alvo de interação de superfície mais próximo, sem disparar duas ações.
+- [x] Fazer receitas específicas aguardarem ingredientes e preservar excedentes e saídas bloqueadas.
+- [x] Exibir modo atual e resultado previsto no status da fundidora e confirmar a troca.
+- [x] Salvar em v26 e migrar v25 ou anterior para modo automático.
 
 ### Verificação e entrega
 
-- [ ] Testar ciclo completo dos quatro modos e segunda volta para automático.
-- [ ] Testar minério ausente, mistura de tipos, ingrediente excedente e progresso parcial ao trocar modo.
-- [ ] Testar saída por esteira, bloqueio e inventário sem perda de minério.
-- [ ] Testar interação com outras máquinas próximas e garantir que só um alvo mude por `E`.
-- [ ] Testar save v26, migração v25 e normalização de modo desconhecido.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Testar ciclo completo dos quatro modos e segunda volta para automático.
+- [x] Testar minério ausente, mistura de tipos, ingrediente excedente e progresso parcial ao trocar modo.
+- [x] Testar saída por esteira, bloqueio e inventário sem perda de minério.
+- [x] Testar interação com outras máquinas próximas e garantir que só um alvo mude por `E`.
+- [x] Testar save v26, migração v25 e normalização de modo desconhecido.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -72,7 +72,7 @@ Permitir ao jogador escolher o produto de cada fundidora para que uma entrada co
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.30, documentação `5441965`/run #74 e código `b8dc5b8`/run #75 verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `a36d6a4` / Actions #76 verde.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), startup headless (`godot --headless --path . --quit`), `graphify update .` e `git diff --check` aprovados.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
