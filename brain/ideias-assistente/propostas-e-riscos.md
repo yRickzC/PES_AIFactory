@@ -132,3 +132,21 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Preservar a carga não escolhida na esteira e manter o buffer unitário e o bloqueio sem perdas.
 - **Risco:** prioridade fixa pode deixar a linha secundária esperando se a prioritária nunca esvaziar. Manter alternância justa como padrão e exibir sempre o modo ativo.
 - Salvar a preferência em v21 e migrar v20 para alternância, preservando a preferência de alternância anterior.
+
+## Proposta para o Update 0.27 — Cruzamento de esteiras
+
+- **Origem:** proposta do assistente para aliviar o principal custo de layout das redes atuais: duas linhas perpendiculares não podem atravessar o mesmo tile sem parar ou desviar a fábrica.
+- Adicionar um edifício simétrico de cruzamento, selecionado com `Shift+3`, com um canal horizontal e outro vertical independentes.
+- Cada canal segura uma carga e mantém a direção de entrada; os dois lados de cada eixo podem enviar itens, alternando se ambas as entradas estiverem carregadas.
+- Um bloqueio em um eixo segura só aquele canal. O outro continua funcionando; a carga nunca muda de eixo nem é descartada.
+- **Limite crítico:** um cruzamento não substitui splitter ou combinador. Mantém apenas um item pendente por eixo para que o buffer não vire depósito disfarçado.
+- Persistir carga, direção e preferência de entrada dos dois canais em save v22.
+
+## Proposta para o Update 0.27 — Cruzamento de esteiras
+
+- **Origem:** proposta do assistente para aliviar o principal custo de layout das redes atuais: duas linhas perpendiculares não podem atravessar o mesmo tile sem parar ou desviar a fábrica.
+- Adicionar um edifício simétrico de cruzamento, selecionado com `Shift+3`, com um canal horizontal e outro vertical independentes.
+- Cada canal segura uma carga e mantém a direção de entrada; os dois lados de cada eixo podem enviar itens, alternando se ambas as entradas estiverem carregadas.
+- Um bloqueio em um eixo segura só aquele canal. O outro continua funcionando; a carga nunca muda de eixo nem é descartada.
+- **Limite crítico:** um cruzamento não substitui splitter ou combinador. Mantém apenas um item pendente por eixo para que o buffer não vire depósito disfarçado.
+- Persistir carga, direção e preferência de entrada dos dois canais em save v22.

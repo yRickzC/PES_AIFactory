@@ -317,7 +317,39 @@ Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-ite
 
 Plano: [`update-0.26-prioridade-do-combinador.md`](update-0.26-prioridade-do-combinador.md).
 
-- **Status:** documentação `f8bb8f2` aprovada no run #66; implementação validada localmente, aguardando push do código e Actions.
+- **Status:** estável. O plano `f8bb8f2` passou no run #66; o código `f1a88d6` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #67.
+
+## Update 0.27 — Cruzamento de esteiras
+
+**Objetivo:** cruzar duas linhas perpendiculares para permitir layouts industriais compactos sem misturar cargas nem bloquear a outra linha.
+
+- Um edifício de um tile contém um canal horizontal e um vertical independentes.
+- Cada canal mantém uma carga e a direção da esteira que a alimentou; continua em linha reta e não transfere itens entre eixos.
+- Cada lado do eixo pode fornecer itens; se os dois lados estiverem carregados, alternar a entrada escolhida.
+- Se a saída de um eixo estiver ausente, desalinhada ou ocupada, reter só aquele item; o outro eixo continua funcionando.
+- Selecionar com `Shift+3`; custo de duas placas de ferro e um circuito. Não precisa girar.
+- Persistir carga, direção e arbitragem dos dois canais em save v22; save v21 inicia canais vazios.
+- Sem imagem ou áudio gerados e sem novas receitas ou materiais.
+
+Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
+
+- **Status:** documentação preparada para o primeiro push; implementação ainda não começou.
+
+## Update 0.27 — Cruzamento de esteiras
+
+**Objetivo:** cruzar duas linhas perpendiculares para permitir layouts industriais compactos sem misturar cargas nem bloquear a outra linha.
+
+- Um edifício de um tile contém um canal horizontal e um vertical independentes.
+- Cada canal mantém uma carga e a direção da esteira que a alimentou; continua em linha reta e não transfere itens entre eixos.
+- Cada lado do eixo pode fornecer itens; se os dois lados estiverem carregados, alternar a entrada escolhida.
+- Se a saída de um eixo estiver ausente, desalinhada ou ocupada, reter só aquele item; o outro eixo continua funcionando.
+- Selecionar com `Shift+3`; custo de duas placas de ferro e um circuito. Não precisa girar.
+- Persistir carga, direção e arbitragem dos dois canais em save v22; save v21 inicia canais vazios.
+- Sem imagem ou áudio gerados e sem novas receitas ou materiais.
+
+Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
+
+- **Status:** documentação preparada para o primeiro push; implementação ainda não começou.
 
 ## Update 1.0 — Era planetária
 

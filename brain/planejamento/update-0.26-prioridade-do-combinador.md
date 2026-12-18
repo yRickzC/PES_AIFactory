@@ -60,7 +60,7 @@ O recurso deve melhorar controle de fluxo sem adicionar item, receita, construç
 - [x] Testar a orientação do combinador nas quatro direções, buffer ocupado, saída frontal bloqueada e retomada.
 - [x] Testar persistência v21, migração v20 com `merger_next_input` preservado e os demais estados da fábrica.
 - [x] Rodar Graphify, gameplay, smoke e `git diff --check` localmente.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código `f1a88d6` e confirmar Actions run #67 verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -69,12 +69,13 @@ O recurso deve melhorar controle de fluxo sem adicionar item, receita, construç
 - [x] Entrada prioritária ausente, vazia, desalinhada ou inválida permite fallback para a outra entrada válida.
 - [x] Rotação muda as posições físicas e preserva o significado esquerda/direita relativo à saída.
 - [x] Save v21 preserva o modo; save v20 migra para alternância e conserva a preferência e os buffers antigos.
-- [ ] Os pushes documental e de código terminam verdes no Actions, incluindo os exports e o deploy Pages.
+- [x] Os pushes documental e de código terminam verdes no Actions, incluindo os exports e o deploy Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.25, código `a095457`, Actions run #65 verde.
 - **Push documental:** `f8bb8f2`, Actions run #66 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 - **Verificação local:** `tests/verify_game.gd`, smoke headless, Graphify e `git diff --check` passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `f1a88d6`, branch `master`.
+- **Actions do código:** run #67 verde em gameplay, exports Android/Web/Windows, uploads e deploy Pages.
+- **Status:** estável.
