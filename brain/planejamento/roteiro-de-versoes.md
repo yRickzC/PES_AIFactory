@@ -112,7 +112,18 @@ Plano e tarefas: [`update-0.8-companheiros-equipamento.md`](update-0.8-companhei
 
 Plano e tarefas: [`update-0.9-trabalho-e-autonomia.md`](update-0.9-trabalho-e-autonomia.md).
 
-- **Status:** documentado; a implementação começa depois do primeiro push deste plano.
+- **Status:** estável; código `ab2a772`, Actions run #31 verde. Inclui save v9 e migração v8.
+
+## Update 0.10 — Cultivo e comida de campo
+
+- Adicionar um canteiro, uma cultura plantável, crescimento que persiste no save e colheita renovável.
+- Dar utilidade imediata à comida com cura pequena do jogador e custo claro em sementes.
+- Manter a lavoura manual e pequena; contratação de fazendeiro, automação, irrigação e várias culturas aguardam teste do ciclo básico.
+- Usar apresentação geométrica, sem geração externa de imagem ou som.
+
+Plano e tarefas: [`update-0.10-cultivo-e-comida.md`](update-0.10-cultivo-e-comida.md).
+
+- **Status:** documentado; publicar este plano em `master` antes de começar o código.
 
 ## Update 1.0 — Era planetária
 

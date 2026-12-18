@@ -220,15 +220,37 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Permitir que o ferreiro com pedido concluído seja contratado perto de uma fundidora do jogador.
-- [ ] Fazer o trabalhador caminhar até o posto durante a fase de trabalho e melhorar a velocidade da fundidora em 50% enquanto estiver trabalhando.
-- [ ] Pausar o bônus durante descanso, hostilidade ou abrigo de invasão; dispensar ao desmontar a máquina.
-- [ ] Persistir a associação do trabalhador e atualizar saves para v9 com migração de v8.
+- [x] Permitir que o ferreiro com pedido concluído seja contratado perto de uma fundidora do jogador.
+- [x] Fazer o trabalhador caminhar até o posto durante a fase de trabalho e melhorar a velocidade da fundidora em 50% enquanto estiver trabalhando.
+- [x] Pausar o bônus durante descanso, hostilidade ou abrigo de invasão; dispensar ao desmontar a máquina.
+- [x] Persistir a associação do trabalhador e atualizar saves para v9 com migração de v8.
 
 ### Verificação e entrega
 
-- [ ] Cobrir contratação, bloqueios de reputação/relação, rotina, bônus único, hostilidade e desmontagem.
-- [ ] Cobrir save v9 e migração v8 sem perder vila, veículo, criaturas ou fábrica.
+- [x] Cobrir contratação, bloqueios de reputação/relação, rotina, bônus único, hostilidade e desmontagem.
+- [x] Cobrir save v9 e migração v8 sem perder vila, veículo, criaturas ou fábrica.
+- [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Fazer o segundo push de código `ab2a772` em `master` e confirmar Actions run #31 verde para Android, Web, Windows e Pages.
+
+## Update 0.10 — Cultivo e comida de campo
+
+### Documentação
+
+- [x] Registrar o ciclo manual de plantio, crescimento, colheita e uso da comida.
+- [x] Separar a decisão do assistente de deixar automação agrícola para uma versão posterior.
+- [x] Publicar [`update-0.10-cultivo-e-comida.md`](update-0.10-cultivo-e-comida.md) em `master` antes do código.
+- [x] Registrar o Update 0.9 como estável: código `ab2a772`, Actions run #31 verde.
+
+### Produção
+
+- [ ] Adicionar canteiro, controles de plantio/colheita e uma fruta solar.
+- [ ] Adicionar semente renovável, progresso de crescimento e persistência v10.
+- [ ] Usar a comida para uma cura útil e limitada.
+
+### Verificação e entrega
+
+- [ ] Testar custo, plantio, maturidade, colheita, cura, desmontagem e ausência de duplicação.
+- [ ] Migrar v9 para v10 preservando veículo, fábrica, vila, criaturas e relações.
 - [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
@@ -236,7 +258,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 - [x] 0.7 — veículo terrestre e logística intermediária.
 - [x] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
-- [ ] 0.9 — contratar um morador para operar uma máquina existente pela rota cooperativa.
+- [x] 0.9 — contratar um morador para operar uma máquina existente pela rota cooperativa.
+- [ ] 0.10 — adicionar o primeiro ciclo de agricultura manual com comida útil.
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

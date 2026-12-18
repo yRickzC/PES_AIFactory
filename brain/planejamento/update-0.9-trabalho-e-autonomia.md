@@ -83,11 +83,13 @@ Moradores têm profissões e rotinas. O jogador deve poder colocá-los para trab
 
 - O push documental `f197676` passou no Actions run #30: smoke, exports Android/Web/Windows, uploads e Pages.
 - O importador Godot, `tests/verify_game.gd` e o smoke headless passaram na workspace para a implementação local.
-- O segundo push e o Actions do código ainda estão pendentes; a etapa só será registrada como estável após os exports e o deploy remoto passarem.
+- O segundo push `ab2a772` passou no Actions run #31: smoke, exports Android/Web/Windows, uploads e Pages.
+- O teste de migração v8 preserva vila, relações, fundidora, companheiro e veículo; o contrato novo começa vazio.
+- A etapa está estável; o próximo plano começa no Update 0.10.
 
 ## Registro de execução
 
-- **Push documental:** este commit, antes do código.
-- **Actions:** pendente.
-- **Push de código:** pendente.
-- **Commit estável:** pendente.
+- **Push documental:** `f197676`, antes do código; Actions run #30 verde.
+- **Push de código:** `ab2a772` em `master`.
+- **Actions:** run #31 verde, incluindo smoke, Android, Web, Windows, uploads e Pages.
+- **Resultado:** Update 0.9 estável.
