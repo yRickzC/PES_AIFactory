@@ -33,21 +33,21 @@ Deixar legível a ligação entre uma jazida que pode ser extraída na superfíc
 ### Documentação
 
 - [x] Registrar o Update 0.38 estável: código `74ec3ea`, Actions run #91 verde.
-- [ ] Publicar este plano em `master` e esperar Actions verde antes de implementar.
+- [x] Publicar este plano em `master` e esperar Actions verde antes de implementar: commit `ac4ce92`, run #92 verde.
 
 ### Produção
 
-- [ ] Derivar e reconstruir vínculos de pilar para cada depósito de minério ativo.
-- [ ] Desenhar o minério como coluna na camada subterrânea e preservar sua forma na superfície.
-- [ ] Fazer mineração subterrânea e extração de superfície atualizarem a mesma reserva pelo vínculo.
-- [ ] Manter a caverna navegável e respeitar as paredes da dungeon.
+- [x] Derivar e reconstruir vínculos de pilar para cada depósito de minério ativo.
+- [x] Desenhar o minério como coluna na camada subterrânea e preservar sua forma na superfície.
+- [x] Fazer mineração subterrânea e extração de superfície atualizarem a mesma reserva pelo vínculo.
+- [x] Manter a caverna navegável e respeitar as paredes da dungeon.
 
 ### Verificação e entrega
 
-- [ ] Testar que cada jazida tem um único vínculo com o mesmo `deposit_id` e a mesma célula horizontal.
-- [ ] Testar que minerar em qualquer camada reduz a mesma reserva e que não há duplicação de itens.
-- [ ] Testar a extração por perfuradora, carregamento de saves v30 e regeneração dos vínculos.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Testar que cada jazida tem um único vínculo com o mesmo `deposit_id` e a mesma célula horizontal.
+- [x] Testar que a mineração manual em qualquer camada reduz a mesma reserva e entrega somente uma unidade; testar extração por perfuradora.
+- [x] Testar saves v30, migração v29 e reconstrução determinística dos vínculos.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -60,4 +60,7 @@ Deixar legível a ligação entre uma jazida que pode ser extraída na superfíc
 
 ## Registro de execução
 
-- Plano e implementação pendentes.
+- **Push documental:** commit `ac4ce92` em `master`; Actions run #92 verde antes da implementação.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
+- **Push de código:** pendente.
+- **Actions do código:** pendente.

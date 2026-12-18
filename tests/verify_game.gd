@@ -57,6 +57,20 @@ func _run_checks() -> void:
 			return
 		if not _expect(aluminum_deposit_count > 0, "Each tested world seed should provide at least one aluminum deposit."):
 			return
+		var first_cave_pillars: Dictionary = (dungeon_probe.get("cave_resource_pillars") as Dictionary).duplicate(true)
+		var ore_kinds: Array = dungeon_probe.get("ORE_KINDS")
+		var expected_pillar_count := 0
+		for resource_cell_variant in first_resources:
+			var resource_cell: Vector2i = resource_cell_variant
+			var resource_entry: Dictionary = first_resources[resource_cell]
+			if not ore_kinds.has(str(resource_entry.get("kind", ""))):
+				continue
+			expected_pillar_count += 1
+			var pillar: Dictionary = first_cave_pillars.get(resource_cell, {})
+			if not _expect(pillar.get("surface_cell", Vector2i(-1, -1)) == resource_cell and str(pillar.get("deposit_id", "")) == str(resource_entry.get("deposit_id", "")), "Every surface ore should have one cave pillar linked to the same deposit identity and projection."):
+				return
+		if not _expect(first_cave_pillars.size() == expected_pillar_count, "The cave should contain exactly one derived pillar link per surface ore deposit."):
+			return
 		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0}
 		var generated_terrain: Dictionary = dungeon_probe.get("terrain")
 		for cell_variant in first_biomes:
@@ -120,6 +134,8 @@ func _run_checks() -> void:
 		if not _expect(dungeon_probe.get("dungeon_center") == first_center and str(dungeon_probe.get("dungeon_id")) == first_dungeon_id, "Regenerating a world with the same seed should keep its dungeon stable."):
 			return
 		if not _expect((dungeon_probe.get("biomes") as Dictionary) == first_biomes and (dungeon_probe.get("resources") as Dictionary) == first_resources, "Regenerating a world with the same seed should reproduce biome regions and resource deposits."):
+			return
+		if not _expect((dungeon_probe.get("cave_resource_pillars") as Dictionary) == first_cave_pillars, "Regenerating a world with the same seed should reproduce the linked cave pillars."):
 			return
 		var second_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
 		var second_ids: Array = second_wildlife.keys()
@@ -522,9 +538,12 @@ func _run_checks() -> void:
 
 	game.set("current_layer", "cave")
 	var cave_ore_before := int(resources[copper_cell].get("remaining", 0))
-	if not _expect(not bool(game.call("_is_cave_wall", copper_cell)) and bool(game.call("_mine_cell", copper_cell)), "The shared copper deposit should remain mineable from the cave layer."):
+	var cave_inventory_before := int((game.get("inventory") as Dictionary).get("copper_ore", 0))
+	var cave_pillars: Dictionary = game.get("cave_resource_pillars")
+	var copper_pillar: Dictionary = cave_pillars.get(copper_cell, {})
+	if not _expect(str(copper_pillar.get("deposit_id", "")) == str(resources[copper_cell].get("deposit_id", "")) and copper_pillar.get("surface_cell", Vector2i(-1, -1)) == copper_cell and not bool(game.call("_is_cave_wall", copper_cell)) and bool(game.call("_mine_cell", copper_cell)), "The cave copper pillar should be mineable and link to its surface deposit."):
 		return
-	if not _expect(int(resources[copper_cell].get("remaining", 0)) == cave_ore_before - 1, "Cave mining should update the shared surface deposit."):
+	if not _expect(int(resources[copper_cell].get("remaining", 0)) == cave_ore_before - 1 and int((game.get("inventory") as Dictionary).get("copper_ore", 0)) == cave_inventory_before + 1, "Cave mining should remove exactly one item from the linked surface reserve and add exactly one ore to inventory."):
 		return
 
 	dungeon_probe.set("world_seed", 12347)
@@ -5978,7 +5997,14 @@ func _verify_aluminum_save_migration(game: Node) -> bool:
 		for row_variant in current_payload.get("resources", []):
 			if row_variant is Dictionary and str(row_variant.get("kind", "")) == "aluminum_ore":
 				saved_aluminum_count += 1
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and saved_aluminum_count == generated_aluminum_cells.size() and int(current_payload.get("inventory", {}).get("aluminum_plate", 0)) == 3, "A v30 save should persist aluminum deposits and processed stock."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and not current_payload.has("cave_resource_pillars") and saved_aluminum_count == generated_aluminum_cells.size() and int(current_payload.get("inventory", {}).get("aluminum_plate", 0)) == 3, "A v30 save should persist aluminum deposits and stock without serializing derived cave links."):
+		return false
+	var expected_deposit_id := str(generated_resources[deposit_cell].get("deposit_id", ""))
+	game.call("_load_game")
+	var loaded_resources: Dictionary = game.get("resources")
+	var loaded_pillars: Dictionary = game.get("cave_resource_pillars")
+	var loaded_pillar: Dictionary = loaded_pillars.get(deposit_cell, {})
+	if not _expect(str(loaded_pillar.get("deposit_id", "")) == expected_deposit_id and loaded_pillar.get("surface_cell", Vector2i(-1, -1)) == deposit_cell and int(loaded_resources.get(deposit_cell, {}).get("remaining", -1)) == before_mining - 2 and int((game.get("inventory") as Dictionary).get("aluminum_plate", -1)) == 3, "Loading v30 should rebuild the derived pillar link and retain the shared deposit amount and inventory."):
 		return false
 	var legacy_v29: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_v29["save_version"] = 29
@@ -6012,11 +6038,18 @@ func _verify_aluminum_save_migration(game: Node) -> bool:
 	var migrated_resources: Dictionary = game.get("resources")
 	var migrated_buildings: Dictionary = game.get("buildings")
 	var migrated_inventory: Dictionary = game.get("inventory")
+	var migrated_pillars: Dictionary = game.get("cave_resource_pillars")
 	var migrated_aluminum_count := 0
+	var migrated_pillar_link_found := false
 	for cell_variant in migrated_resources:
-		if str(migrated_resources[cell_variant].get("kind", "")) == "aluminum_ore":
+		var cell: Vector2i = cell_variant
+		var resource_kind := str(migrated_resources[cell].get("kind", ""))
+		if resource_kind == "aluminum_ore":
 			migrated_aluminum_count += 1
-	if not _expect(migrated_aluminum_count > 0 and not migrated_resources.has(occupied_cell) and migrated_buildings.has(occupied_cell) and existing_copper_cell.x >= 0 and int(migrated_resources.get(existing_copper_cell, {}).get("remaining", -1)) == 7 and int(migrated_inventory.get("aluminum_ore", -1)) == 0 and int(migrated_inventory.get("aluminum_plate", -1)) == 0, "A v29 save should gain generated aluminum only on free cells while preserving a placed building, changed copper deposit and empty aluminum inventory."):
+			var pillar: Dictionary = migrated_pillars.get(cell, {})
+			if cell != occupied_cell and pillar.get("surface_cell", Vector2i(-1, -1)) == cell and str(pillar.get("deposit_id", "")) == str(migrated_resources[cell].get("deposit_id", "")):
+				migrated_pillar_link_found = true
+	if not _expect(migrated_aluminum_count > 0 and migrated_pillar_link_found and not migrated_resources.has(occupied_cell) and migrated_buildings.has(occupied_cell) and existing_copper_cell.x >= 0 and int(migrated_resources.get(existing_copper_cell, {}).get("remaining", -1)) == 7 and int(migrated_inventory.get("aluminum_ore", -1)) == 0 and int(migrated_inventory.get("aluminum_plate", -1)) == 0, "A v29 load should rebuild cave links for free aluminum deposits while preserving a building, changed copper deposit and empty aluminum inventory."):
 		return false
 	return true
 

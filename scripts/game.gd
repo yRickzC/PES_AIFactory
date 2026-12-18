@@ -152,6 +152,7 @@ var status_message: String = "Colha madeira e pedra; depois automatize o cobre."
 var terrain: Dictionary = {}
 var biomes: Dictionary = {}
 var resources: Dictionary = {}
+var cave_resource_pillars: Dictionary = {}
 var buildings: Dictionary = {}
 var rail_train: Dictionary = {"exists": false, "route": [], "cargo": [], "fuel": 0}
 var terrain_noise: FastNoiseLite
@@ -386,6 +387,7 @@ func _generate_world() -> void:
 	terrain.clear()
 	biomes.clear()
 	resources.clear()
+	cave_resource_pillars.clear()
 	buildings.clear()
 	rail_train = _default_rail_train_state()
 	power_consumer_states.clear()
@@ -504,6 +506,7 @@ func _generate_world() -> void:
 	_generate_wildlife()
 	_generate_silicon_deposits()
 	_generate_aluminum_deposits()
+	_rebuild_cave_resource_pillars()
 	_initialize_village_raid()
 
 
@@ -542,6 +545,22 @@ func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
 		"remaining": amount,
 		"deposit_id": "%s_%d_%d" % [kind, cell.x, cell.y],
 	}
+
+
+func _rebuild_cave_resource_pillars() -> void:
+	cave_resource_pillars.clear()
+	for cell_variant in resources.keys():
+		var cell: Vector2i = cell_variant
+		var deposit: Dictionary = resources[cell]
+		var kind := str(deposit.get("kind", ""))
+		if not ORE_KINDS.has(kind):
+			continue
+		var deposit_id := str(deposit.get("deposit_id", ""))
+		if deposit_id.is_empty():
+			deposit_id = "%s_%d_%d" % [kind, cell.x, cell.y]
+			deposit["deposit_id"] = deposit_id
+			resources[cell] = deposit
+		cave_resource_pillars[cell] = {"deposit_id": deposit_id, "surface_cell": cell}
 
 
 func _generate_silicon_deposits() -> void:
@@ -1352,10 +1371,20 @@ func _draw_villager(position: Vector2, villager: Dictionary) -> void:
 
 
 func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
-	var entry: Dictionary = resources[cell]
+	var source_cell := cell
+	var is_cave_pillar := current_layer == "cave" and cave_resource_pillars.has(cell)
+	if is_cave_pillar:
+		var pillar: Dictionary = cave_resource_pillars[cell]
+		source_cell = pillar.get("surface_cell", cell)
+	if not resources.has(source_cell):
+		return
+	var entry: Dictionary = resources[source_cell]
 	if int(entry.get("remaining", 0)) <= 0:
 		return
 	var center := tile_rect.position + tile_rect.size * 0.5
+	if is_cave_pillar:
+		_draw_cave_ore_pillar(center, str(entry.get("kind", "")))
+		return
 	match str(entry.get("kind", "")):
 		"wood":
 			draw_rect(Rect2(center + Vector2(-3, 4), Vector2(6, 11)), Color("805638"))
@@ -1385,6 +1414,36 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 		"crude_oil":
 			draw_colored_polygon(PackedVector2Array([center + Vector2(-11, 0), center + Vector2(-7, -6), center + Vector2(1, -7), center + Vector2(9, -3), center + Vector2(11, 2), center + Vector2(4, 7), center + Vector2(-7, 6)]), Color("302b30"))
 			draw_circle(center + Vector2(-3, -1), 2.5, Color("62534b"))
+
+
+func _draw_cave_ore_pillar(center: Vector2, kind: String) -> void:
+	var rock_color := Color("62696d")
+	var seam_color := Color("e8a160")
+	match kind:
+		"carbon_ore":
+			rock_color = Color("343e46")
+			seam_color = Color("a5c3ca")
+		"iron_ore":
+			rock_color = Color("737d7d")
+			seam_color = Color("d8ded3")
+		"silicon_ore":
+			rock_color = Color("5f7681")
+			seam_color = Color("c5e5e4")
+		"aluminum_ore":
+			rock_color = Color("778b99")
+			seam_color = Color("e0edf2")
+	draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-6.0, 9.0),
+		center + Vector2(-7.0, -7.0),
+		center + Vector2(-3.0, -13.0),
+		center + Vector2(4.0, -12.0),
+		center + Vector2(7.0, -6.0),
+		center + Vector2(6.0, 9.0),
+	]), rock_color)
+	draw_line(center + Vector2(-7.0, -7.0), center + Vector2(-3.0, -13.0), Color("a0aaad"), 1.5)
+	draw_line(center + Vector2(3.0, -9.0), center + Vector2(1.0, -3.0), seam_color, 2.0)
+	draw_line(center + Vector2(-1.0, 5.0), center + Vector2(3.0, 1.0), seam_color, 2.0)
+	draw_line(center + Vector2(-6.0, 9.0), center + Vector2(6.0, 9.0), Color("34393d"), 2.0)
 
 
 func _draw_cave_entrance(tile_rect: Rect2) -> void:
@@ -2392,13 +2451,19 @@ func _mine_at_mouse() -> void:
 
 
 func _mine_cell(cell: Vector2i) -> bool:
-	if not resources.has(cell):
+	var source_cell := cell
+	if current_layer == "cave" and cave_resource_pillars.has(cell):
+		var pillar: Dictionary = cave_resource_pillars[cell]
+		var linked_cell: Vector2i = pillar.get("surface_cell", cell)
+		if resources.has(linked_cell) and str(resources[linked_cell].get("deposit_id", "")) == str(pillar.get("deposit_id", "")):
+			source_cell = linked_cell
+	if not resources.has(source_cell):
 		status_message = "Não há recurso nesse ponto."
 		return false
 	if current_layer == "cave" and _is_cave_wall(cell):
 		status_message = "A parede selada da dungeon não pode ser minerada."
 		return false
-	var deposit: Dictionary = resources[cell]
+	var deposit: Dictionary = resources[source_cell]
 	var remaining := int(deposit.get("remaining", 0))
 	if remaining <= 0:
 		status_message = "Esse depósito se esgotou."
@@ -2408,7 +2473,7 @@ func _mine_cell(cell: Vector2i) -> bool:
 		status_message = "Petróleo bruto exige uma bomba extratora."
 		return false
 	deposit["remaining"] = remaining - 1
-	resources[cell] = deposit
+	resources[source_cell] = deposit
 	inventory[kind] = int(inventory.get(kind, 0)) + 1
 	status_message = "+1 %s (%d restantes na jazida)." % [_item_name(kind), remaining - 1]
 	queue_redraw()
@@ -5870,6 +5935,7 @@ func _load_game() -> void:
 	if saved_version >= 7:
 		vehicle_state = _deserialize_vehicle_state(payload.get("vehicle_state", {}))
 	resources.clear()
+	cave_resource_pillars.clear()
 	for row_variant in payload.get("resources", []):
 		if not row_variant is Dictionary:
 			continue
@@ -5900,6 +5966,7 @@ func _load_game() -> void:
 			if resources.has(cell) or saved_building_cells.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
 				continue
 			resources[cell] = generated_aluminum_resources[cell]
+	_rebuild_cave_resource_pillars()
 	buildings.clear()
 	for row_variant in payload.get("buildings", []):
 		if not row_variant is Dictionary:
@@ -6249,7 +6316,7 @@ func _refresh_hud() -> void:
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.38\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.39\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
