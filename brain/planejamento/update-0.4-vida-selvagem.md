@@ -32,16 +32,19 @@ Transformar a exploração do planeta em um ecossistema pequeno que responde ao 
 ### Captura e catálogo
 
 - Uma receita de dispositivo de captura usa materiais que já têm função na fábrica; não adicionar minério ou moeda isolada para este update.
-- Captura deve respeitar o estado da criatura: reduzir resistência, oferecer alimento ou aproximar-se sem ameaçar são abordagens testáveis. A primeira versão deve usar uma só regra clara e feedback visual simples.
+- Pressionar T converte uma madeira e uma pedra em um bio-selo; G usa um selo para registrar uma criatura próxima.
+- A captura funciona durante alimentação/descanso ou quando a criatura está com metade da vida ou menos. O catálogo restaura um mínimo de saúde ao capturar uma criatura exausta.
 - O catálogo lista criaturas capturadas com nome gerado, template, traços, saúde, vínculo e habilidades desbloqueadas.
 - Impedir IDs duplicados, perda de criaturas ou repetição de recompensa após salvar e carregar.
+- Companheiros fora de batalha recuperam um ponto de vida a cada três segundos; perder uma luta deixa a criatura ferida no catálogo em vez de removê-la.
 
 ### Batalha automática em tempo real
 
 - Um companheiro enfrenta uma criatura selvagem em uma arena ou encontro isolado; ambos se movem, aproximam-se, atacam e usam habilidades com recargas próprias.
-- O jogador seleciona o companheiro antes da luta e pode ativar no máximo uma ordem simples, como pressionar o ataque ou recuar. O dano vem das criaturas.
+- Pressionar B inicia o encontro automático com o predador mais próximo num raio curto; Tab troca o companheiro escolhido.
+- O jogador escolhe o companheiro antes da luta, mas não causa dano diretamente. O dano vem das criaturas.
 - Movimentos e avisos precisam ser legíveis em tela pequena. Usar círculos, formas e cores existentes; nenhum pacote de som ou arte gerada é necessário.
-- Ao vencer, a criatura sobrevivente ganha experiência de vínculo. Um único marco desbloqueia uma habilidade visível e útil; sem árvore extensa nesta versão.
+- Ao vencer, a criatura sobrevivente ganha um ponto de vínculo. Duas vitórias desbloqueiam a habilidade própria da espécie; sem árvore extensa nesta versão.
 - A derrota não deve apagar uma criatura capturada. Ela volta ferida ao catálogo, com recuperação por tempo ou um consumível já integrado a uma receita.
 
 ## Persistência e compatibilidade
@@ -81,15 +84,23 @@ Essas ideias permanecem no caderno de sistemas e entram em pacotes posteriores a
 
 ### Produção
 
-- [ ] Implementar templates, composição por tags e IDs estáveis.
-- [ ] Implementar estados ambientais e predação com atualização econômica.
-- [ ] Implementar captura, catálogo, save e migração.
-- [ ] Implementar arena de batalha automática em tempo real, comando limitado e vínculo.
-- [ ] Integrar o encontro à exploração atual sem quebrar mineração, fábrica ou dungeon.
+- [x] Implementar templates, composição por tags e IDs estáveis.
+- [x] Implementar estados ambientais e predação com atualização econômica.
+- [x] Implementar captura, catálogo, save e migração.
+- [x] Implementar batalha automática em tempo real e vínculo.
+- [x] Integrar o encontro à exploração atual sem quebrar mineração, fábrica ou dungeon.
 
 ### Verificação e entrega
 
-- [ ] Adicionar cobertura dos critérios ao smoke test existente.
-- [ ] Executar importação e smoke test local.
-- [ ] Atualizar Graphify e conferir o diff.
+- [x] Adicionar cobertura dos critérios ao smoke test existente.
+- [x] Executar importação e smoke test local com Godot 4.7.2.
+- [x] Atualizar Graphify e conferir o diff.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
+
+## Implementação local
+
+- O mapa seedado coloca sete indivíduos de três templates: herbívoro, arisco e predador. Nome, traços, espécie, ID individual e ponto inicial são reproduzíveis por seed.
+- Predadores perseguem e atacam presas, abandonam alvos fora do alcance e fogem quando feridos. Animais alimentam-se, descansam, evitam ameaças e recuperam vida sem atualizar IA em cada decisão complexa a cada quadro.
+- T monta bio-selos com materiais existentes; G captura; Tab alterna o companheiro; B inicia batalha automática com um predador próximo. Duas vitórias liberam a habilidade do companheiro.
+- Save v4 persiste fauna, catálogo, saúde, vínculo, identidade e batalha em andamento. Saves 0.1, 0.2 e 0.3 recebem uma fauna nova e coleção vazia.
+- Importação e smoke test local passaram. O segundo push e o workflow Android/Web/Windows/Pages ainda aguardam confirmação.

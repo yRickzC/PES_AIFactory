@@ -23,14 +23,37 @@ func _run_checks() -> void:
 		dungeon_probe.call("_generate_world")
 		if not _expect(_dungeon_layout_is_valid(dungeon_probe) and int(dungeon_probe.get("dungeon_layout_id")) == posmod(seed, 3), "Each seeded dungeon template should produce an accessible room and locked gate."):
 			return
+		var first_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
+		if not _expect(first_wildlife.size() == 7, "Each seeded surface should place the planned small wildlife population."):
+			return
+		var wildlife_ids: Array = first_wildlife.keys()
+		wildlife_ids.sort()
+		var first_snapshot: Array = []
+		var unique_ids: Dictionary = {}
+		for wildlife_id_variant in wildlife_ids:
+			var wildlife_id := str(wildlife_id_variant)
+			var creature: Dictionary = first_wildlife[wildlife_id]
+			var position: Vector2 = creature.get("position", Vector2.ZERO)
+			if not _expect(not unique_ids.has(wildlife_id) and not str(creature.get("species_id", "")).is_empty() and not str(creature.get("name", "")).is_empty(), "Generated creatures need unique stable identities and generated names."):
+				return
+			unique_ids[wildlife_id] = true
+			first_snapshot.append([wildlife_id, str(creature.get("species_id", "")), str(creature.get("name", "")), position.x, position.y])
 		var first_center: Vector2i = dungeon_probe.get("dungeon_center")
 		var first_dungeon_id := str(dungeon_probe.get("dungeon_id"))
 		dungeon_probe.call("_generate_world")
 		if not _expect(dungeon_probe.get("dungeon_center") == first_center and str(dungeon_probe.get("dungeon_id")) == first_dungeon_id, "Regenerating a world with the same seed should keep its dungeon stable."):
 			return
-	dungeon_probe.queue_free()
-	await process_frame
-
+		var second_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
+		var second_ids: Array = second_wildlife.keys()
+		second_ids.sort()
+		var second_snapshot: Array = []
+		for wildlife_id_variant in second_ids:
+			var wildlife_id := str(wildlife_id_variant)
+			var creature: Dictionary = second_wildlife[wildlife_id]
+			var position: Vector2 = creature.get("position", Vector2.ZERO)
+			second_snapshot.append([wildlife_id, str(creature.get("species_id", "")), str(creature.get("name", "")), position.x, position.y])
+		if not _expect(second_snapshot == first_snapshot, "The same world seed should reproduce wildlife species, names and spawn points."):
+			return
 	var copper_cell := Vector2i(45, 40)
 	var carbon_cell := Vector2i(45, 36)
 	var iron_cell := Vector2i(45, 44)
@@ -376,8 +399,246 @@ func _run_checks() -> void:
 	if not _expect(int(resources[copper_cell].get("remaining", 0)) == cave_ore_before - 1, "Cave mining should update the shared surface deposit."):
 		return
 
+	dungeon_probe.set("world_seed", 12347)
+	dungeon_probe.call("_generate_world")
+	var probe_player: Node2D = dungeon_probe.get_node("Player")
+	dungeon_probe.set("current_layer", "surface")
+	var probe_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
+	var grazer_id := ""
+	var stalker_ids: Array[String] = []
+	for creature_id_variant in probe_wildlife.keys():
+		var creature_id := str(creature_id_variant)
+		var creature: Dictionary = probe_wildlife[creature_id]
+		if str(creature.get("template", "")) == "grazer" and grazer_id.is_empty():
+			grazer_id = creature_id
+		elif str(creature.get("template", "")) == "stalker":
+			stalker_ids.append(creature_id)
+	if not _expect(not grazer_id.is_empty() and stalker_ids.size() >= 2, "The seeded ecosystem should include peaceful prey and multiple predators."):
+		return
+	var grazer: Dictionary = probe_wildlife[grazer_id]
+	probe_player.position = _cell_center(Vector2i(40, 40))
+	grazer["position"] = probe_player.position + Vector2(24.0, 0.0)
+	grazer["target_position"] = grazer["position"]
+	grazer["state"] = "feeding"
+	grazer["health"] = int(grazer.get("max_health", 1))
+	probe_wildlife[grazer_id] = grazer
+	var probe_inventory: Dictionary = dungeon_probe.get("inventory")
+	probe_inventory["wood"] = 100
+	probe_inventory["stone"] = 100
+	probe_inventory["bio_capsule"] = 0
+	dungeon_probe.call("_craft_bio_capsule")
+	if not _expect(int(probe_inventory.get("bio_capsule", 0)) == 1 and int(probe_inventory.get("wood", 0)) == 99 and int(probe_inventory.get("stone", 0)) == 99, "The bio-capsule recipe should give wood and stone a direct use."):
+		return
+	dungeon_probe.call("_capture_nearest_creature")
+	var creature_catalog: Array = dungeon_probe.get("creature_catalog")
+	if not _expect(creature_catalog.size() == 1 and str(creature_catalog[0].get("id", "")) == grazer_id and not probe_wildlife.has(grazer_id), "A calm nearby creature should be captured once and moved to the persistent catalog."):
+		return
+	var selected_companion := str(dungeon_probe.get("selected_companion_id"))
+	var companion: Dictionary = creature_catalog[0]
+	companion["max_health"] = 9
+	companion["health"] = 9
+	companion["speed"] = 130.0
+	companion["bond_xp"] = 0
+	companion["ability_unlocked"] = false
+	creature_catalog[0] = companion
+	dungeon_probe.set("creature_catalog", creature_catalog)
+	var wild_prey_id := ""
+	for creature_id_variant in probe_wildlife.keys():
+		var creature_id := str(creature_id_variant)
+		var creature: Dictionary = probe_wildlife[creature_id]
+		if ["grazer", "skitter"].has(str(creature.get("template", ""))):
+			wild_prey_id = creature_id
+			creature["position"] = probe_player.position + Vector2(24.0, 0.0)
+			creature["target_position"] = creature["position"]
+			creature["state"] = "feeding"
+			probe_wildlife[creature_id] = creature
+			break
+	for predator_index in range(2):
+		var predator_id := stalker_ids[predator_index]
+		var predator: Dictionary = probe_wildlife[predator_id]
+		predator["position"] = probe_player.position + Vector2(48.0, 0.0)
+		predator["target_position"] = predator["position"]
+		predator["health"] = 1
+		predator["max_health"] = 1
+		predator["speed"] = 30.0
+		predator["damage"] = 1
+		predator["state"] = "roaming"
+		probe_wildlife[predator_id] = predator
+	dungeon_probe.set("wild_creatures", probe_wildlife)
+	var first_predator: Dictionary = probe_wildlife[stalker_ids[0]]
+	first_predator["max_health"] = 7
+	first_predator["health"] = 7
+	first_predator["position"] = probe_player.position + Vector2(48.0, 0.0)
+	first_predator["target_position"] = first_predator["position"]
+	first_predator["state"] = "roaming"
+	dungeon_probe.call("_decide_creature_behavior", stalker_ids[0], first_predator)
+	if not _expect(not wild_prey_id.is_empty() and str(first_predator.get("state", "")) == "hunting" and str(first_predator.get("target_id", "")) == wild_prey_id, "Predators should detect and target nearby prey (got %s targeting %s; wanted %s)." % [str(first_predator.get("state", "")), str(first_predator.get("target_id", "")), wild_prey_id]):
+		return
+	probe_player.position = _cell_center(Vector2i(40, 40))
+	var test_prey: Dictionary = probe_wildlife[wild_prey_id]
+	test_prey["position"] = probe_player.position + Vector2(16.0, 0.0)
+	test_prey["target_position"] = test_prey["position"]
+	test_prey["health"] = 1
+	test_prey["state"] = "feeding"
+	probe_wildlife[wild_prey_id] = test_prey
+	first_predator["position"] = probe_player.position + Vector2(32.0, 0.0)
+	first_predator["target_position"] = test_prey["position"]
+	first_predator["state"] = "hunting"
+	first_predator["target_id"] = wild_prey_id
+	first_predator["think_timer"] = 10.0
+	first_predator["attack_timer"] = 0.0
+	probe_wildlife[stalker_ids[0]] = first_predator
+	dungeon_probe.set("wild_creatures", probe_wildlife)
+	dungeon_probe.call("_advance_wildlife", 0.1)
+	probe_wildlife = dungeon_probe.get("wild_creatures")
+	test_prey = probe_wildlife[wild_prey_id]
+	var attacking_predator: Dictionary = probe_wildlife[stalker_ids[0]]
+	if not _expect(int(test_prey.get("health", 1)) == 0 and str(test_prey.get("state", "")) == "exhausted", "A predator should land an attack on detected prey (prey %d/%s, hunter %s -> %s, distance %.1f)." % [int(test_prey.get("health", 1)), str(test_prey.get("state", "")), str(attacking_predator.get("state", "")), str(attacking_predator.get("target_id", "")), Vector2(attacking_predator.get("position", Vector2.ZERO)).distance_to(Vector2(test_prey.get("position", Vector2.ZERO)))]):
+		return
+	test_prey["health"] = int(test_prey.get("max_health", 5))
+	test_prey["position"] = probe_player.position + Vector2(500.0, 0.0)
+	test_prey["target_position"] = test_prey["position"]
+	test_prey["state"] = "feeding"
+	probe_wildlife[wild_prey_id] = test_prey
+	first_predator = probe_wildlife[stalker_ids[0]]
+	first_predator["health"] = int(first_predator.get("max_health", 7))
+	first_predator["state"] = "hunting"
+	first_predator["target_id"] = wild_prey_id
+	first_predator["think_timer"] = 0.0
+	dungeon_probe.call("_decide_creature_behavior", stalker_ids[0], first_predator)
+	if not _expect(str(first_predator.get("state", "")) == "roaming" and not first_predator.has("target_id"), "Predators should abandon prey that leaves their local hunting range."):
+		return
+	first_predator["position"] = probe_player.position + Vector2(48.0, 0.0)
+	first_predator["target_position"] = first_predator["position"]
+	first_predator["health"] = 1
+	first_predator["max_health"] = 1
+	first_predator["state"] = "roaming"
+	probe_wildlife[stalker_ids[0]] = first_predator
+	dungeon_probe.call("_start_creature_battle")
+	if not _expect(bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)), "A nearby predator should accept the companion battle command."):
+		return
+	for _tick in range(120):
+		if not bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)):
+			break
+		dungeon_probe.call("_advance_creature_battle", 0.1)
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	companion = creature_catalog[0]
+	if not _expect(not bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)) and int(companion.get("bond_xp", 0)) == 1 and not bool(companion.get("ability_unlocked", false)), "A companion should win an autonomous battle and earn bond progress."):
+		return
+	var second_predator: Dictionary = probe_wildlife[stalker_ids[1]]
+	second_predator["position"] = probe_player.position + Vector2(48.0, 0.0)
+	second_predator["target_position"] = second_predator["position"]
+	second_predator["health"] = 1
+	second_predator["max_health"] = 1
+	second_predator["speed"] = 30.0
+	second_predator["damage"] = 1
+	second_predator["state"] = "roaming"
+	probe_wildlife[stalker_ids[1]] = second_predator
+	dungeon_probe.call("_start_creature_battle")
+	for _tick in range(120):
+		if not bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)):
+			break
+		dungeon_probe.call("_advance_creature_battle", 0.1)
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	companion = creature_catalog[0]
+	if not _expect(int(companion.get("bond_xp", 0)) == 2 and bool(companion.get("ability_unlocked", false)), "Two battle wins should unlock the companion's useful species skill."):
+		return
+	companion["health"] = 1
+	companion["recovery_timer"] = 0.0
+	creature_catalog[0] = companion
+	dungeon_probe.set("creature_catalog", creature_catalog)
+	dungeon_probe.call("_advance_wildlife", 3.0)
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	companion = creature_catalog[0]
+	if not _expect(int(companion.get("health", 0)) == 2, "An injured companion should recover gradually outside battles."):
+		return
+	companion["health"] = int(companion.get("max_health", 9))
+	companion["recovery_timer"] = 0.0
+	creature_catalog[0] = companion
+	dungeon_probe.set("creature_catalog", creature_catalog)
+	var roaming_predator: Dictionary = probe_wildlife[stalker_ids[0]]
+	roaming_predator["health"] = int(roaming_predator.get("max_health", 6))
+	roaming_predator["state"] = "roaming"
+	roaming_predator["recovery_timer"] = 0.0
+	roaming_predator["position"] = probe_player.position + Vector2(48.0, 0.0)
+	probe_wildlife[stalker_ids[0]] = roaming_predator
+	dungeon_probe.call("_start_creature_battle")
+	dungeon_probe.call("_advance_creature_battle", 0.1)
+	if not _expect(bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)), "The test should reach an in-progress creature encounter before saving."):
+		return
+	var expected_battle: Dictionary = (dungeon_probe.get("creature_battle") as Dictionary).duplicate(true)
+	var expected_companion_position: Vector2 = expected_battle.get("companion_position", Vector2.ZERO)
+	var expected_wild_position: Vector2 = expected_battle.get("wild_position", Vector2.ZERO)
+	var expected_companion_hp := int(expected_battle.get("companion_hp", 0))
+	var expected_wild_hp := int(expected_battle.get("wild_hp", 0))
+	dungeon_probe.call("_craft_bio_capsule")
+	var saved_wild_ids: Array = (dungeon_probe.get("wild_creatures") as Dictionary).keys()
+	saved_wild_ids.sort()
+	var expected_wild_states: Dictionary = {}
+	for saved_id_variant in saved_wild_ids:
+		var saved_id := str(saved_id_variant)
+		var saved_creature: Dictionary = probe_wildlife[saved_id]
+		expected_wild_states[saved_id] = {
+			"position": saved_creature.get("position", Vector2.ZERO),
+			"target_position": saved_creature.get("target_position", Vector2.ZERO),
+			"state": str(saved_creature.get("state", "")),
+			"health": int(saved_creature.get("health", 0)),
+		}
+	dungeon_probe.call("_save_game")
+	dungeon_probe.set("world_seed", 99999)
+	dungeon_probe.call("_load_game")
+	probe_wildlife = dungeon_probe.get("wild_creatures")
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	var restored_wild_ids: Array = probe_wildlife.keys()
+	restored_wild_ids.sort()
+	var restored_inventory: Dictionary = dungeon_probe.get("inventory")
+	var restored_battle: Dictionary = dungeon_probe.get("creature_battle")
+	var restored_companion: Dictionary = creature_catalog[0] if not creature_catalog.is_empty() else {}
+	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 2 and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A 0.4 save should retain the captured catalog, bond skill, unique wildlife IDs and original seed."):
+		return
+	var dynamic_wildlife_restored := true
+	for saved_id_variant in saved_wild_ids:
+		var saved_id := str(saved_id_variant)
+		var expected_state: Dictionary = expected_wild_states[saved_id]
+		var restored_creature: Dictionary = probe_wildlife[saved_id]
+		if restored_creature.get("position", Vector2.ZERO) != expected_state["position"] or restored_creature.get("target_position", Vector2.ZERO) != expected_state["target_position"] or str(restored_creature.get("state", "")) != str(expected_state["state"]) or int(restored_creature.get("health", 0)) != int(expected_state["health"]):
+			dynamic_wildlife_restored = false
+			break
+	if not _expect(dynamic_wildlife_restored, "A 0.4 save should retain wildlife movement state, health and positions."):
+		return
+	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp, "A 0.4 save should restore the active battle positions, health and unused bio-capsules."):
+		return
+	var version_3_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(version_3_file != null, "Could not read the 0.4 save fixture for version-3 migration."):
+		return
+	var version_3_payload: Variant = JSON.parse_string(version_3_file.get_as_text())
+	version_3_file.close()
+	if not _expect(version_3_payload is Dictionary, "The 0.4 save fixture should remain valid JSON."):
+		return
+	version_3_payload["save_version"] = 3
+	version_3_payload.erase("wild_creatures")
+	version_3_payload.erase("creature_catalog")
+	version_3_payload.erase("selected_companion_id")
+	version_3_payload.erase("creature_battle")
+	var version_3_inventory: Dictionary = version_3_payload.get("inventory", {})
+	version_3_inventory.erase("bio_capsule")
+	version_3_payload["inventory"] = version_3_inventory
+	var version_3_save := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(version_3_save != null, "Could not create a version-3 wildlife migration fixture."):
+		return
+	version_3_save.store_string(JSON.stringify(version_3_payload))
+	version_3_save.close()
+	dungeon_probe.call("_load_game")
+	var migrated_catalog: Array = dungeon_probe.get("creature_catalog")
+	var migrated_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
+	var migrated_inventory: Dictionary = dungeon_probe.get("inventory")
+	if not _expect(migrated_catalog.is_empty() and migrated_wildlife.size() == 7 and int(migrated_inventory.get("bio_capsule", -1)) == 0, "A 0.3 save should migrate to a seeded ecosystem with an empty collection."):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	print("Gameplay check passed: factory progression, seeded dungeon, combat patterns, dodge, boss reward, save migration and cave deposit sync.")
+	dungeon_probe.queue_free()
+
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	print("Gameplay check passed: factory, cave combat, seeded wildlife, capture, automatic creature battles, bond skill and save migrations.")
 	quit(0)
 
 

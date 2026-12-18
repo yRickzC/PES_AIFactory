@@ -54,7 +54,7 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Batalha observável de duas criaturas com ações próprias e habilidades limitadas.
 - Sem catálogo enorme no início: medir variedade e balanceamento com poucas combinações.
 
-**Status:** documentado; produção ainda não iniciada.
+**Status:** implementação e smoke test local concluídos; aguardando push de código e resultado do Actions.
 
 ## Update 0.5 — Aldeias, relações e cidade
 

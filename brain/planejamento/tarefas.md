@@ -101,19 +101,21 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Gerar poucos templates compatíveis de criaturas, com identidade determinística e variação de espécie/indivíduo.
-- [ ] Simular criaturas passivas e predadoras com alimentação, descanso, detecção, perseguição e recuo.
-- [ ] Capturar criaturas, consultar catálogo e salvar a coleção sem duplicar identidades.
-- [ ] Permitir uma batalha automática em tempo real entre criatura aliada e criatura selvagem, com ações e habilidades próprias.
-- [ ] Dar à batalha uma recompensa de vínculo que destrave uma habilidade simples, sem criar itens sem uso.
-- [ ] Preservar conteúdo e identidade ao salvar, carregar e migrar saves 0.1–0.3.
+- [x] Gerar poucos templates compatíveis de criaturas, com identidade determinística e variação de espécie/indivíduo.
+- [x] Simular criaturas passivas e predadoras com alimentação, descanso, detecção, perseguição e recuo.
+- [x] Capturar criaturas, consultar catálogo e salvar a coleção sem duplicar identidades.
+- [x] Permitir uma batalha automática em tempo real entre criatura aliada e criatura selvagem, com ações e habilidades próprias.
+- [x] Dar à batalha uma recompensa de vínculo que destrave uma habilidade simples, sem criar itens sem uso.
+- [x] Preservar conteúdo e identidade ao salvar, carregar e migrar saves 0.1–0.3.
 
 ### Verificação e entrega
 
-- [ ] Cobrir geração determinística, comportamento básico, captura/catálogo, batalha, recompensa e migração no smoke test.
-- [ ] Rodar importação e smoke test localmente.
-- [ ] Atualizar Graphify.
+- [x] Cobrir geração determinística, predação, captura/catálogo, batalhas, vínculo, save em batalha e migrações 0.1–0.3 no smoke test.
+- [x] Rodar importação e smoke test localmente com Godot 4.7.2.
+- [x] Atualizar Graphify.
 - [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+
+**Estado local:** código e smoke test concluídos; a publicação e a aprovação do workflow ainda estão pendentes.
 
 ## Backlog depois de 0.4
 

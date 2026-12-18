@@ -15,6 +15,12 @@ const ORE_TO_PLATE: Dictionary = {
 	"iron_ore": "iron_plate",
 }
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
+const CREATURE_NAME_PREFIXES: Array[String] = ["va", "mo", "ki", "ra", "zu", "te", "lo", "shi"]
+const CREATURE_NAME_MIDDLES: Array[String] = ["na", "ri", "vo", "ka", "lu", "mi", "sha", "do"]
+const CREATURE_NAME_SUFFIXES: Array[String] = ["ri", "mon", "tek", "va", "shi", "no", "lum", "ra"]
+const CREATURE_BATTLE_RADIUS: float = 8.0 * TILE_SIZE
+const CREATURE_BOND_SKILL_THRESHOLD: int = 2
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
@@ -46,6 +52,7 @@ var inventory: Dictionary = {
 	"wood": 4, "stone": 4,
 	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0,
 	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
+	"bio_capsule": 0,
 }
 var hud_label: Label
 var hud_panel: Panel
@@ -72,6 +79,10 @@ var player_hurt_timer: float = 0.0
 var attack_cooldown: float = 0.0
 var weapon_skill_cooldown: float = 0.0
 var weapon_skill_level: int = 1
+var wild_creatures: Dictionary = {}
+var creature_catalog: Array[Dictionary] = []
+var selected_companion_id: String = ""
+var creature_battle: Dictionary = {}
 
 
 func _ready() -> void:
@@ -87,6 +98,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_advance_factory(delta)
 	_advance_combat(delta)
+	_advance_wildlife(delta)
 	_refresh_hud()
 	queue_redraw()
 
@@ -113,9 +125,16 @@ func _input(event: InputEvent) -> void:
 					_craft_copper_wire()
 			KEY_C:
 					_craft_circuit()
+			KEY_T:
+				_craft_bio_capsule()
+			KEY_G:
+				_capture_nearest_creature()
+			KEY_B:
+				_start_creature_battle()
+			KEY_TAB:
+				_cycle_companion()
 			KEY_SPACE:
-				if current_layer == "cave":
-					_player_attack()
+				_player_attack()
 			KEY_X:
 				if current_layer == "cave":
 					_use_weapon_skill()
@@ -140,6 +159,8 @@ func _input(event: InputEvent) -> void:
 				_player_attack()
 			elif current_layer == "surface" and not selected_building.is_empty():
 				_place_building(target_cell)
+			else:
+				_player_attack()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_remove_building(target_cell)
 
@@ -148,6 +169,10 @@ func _generate_world() -> void:
 	terrain.clear()
 	resources.clear()
 	buildings.clear()
+	wild_creatures.clear()
+	creature_catalog.clear()
+	selected_companion_id = ""
+	creature_battle.clear()
 
 	terrain_noise = FastNoiseLite.new()
 	terrain_noise.seed = world_seed
@@ -225,6 +250,7 @@ func _generate_world() -> void:
 	terrain[cave_entrance] = TERRAIN_GRASS
 	resources.erase(cave_entrance)
 	_generate_dungeon()
+	_generate_wildlife()
 
 
 func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
@@ -312,6 +338,122 @@ func _generate_dungeon() -> void:
 	weapon_skill_level = 1
 
 
+func _generate_wildlife() -> void:
+	wild_creatures.clear()
+	creature_catalog.clear()
+	creature_battle.clear()
+	selected_companion_id = ""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed * 7919 + 104729
+	if rng.seed == 0:
+		rng.seed = 1
+	var occupied: Array[Vector2i] = []
+	for creature_index in range(WILDLIFE_SPAWN_SEQUENCE.size()):
+		var template := WILDLIFE_SPAWN_SEQUENCE[creature_index]
+		var spawn_cell := _find_wildlife_spawn(rng, occupied)
+		if spawn_cell == Vector2i(-1, -1):
+			continue
+		occupied.append(spawn_cell)
+		var species_seed := world_seed * 37 + (creature_index + 1) * 1543
+		var creature := _make_creature(template, species_seed, spawn_cell)
+		wild_creatures[str(creature["id"])] = creature
+
+
+func _find_wildlife_spawn(rng: RandomNumberGenerator, occupied: Array[Vector2i]) -> Vector2i:
+	for _attempt in range(160):
+		var candidate := spawn_cell + Vector2i(rng.randi_range(-23, 23), rng.randi_range(-23, 23))
+		if _is_valid_wildlife_spawn(candidate, occupied):
+			return candidate
+	for radius in range(10, 24):
+		for y_offset in range(-radius, radius + 1):
+			for x_offset in range(-radius, radius + 1):
+				var candidate := spawn_cell + Vector2i(x_offset, y_offset)
+				if _is_valid_wildlife_spawn(candidate, occupied):
+					return candidate
+	return Vector2i(-1, -1)
+
+
+func _is_valid_wildlife_spawn(cell: Vector2i, occupied: Array[Vector2i]) -> bool:
+	if cell.x < 3 or cell.y < 3 or cell.x >= WORLD_SIZE - 3 or cell.y >= WORLD_SIZE - 3:
+		return false
+	var distance_from_spawn := _cell_center(cell).distance_to(_cell_center(spawn_cell))
+	if distance_from_spawn < TILE_SIZE * 10.0 or distance_from_spawn > TILE_SIZE * 24.0:
+		return false
+	if _cell_center(cell).distance_to(_cell_center(cave_entrance)) < TILE_SIZE * 7.0:
+		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_GRASS or resources.has(cell) or buildings.has(cell):
+		return false
+	for existing_cell in occupied:
+		if _cell_center(cell).distance_to(_cell_center(existing_cell)) < TILE_SIZE * 3.2:
+			return false
+	return true
+
+
+func _make_creature(template: String, species_seed: int, spawn: Vector2i) -> Dictionary:
+	var stats := _creature_template_stats(template, species_seed)
+	var species_name := _generated_creature_name(species_seed)
+	var creature_id := "wild_%d_%s_%d_%d" % [world_seed, template, spawn.x, spawn.y]
+	return {
+		"id": creature_id,
+		"species_id": "%s_%d" % [template, species_seed],
+		"species_seed": species_seed,
+		"template": template,
+		"name": species_name,
+		"position": _cell_center(spawn),
+		"target_position": _cell_center(spawn),
+		"health": int(stats["max_health"]),
+		"max_health": int(stats["max_health"]),
+		"speed": float(stats["speed"]),
+		"damage": int(stats["damage"]),
+		"ability_name": str(stats["ability_name"]),
+		"color_index": int(stats["color_index"]),
+		"state": "roaming",
+		"hunger": 0.25 + float(posmod(species_seed, 6)) * 0.1,
+		"think_timer": float(posmod(species_seed, 5)) * 0.08,
+		"attack_timer": float(posmod(species_seed, 7)) * 0.12,
+		"recovery_timer": 0.0,
+		"rest_timer": 0.0,
+		"rest_heal_timer": 0.0,
+		"decision_seed": species_seed,
+		"decision_count": 0,
+		"bond_xp": 0,
+		"ability_unlocked": false,
+	}
+
+
+func _creature_template_stats(template: String, species_seed: int) -> Dictionary:
+	var max_health := 6
+	var speed := 46.0
+	var ability_name := "Ritmo Selvagem"
+	match template:
+		"grazer":
+			max_health = 7 + posmod(species_seed, 2)
+			speed = 42.0 + float(posmod(floori(float(species_seed) / 3.0), 9))
+			ability_name = "Investida de Pasto"
+		"skitter":
+			max_health = 5 + posmod(species_seed, 2)
+			speed = 55.0 + float(posmod(floori(float(species_seed) / 5.0), 12))
+			ability_name = "Passo Veloz"
+		"stalker":
+			max_health = 6 + posmod(species_seed, 2)
+			speed = 48.0 + float(posmod(floori(float(species_seed) / 7.0), 10))
+			ability_name = "Bote Curto"
+	return {
+		"max_health": max_health,
+		"speed": speed,
+		"damage": 1,
+		"ability_name": ability_name,
+		"color_index": posmod(species_seed, 5),
+	}
+
+
+func _generated_creature_name(species_seed: int) -> String:
+	var prefix := CREATURE_NAME_PREFIXES[posmod(species_seed, CREATURE_NAME_PREFIXES.size())]
+	var middle_index := posmod(floori(float(species_seed) / 11.0), CREATURE_NAME_MIDDLES.size())
+	var suffix_index := posmod(floori(float(species_seed) / 37.0), CREATURE_NAME_SUFFIXES.size())
+	return (prefix + CREATURE_NAME_MIDDLES[middle_index] + CREATURE_NAME_SUFFIXES[suffix_index]).capitalize()
+
+
 func is_walkable(world_position: Vector2) -> bool:
 	var cell := _world_to_cell(world_position)
 	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
@@ -377,6 +519,8 @@ func _draw() -> void:
 
 	if current_layer == "cave":
 		_draw_boss()
+	else:
+		_draw_wildlife()
 	_draw_player_goal()
 	if not selected_building.is_empty():
 		var hovered_cell := _world_to_cell(get_global_mouse_position())
@@ -477,6 +621,69 @@ func _draw_boss() -> void:
 	var bar_rect := Rect2(boss_position + Vector2(-19, -28), Vector2(38, 5))
 	draw_rect(bar_rect, Color("211f24"))
 	draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * float(boss_hp) / float(BOSS_MAX_HP), bar_rect.size.y)), Color("d65f54"))
+
+
+func _draw_wildlife() -> void:
+	var active_battle := bool(creature_battle.get("active", false))
+	var battling_wild_id := str(creature_battle.get("wild_id", "")) if active_battle else ""
+	for id_variant in wild_creatures.keys():
+		var creature_id := str(id_variant)
+		if creature_id == battling_wild_id:
+			continue
+		var creature: Dictionary = wild_creatures[creature_id]
+		_draw_creature_actor(creature.get("position", Vector2.ZERO), creature, false)
+	var companion_index := _companion_index(selected_companion_id)
+	if companion_index >= 0:
+		var companion: Dictionary = creature_catalog[companion_index]
+		var companion_position := player.global_position + Vector2(-24.0, 19.0)
+		if active_battle and str(creature_battle.get("companion_id", "")) == selected_companion_id:
+			companion_position = creature_battle.get("companion_position", companion_position)
+		_draw_creature_actor(companion_position, companion, true)
+	if active_battle and wild_creatures.has(battling_wild_id):
+		var opponent: Dictionary = wild_creatures[battling_wild_id]
+		_draw_creature_actor(creature_battle.get("wild_position", opponent.get("position", Vector2.ZERO)), opponent, false, int(creature_battle.get("wild_hp", 1)))
+
+
+func _draw_creature_actor(position: Vector2, creature: Dictionary, is_companion: bool, displayed_health: int = -1) -> void:
+	var template := str(creature.get("template", "grazer"))
+	var color_index := int(creature.get("color_index", 0))
+	var body_color := Color("91b771")
+	match color_index:
+		1:
+			body_color = Color("81b8ab")
+		2:
+			body_color = Color("c4a268")
+		3:
+			body_color = Color("a77cb4")
+		4:
+			body_color = Color("d18469")
+	if is_companion:
+		body_color = Color("73bdd0")
+	if str(creature.get("state", "")) == "hunting":
+		body_color = body_color.lerp(Color("e66a52"), 0.25)
+	var body := PackedVector2Array()
+	match template:
+		"skitter":
+			body = PackedVector2Array([position + Vector2(0, -10), position + Vector2(10, 0), position + Vector2(0, 10), position + Vector2(-10, 0)])
+		"stalker":
+			body = PackedVector2Array([position + Vector2(-11, 7), position + Vector2(-9, -6), position + Vector2(-2, -12), position + Vector2(4, -7), position + Vector2(10, -9), position + Vector2(12, 5), position + Vector2(4, 11), position + Vector2(-5, 11)])
+		_:
+			body = PackedVector2Array([position + Vector2(-10, -4), position + Vector2(-5, -10), position + Vector2(5, -10), position + Vector2(10, -4), position + Vector2(9, 7), position + Vector2(0, 11), position + Vector2(-9, 7)])
+	draw_colored_polygon(body, body_color)
+	if template == "grazer":
+		draw_line(position + Vector2(-5, -6), position + Vector2(-8, -13), body_color.lightened(0.28), 2.0)
+		draw_line(position + Vector2(5, -6), position + Vector2(8, -13), body_color.lightened(0.28), 2.0)
+	draw_circle(position + Vector2(-3, -1), 1.5, Color("20262a"))
+	draw_circle(position + Vector2(3, -1), 1.5, Color("20262a"))
+	if is_companion:
+		draw_arc(position, 14.0, 0.0, TAU, 20, Color("9fe8f2"), 2.0)
+	var hp := int(creature.get("health", 1)) if displayed_health < 0 else displayed_health
+	var max_health := maxi(1, int(creature.get("max_health", 1)))
+	if hp < max_health or is_companion:
+		var bar := Rect2(position + Vector2(-10.0, -17.0), Vector2(20.0, 3.0))
+		draw_rect(bar, Color("202127"))
+		if hp > 0:
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(hp) / float(max_health), bar.size.y)), Color("8ed17b") if is_companion else Color("e27b64"))
 
 
 func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> void:
@@ -674,6 +881,9 @@ func _advance_boss(delta: float) -> void:
 
 
 func _player_attack() -> void:
+	if current_layer == "surface":
+		_attack_nearest_wild_creature()
+		return
 	if boss_defeated:
 		status_message = "A sala do guardião está livre; siga pela saída aberta."
 		return
@@ -687,6 +897,465 @@ func _player_attack() -> void:
 	_damage_boss(1)
 	if not boss_defeated:
 		status_message = "Golpe acertou o Guardião de Veio (%d/%d)." % [boss_hp, BOSS_MAX_HP]
+
+
+func _attack_nearest_wild_creature() -> void:
+	if creature_battle.get("active", false):
+		status_message = "Deixe seu companheiro lutar; você não causa dano nessa batalha."
+		return
+	if attack_cooldown > 0.0:
+		status_message = "O golpe ainda está se recuperando."
+		return
+	var target_id := _closest_wild_creature(player.global_position, 54.0, "", "")
+	if target_id.is_empty():
+		status_message = "Nenhuma criatura ao alcance do golpe."
+		return
+	var creature: Dictionary = wild_creatures[target_id]
+	var to_target: Vector2 = creature.get("position", Vector2.ZERO) - player.global_position
+	if player.look_direction.normalized().dot(to_target.normalized()) < 0.35:
+		status_message = "Vire-se para acertar a criatura que está atrás de você."
+		return
+	if int(creature.get("health", 0)) <= 0:
+		status_message = "%s está exausta; tente capturá-la com G." % str(creature.get("name", "A criatura"))
+		return
+	attack_cooldown = 0.42
+	creature["health"] = maxi(0, int(creature.get("health", 1)) - 1)
+	creature["state"] = "fleeing" if str(creature.get("template", "")) != "stalker" else "hunting"
+	creature["target_position"] = creature.get("position", Vector2.ZERO) + (to_target.normalized() * -TILE_SIZE * 4.0)
+	if int(creature["health"]) <= 0:
+		creature["state"] = "exhausted"
+		creature["recovery_timer"] = 30.0
+		status_message = "%s caiu exausta. Use G antes que se recupere." % str(creature.get("name", "A criatura"))
+	else:
+		status_message = "Golpe acertou %s (%d/%d)." % [str(creature.get("name", "criatura")), int(creature["health"]), int(creature.get("max_health", 1))]
+	wild_creatures[target_id] = creature
+	queue_redraw()
+
+
+func _advance_wildlife(delta: float) -> void:
+	if current_layer != "surface":
+		return
+	if creature_battle.get("active", false):
+		_advance_creature_battle(delta)
+		return
+	_advance_companion_recovery(delta)
+	var creature_ids: Array = wild_creatures.keys()
+	for id_variant in creature_ids:
+		var creature_id := str(id_variant)
+		if not wild_creatures.has(creature_id):
+			continue
+		var creature: Dictionary = wild_creatures[creature_id]
+		var health := int(creature.get("health", 0))
+		var max_health := int(creature.get("max_health", 1))
+		if health <= 0:
+			creature["recovery_timer"] = maxf(0.0, float(creature.get("recovery_timer", 0.0)) - delta)
+			if float(creature["recovery_timer"]) <= 0.0:
+				creature["health"] = maxi(1, ceili(float(max_health) * 0.5))
+				creature["state"] = "resting"
+				creature["recovery_timer"] = 5.0
+			wild_creatures[creature_id] = creature
+			continue
+
+		creature["think_timer"] = float(creature.get("think_timer", 0.0)) - delta
+		creature["attack_timer"] = maxf(0.0, float(creature.get("attack_timer", 0.0)) - delta)
+		creature["hunger"] = clampf(float(creature.get("hunger", 0.0)) + delta * 0.006, 0.0, 1.0)
+		if float(creature["think_timer"]) <= 0.0:
+			creature["think_timer"] = 0.48
+			_decide_creature_behavior(creature_id, creature)
+		var state := str(creature.get("state", "roaming"))
+		if state == "feeding":
+			creature["hunger"] = maxf(0.0, float(creature.get("hunger", 0.0)) - delta * 0.18)
+			if float(creature["hunger"]) <= 0.12:
+				creature["state"] = "resting"
+				creature["rest_timer"] = 0.0
+		elif state == "resting":
+			creature["rest_timer"] = float(creature.get("rest_timer", 0.0)) + delta
+			creature["rest_heal_timer"] = float(creature.get("rest_heal_timer", 0.0)) + delta
+			if float(creature["rest_heal_timer"]) >= 3.0 and int(creature.get("health", 0)) < max_health:
+				creature["health"] = mini(max_health, int(creature["health"]) + 1)
+				creature["rest_heal_timer"] = 0.0
+			if float(creature["rest_timer"]) >= 4.0:
+				creature["rest_timer"] = 0.0
+				creature["state"] = "seeking" if float(creature.get("hunger", 0.0)) >= 0.5 else "roaming"
+				_creature_choose_roam_target(creature)
+		else:
+			var speed := float(creature.get("speed", 40.0))
+			if state == "fleeing":
+				speed *= 1.35
+			creature["position"] = _move_creature_position(creature.get("position", Vector2.ZERO), creature.get("target_position", Vector2.ZERO), speed, delta)
+			if str(creature.get("template", "")) == "stalker" and state == "hunting":
+				var prey_id := str(creature.get("target_id", ""))
+				if wild_creatures.has(prey_id):
+					var prey: Dictionary = wild_creatures[prey_id]
+					if Vector2(creature.get("position", Vector2.ZERO)).distance_to(Vector2(prey.get("position", Vector2.ZERO))) <= 24.0 and float(creature.get("attack_timer", 0.0)) <= 0.0:
+						prey["health"] = maxi(0, int(prey.get("health", 1)) - int(creature.get("damage", 1)))
+						creature["attack_timer"] = 1.15
+						if int(prey["health"]) <= 0:
+							prey["state"] = "exhausted"
+							prey["recovery_timer"] = 18.0
+							creature["hunger"] = 0.0
+							creature["state"] = "roaming"
+							if player.global_position.distance_to(Vector2(prey.get("position", Vector2.ZERO))) < TILE_SIZE * 6.0:
+								status_message = "%s derrubou %s; ela vai se recuperar." % [str(creature.get("name", "Um predador")), str(prey.get("name", "uma presa"))]
+						wild_creatures[prey_id] = prey
+		wild_creatures[creature_id] = creature
+
+
+func _advance_companion_recovery(delta: float) -> void:
+	for companion_index in range(creature_catalog.size()):
+		var companion: Dictionary = creature_catalog[companion_index]
+		var health := int(companion.get("health", 0))
+		var max_health := maxi(1, int(companion.get("max_health", 1)))
+		if health < max_health:
+			companion["recovery_timer"] = float(companion.get("recovery_timer", 0.0)) + delta
+			if float(companion["recovery_timer"]) >= 3.0:
+				companion["health"] = mini(max_health, health + 1)
+				companion["recovery_timer"] = 0.0
+		else:
+			companion["recovery_timer"] = 0.0
+		creature_catalog[companion_index] = companion
+
+
+func _decide_creature_behavior(creature_id: String, creature: Dictionary) -> void:
+	var template := str(creature.get("template", ""))
+	var position: Vector2 = creature.get("position", Vector2.ZERO)
+	if template == "stalker" and int(creature.get("health", 0)) <= ceili(float(int(creature.get("max_health", 1))) * 0.35):
+		if str(creature.get("state", "")) != "fleeing":
+			var away_from_player: Vector2 = position - player.global_position
+			if away_from_player.length_squared() < 1.0:
+				away_from_player = Vector2.UP
+			creature["state"] = "fleeing"
+			creature["target_position"] = position + away_from_player.normalized() * TILE_SIZE * 4.0
+			return
+		if position.distance_to(Vector2(creature.get("target_position", position))) > 24.0:
+			return
+		creature["state"] = "resting"
+		creature["rest_timer"] = 0.0
+		return
+	var predator_id := _closest_wild_creature(position, TILE_SIZE * 4.0, "stalker", creature_id)
+	if template != "stalker" and not predator_id.is_empty():
+		var predator: Dictionary = wild_creatures[predator_id]
+		var away: Vector2 = position - Vector2(predator.get("position", position))
+		if away.length_squared() < 1.0:
+			away = Vector2.RIGHT
+		creature["state"] = "fleeing"
+		creature["target_position"] = position + away.normalized() * TILE_SIZE * 5.0
+		return
+	if template != "stalker" and position.distance_to(player.global_position) < TILE_SIZE * 2.2:
+		var away_from_player: Vector2 = position - player.global_position
+		if away_from_player.length_squared() < 1.0:
+			away_from_player = Vector2.UP
+		creature["state"] = "fleeing"
+		creature["target_position"] = position + away_from_player.normalized() * TILE_SIZE * 4.0
+		return
+	if template == "stalker":
+		var prey_id := _closest_wild_prey(position, TILE_SIZE * 5.0, creature_id)
+		if not prey_id.is_empty():
+			var prey: Dictionary = wild_creatures[prey_id]
+			creature["state"] = "hunting"
+			creature["target_id"] = prey_id
+			creature["target_position"] = prey.get("position", position)
+			return
+		if str(creature.get("state", "")) == "hunting":
+			creature["state"] = "roaming"
+			creature.erase("target_id")
+		if float(creature.get("hunger", 0.0)) > 0.75:
+			creature["state"] = "resting"
+			return
+		_creature_choose_roam_target(creature)
+		return
+	var current_state := str(creature.get("state", ""))
+	if current_state == "feeding":
+		return
+	if current_state == "resting":
+		return
+	if position.distance_to(Vector2(creature.get("target_position", position))) < 14.0:
+		creature["state"] = "feeding" if float(creature.get("hunger", 0.0)) >= 0.5 else "resting"
+		creature["think_timer"] = 1.0
+	else:
+		creature["state"] = "seeking" if float(creature.get("hunger", 0.0)) >= 0.5 else "roaming"
+		if str(creature.get("state", "")) != "seeking" and position.distance_to(Vector2(creature.get("target_position", position))) < TILE_SIZE:
+			_creature_choose_roam_target(creature)
+
+
+func _creature_choose_roam_target(creature: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	var decision_seed := int(creature.get("decision_seed", 1)) + int(creature.get("decision_count", 0)) * 104729
+	rng.seed = decision_seed if decision_seed != 0 else 1
+	creature["decision_count"] = int(creature.get("decision_count", 0)) + 1
+	var origin_cell := _world_to_cell(creature.get("position", Vector2.ZERO))
+	var target := Vector2(creature.get("position", Vector2.ZERO))
+	for _attempt in range(12):
+		var candidate := origin_cell + Vector2i(rng.randi_range(-6, 6), rng.randi_range(-6, 6))
+		if _is_wild_walkable(_cell_center(candidate)):
+			target = _cell_center(candidate)
+			break
+	creature["target_position"] = target
+
+
+func _closest_wild_prey(position: Vector2, max_distance: float, ignore_id: String) -> String:
+	var closest_id := ""
+	var closest_distance := max_distance
+	for id_variant in wild_creatures.keys():
+		var creature_id := str(id_variant)
+		if creature_id == ignore_id:
+			continue
+		var creature: Dictionary = wild_creatures[creature_id]
+		if not ["grazer", "skitter"].has(str(creature.get("template", ""))) or int(creature.get("health", 0)) <= 0:
+			continue
+		var distance := position.distance_to(Vector2(creature.get("position", Vector2.ZERO)))
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_id = creature_id
+	return closest_id
+
+
+func _closest_wild_creature(position: Vector2, max_distance: float, required_template: String, ignore_id: String) -> String:
+	var closest_id := ""
+	var closest_distance := max_distance
+	for id_variant in wild_creatures.keys():
+		var creature_id := str(id_variant)
+		if creature_id == ignore_id:
+			continue
+		var creature: Dictionary = wild_creatures[creature_id]
+		if not required_template.is_empty() and str(creature.get("template", "")) != required_template:
+			continue
+		if not required_template.is_empty() and int(creature.get("health", 0)) <= 0:
+			continue
+		if str(creature.get("state", "")) == "battle":
+			continue
+		var distance := position.distance_to(Vector2(creature.get("position", Vector2.ZERO)))
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_id = creature_id
+	return closest_id
+
+
+func _move_creature_position(position: Vector2, target: Vector2, speed: float, delta: float) -> Vector2:
+	var difference := target - position
+	if difference.length() <= 1.0:
+		return position
+	var direction := difference.normalized()
+	var distance := minf(difference.length(), speed * delta)
+	var steps := maxi(1, ceili(distance / (TILE_SIZE * 0.25)))
+	var result := position
+	for _step in range(steps):
+		var candidate := result + direction * (distance / float(steps))
+		if not _is_wild_walkable(candidate):
+			break
+		result = candidate
+	return result
+
+
+func _find_open_creature_position(position: Vector2) -> Vector2:
+	var origin_cell := _world_to_cell(position)
+	var offsets: Array[Vector2i] = [
+		Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(-1, 1), Vector2i(-1, -1), Vector2i(1, -1),
+		Vector2i(2, 0), Vector2i(0, 2), Vector2i(-2, 0), Vector2i(0, -2),
+	]
+	for offset in offsets:
+		var candidate := _cell_center(origin_cell + offset)
+		if _is_wild_walkable(candidate):
+			return candidate
+	return _cell_center(spawn_cell)
+
+
+func _is_wild_walkable(position: Vector2) -> bool:
+	var cell := _world_to_cell(position)
+	if cell.x < 1 or cell.y < 1 or cell.x >= WORLD_SIZE - 1 or cell.y >= WORLD_SIZE - 1:
+		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+		return false
+	if resources.has(cell):
+		var resource: Dictionary = resources[cell]
+		if str(resource.get("kind", "")) in ["wood", "stone"] and int(resource.get("remaining", 0)) > 0:
+			return false
+	return true
+
+
+func _craft_bio_capsule() -> void:
+	if int(inventory.get("wood", 0)) < 1 or int(inventory.get("stone", 0)) < 1:
+		status_message = "Um bio-selo precisa de 1 madeira e 1 pedra."
+		return
+	inventory["wood"] = int(inventory.get("wood", 0)) - 1
+	inventory["stone"] = int(inventory.get("stone", 0)) - 1
+	inventory["bio_capsule"] = int(inventory.get("bio_capsule", 0)) + 1
+	status_message = "Bio-selo montado. Aproxime-se de uma criatura para capturá-la."
+
+
+func _capture_nearest_creature() -> void:
+	if current_layer != "surface":
+		status_message = "A fauna só aparece na superfície neste update."
+		return
+	if creature_battle.get("active", false):
+		status_message = "Espere a batalha terminar antes de capturar."
+		return
+	if int(inventory.get("bio_capsule", 0)) <= 0:
+		status_message = "Sem bio-selo: pressione T para montar um com madeira e pedra."
+		return
+	var creature_id := _closest_wild_creature(player.global_position, TILE_SIZE * 2.1, "", "")
+	if creature_id.is_empty():
+		status_message = "Chegue perto de uma criatura antes de usar o bio-selo."
+		return
+	var wild: Dictionary = wild_creatures[creature_id]
+	var health := int(wild.get("health", 0))
+	var capture_threshold := ceili(float(int(wild.get("max_health", 1))) * 0.5)
+	var calm := ["feeding", "resting"].has(str(wild.get("state", "")))
+	if health > capture_threshold and not calm:
+		status_message = "%s ainda está alerta. Espere enquanto se alimenta ou enfraqueça-a." % str(wild.get("name", "A criatura"))
+		return
+	inventory["bio_capsule"] = int(inventory.get("bio_capsule", 0)) - 1
+	wild["health"] = maxi(ceili(float(int(wild.get("max_health", 1))) * 0.5), health)
+	wild["bond_xp"] = 0
+	wild["ability_unlocked"] = false
+	wild["state"] = "resting"
+	wild["rest_timer"] = 0.0
+	wild["recovery_timer"] = 0.0
+	creature_catalog.append(wild.duplicate(true))
+	wild_creatures.erase(creature_id)
+	if selected_companion_id.is_empty():
+		selected_companion_id = creature_id
+	status_message = "%s registrada no catálogo. Pressione B perto de um predador para batalhar." % str(wild.get("name", "Criatura"))
+	queue_redraw()
+
+
+func _cycle_companion() -> void:
+	if creature_catalog.is_empty():
+		status_message = "Seu catálogo ainda está vazio; capture uma criatura primeiro."
+		return
+	var current_index := _companion_index(selected_companion_id)
+	var next_index := posmod(current_index + 1, creature_catalog.size())
+	selected_companion_id = str(creature_catalog[next_index].get("id", ""))
+	status_message = "Companheiro selecionado: %s." % str(creature_catalog[next_index].get("name", "criatura"))
+	queue_redraw()
+
+
+func _companion_index(creature_id: String) -> int:
+	if creature_id.is_empty():
+		return -1
+	for index in range(creature_catalog.size()):
+		if str(creature_catalog[index].get("id", "")) == creature_id:
+			return index
+	return -1
+
+
+func _start_creature_battle() -> void:
+	if current_layer != "surface":
+		status_message = "As batalhas de criaturas acontecem na superfície neste update."
+		return
+	if creature_battle.get("active", false):
+		status_message = "A batalha automática já está acontecendo."
+		return
+	var companion_index := _companion_index(selected_companion_id)
+	if companion_index < 0:
+		status_message = "Capture uma criatura antes de iniciar uma batalha."
+		return
+	var companion: Dictionary = creature_catalog[companion_index]
+	if int(companion.get("health", 0)) <= 0:
+		status_message = "%s precisa descansar antes de lutar." % str(companion.get("name", "Seu companheiro"))
+		return
+	var wild_id := _closest_wild_creature(player.global_position, CREATURE_BATTLE_RADIUS, "stalker", "")
+	if wild_id.is_empty():
+		status_message = "Nenhum predador por perto. Siga os rastros e tente novamente."
+		return
+	var wild: Dictionary = wild_creatures[wild_id]
+	if int(wild.get("health", 0)) <= 0:
+		status_message = "O predador está se recuperando; escolha outro encontro."
+		return
+	var companion_start := _find_open_creature_position(player.global_position - Vector2(TILE_SIZE, 0.0))
+	var wild_start := _find_open_creature_position(player.global_position + Vector2(TILE_SIZE, 0.0))
+	creature_battle = {
+		"active": true,
+		"companion_id": selected_companion_id,
+		"wild_id": wild_id,
+		"companion_position": companion_start,
+		"wild_position": wild_start,
+		"companion_hp": int(companion.get("health", companion.get("max_health", 1))),
+		"wild_hp": int(wild.get("health", 1)),
+		"companion_attack_timer": 0.35,
+		"wild_attack_timer": 0.75,
+		"companion_ability_timer": 2.0,
+		"wild_ability_timer": 2.5,
+		"elapsed": 0.0,
+	}
+	wild["state"] = "battle"
+	wild_creatures[wild_id] = wild
+	status_message = "%s enfrenta %s. Eles atacarão por conta própria." % [str(companion.get("name", "Seu companheiro")), str(wild.get("name", "o predador"))]
+	queue_redraw()
+
+
+func _advance_creature_battle(delta: float) -> void:
+	if not creature_battle.get("active", false):
+		return
+	var companion_index := _companion_index(str(creature_battle.get("companion_id", "")))
+	var wild_id := str(creature_battle.get("wild_id", ""))
+	if companion_index < 0 or not wild_creatures.has(wild_id):
+		creature_battle.clear()
+		return
+	var companion: Dictionary = creature_catalog[companion_index]
+	var wild: Dictionary = wild_creatures[wild_id]
+	var companion_position: Vector2 = creature_battle.get("companion_position", player.global_position)
+	var wild_position: Vector2 = creature_battle.get("wild_position", wild.get("position", player.global_position))
+	creature_battle["elapsed"] = float(creature_battle.get("elapsed", 0.0)) + delta
+	creature_battle["companion_attack_timer"] = maxf(0.0, float(creature_battle.get("companion_attack_timer", 0.0)) - delta)
+	creature_battle["wild_attack_timer"] = maxf(0.0, float(creature_battle.get("wild_attack_timer", 0.0)) - delta)
+	creature_battle["companion_ability_timer"] = maxf(0.0, float(creature_battle.get("companion_ability_timer", 0.0)) - delta)
+	creature_battle["wild_ability_timer"] = maxf(0.0, float(creature_battle.get("wild_ability_timer", 0.0)) - delta)
+	var distance := companion_position.distance_to(wild_position)
+	if distance > 24.0:
+		companion_position = _move_creature_position(companion_position, wild_position, float(companion.get("speed", 45.0)), delta)
+		wild_position = _move_creature_position(wild_position, companion_position, float(wild.get("speed", 45.0)), delta)
+		distance = companion_position.distance_to(wild_position)
+	var ally_hp := int(creature_battle.get("companion_hp", companion.get("health", 1)))
+	var enemy_hp := int(creature_battle.get("wild_hp", wild.get("health", 1)))
+	if distance <= 27.0 and float(creature_battle["companion_attack_timer"]) <= 0.0:
+		var ally_damage := 1
+		if bool(companion.get("ability_unlocked", false)) and float(creature_battle["companion_ability_timer"]) <= 0.0:
+			ally_damage = 2
+			creature_battle["companion_ability_timer"] = 3.2
+			status_message = "%s usa %s!" % [str(companion.get("name", "Seu companheiro")), str(companion.get("ability_name", "sua habilidade"))]
+		enemy_hp = maxi(0, enemy_hp - ally_damage)
+		creature_battle["companion_attack_timer"] = 0.82
+	if enemy_hp > 0 and distance <= 27.0 and float(creature_battle["wild_attack_timer"]) <= 0.0:
+		var enemy_damage := int(wild.get("damage", 1))
+		if float(creature_battle["wild_ability_timer"]) <= 0.0:
+			enemy_damage += 1
+			creature_battle["wild_ability_timer"] = 3.5
+		ally_hp = maxi(0, ally_hp - enemy_damage)
+		creature_battle["wild_attack_timer"] = 0.96
+	creature_battle["companion_position"] = companion_position
+	creature_battle["wild_position"] = wild_position
+	creature_battle["companion_hp"] = ally_hp
+	creature_battle["wild_hp"] = enemy_hp
+	if enemy_hp <= 0:
+		companion["health"] = maxi(1, ally_hp)
+		companion["bond_xp"] = int(companion.get("bond_xp", 0)) + 1
+		var skill_unlocked_now := not bool(companion.get("ability_unlocked", false)) and int(companion["bond_xp"]) >= CREATURE_BOND_SKILL_THRESHOLD
+		if skill_unlocked_now:
+			companion["ability_unlocked"] = true
+		wild["health"] = 0
+		wild["state"] = "exhausted"
+		wild["position"] = wild_position
+		wild["recovery_timer"] = 30.0
+		creature_catalog[companion_index] = companion
+		wild_creatures[wild_id] = wild
+		creature_battle.clear()
+		if skill_unlocked_now:
+			status_message = "%s venceu: vínculo nível 2 desbloqueou %s." % [str(companion.get("name", "Seu companheiro")), str(companion.get("ability_name", "uma habilidade"))]
+		else:
+			status_message = "%s venceu e ganhou 1 ponto de vínculo (%d/%d)." % [str(companion.get("name", "Seu companheiro")), int(companion["bond_xp"]), CREATURE_BOND_SKILL_THRESHOLD]
+	elif ally_hp <= 0:
+		companion["health"] = 1
+		wild["health"] = enemy_hp
+		wild["position"] = wild_position
+		wild["state"] = "resting"
+		wild["think_timer"] = 6.0
+		creature_catalog[companion_index] = companion
+		wild_creatures[wild_id] = wild
+		creature_battle.clear()
+		status_message = "%s recuou ferido. Ele ficará no catálogo e se recuperará." % str(companion.get("name", "Seu companheiro"))
+	queue_redraw()
 
 
 func _use_weapon_skill() -> void:
@@ -911,6 +1580,138 @@ func _factory_status() -> String:
 				return "Fundidora processando; fila: %d." % count
 	return "Fábrica ociosa: conecte uma mineradora, esteira e fundidora."
 
+
+func _serialize_wild_creature(creature: Dictionary) -> Dictionary:
+	return {
+		"id": str(creature.get("id", "")),
+		"species_id": str(creature.get("species_id", "")),
+		"species_seed": int(creature.get("species_seed", 0)),
+		"template": str(creature.get("template", "grazer")),
+		"name": str(creature.get("name", "")),
+		"position": _vector_to_array(creature.get("position", Vector2.ZERO)),
+		"target_position": _vector_to_array(creature.get("target_position", Vector2.ZERO)),
+		"health": int(creature.get("health", 1)),
+		"max_health": int(creature.get("max_health", 1)),
+		"speed": float(creature.get("speed", 40.0)),
+		"damage": int(creature.get("damage", 1)),
+		"ability_name": str(creature.get("ability_name", "Ritmo Selvagem")),
+		"color_index": int(creature.get("color_index", 0)),
+		"state": str(creature.get("state", "roaming")),
+		"hunger": float(creature.get("hunger", 0.0)),
+		"think_timer": float(creature.get("think_timer", 0.0)),
+		"attack_timer": float(creature.get("attack_timer", 0.0)),
+		"recovery_timer": float(creature.get("recovery_timer", 0.0)),
+		"rest_timer": float(creature.get("rest_timer", 0.0)),
+		"rest_heal_timer": float(creature.get("rest_heal_timer", 0.0)),
+		"decision_seed": int(creature.get("decision_seed", 1)),
+		"decision_count": int(creature.get("decision_count", 0)),
+		"target_id": str(creature.get("target_id", "")),
+		"bond_xp": int(creature.get("bond_xp", 0)),
+		"ability_unlocked": bool(creature.get("ability_unlocked", false)),
+	}
+
+
+func _serialize_companion(creature: Dictionary) -> Dictionary:
+	var row := _serialize_wild_creature(creature)
+	row.erase("position")
+	row.erase("target_position")
+	row.erase("state")
+	row.erase("hunger")
+	row.erase("think_timer")
+	row.erase("attack_timer")
+	row.erase("decision_seed")
+	row.erase("decision_count")
+	row.erase("target_id")
+	return row
+
+
+func _deserialize_wild_creature(row: Dictionary) -> Dictionary:
+	var creature := _deserialize_companion(row)
+	if creature.is_empty():
+		return {}
+	creature["position"] = _array_to_vector(row.get("position", []), _cell_center(spawn_cell))
+	creature["target_position"] = _array_to_vector(row.get("target_position", row.get("position", [])), creature["position"])
+	creature["state"] = str(row.get("state", "roaming"))
+	creature["hunger"] = clampf(float(row.get("hunger", 0.0)), 0.0, 1.0)
+	creature["think_timer"] = maxf(0.0, float(row.get("think_timer", 0.0)))
+	creature["attack_timer"] = maxf(0.0, float(row.get("attack_timer", 0.0)))
+	creature["recovery_timer"] = maxf(0.0, float(row.get("recovery_timer", 0.0)))
+	creature["rest_timer"] = maxf(0.0, float(row.get("rest_timer", 0.0)))
+	creature["rest_heal_timer"] = maxf(0.0, float(row.get("rest_heal_timer", 0.0)))
+	creature["decision_seed"] = int(row.get("decision_seed", creature.get("species_seed", 1)))
+	creature["decision_count"] = maxi(0, int(row.get("decision_count", 0)))
+	creature["target_id"] = str(row.get("target_id", ""))
+	return creature
+
+
+func _deserialize_companion(row: Dictionary) -> Dictionary:
+	var template := str(row.get("template", ""))
+	if not ["grazer", "skitter", "stalker"].has(template):
+		return {}
+	var species_seed := int(row.get("species_seed", 1))
+	var stats := _creature_template_stats(template, species_seed)
+	var max_health := maxi(1, int(row.get("max_health", stats["max_health"])))
+	var creature_id := str(row.get("id", ""))
+	if creature_id.is_empty():
+		return {}
+	var bond_xp := maxi(0, int(row.get("bond_xp", 0)))
+	return {
+		"id": creature_id,
+		"species_id": str(row.get("species_id", "%s_%d" % [template, species_seed])),
+		"species_seed": species_seed,
+		"template": template,
+		"name": str(row.get("name", _generated_creature_name(species_seed))),
+		"health": clampi(int(row.get("health", max_health)), 0, max_health),
+		"max_health": max_health,
+		"speed": maxf(10.0, float(row.get("speed", stats["speed"]))),
+		"damage": clampi(int(row.get("damage", stats["damage"])), 1, 3),
+		"ability_name": str(row.get("ability_name", stats["ability_name"])),
+		"color_index": posmod(int(row.get("color_index", stats["color_index"])), 5),
+		"bond_xp": bond_xp,
+		"recovery_timer": maxf(0.0, float(row.get("recovery_timer", 0.0))),
+		"ability_unlocked": bool(row.get("ability_unlocked", bond_xp >= CREATURE_BOND_SKILL_THRESHOLD)),
+	}
+
+
+func _serialize_creature_battle() -> Dictionary:
+	if not creature_battle.get("active", false):
+		return {}
+	var row := creature_battle.duplicate(true)
+	row["companion_position"] = _vector_to_array(creature_battle.get("companion_position", Vector2.ZERO))
+	row["wild_position"] = _vector_to_array(creature_battle.get("wild_position", Vector2.ZERO))
+	return row
+
+
+func _deserialize_creature_battle(value: Variant) -> Dictionary:
+	if not value is Dictionary or not bool(value.get("active", false)):
+		return {}
+	var row: Dictionary = value
+	return {
+		"active": true,
+		"companion_id": str(row.get("companion_id", "")),
+		"wild_id": str(row.get("wild_id", "")),
+		"companion_position": _array_to_vector(row.get("companion_position", []), player.global_position),
+		"wild_position": _array_to_vector(row.get("wild_position", []), player.global_position),
+		"companion_hp": maxi(0, int(row.get("companion_hp", 1))),
+		"wild_hp": maxi(0, int(row.get("wild_hp", 1))),
+		"companion_attack_timer": maxf(0.0, float(row.get("companion_attack_timer", 0.0))),
+		"wild_attack_timer": maxf(0.0, float(row.get("wild_attack_timer", 0.0))),
+		"companion_ability_timer": maxf(0.0, float(row.get("companion_ability_timer", 0.0))),
+		"wild_ability_timer": maxf(0.0, float(row.get("wild_ability_timer", 0.0))),
+		"elapsed": maxf(0.0, float(row.get("elapsed", 0.0))),
+	}
+
+
+func _vector_to_array(value: Variant) -> Array[float]:
+	var vector: Vector2 = value if value is Vector2 else Vector2.ZERO
+	return [vector.x, vector.y]
+
+
+func _array_to_vector(value: Variant, fallback: Vector2) -> Vector2:
+	if value is Array and value.size() >= 2:
+		return Vector2(float(value[0]), float(value[1]))
+	return fallback
+
 func _save_game() -> void:
 	var resource_rows: Array = []
 	for cell_variant in resources.keys():
@@ -922,8 +1723,14 @@ func _save_game() -> void:
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
 		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"]})
+	var wild_rows: Array = []
+	for creature_id in wild_creatures:
+		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
+	var companion_rows: Array = []
+	for creature in creature_catalog:
+		companion_rows.append(_serialize_companion(creature))
 	var payload := {
-		"save_version": 3,
+		"save_version": 4,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -937,6 +1744,10 @@ func _save_game() -> void:
 		"boss_defeated": boss_defeated,
 		"boss_pattern_index": boss_pattern_index,
 		"weapon_skill_level": weapon_skill_level,
+		"wild_creatures": wild_rows,
+		"creature_catalog": companion_rows,
+		"selected_companion_id": selected_companion_id,
+		"creature_battle": _serialize_creature_battle(),
 	}
 	var file := FileAccess.open("user://pes_aifactory_save.json", FileAccess.WRITE)
 	if file == null:
@@ -984,9 +1795,28 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule"]:
 			if not inventory.has(item):
 				inventory[item] = 0
+	creature_catalog.clear()
+	var saved_catalog: Variant = payload.get("creature_catalog", [])
+	if saved_catalog is Array:
+		for row_variant in saved_catalog:
+			if row_variant is Dictionary:
+				var companion := _deserialize_companion(row_variant)
+				if not companion.is_empty():
+					creature_catalog.append(companion)
+	if payload.has("wild_creatures") and payload["wild_creatures"] is Array:
+		wild_creatures.clear()
+		for row_variant in payload["wild_creatures"]:
+			if row_variant is Dictionary:
+				var wild_creature := _deserialize_wild_creature(row_variant)
+				if not wild_creature.is_empty():
+					wild_creatures[str(wild_creature["id"])] = wild_creature
+	selected_companion_id = str(payload.get("selected_companion_id", ""))
+	if _companion_index(selected_companion_id) < 0 and not creature_catalog.is_empty():
+		selected_companion_id = str(creature_catalog[0].get("id", ""))
+	creature_battle = _deserialize_creature_battle(payload.get("creature_battle", {}))
 	current_layer = "cave" if str(payload.get("layer", "surface")) == "cave" else "surface"
 	var saved_position: Variant = payload.get("player", [player.position.x, player.position.y])
 	if saved_position is Array and saved_position.size() >= 2:
@@ -1037,6 +1867,25 @@ func _create_hud() -> void:
 	panel.add_child(hud_label)
 
 
+func _wildlife_hud_text() -> String:
+	var companion_index := _companion_index(selected_companion_id)
+	var companion_text := "sem companheiro"
+	if companion_index >= 0:
+		var companion: Dictionary = creature_catalog[companion_index]
+		var ability_text := str(companion.get("ability_name", "habilidade")) if bool(companion.get("ability_unlocked", false)) else "habilidade no vínculo %d" % CREATURE_BOND_SKILL_THRESHOLD
+		companion_text = "%s · vínculo %d · %s · vida %d/%d" % [str(companion.get("name", "criatura")), int(companion.get("bond_xp", 0)), ability_text, int(companion.get("health", 0)), int(companion.get("max_health", 1))]
+	if creature_battle.get("active", false):
+		var battle_wild: Dictionary = wild_creatures.get(str(creature_battle.get("wild_id", "")), {})
+		var battle_companion_name := str(creature_catalog[companion_index].get("name", "companheiro")) if companion_index >= 0 else "companheiro"
+		return "\nFauna %d · catálogo %d · bio-selos %d\nBatalha automática: %s %d HP × %s %d HP\nCompanheiro: %s" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), battle_companion_name, int(creature_battle.get("companion_hp", 0)), str(battle_wild.get("name", "predador")), int(creature_battle.get("wild_hp", 0)), companion_text]
+	var nearby_id := _closest_wild_creature(player.global_position, TILE_SIZE * 2.2, "", "")
+	var nearby_text := "nenhuma por perto"
+	if not nearby_id.is_empty():
+		var nearby: Dictionary = wild_creatures[nearby_id]
+		nearby_text = "%s · %d/%d HP · %s" % [str(nearby.get("name", "criatura")), int(nearby.get("health", 0)), int(nearby.get("max_health", 1)), str(nearby.get("state", "roaming"))]
+	return "\nFauna %d · catálogo %d · bio-selos %d\nCompanheiro: %s\nCriatura próxima: %s" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), companion_text, nearby_text]
+
+
 func _refresh_hud() -> void:
 	if hud_label == null:
 		return
@@ -1061,11 +1910,14 @@ func _refresh_hud() -> void:
 		hud_panel.size = Vector2(660.0, 340.0)
 		hud_label.size = Vector2(630.0, 320.0)
 	else:
-		hud_panel.size = Vector2(660.0, 300.0)
-		hud_label.size = Vector2(630.0, 280.0)
+		movement_controls = "WASD mover · Mouse mirar · E colher · F caverna"
+		action_controls += "\nT bio-selo · G capturar · B batalha automática · Tab trocar companheiro · Espaço/clique atacar"
+		combat_text = _wildlife_hud_text()
+		hud_panel.size = Vector2(660.0, 390.0)
+		hud_label.size = Vector2(630.0, 370.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.3\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.4\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -1113,6 +1965,8 @@ func _item_name(kind: String) -> String:
 			return "fio de cobre"
 		"circuit":
 			return "circuito"
+		"bio_capsule":
+			return "bio-selo"
 	return kind
 
 
