@@ -223,7 +223,18 @@ Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
 
 Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circuitos.md).
 
-- **Status:** implementação concluída localmente; suíte de gameplay e smoke passaram. Plano `0748b72` (Actions run #52) verde; push do código e Actions pendentes.
+- **Status:** estável. Plano `0748b72` (Actions run #52) e código `a57d27a` (run #53) verdes para gameplay, Android, Web, Windows, Pages e quatro artefatos.
+
+## Update 0.20 — Depósito de carga
+
+- Adicionar um depósito local que recebe por esteira até 20 itens registrados no inventário.
+- O jogador recolhe todo o conteúdo com `E` quando está perto; uma correia bloqueada por incompatibilidade ou depósito cheio conserva a carga.
+- Salvar o conteúdo em v16, restaurar ao carregar e devolver itens ao desmontar o depósito.
+- Não adicionar novas receitas ou itens; fazer um coletor útil para saídas das linhas atuais.
+
+Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 

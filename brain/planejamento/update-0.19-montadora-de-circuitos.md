@@ -62,7 +62,7 @@ Permitir uma linha automática de componentes básicos: esteiras alimentam dois 
 - [x] Testar migração v14 e save/load v15 durante um ciclo de montagem.
 - [x] Testar desmontagem antes da receita ser concluída e craft manual `C`.
 - [x] Rodar Graphify, gameplay e smoke local.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (`a57d27a`, run #53).
 
 ## Critérios de saída
 
@@ -78,5 +78,6 @@ Permitir uma linha automática de componentes básicos: esteiras alimentam dois 
 - **Estabilidade anterior:** Update 0.18, plano `d7f078c` (Actions run #50) e código `acec947` (run #51) verdes.
 - **Push documental:** `0748b72`, Actions run #52 verde.
 - **Verificação local:** suíte `tests/verify_game.gd` passou; Godot 4.7.2 smoke passou; `git diff --check` limpo.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `a57d27a` em `master`.
+- **Actions do código:** run #53 verde; gameplay, APK Android, Web, Windows, publicação Pages e quatro artefatos disponíveis.
+- **Estado:** Update 0.19 estável.

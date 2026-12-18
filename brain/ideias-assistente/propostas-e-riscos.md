@@ -72,3 +72,12 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Mundo inicial pequeno e seed fixa no primeiro protótipo; escala infinita e streaming de chunks vêm depois.
 - Recursos do protótipo em número reduzido; o requisito de tabela periódica completa é da visão de longo prazo.
 - Conflitos de cidade e rota moral sombria são sistemas futuros, não parte da primeira cena jogável.
+
+## Proposta para o Update 0.20 — Depósito de carga
+
+- **Origem:** proposta do assistente para dar às linhas atuais um destino físico para minério, placas e fios, sem inventar novas receitas.
+- Um depósito recebe itens por correias direcionadas para ele e guarda no máximo 20 unidades somadas.
+- O jogador retira tudo com `E` ao chegar perto; isso transforma o depósito em um ponto de coleta para fábricas pequenas.
+- Quando o depósito está cheio, a correia conserva o item e volta a andar quando houver espaço. Carga que não pertença ao inventário também fica na correia.
+- Ao desmontar o depósito, os materiais armazenados retornam ao inventário; o conteúdo persiste em save v16.
+- **Limite crítico:** como o inventário do jogador já é global, o depósito vale pela coleta por correia e pelo buffer local; evitar acrescentar filtros, empilhamento por qualidade ou interface de baús neste pacote.
