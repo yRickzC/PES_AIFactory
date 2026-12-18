@@ -89,7 +89,7 @@ Criar uma jazida finita de petróleo bruto e permitir automatizar a conversão d
 - [x] Testar combustível refinado até +3, limite de 4, preferência pelo carbono na última vaga e fallback quando não houver carbono.
 - [x] Testar save v12, estado da linha após carregar, limites de dados inválidos e migração de save v11 sem apagar estado antigo.
 - [x] Rodar Graphify, importação Godot, gameplay e smoke local.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (código `6f711d3`, run #39).
 
 ## Critérios de saída
 
@@ -107,5 +107,6 @@ Criar uma jazida finita de petróleo bruto e permitir automatizar a conversão d
 - **Push documental:** `c297f90` em `master`.
 - **Actions da documentação:** run #38 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.
 - **Verificação local:** Graphify atualizado; importação, gameplay e smoke Godot passaram. A suíte cobre geração, fluxo, bloqueio, refino, combustível, desmontagem e saves.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `6f711d3` em `master`.
+- **Actions do código:** run #39 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.
+- **Resultado:** Update 0.13 estável; o primeiro processo de petróleo abastece o rastreador e mantém o fluxo bloqueado recuperável.

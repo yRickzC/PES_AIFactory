@@ -286,7 +286,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.10 — adicionar o primeiro ciclo de agricultura manual com comida útil; estável em `f1fa819`, Actions run #33.
 - [x] 0.11 — contratar o fazendeiro da vila para manter um canteiro; estável em `259dd23`, Actions run #35.
 - [x] 0.12 — abrir um mercado local com o comerciante existente; estável em `4c31808`, Actions run #37. Plano: [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
-- [ ] 0.13 — criar o primeiro circuito fluido com petróleo, refinaria e combustível refinado; plano documental `c297f90` (Actions run #38 verde) em [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
+- [x] 0.13 — criar o primeiro circuito fluido com petróleo, refinaria e combustível refinado; estável em `6f711d3`, Actions run #39. Plano `c297f90`: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
+- [ ] 0.14 — alimentar bomba extratora e refinaria com uma rede elétrica curta; plano: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

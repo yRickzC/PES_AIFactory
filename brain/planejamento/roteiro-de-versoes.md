@@ -156,7 +156,19 @@ Plano: [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
 
 Plano: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
 
-- **Status:** em produção. Plano `c297f90` (Actions run #38) passou em gameplay, Android, Web, Windows, uploads e Pages; implementação e push de código em andamento.
+- **Status:** estável. Plano `c297f90` (Actions run #38) e código `6f711d3` (Actions run #39) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.14 — Energia industrial básica
+
+- Introduzir o primeiro gerador e postes para conduzir energia em uma rede curta e legível.
+- Abastecer o gerador com carbono ou combustível refinado; combustível refinado mantém a rede por mais tempo.
+- Exigir energia apenas da bomba extratora e da refinaria nesta primeira fatia. Máquinas mecânicas anteriores continuam operando como antes.
+- Usar alcance, capacidade do gerador e posição dos postes para criar gargalos sem bateria, tensão, perda em cabos ou gerenciamento manual de prioridade.
+- Persistir carga e timer do gerador; saves v12 continuam com a fábrica existente e nenhum gerador novo.
+
+Plano: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
+
+- **Status:** planejado; a publicação documental é o primeiro push desta versão.
 
 ## Update 1.0 — Era planetária
 
