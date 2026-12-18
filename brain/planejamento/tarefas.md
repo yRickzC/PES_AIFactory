@@ -13,32 +13,32 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Design
 
-- [ ] Confirmar a pequena cadeia de produção e o objetivo final do protótipo no próprio GDD.
-- [ ] Fixar as ações de jogador e os controles de teclado/controle.
-- [ ] Escolher os poucos recursos do protótipo sem contradizer o catálogo de longo prazo.
+- [x] Confirmar a pequena cadeia de produção e o objetivo final do protótipo no próprio GDD.
+- [x] Fixar as ações de jogador e os controles de teclado/controle.
+- [x] Escolher os poucos recursos do protótipo sem contradizer o catálogo de longo prazo.
 
 ### Programação
 
-- [ ] Ler a configuração de cena/projeto existente antes de substituir qualquer arquivo.
-- [ ] Implementar mundo procedural de superfície determinístico por seed.
-- [ ] Implementar movimentação, câmera, interação, inventário e HUD.
-- [ ] Implementar coleta manual e primeiro equipamento/máquina de extração.
-- [ ] Implementar um fluxo curto de processamento/receita e armazenamento.
-- [ ] Implementar a transição mínima para o subsolo ou provar a relação entre duas representações do mesmo depósito.
-- [ ] Salvar seed e alterações essenciais para reabrir o protótipo.
+- [x] Ler a configuração de cena/projeto existente antes de substituir qualquer arquivo.
+- [x] Implementar mundo procedural de superfície determinístico por seed.
+- [x] Implementar movimentação, câmera, interação, inventário e HUD.
+- [x] Implementar coleta manual e primeiro equipamento/máquina de extração.
+- [x] Implementar um fluxo curto de processamento/receita e armazenamento.
+- [x] Implementar a transição mínima para o subsolo e compartilhar a jazida.
+- [x] Salvar seed e alterações essenciais para reabrir o protótipo.
 
 ### Arte e áudio
 
-- [ ] Usar formas, cores e ícones desenhados no próprio projeto para a primeira iteração.
-- [ ] Não gerar imagens nem áudio neste update.
-- [ ] Adicionar sons apenas se houver uma opção leve já disponível e uma necessidade clara de feedback.
+- [x] Usar formas, cores e ícones desenhados no próprio projeto para a primeira iteração.
+- [x] Não gerar imagens nem áudio neste update.
+- [x] Deixar som para depois; o feedback atual é visual.
 
 ### Verificação e entrega
 
-- [ ] Rodar importação e inicialização headless do Godot.
-- [ ] Rodar os checks/configuração de build disponíveis para Android, Web e Windows.
-- [ ] Corrigir falhas antes do push de código.
-- [ ] Atualizar o Graphify depois de alterações no código.
+- [x] Rodar importação e inicialização headless do Godot.
+- [x] Rodar o smoke test de gameplay: mineradora → esteira → fundidora, save/load e jazida compartilhada.
+- [ ] Confirmar os exports Android, Web e Windows no workflow; a máquina local não tem templates 4.7.2/SDK Android.
+- [x] Atualizar o Graphify depois de alterações no código.
 - [ ] Fazer o segundo push do update em `master` e confirmar a conclusão do workflow.
 
 ## Backlog depois de 0.1

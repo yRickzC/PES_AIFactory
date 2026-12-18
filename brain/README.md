@@ -27,5 +27,5 @@ Não iniciar uma atualização sem revisar o Brain. Não misturar propostas do a
 
 - Repositório: `PES_AIFactory`, branch `master`.
 - Projeto: Godot; o workflow existente prepara exports Android, Web e Windows.
-- Ainda não há sistemas de gameplay documentados como implementados; a primeira entrega precisa ser pequena e jogável, não uma tentativa de construir de uma vez a visão completa.
-- Esta é a primeira consolidação da visão do jogo. Consulte [`planejamento/roteiro-de-versoes.md`](planejamento/roteiro-de-versoes.md) para o primeiro pacote de implementação.
+- O Update 0.1 implementa o primeiro loop jogável de mundo por seed, coleta e linha de cobre. A visão de espaço, cidades, criaturas, PvP e catálogo químico completo continua sendo roadmap, não conteúdo entregue.
+- A visão completa está em [`planejamento/visao-do-jogo.md`](planejamento/visao-do-jogo.md); o escopo de gameplay atual está em [`planejamento/update-0.1-primeiro-planeta.md`](planejamento/update-0.1-primeiro-planeta.md).
