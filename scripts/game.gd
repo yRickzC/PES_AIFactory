@@ -37,6 +37,19 @@ const BLACKSMITH_SMELTER_SPEED_MULTIPLIER: float = 1.5
 const FARMER_PLOT_RADIUS_TILES: float = 10.0
 const FARM_CROP_GROW_SECONDS: float = 90.0
 const FARM_FOOD_HEAL: int = 2
+const MARKET_ACCESS_RADIUS_TILES: float = 1.6
+const MARKET_BUY_OFFERS: Array[Dictionary] = [
+	{"item": "wood", "price": 4},
+	{"item": "stone", "price": 4},
+	{"item": "crop_seed", "price": 5},
+	{"item": "field_food", "price": 4},
+]
+const MARKET_SELL_OFFERS: Array[Dictionary] = [
+	{"item": "field_food", "price": 2},
+	{"item": "copper_plate", "price": 5},
+	{"item": "iron_plate", "price": 8},
+	{"item": "circuit", "price": 16},
+]
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
@@ -85,8 +98,11 @@ var inventory: Dictionary = {
 	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
 	"bio_capsule": 0,
 	"bond_charm": 0, "bond_tonic": 0,
-	"crop_seed": 1, "field_food": 0,
+	"crop_seed": 1, "field_food": 0, "credits": 0,
 }
+var market_open: bool = false
+var market_side: String = "buy"
+var market_selection: int = 0
 var hud_label: Label
 var hud_panel: Panel
 var raid_alarm_player: AudioStreamPlayer
@@ -150,6 +166,10 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if market_open:
+		_refresh_hud()
+		queue_redraw()
+		return
 	_advance_factory(delta)
 	_advance_combat(delta)
 	_advance_wildlife(delta)
@@ -160,6 +180,10 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if market_open:
+		if event is InputEventKey and event.pressed and not event.echo:
+			_handle_market_input(event.keycode)
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if _vehicle_is_mounted() and not [KEY_V, KEY_E, KEY_F, KEY_ESCAPE, KEY_F6, KEY_F7].has(event.keycode):
 			_toggle_vehicle()
@@ -175,6 +199,8 @@ func _input(event: InputEvent) -> void:
 				_toggle_vehicle()
 			KEY_K:
 				_intimidate_nearest_villager()
+			KEY_O:
+				_toggle_village_market()
 			KEY_P:
 				_toggle_villager_work_contract()
 			KEY_F:
@@ -257,6 +283,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _generate_world() -> void:
+	if market_open:
+		_close_village_market("Mercado fechado ao gerar um mundo.")
 	terrain.clear()
 	resources.clear()
 	buildings.clear()
@@ -1973,6 +2001,142 @@ func _eat_field_food() -> void:
 	status_message = "Fruta solar consumida: +%d de vida." % healed
 
 
+func _nearest_market_trader_id() -> String:
+	if current_layer != "surface":
+		return ""
+	var closest_id := ""
+	var closest_distance := TILE_SIZE * MARKET_ACCESS_RADIUS_TILES
+	for villager_id in villagers:
+		var villager: Dictionary = villagers[villager_id]
+		if str(villager.get("role", "")) != "trader":
+			continue
+		var distance := player.global_position.distance_to(Vector2(villager.get("position", Vector2.ZERO)))
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_id = str(villager_id)
+	return closest_id
+
+
+func _market_access_message() -> String:
+	if current_layer != "surface":
+		return "O mercado da vila só funciona na superfície."
+	var trader_id := _nearest_market_trader_id()
+	if trader_id.is_empty():
+		return "Chegue perto do comerciante para abrir o mercado."
+	var trader: Dictionary = villagers[trader_id]
+	var trader_name := str(trader.get("name", "O comerciante"))
+	if bool(trader.get("hostile", false)) or bool(trader.get("threatened", false)) or bool(trader.get("sheltering", false)):
+		return "%s não está em condição de negociar." % trader_name
+	if str(trader.get("request_state", "")) != "complete":
+		return "Conclua o pedido de %s para ganhar acesso ao mercado." % trader_name
+	if int(trader.get("relationship", 0)) < 20:
+		return "%s exige relação 20 para negociar." % trader_name
+	return ""
+
+
+func _toggle_village_market() -> void:
+	if market_open:
+		_close_village_market("Mercado fechado.")
+		return
+	var access_message := _market_access_message()
+	if not access_message.is_empty():
+		status_message = access_message
+		return
+	market_open = true
+	market_side = "buy"
+	market_selection = 0
+	player.set_process(false)
+	status_message = "Banca aberta."
+	_refresh_hud()
+
+
+func _close_village_market(message: String) -> void:
+	market_open = false
+	market_side = "buy"
+	market_selection = 0
+	if is_instance_valid(player):
+		player.set_process(true)
+	status_message = message
+	_refresh_hud()
+
+
+func _handle_market_input(keycode: int) -> void:
+	match keycode:
+		KEY_O, KEY_ESCAPE:
+			_close_village_market("Mercado fechado.")
+		KEY_TAB:
+			market_side = "sell" if market_side == "buy" else "buy"
+			market_selection = 0
+			status_message = "Lista de %s." % ("venda" if market_side == "sell" else "compra")
+		KEY_UP:
+			var offers := _market_offers()
+			market_selection = posmod(market_selection - 1, offers.size())
+		KEY_DOWN:
+			var offers := _market_offers()
+			market_selection = posmod(market_selection + 1, offers.size())
+		KEY_ENTER, KEY_KP_ENTER:
+			_trade_market_offer()
+	_refresh_hud()
+
+
+func _market_offers() -> Array[Dictionary]:
+	return MARKET_SELL_OFFERS if market_side == "sell" else MARKET_BUY_OFFERS
+
+
+func _trade_market_offer() -> bool:
+	if not market_open:
+		return false
+	if not ["buy", "sell"].has(market_side):
+		market_side = "buy"
+		market_selection = 0
+	var access_message := _market_access_message()
+	if not access_message.is_empty():
+		_close_village_market(access_message)
+		return false
+	var offers := _market_offers()
+	if offers.is_empty():
+		status_message = "Esta banca não tem ofertas."
+		return false
+	market_selection = clampi(market_selection, 0, offers.size() - 1)
+	var offer: Dictionary = offers[market_selection]
+	var item := str(offer.get("item", ""))
+	var price := maxi(0, int(offer.get("price", 0)))
+	var current_amount := maxi(0, int(inventory.get(item, 0)))
+	var credits := maxi(0, int(inventory.get("credits", 0)))
+	if market_side == "buy":
+		if credits < price:
+			status_message = "Faltam %d créditos para comprar %s." % [price - credits, _item_name(item)]
+			return false
+		inventory["credits"] = credits - price
+		inventory[item] = current_amount + 1
+		status_message = "Comprou 1 %s por %d créditos." % [_item_name(item), price]
+		return true
+	if current_amount <= 0:
+		status_message = "Você não tem %s para vender." % _item_name(item)
+		return false
+	inventory[item] = current_amount - 1
+	inventory["credits"] = credits + price
+	status_message = "Vendeu 1 %s por %d créditos." % [_item_name(item), price]
+	return true
+
+
+func _market_hud_text() -> String:
+	var trader_id := _nearest_market_trader_id()
+	var trader_name := str(villagers.get(trader_id, {}).get("name", "Comerciante"))
+	var offers := _market_offers()
+	var side_name := "Comprar" if market_side == "buy" else "Vender"
+	market_selection = clampi(market_selection, 0, offers.size() - 1)
+	var lines: Array[String] = ["Mercado local · %s" % trader_name, "Créditos: %d" % int(inventory.get("credits", 0)), "%s · Tab alterna a lista" % side_name]
+	for offer_index in range(offers.size()):
+		var offer: Dictionary = offers[offer_index]
+		var marker := ">" if offer_index == market_selection else " "
+		lines.append("%s %d. %s · %d cr" % [marker, offer_index + 1, _item_name(str(offer.get("item", ""))), int(offer.get("price", 0))])
+	lines.append("↑/↓ escolher · Enter trocar 1")
+	lines.append("O / Esc fechar · jogo pausado")
+	lines.append(status_message)
+	return "\n".join(lines)
+
+
 func _interact_villager() -> void:
 	var villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6)
 	if villager_id.is_empty():
@@ -3247,6 +3411,7 @@ func _deserialize_vehicle_state(value: Variant) -> Dictionary:
 
 
 func _save_game() -> void:
+	inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
 	var resource_rows: Array = []
 	for cell_variant in resources.keys():
 		var cell: Vector2i = cell_variant
@@ -3274,7 +3439,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 10,
+		"save_version": 11,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -3319,6 +3484,8 @@ func _save_game() -> void:
 
 
 func _load_game() -> void:
+	if market_open:
+		_close_village_market("Mercado fechado ao carregar o save.")
 	if not FileAccess.file_exists("user://pes_aifactory_save.json"):
 		status_message = "Ainda não existe save. Use F6 para salvar."
 		return
@@ -3413,9 +3580,10 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
+		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
 	creature_catalog.clear()
 	var saved_catalog: Variant = payload.get("creature_catalog", [])
 	if saved_catalog is Array:
@@ -3629,6 +3797,11 @@ func _farm_plot_hud_text() -> String:
 func _refresh_hud() -> void:
 	if hud_label == null:
 		return
+	if market_open:
+		hud_panel.size = Vector2(460.0, 300.0)
+		hud_label.size = Vector2(430.0, 280.0)
+		hud_label.text = _market_hud_text()
+		return
 	var selected_text := "nenhuma"
 	if not selected_building.is_empty():
 		selected_text = "%s (%s)" % [_building_name(selected_building), _cost_text(_building_cost(selected_building))]
@@ -3656,13 +3829,13 @@ func _refresh_hud() -> void:
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
-		action_controls += "\nP contratar/dispensar ferreiro ou fazendeiro"
+		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
 		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text()
 		hud_panel.size = Vector2(660.0, 650.0)
 		hud_label.size = Vector2(630.0, 630.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.11\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.12\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -3750,6 +3923,10 @@ func _item_name(kind: String) -> String:
 			return "fio de cobre"
 		"circuit":
 			return "circuito"
+		"crop_seed":
+			return "semente de cultivo"
+		"field_food":
+			return "comida de campo"
 		"bio_capsule":
 			return "bio-selo"
 	return kind

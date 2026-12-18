@@ -16,7 +16,7 @@ func _run_checks() -> void:
 	root.add_child(game)
 	await process_frame
 	await process_frame
-	if not _expect(int((game.get("inventory") as Dictionary).get("crop_seed", 0)) == 1 and int((game.get("inventory") as Dictionary).get("field_food", -1)) == 0, "A new world should start with one crop seed and no field food."):
+	if not _expect(int((game.get("inventory") as Dictionary).get("crop_seed", 0)) == 1 and int((game.get("inventory") as Dictionary).get("field_food", -1)) == 0 and int((game.get("inventory") as Dictionary).get("credits", -1)) == 0, "A new world should start with one crop seed, no field food and no credits."):
 		return
 	var dungeon_probe: Node = MAIN_SCENE.instantiate()
 	root.add_child(dungeon_probe)
@@ -690,7 +690,7 @@ func _run_checks() -> void:
 	var restored_inventory: Dictionary = dungeon_probe.get("inventory")
 	var restored_battle: Dictionary = dungeon_probe.get("creature_battle")
 	var restored_companion: Dictionary = creature_catalog[0] if not creature_catalog.is_empty() else {}
-	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v10 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
+	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v11 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
 		return
 	var dynamic_wildlife_restored := true
 	for saved_id_variant in saved_wild_ids:
@@ -702,17 +702,18 @@ func _run_checks() -> void:
 			break
 	if not _expect(dynamic_wildlife_restored, "A 0.4 save should retain wildlife movement state, health and positions."):
 		return
-	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v10 save should restore the active battle, tonic inventory and cooldown."):
+	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v11 save should restore the active battle, tonic inventory and cooldown."):
 		return
 	var current_save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(current_save_file != null, "Could not read the current v10 save for the migration check."):
+	if not _expect(current_save_file != null, "Could not read the current v11 save for the migration check."):
 		return
 	var legacy_v7: Variant = JSON.parse_string(current_save_file.get_as_text())
 	current_save_file.close()
-	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == 10, "The current creature save should use version 10."):
+	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == 11, "The current creature save should use version 11."):
 		return
 	legacy_v7["save_version"] = 7
 	var legacy_inventory: Dictionary = legacy_v7.get("inventory", {}).duplicate(true)
+	legacy_inventory.erase("credits")
 	legacy_inventory.erase("bond_charm")
 	legacy_inventory.erase("bond_tonic")
 	legacy_v7["inventory"] = legacy_inventory
@@ -757,6 +758,7 @@ func _run_checks() -> void:
 	version_3_payload.erase("selected_companion_id")
 	version_3_payload.erase("creature_battle")
 	var version_3_inventory: Dictionary = version_3_payload.get("inventory", {})
+	version_3_inventory.erase("credits")
 	version_3_inventory.erase("bio_capsule")
 	version_3_payload["inventory"] = version_3_inventory
 	var version_3_save := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -900,6 +902,9 @@ func _run_checks() -> void:
 	if not _expect(version_4_payload is Dictionary, "The version-5 save should remain valid JSON."):
 		return
 	version_4_payload["save_version"] = 4
+	var version_4_inventory: Dictionary = version_4_payload.get("inventory", {}).duplicate(true)
+	version_4_inventory.erase("credits")
+	version_4_payload["inventory"] = version_4_inventory
 	for village_field in ["village_id", "village_name", "village_center", "village_layout_id", "village_reputation", "world_clock", "villagers", "blacksmith_upgrade_used", "melee_damage_bonus"]:
 		version_4_payload.erase(village_field)
 	var old_village_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -937,13 +942,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_farmer_employment(dungeon_probe):
 		return
+	if not _verify_local_market(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, cave combat, wildlife, creatures, village defense, villager employment, farming, farmer automation, rastreador fuel/save, routines and migrations.")
+	print("Gameplay check passed: factory, cave combat, wildlife, creatures, village defense, villager employment, farming, farmer automation, local market, credits/save migration and routines.")
 	quit(0)
 
 
@@ -1109,7 +1116,7 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 10, "The current save should use version 10."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 11, "The current save should use version 11."):
 		return false
 	game.set("city_buildings", {})
 	game.set("raid_units", {})
@@ -1138,6 +1145,9 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var v6_payload: Dictionary = saved_payload
 	v6_payload["save_version"] = 5
+	var v6_inventory: Dictionary = v6_payload.get("inventory", {}).duplicate(true)
+	v6_inventory.erase("credits")
+	v6_payload["inventory"] = v6_inventory
 	for new_field in ["city_buildings", "city_integrity", "world_day_count", "village_discovered", "village_raid", "raid_units", "raid_tower_timer", "vehicle_state"]:
 		v6_payload.erase(new_field)
 	var legacy_villagers: Array = v6_payload.get("villagers", [])
@@ -1280,7 +1290,7 @@ func _verify_vehicle(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 10 and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-10 save."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 11 and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-11 save."):
 		return false
 	var saved_vehicle_row: Dictionary = saved_payload.get("vehicle_state", {})
 	var saved_position_row: Array = saved_vehicle_row.get("position", [])
@@ -1296,6 +1306,7 @@ func _verify_vehicle(game: Node) -> bool:
 	var legacy_v7: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v7["save_version"] = 7
 	var legacy_v7_inventory: Dictionary = legacy_v7.get("inventory", {}).duplicate(true)
+	legacy_v7_inventory.erase("credits")
 	legacy_v7_inventory.erase("bond_charm")
 	legacy_v7_inventory.erase("bond_tonic")
 	legacy_v7["inventory"] = legacy_v7_inventory
@@ -1336,6 +1347,7 @@ func _verify_vehicle(game: Node) -> bool:
 	legacy_v6["save_version"] = 6
 	legacy_v6.erase("vehicle_state")
 	var legacy_v6_inventory: Dictionary = legacy_v6.get("inventory", {}).duplicate(true)
+	legacy_v6_inventory.erase("credits")
 	legacy_v6_inventory.erase("bond_charm")
 	legacy_v6_inventory.erase("bond_tonic")
 	legacy_v6["inventory"] = legacy_v6_inventory
@@ -1511,11 +1523,11 @@ func _verify_villager_employment(game: Node) -> bool:
 		return false
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the current v10 employment save."):
+	if not _expect(save_file != null, "Could not read the current v11 employment save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 10, "Villager employment should be stored in save version 10."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 11, "Villager employment should be stored in save version 11."):
 		return false
 	var saved_companion_rows: Array = saved_payload.get("creature_catalog", [])
 	if not _expect(saved_companion_rows.size() == 1 and str(saved_companion_rows[0].get("id", "")) == "employment-companion", "The v9 fixture should persist its companion catalog row."):
@@ -1526,7 +1538,7 @@ func _verify_villager_employment(game: Node) -> bool:
 			saved_worker_row = row_variant
 			break
 	var saved_job: Array = saved_worker_row.get("job_building_cell", [])
-	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v10 save should record the worker's assigned smelter cell."):
+	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v11 save should record the worker's assigned smelter cell."):
 		return false
 	game.call("_load_game")
 	villagers = game.get("villagers")
@@ -1535,11 +1547,12 @@ func _verify_villager_employment(game: Node) -> bool:
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
 	var saved_machine_restored := (game.get("buildings") as Dictionary).has(smelter_cell)
 	var restored_companion_id := str(restored_companions[0].get("id", "")) if not restored_companions.is_empty() else ""
-	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v10 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
+	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v11 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
 		return false
 	var legacy_v8: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v8["save_version"] = 8
 	var legacy_v8_inventory: Dictionary = legacy_v8.get("inventory", {}).duplicate(true)
+	legacy_v8_inventory.erase("credits")
 	legacy_v8_inventory.erase("crop_seed")
 	legacy_v8_inventory.erase("field_food")
 	legacy_v8["inventory"] = legacy_v8_inventory
@@ -1765,11 +1778,11 @@ func _verify_farming(game: Node) -> bool:
 	game.set("vehicle_state", {"exists": true, "position": _cell_center(game.get("spawn_cell")), "fuel": 2, "fuel_timer": 12.0, "mounted": false})
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the current v10 farm save."):
+	if not _expect(save_file != null, "Could not read the current v11 farm save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 10, "Farming should advance the current save to v10."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 11, "Farming should preserve the current save at v11."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
@@ -1777,11 +1790,12 @@ func _verify_farming(game: Node) -> bool:
 	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
 	var restored_companions: Array = game.get("creature_catalog")
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
-	if not _expect(str(saved_plot.get("crop_state", "")) == "growing" and is_equal_approx(float(saved_plot.get("crop_timer", 0.0)), 30.0) and int((game.get("inventory") as Dictionary).get("field_food", 0)) == 1 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and restored_companions.size() == 1 and str(restored_companions[0].get("id", "")) == "farm-migration-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "A v10 save should restore crop progress and retain existing village, factory, companion and vehicle data."):
+	if not _expect(str(saved_plot.get("crop_state", "")) == "growing" and is_equal_approx(float(saved_plot.get("crop_timer", 0.0)), 30.0) and int((game.get("inventory") as Dictionary).get("field_food", 0)) == 1 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and restored_companions.size() == 1 and str(restored_companions[0].get("id", "")) == "farm-migration-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "A v11 save should restore crop progress and retain existing village, factory, companion and vehicle data."):
 		return false
 	var legacy_v9: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v9["save_version"] = 9
 	var legacy_inventory: Dictionary = legacy_v9.get("inventory", {}).duplicate(true)
+	legacy_inventory.erase("credits")
 	legacy_inventory.erase("crop_seed")
 	legacy_inventory.erase("field_food")
 	legacy_v9["inventory"] = legacy_inventory
@@ -1962,7 +1976,7 @@ func _verify_farmer_employment(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 10, "Farmer employment should reuse save version 10."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 11, "Farmer employment should reuse save version 11."):
 		return false
 	var saved_farmer_row: Dictionary = {}
 	for row_variant in saved_payload.get("villagers", []):
@@ -1977,7 +1991,7 @@ func _verify_farmer_employment(game: Node) -> bool:
 	farmer = villagers[farmer_id]
 	buildings = game.get("buildings")
 	plot = buildings.get(farm_cell, {})
-	if not _expect(farmer.get("job_building_cell", Vector2i(-1, -1)) == farm_cell and str(plot.get("crop_state", "")) == "growing" and is_equal_approx(float(plot.get("crop_timer", 0.0)), 30.0), "Loading v10 should restore the farmer contract and the current crop's growth."):
+	if not _expect(farmer.get("job_building_cell", Vector2i(-1, -1)) == farm_cell and str(plot.get("crop_state", "")) == "growing" and is_equal_approx(float(plot.get("crop_timer", 0.0)), 30.0), "Loading v11 should restore the farmer contract and the current crop's growth."):
 		return false
 	player.position = farmer.get("position", Vector2.ZERO)
 	game.call("_input", hire_event)
@@ -2041,6 +2055,196 @@ func _find_vehicle_test_cell(game: Node) -> Vector2i:
 			resources.erase(cell)
 			return cell
 	return Vector2i(-1, -1)
+
+
+func _verify_local_market(game: Node) -> bool:
+	game.set("world_seed", 67120)
+	game.call("_generate_world")
+	game.set("current_layer", "surface")
+	var player: Node2D = game.get_node("Player")
+	var villagers: Dictionary = game.get("villagers")
+	var trader_id := ""
+	for villager_id in villagers:
+		if str(villagers[villager_id].get("role", "")) == "trader":
+			trader_id = str(villager_id)
+			break
+	if not _expect(not trader_id.is_empty(), "The seeded village should include a trader for the local market."):
+		return false
+	var trader: Dictionary = villagers[trader_id]
+	player.position = Vector2(trader.get("position", Vector2.ZERO))
+	var inventory: Dictionary = game.get("inventory")
+	for item in inventory:
+		inventory[item] = 0
+	inventory["crop_seed"] = 1
+	inventory["credits"] = 0
+	game.set("inventory", inventory)
+	game.set("market_open", false)
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")) and str(game.get("status_message")).contains("pedido"), "The trader should keep the market closed until the player completes its request."):
+		return false
+	player.position += Vector2(96.0, 0.0)
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")) and str(game.get("status_message")).contains("perto"), "The local market should require the player to stand near its trader."):
+		return false
+	player.position = Vector2(trader.get("position", Vector2.ZERO))
+	trader["request_state"] = "complete"
+	trader["relationship"] = 19
+	villagers[trader_id] = trader
+	game.set("villagers", villagers)
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")) and str(game.get("status_message")).contains("relação 20"), "The trader should require relationship 20 even if its request is complete."):
+		return false
+	trader["relationship"] = 20
+	trader["threatened"] = true
+	villagers[trader_id] = trader
+	game.set("villagers", villagers)
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")), "A threatened trader should not open the market."):
+		return false
+	trader["threatened"] = false
+	trader["hostile"] = true
+	villagers[trader_id] = trader
+	game.set("villagers", villagers)
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")), "A hostile trader should not open the market."):
+		return false
+	trader["hostile"] = false
+	trader["sheltering"] = true
+	villagers[trader_id] = trader
+	game.set("villagers", villagers)
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")), "A trader sheltering from danger should not open the market."):
+		return false
+	trader["sheltering"] = false
+	villagers[trader_id] = trader
+	game.set("villagers", villagers)
+	game.set("current_layer", "cave")
+	game.call("_toggle_village_market")
+	if not _expect(not bool(game.get("market_open")), "The village market should only be available on the surface."):
+		return false
+	game.set("current_layer", "surface")
+	var market_event := InputEventKey.new()
+	market_event.pressed = true
+	market_event.keycode = KEY_O
+	game.call("_input", market_event)
+	if not _expect(bool(game.get("market_open")) and not player.is_processing(), "A trusted nearby trader should open the market and stop player movement."):
+		return false
+	var clock_before := float(game.get("world_clock"))
+	game.call("_process", 3.0)
+	if not _expect(is_equal_approx(float(game.get("world_clock")), clock_before), "The simulation should pause while the market is open."):
+		return false
+	var hud: Label = game.get("hud_label")
+	if not _expect(hud.text.contains("Créditos: 0") and hud.text.contains("madeira") and hud.text.contains("Enter trocar 1"), "The market panel should show the balance, offers and keyboard controls."):
+		return false
+	market_event.keycode = KEY_TAB
+	game.call("_input", market_event)
+	if not _expect(str(game.get("market_side")) == "sell", "Tab should switch from buying to selling while the market is open."):
+		return false
+	market_event.keycode = KEY_UP
+	game.call("_input", market_event)
+	if not _expect(int(game.get("market_selection")) == 3, "The market selection should wrap upward through the offer list."):
+		return false
+	market_event.keycode = KEY_DOWN
+	game.call("_input", market_event)
+	if not _expect(int(game.get("market_selection")) == 0, "The market selection should wrap downward through the offer list."):
+		return false
+	market_event.keycode = KEY_TAB
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	inventory["credits"] = 4
+	game.set("inventory", inventory)
+	market_event.keycode = KEY_ENTER
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("wood", 0)) == 1 and int(inventory.get("credits", -1)) == 0, "Buying one wood should debit exactly four credits and add one item."):
+		return false
+	inventory["credits"] = 3
+	game.set("inventory", inventory)
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("wood", 0)) == 1 and int(inventory.get("credits", -1)) == 3, "An unaffordable purchase should leave the balance and inventory unchanged."):
+		return false
+	inventory["credits"] = 4
+	game.set("inventory", inventory)
+	game.set("market_selection", 3)
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("field_food", 0)) == 1 and int(inventory.get("credits", -1)) == 0, "Buying food should cost four credits and add one unit."):
+		return false
+	market_event.keycode = KEY_TAB
+	game.call("_input", market_event)
+	market_event.keycode = KEY_ENTER
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("field_food", 0)) == 0 and int(inventory.get("credits", -1)) == 2, "Buying food for four and selling it for two should lose credits, not create an arbitrage loop."):
+		return false
+	inventory["copper_plate"] = 1
+	inventory["circuit"] = 1
+	game.set("inventory", inventory)
+	game.set("market_selection", 1)
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("copper_plate", 0)) == 0 and int(inventory.get("credits", -1)) == 7, "Selling a copper plate should add five credits and remove exactly one plate."):
+		return false
+	game.set("market_selection", 3)
+	game.call("_input", market_event)
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("circuit", 0)) == 0 and int(inventory.get("credits", -1)) == 23, "Selling a circuit should add its listed value and consume one circuit."):
+		return false
+	market_event.keycode = KEY_ESCAPE
+	game.call("_input", market_event)
+	if not _expect(not bool(game.get("market_open")) and player.is_processing(), "Escape should close the market and restore player movement."):
+		return false
+	market_event.keycode = KEY_O
+	game.call("_input", market_event)
+	game.call("_input", market_event)
+	if not _expect(not bool(game.get("market_open")) and player.is_processing(), "O should also toggle the market closed after opening it."):
+		return false
+	inventory = game.get("inventory")
+	inventory["credits"] = 37
+	game.set("inventory", inventory)
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the local market save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 11 and int(saved_payload.get("inventory", {}).get("credits", -1)) == 37, "The market balance should persist in save version 11."):
+		return false
+	game.set("market_open", false)
+	game.call("_load_game")
+	if not _expect(int((game.get("inventory") as Dictionary).get("credits", -1)) == 37 and not bool(game.get("market_open")), "Loading v11 should restore credits but keep the market interface closed."):
+		return false
+	var legacy_v10: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	legacy_v10["save_version"] = 10
+	var legacy_inventory: Dictionary = legacy_v10.get("inventory", {}).duplicate(true)
+	legacy_inventory.erase("credits")
+	legacy_v10["inventory"] = legacy_inventory
+	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not create a save-version-10 market migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_v10))
+	legacy_file.close()
+	inventory = game.get("inventory")
+	inventory["credits"] = 99
+	game.set("inventory", inventory)
+	game.call("_load_game")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("credits", -1)) == 0 and int(inventory.get("wood", 0)) == int(legacy_inventory.get("wood", 0)) and (game.get("villagers") as Dictionary).size() == 4, "A v10 save without credits should migrate to zero credits without losing inventory or villagers."):
+		return false
+	var invalid_payload: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	var invalid_inventory: Dictionary = invalid_payload.get("inventory", {}).duplicate(true)
+	invalid_inventory["credits"] = -12
+	invalid_payload["inventory"] = invalid_inventory
+	var invalid_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(invalid_file != null, "Could not create an invalid-credit migration fixture."):
+		return false
+	invalid_file.store_string(JSON.stringify(invalid_payload))
+	invalid_file.close()
+	game.call("_load_game")
+	if not _expect(int((game.get("inventory") as Dictionary).get("credits", -1)) == 0, "Loading a negative credit balance should clamp it to zero."):
+		return false
+	return true
 
 
 func _expect(condition: bool, message: String) -> bool:

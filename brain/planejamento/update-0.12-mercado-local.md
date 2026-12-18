@@ -17,7 +17,7 @@ Permitir que o jogador troque excedentes úteis com o comerciante da vila por cr
 - O comerciante só abre o mercado quando seu pedido está concluído, sua relação é pelo menos 20 e ele não está hostil, ameaçado ou se abrigando.
 - O jogador precisa estar na superfície e a até 1,6 tile do comerciante.
 - `O` abre ou fecha o mercado; `Tab` alterna entre comprar e vender; setas para cima/baixo selecionam uma oferta; `Enter` troca uma unidade; `Esc` fecha.
-- Enquanto a banca estiver aberta, a interface mostra comerciante, créditos, nome e preço das ofertas, seleção atual e mensagens de erro/sucesso. Movimento, construção e combate ficam suspensos até fechar o mercado.
+- Enquanto a banca estiver aberta, a interface mostra comerciante, créditos, nome e preço das ofertas, seleção atual e mensagens de erro/sucesso. A simulação inteira pausa — incluindo movimento, fábrica, rotinas e combate — até fechar o mercado.
 - O menu é estado temporário de interface e sempre inicia fechado; a escolha atual não é persistida.
 
 ### Ofertas e equilíbrio
@@ -60,21 +60,21 @@ Os preços são fixos e cada confirmação troca uma unidade. A banca não simul
 - [x] Registrar a estabilidade do Update 0.11 e os resultados do run #35.
 - [x] Conferir que a sincronização de depósitos entre superfície e caverna já existe, para não duplicar o sistema.
 - [x] Definir a primeira cesta de ofertas, os preços e os limites contra compra sem saldo e venda sem item.
-- [ ] Publicar este plano em `master` antes de alterar código.
+- [x] Publicar este plano em `master` antes de alterar código.
 
 ### Produção
 
-- [ ] Adicionar saldo de créditos ao inventário e compatibilidade de save v11.
-- [ ] Abrir a banca do comerciante somente depois do pedido e relação exigidos, respeitando proximidade e estado social.
-- [ ] Implementar lista de compra/venda, seleção por teclado e transação unitária com validação antes de alterar dados.
-- [ ] Mostrar os créditos e o resultado da transação no HUD sem encobrir os controles principais.
+- [x] Adicionar saldo de créditos ao inventário e compatibilidade de save v11.
+- [x] Abrir a banca do comerciante somente depois do pedido e relação exigidos, respeitando proximidade e estado social.
+- [x] Implementar lista de compra/venda, seleção por teclado e transação unitária com validação antes de alterar dados.
+- [x] Mostrar os créditos e o resultado da transação no HUD sem encobrir os controles principais.
 
 ### Verificação e entrega
 
-- [ ] Testar acesso negado antes do pedido, longe do comerciante, em caverna, sob ameaça e com relação insuficiente.
-- [ ] Testar compra, venda, saldo insuficiente, item ausente, spread da comida e ausência de saldos negativos.
-- [ ] Testar save v11 e migração de save v10 sem créditos, preservando estado anterior.
-- [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Testar acesso negado antes do pedido, longe do comerciante, em caverna, sob ameaça e com relação insuficiente.
+- [x] Testar compra, venda, saldo insuficiente, item ausente, spread da comida e ausência de saldos negativos.
+- [x] Testar save v11 e migração de save v10 sem créditos, preservando estado anterior.
+- [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -89,6 +89,7 @@ Os preços são fixos e cada confirmação troca uma unidade. A banca não simul
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.11, código `259dd23`, Actions run #35 verde.
-- **Push documental:** pendente.
+- **Push documental:** `b42e876` em `master`, Actions run #36 verde para Android, Web, Windows, uploads e Pages.
+- **Verificação local:** Graphify, importação Godot, gameplay com comércio e migração v10→v11 e smoke passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
