@@ -174,4 +174,15 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Adicionar o item ao final da lista de tipos que atravessa depósitos, para não mudar o índice do cursor de saída já salvo. Persistir o novo estado de inventário em save v25; v24 migra com estoque de aço zero.
 - **Limite:** um material, uma receita, uma alteração de custo e integração com sistemas existentes. Sem nova máquina, menu de seleção, subprodutos ou cadeia química extensa.
 - **Risco de leitura:** a entrada mista passa a significar aço. Mostrar o produto/status da fundidora e documentar que linhas separadas controlam produtos simultâneos. Saída bloqueada conserva os dois minérios.
-- **Estado:** documentação `5441965`/Actions run #74 verde; implementação local concluída, gameplay e smoke passaram; push de código e Actions pendentes.
+- **Estado:** estável; documentação `5441965`/Actions run #74 e código `b8dc5b8`/Actions run #75 verdes.
+
+## Proposta para o Update 0.31 — Seleção de receita da fundidora
+
+- **Origem:** o Update 0.30 introduziu o aço com prioridade automática quando ferro e carbono estão juntos. A visão do usuário pede liberdade de construção e complexidade logística; um controle por máquina evita que entradas mistas impeçam outra receita desejada.
+- `E` perto da fundidora percorre `Automático`, `Chapa de cobre`, `Chapa de ferro`, `Aço` e volta a `Automático`. Usar o sistema existente de ação mais próxima para que depósito, distribuidor, combinador, gerador e outros pontos de interação continuem coerentes.
+- Automático mantém a regra entregue no 0.30. Modo cobre consome cobre ou carbono, modo ferro usa ferro, modo aço exige os dois minérios. Um modo específico não cai para uma receita diferente se faltar insumo.
+- Trocar o modo reinicia o progresso parcial do ciclo, sem mexer no buffer. Isso impede que o tempo acumulado em uma receita pareça concluir outra.
+- Persistir `smelter_recipe_mode` em save v26. Saves v25 ou anteriores recebem `automatic`; valores desconhecidos ou inválidos também normalizam para o padrão.
+- **Risco de interface:** `E` já configura outros equipamentos. Resolver pela distância para a máquina mais próxima e informar o modo após cada troca; evitar que uma tecla altere duas máquinas no mesmo uso.
+- **Limite:** quatro modos, uma máquina próxima, sem mudar tempos, receitas, itens ou custos. A receita automática segue sendo o comportamento inicial.
+- **Estado:** documentação do pacote em preparação; nenhum código iniciado.

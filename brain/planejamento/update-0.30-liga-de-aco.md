@@ -53,7 +53,7 @@ Introduzir uma liga de aço que use duas matérias-primas já existentes, tenha 
 - [x] Testar produção contínua de receitas diferentes em fundidoras separadas.
 - [x] Testar a nova receita da perfuradora avançada e os saves v24/v25.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -62,12 +62,12 @@ Introduzir uma liga de aço que use duas matérias-primas já existentes, tenha 
 - [x] As receitas anteriores continuam disponíveis quando o par de aço não está no buffer.
 - [x] A perfuradora avançada consome a nova liga e mantém todos os materiais visíveis na interface.
 - [x] Um save anterior carrega sem aço e conserva seus dados; um save novo preserva aço após reiniciar.
-- [ ] O push de código termina verde no Actions, incluindo gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] O push de código termina verde no Actions, incluindo gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.29, documentação `9112d9c`/run #72 e código `4497e03`/run #73 verdes.
 - **Push documental:** `5441965`, Actions run #74 verde.
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou, com gameplay check completo; smoke headless, `graphify update .` e `git diff --check` também passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `b8dc5b8`.
+- **Actions do código:** run #75 verde para gameplay smoke, exports Android/Web/Windows, uploads e Pages.

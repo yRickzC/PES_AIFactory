@@ -377,7 +377,23 @@ Plano: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
 
 Plano: [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
 
-- **Status:** documentação `5441965` aprovada no Actions run #74; implementação e verificações locais concluídas; aguardando o push de código.
+- **Status:** estável; documentação `5441965` passou no run #74 e código `b8dc5b8` passou no run #75 com gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.31 — Seleção de receita da fundidora
+
+**Objetivo:** deixar explícito qual material cada fundidora produz, preservando o modo automático que usa o aço quando há ferro e carbono juntos.
+
+- `E` perto da fundidora percorre `Automático → Chapa de cobre → Chapa de ferro → Aço → Automático` na máquina mais próxima.
+- Automático mantém a regra atual: ferro + carbono no buffer priorizam aço; sem o par, seguem as receitas atuais.
+- Chapa de cobre consome cobre ou carbono; chapa de ferro consome ferro; aço exige um ferro e um carbono. Modos específicos aguardam seus insumos, sem trocar silenciosamente para outra receita.
+- Trocar o modo zera o tempo parcial do ciclo, mas não consome nem devolve minério.
+- Status da fábrica e mensagem da interação mostram modo escolhido e produto; receita bloqueada conserva os insumos.
+- Save v26 persiste o modo; saves v25 ou anteriores carregam em `Automático` e mantêm o restante do estado.
+- Sem itens, construções, máquinas, imagens ou sons novos.
+
+Plano: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
+
+- **Status:** aguardando o primeiro push documental.
 
 ## Update 1.0 — Era planetária
 

@@ -1,22 +1,22 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 38 files · ~44,226 words
+- 39 files · ~45,500 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 625 nodes · 678 edges · 45 communities (44 shown, 1 thin omitted)
+- 639 nodes · 694 edges · 41 communities (40 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4497e03e`
+- Built from commit: `b8dc5b85`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- godot-build.yml
+- Build and deploy pipeline
 - Update 0.7 — Veículo terrestre e combustível
 - Export Toolchain
 - roteiro-de-versoes.md
@@ -55,15 +55,11 @@
 - Update 0.1 — Primeiro planeta jogável
 - Brain do PES_AIFactory
 - Update 0.30 — Liga de aço
-- deploy-web
-- on
-- steps
-- Build and deploy pipeline
-- Android debug APK
+- Update 0.31 — Seleção de receita da fundidora
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 35 edges
-2. `Propostas e riscos do assistente` - 17 edges
+1. `Roadmap de versões` - 36 edges
+2. `Propostas e riscos do assistente` - 18 edges
 3. `Quadro de tarefas` - 14 edges
 4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
 5. `Visão do jogo` - 11 edges
@@ -86,19 +82,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (45 total, 1 thin omitted)
+## Communities (41 total, 1 thin omitted)
 
-### Community 0 - "godot-build.yml"
-Cohesion: 0.20
-Nodes (9): name, runs-on, jobs, build, name, permissions, contents, id-token (+1 more)
+### Community 0 - "Build and deploy pipeline"
+Cohesion: 0.06
+Nodes (38): name, runs-on, environment, if, name, needs, runs-on, name (+30 more)
 
 ### Community 1 - "Update 0.7 — Veículo terrestre e combustível"
 Cohesion: 0.12
 Nodes (16): Combustível e leitura, Construção e direção, Critérios de saída, Design e documentação, Escopo, Fora deste pacote, Objetivo, Origem e escolhas de escopo (+8 more)
 
 ### Community 2 - "Export Toolchain"
-Cohesion: 0.22
-Nodes (9): with, distribution, if-no-files-found, include-templates, java-version, name, path, use-dotnet (+1 more)
+Cohesion: 0.13
+Nodes (16): steps, steps, id, if, name, run, uses, with (+8 more)
 
 ### Community 3 - "roteiro-de-versoes.md"
 Cohesion: 0.12
@@ -126,7 +122,7 @@ Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.06
-Nodes (35): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+27 more)
+Nodes (36): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+28 more)
 
 ### Community 10 - "Update 0.28 — Saída automática do depósito"
 Cohesion: 0.18
@@ -134,7 +130,7 @@ Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fluxo da saíd
 
 ### Community 11 - "Propostas e riscos do assistente"
 Cohesion: 0.11
-Nodes (17): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Proposta para o Update 0.20 — Depósito de carga, Proposta para o Update 0.21 — Saída de circuitos pela esteira, Proposta para o Update 0.22 — Distribuidor de correias, Proposta para o Update 0.23 — Combinador de correias, Proposta para o Update 0.24 — Esteira rápida (+9 more)
+Nodes (18): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Proposta para o Update 0.20 — Depósito de carga, Proposta para o Update 0.21 — Saída de circuitos pela esteira, Proposta para o Update 0.22 — Distribuidor de correias, Proposta para o Update 0.23 — Combinador de correias, Proposta para o Update 0.24 — Esteira rápida (+10 more)
 
 ### Community 12 - "Update 0.6 — Expansão da vila e defesa"
 Cohesion: 0.11
@@ -244,45 +240,29 @@ Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar 
 Cohesion: 0.18
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Produção, Registro de execução, Regras da fundidora (+3 more)
 
-### Community 40 - "deploy-web"
-Cohesion: 0.20
-Nodes (10): environment, if, name, needs, runs-on, name, url, deploy-web (+2 more)
-
-### Community 41 - "on"
-Cohesion: 0.29
-Nodes (8): on, pull_request, push, workflow_dispatch, branches, branches, Manual workflow dispatch, master branch
-
-### Community 42 - "steps"
-Cohesion: 0.33
-Nodes (7): steps, steps, id, if, name, run, uses
-
-### Community 43 - "Build and deploy pipeline"
-Cohesion: 0.40
-Nodes (6): GitHub Actions artifacts, Build and deploy pipeline, Godot 4.4.1, PES_AIFactory, Pull request, Windows x86_64 export
-
-### Community 44 - "Android debug APK"
-Cohesion: 0.40
-Nodes (5): Android ARM64, Android debug APK, Android debug signing, Android SDK, JDK 17
+### Community 40 - "Update 0.31 — Seleção de receita da fundidora"
+Cohesion: 0.18
+Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Produção, Registro de execução, Regras de seleção e consumo (+3 more)
 
 ## Knowledge Gaps
-- **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 467 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 478 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `README.md`?**
-  _High betweenness centrality (0.122) - this node is a cross-community bridge._
-- **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
+  _High betweenness centrality (0.120) - this node is a cross-community bridge._
+- **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Build and deploy pipeline` be split into smaller, more focused modules?**
+  _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
+- **Why does `Roadmap de versões` connect `Roadmap de versões` to `README.md`?**
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Why does `Roadmap de versões` connect `Roadmap de versões` to `README.md`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
-- **Should `roteiro-de-versoes.md` be split into smaller, more focused modules?**
-  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
+- **Should `Export Toolchain` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
-- **Should `Caderno de sistemas` be split into smaller, more focused modules?**
+- **Should `roteiro-de-versoes.md` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
