@@ -32,21 +32,21 @@ Adicionar a primeira etapa da progressão de elementos químicos: extrair silíc
 ### Documentação
 
 - [x] Registrar o Update 0.36 estável: código `d63ffd1`, Actions run #87 verde.
-- [ ] Publicar este plano em `master` e esperar Actions verde antes de implementar.
+- [x] Publicar este plano em `master` e esperar Actions verde antes de implementar: commit `764526a`, run #88 verde.
 
 ### Produção
 
-- [ ] Gerar depósitos determinísticos de silício sem alterar a clareira inicial ou cobrir recursos existentes.
-- [ ] Ligar extração, fundição em wafer e leitura visual da receita no HUD.
-- [ ] Usar o wafer na perfuradora avançada e permitir transportar/filtrar/guardar o item.
-- [ ] Salvar v29 e migrar v28 sem perder recursos, construções, inventário ou trilhos.
+- [x] Gerar depósitos determinísticos de silício sem alterar a clareira inicial ou cobrir recursos existentes.
+- [x] Ligar extração, fundição em wafer e leitura visual da receita no HUD.
+- [x] Usar o wafer na perfuradora avançada e permitir transportar/filtrar/guardar o item.
+- [x] Salvar v29 e migrar v28 sem perder recursos, construções, inventário ou trilhos.
 
 ### Verificação e entrega
 
-- [ ] Confirmar repetibilidade dos depósitos por seed e presença dos itens nas rotas de fabricação e logística.
-- [ ] Confirmar fundição direta e automática, custo atualizado da perfuradora avançada e funcionamento de máquinas existentes.
-- [ ] Confirmar save v29 e migração v28 preservando mudanças do jogador e adicionando somente depósitos novos em células livres.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Confirmar repetibilidade dos depósitos por seed e presença dos itens nas rotas de fabricação e logística.
+- [x] Confirmar fundição direta e automática, custo atualizado da perfuradora avançada e funcionamento de máquinas existentes.
+- [x] Confirmar save v29 e migração v28 preservando mudanças do jogador e adicionando somente depósitos novos em células livres.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -58,6 +58,11 @@ Adicionar a primeira etapa da progressão de elementos químicos: extrair silíc
 - O pacote fica estável no Actions antes de iniciar a próxima versão.
 
 ## Registro de execução
+
+- **Push documental:** commit `764526a` em `master`; Actions run #88 verde antes da implementação.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
+- **Push de código:** pendente.
+- **Actions do código:** pendente.
 
 - **Estabilidade anterior:** Update 0.36, plano `481f1c0`/Actions #86 e código `d63ffd1`/Actions #87 verdes.
 - **Push documental:** pendente.

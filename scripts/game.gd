@@ -17,17 +17,18 @@ const BIOME_NAMES: Dictionary = {
 	BIOME_HIGHLANDS: "Terras altas",
 }
 const BIOME_RESOURCE_MULTIPLIERS: Dictionary = {
-	BIOME_FOREST: {"wood": 1.7, "stone": 0.8, "copper_ore": 0.8, "carbon_ore": 0.8, "iron_ore": 0.7},
-	BIOME_DESERT: {"wood": 0.35, "stone": 1.1, "copper_ore": 1.55, "carbon_ore": 1.55, "iron_ore": 0.85},
-	BIOME_HIGHLANDS: {"wood": 0.65, "stone": 1.45, "copper_ore": 0.85, "carbon_ore": 0.85, "iron_ore": 1.6},
+	BIOME_FOREST: {"wood": 1.7, "stone": 0.8, "copper_ore": 0.8, "carbon_ore": 0.8, "iron_ore": 0.7, "silicon_ore": 0.35},
+	BIOME_DESERT: {"wood": 0.35, "stone": 1.1, "copper_ore": 1.55, "carbon_ore": 1.55, "iron_ore": 0.85, "silicon_ore": 1.5},
+	BIOME_HIGHLANDS: {"wood": 0.65, "stone": 1.45, "copper_ore": 0.85, "carbon_ore": 0.85, "iron_ore": 1.6, "silicon_ore": 1.15},
 }
-const ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore"]
+const ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore", "silicon_ore"]
 const ORE_TO_PLATE: Dictionary = {
 	"copper_ore": "copper_plate",
 	"carbon_ore": "copper_plate",
 	"iron_ore": "iron_plate",
+	"silicon_ore": "silicon_wafer",
 }
-const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate"]
+const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
 const CREATURE_NAME_PREFIXES: Array[String] = ["va", "mo", "ki", "ra", "zu", "te", "lo", "shi"]
@@ -101,7 +102,7 @@ const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
-const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate"]
+const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer"]
 const REFINED_FUEL_VALUE: int = 3
 const RAIL_TRAIN_CAPACITY: int = 8
 const RAIL_TRAIN_FUEL_CAPACITY: int = 4
@@ -114,7 +115,7 @@ const POWER_POLE_RANGE: int = 4
 const POWER_CONSUMER_RANGE: int = 2
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
-	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "stone": 4},
+	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"belt": {"wood": 1, "stone": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1},
@@ -159,8 +160,9 @@ var iron_noise: FastNoiseLite
 var cave_noise: FastNoiseLite
 var inventory: Dictionary = {
 	"wood": 4, "stone": 4,
-	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0,
+	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0, "silicon_ore": 0,
 	"copper_plate": 0, "iron_plate": 0, "steel_plate": 0, "copper_wire": 0, "circuit": 0,
+	"silicon_wafer": 0,
 	"bio_capsule": 0,
 	"bond_charm": 0, "bond_tonic": 0,
 	"crop_seed": 1, "field_food": 0, "credits": 0,
@@ -499,6 +501,7 @@ func _generate_world() -> void:
 	_generate_village()
 	_generate_oil_deposits()
 	_generate_wildlife()
+	_generate_silicon_deposits()
 	_initialize_village_raid()
 
 
@@ -537,6 +540,60 @@ func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
 		"remaining": amount,
 		"deposit_id": "%s_%d_%d" % [kind, cell.x, cell.y],
 	}
+
+
+func _generate_silicon_deposits() -> void:
+	var silicon_noise := FastNoiseLite.new()
+	silicon_noise.seed = world_seed + 337
+	silicon_noise.frequency = 0.085
+	silicon_noise.fractal_octaves = 2
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed + 601
+	if rng.seed == 0:
+		rng.seed = 1
+	var deposit_count := 0
+	for y in range(WORLD_SIZE):
+		for x in range(WORLD_SIZE):
+			var cell := Vector2i(x, y)
+			if not _is_valid_silicon_spawn(cell) or silicon_noise.get_noise_2d(float(x), float(y)) < 0.52:
+				continue
+			var biome := str(biomes.get(cell, BIOME_FOREST))
+			if rng.randf() >= 0.08 * _resource_spawn_multiplier(biome, "silicon_ore"):
+				continue
+			_set_resource(cell, "silicon_ore", rng.randi_range(12, 24))
+			terrain[cell] = TERRAIN_ROCK
+			deposit_count += 1
+	if deposit_count > 0:
+		return
+	for radius in range(12, 36):
+		for offset_y in range(-radius, radius + 1):
+			for offset_x in range(-radius, radius + 1):
+				if absi(offset_x) != radius and absi(offset_y) != radius:
+					continue
+				var cell := spawn_cell + Vector2i(offset_x, offset_y)
+				if not _is_valid_silicon_spawn(cell):
+					continue
+				_set_resource(cell, "silicon_ore", 18)
+				terrain[cell] = TERRAIN_ROCK
+				return
+
+
+func _is_valid_silicon_spawn(cell: Vector2i) -> bool:
+	if cell.x < 5 or cell.y < 5 or cell.x >= WORLD_SIZE - 5 or cell.y >= WORLD_SIZE - 5:
+		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or resources.has(cell) or buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+		return false
+	var world_position := _cell_center(cell)
+	if world_position.distance_to(_cell_center(spawn_cell)) < TILE_SIZE * 12.0:
+		return false
+	if world_position.distance_to(_cell_center(village_center)) < TILE_SIZE * 9.0:
+		return false
+	if world_position.distance_to(_cell_center(dungeon_center)) < TILE_SIZE * 7.0:
+		return false
+	for creature_variant in wild_creatures.values():
+		if world_position.distance_to(Vector2(creature_variant.get("position", Vector2.ZERO))) < TILE_SIZE * 1.5:
+			return false
+	return true
 
 
 func _generate_oil_deposits() -> void:
@@ -1261,6 +1318,10 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 		"iron_ore":
 			draw_colored_polygon(PackedVector2Array([center + Vector2(-10, 6), center + Vector2(-7, -7), center + Vector2(2, -9), center + Vector2(10, -3), center + Vector2(9, 8)]), Color("9aa5a2"))
 			draw_circle(center + Vector2(3, -2), 2.5, Color("d8ded3"))
+		"silicon_ore":
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-10, 6), center + Vector2(-8, -6), center + Vector2(0, -10), center + Vector2(9, -5), center + Vector2(10, 6), center + Vector2(2, 10)]), Color("728995"))
+			draw_circle(center + Vector2(-3, -2), 2.5, Color("d2e8e2"))
+			draw_circle(center + Vector2(4, 3), 2.0, Color("b3d5d8"))
 		"crude_oil":
 			draw_colored_polygon(PackedVector2Array([center + Vector2(-11, 0), center + Vector2(-7, -6), center + Vector2(1, -7), center + Vector2(9, -3), center + Vector2(11, 2), center + Vector2(4, 7), center + Vector2(-7, 6)]), Color("302b30"))
 			draw_circle(center + Vector2(-3, -1), 2.5, Color("62534b"))
@@ -4753,6 +4814,8 @@ func _smelter_product(ore_buffer: Dictionary, mode: String = "automatic") -> Str
 			return "iron_plate" if int(ore_buffer.get("iron_ore", 0)) > 0 else ""
 		"steel_plate":
 			return "steel_plate" if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0 else ""
+		"silicon_wafer":
+			return "silicon_wafer" if int(ore_buffer.get("silicon_ore", 0)) > 0 else ""
 	if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0:
 		return "steel_plate"
 	var ore_kind := _first_buffered_ore(ore_buffer)
@@ -4769,6 +4832,8 @@ func _smelter_input_ores(ore_buffer: Dictionary, product_kind: String) -> Array:
 			if int(ore_buffer.get("copper_ore", 0)) > 0:
 				return ["copper_ore"]
 			return ["carbon_ore"] if int(ore_buffer.get("carbon_ore", 0)) > 0 else []
+		"silicon_wafer":
+			return ["silicon_ore"] if int(ore_buffer.get("silicon_ore", 0)) > 0 else []
 	return []
 
 
@@ -4785,6 +4850,8 @@ func _smelter_recipe_mode_name(mode: String) -> String:
 			return "Chapa de ferro"
 		"steel_plate":
 			return "Aço"
+		"silicon_wafer":
+			return "Wafer de silício"
 	return "Automático"
 
 
@@ -4796,6 +4863,8 @@ func _smelter_recipe_badge_text(mode: String) -> String:
 			return "Fe"
 		"steel_plate":
 			return "AÇO"
+		"silicon_wafer":
+			return "Si"
 	return "AUTO"
 
 
@@ -5612,7 +5681,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 28,
+		"save_version": 29,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -5675,10 +5744,14 @@ func _load_game() -> void:
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
 	var generated_oil_resources: Dictionary = {}
+	var generated_silicon_resources: Dictionary = {}
 	for cell_variant in resources.keys():
 		var cell: Vector2i = cell_variant
-		if str(resources[cell].get("kind", "")) == "crude_oil":
+		var resource_kind := str(resources[cell].get("kind", ""))
+		if resource_kind == "crude_oil":
 			generated_oil_resources[cell] = (resources[cell] as Dictionary).duplicate(true)
+		elif resource_kind == "silicon_ore":
+			generated_silicon_resources[cell] = (resources[cell] as Dictionary).duplicate(true)
 	if saved_version >= 5:
 		world_clock = fposmod(float(payload.get("world_clock", 0.0)), VILLAGE_DAY_LENGTH)
 		village_reputation = clampi(int(payload.get("village_reputation", 0)), -100, 100)
@@ -5738,6 +5811,18 @@ func _load_game() -> void:
 		for cell_variant in generated_oil_resources:
 			if not resources.has(cell_variant):
 				resources[cell_variant] = generated_oil_resources[cell_variant]
+	var saved_building_cells: Dictionary = {}
+	var saved_building_rows: Variant = payload.get("buildings", [])
+	if saved_building_rows is Array:
+		for building_variant in saved_building_rows:
+			if building_variant is Dictionary:
+				saved_building_cells[Vector2i(int(building_variant.get("x", -1)), int(building_variant.get("y", -1)))] = true
+	if saved_version < 29:
+		for cell_variant in generated_silicon_resources:
+			var cell: Vector2i = cell_variant
+			if resources.has(cell) or saved_building_cells.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+				continue
+			resources[cell] = generated_silicon_resources[cell]
 	buildings.clear()
 	for row_variant in payload.get("buildings", []):
 		if not row_variant is Dictionary:
@@ -5817,7 +5902,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "steel_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
@@ -6069,7 +6154,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nE perto do distribuidor: definir/limpar filtro"
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\nE perto do combinador: alternar/priorizar entradas"
-		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO"
+		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
@@ -6084,10 +6169,10 @@ func _refresh_hud() -> void:
 		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text() + _fuel_logistics_hud_text() + "\n" + _rail_train_hud_text()
 		hud_panel.size = Vector2(660.0, 744.0)
 		hud_label.size = Vector2(630.0, 724.0)
-	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
-	var processed_items := "placa Cu %d · placa Fe %d · aço %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
+	var raw_items := "Cu %d · C %d · Fe %d · Si %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("crude_oil", 0))]
+	var processed_items := "placa Cu %d · placa Fe %d · aço %d · wafer Si %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.35\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.37\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -6225,6 +6310,8 @@ func _item_name(kind: String) -> String:
 			return "minério de carbono"
 		"iron_ore":
 			return "minério de ferro"
+		"silicon_ore":
+			return "minério de silício"
 		"crude_oil":
 			return "petróleo bruto"
 		"refined_fuel":
@@ -6235,6 +6322,8 @@ func _item_name(kind: String) -> String:
 			return "placa de ferro"
 		"steel_plate":
 			return "chapa de aço"
+		"silicon_wafer":
+			return "wafer de silício"
 		"copper_wire":
 			return "fio de cobre"
 		"circuit":
