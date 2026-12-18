@@ -40,6 +40,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 28. **Manter buracos negros como infraestrutura de navegação controlada:** usar ligações entre escalas só quando o jogador tiver equipamento, combustível e informação para a travessia. Se virarem teletransporte grátis, anulam a rota de cargueiros, a autonomia limitada e a exploração.
 29. **Dar espaço ao PvP sem deixá-lo dominar a primeira fatia:** manter em aberto se o formato será duelo, invasão ou mundo compartilhado. Primeiro provar combate, saves e geração determinística; escolher uma fatia pequena antes de desenhar rede persistente, proteção de bases e regras anti-abuso.
 30. **Dar uma finalidade industrial à energia com uma perfuradora elétrica:** testar um consumidor claro na mineração, deixando a máquina mecânica ativa como alternativa sem energia. Limitar o update a uma máquina, um recurso mineral e a esteira existente para validar a rede antes de energizar toda a fábrica.
+31. **Fechar uma transformação física de placa em componente:** permitir saída da fundidora para a esteira e usar uma estiradora que consome uma placa de cobre para gerar os dois fios que o jogo já usa. Isso reduz crafting manual repetitivo sem criar outro item ou uma cadeia longa; postes e circuitos dão uso imediato ao fio produzido.
 
 ## Riscos que precisam de revisão por update
 

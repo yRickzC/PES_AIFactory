@@ -190,7 +190,18 @@ Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-autom
 
 Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
 
-- **Status:** implementação local e verificações concluídas. Plano publicado em `95f96c9` (Actions run #45 verde); aguardando o push de código.
+- **Status:** estável. Plano `95f96c9` (Actions run #45), código `69c3de1` (run #46) e correção de apresentação `288edf0` (run #47) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.17 — Estiradora de fio de cobre
+
+- Permitir que a fundidora direcione uma placa de cobre ou ferro à esteira à frente; sem esteira, manter a saída atual no inventário.
+- Se a esteira estiver ocupada, conservar o minério na fila e o progresso concluído da fundidora.
+- Adicionar uma estiradora que recebe uma placa de cobre por esteira e produz dois fios de cobre, insumo que já serve para circuitos e postes.
+- Conservar placa e progresso se a estiradora estiver cheia ou receber material que não processa; saves permanecem em v13.
+
+Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 

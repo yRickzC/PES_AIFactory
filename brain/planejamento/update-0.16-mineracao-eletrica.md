@@ -64,7 +64,7 @@ Dar ao jogador uma escolha industrial visível: montar uma rede curta de energia
 - [x] Testar prioridade repetível com três consumidores e capacidade de dois.
 - [x] Testar save/load v13 com a máquina e uma unidade em trânsito.
 - [x] Rodar Graphify, gameplay e smoke local.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (feature `69c3de1`, run #46; correção do estado `288edf0`, run #47).
 
 ## Critérios de saída
 
@@ -78,7 +78,7 @@ Dar ao jogador uma escolha industrial visível: montar uma rede curta de energia
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.15, plano/documentação `6d92b17` (Actions run #42), consolidação `6826e79` (run #43) e código `9825601` (run #44) verdes.
-- **Push documental:** `95f96c9` (Actions run #45 verde para exports Android/Web/Windows, uploads e Pages).
+- **Push documental:** `95f96c9` (Actions run #45 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
 - **Verificação local:** Graphify, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** feature `69c3de1`; correção de estado `288edf0`.
+- **Actions do código:** runs #46 e #47 verdes para gameplay, exports Android/Web/Windows, uploads e Pages.

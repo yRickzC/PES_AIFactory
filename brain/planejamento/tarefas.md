@@ -289,7 +289,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.13 — criar o primeiro circuito fluido com petróleo, refinaria e combustível refinado; estável em `6f711d3`, Actions run #39. Plano `c297f90`: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
 - [x] 0.14 — alimentar bomba extratora e refinaria com uma rede elétrica curta; estável em `9fded5c`, Actions run #41. Plano `fa3d29f`: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
 - [x] 0.15 — transportar combustível refinado pela esteira até o gerador; estável em `9825601`, Actions run #44. Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-automatizado.md).
-- [ ] 0.16 — introduzir mineração elétrica de superfície usando a rede existente, sem substituir perfuradoras mecânicas; plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
+- [x] 0.16 — introduzir mineração elétrica de superfície usando a rede existente, sem substituir perfuradoras mecânicas; estável em `288edf0`, Actions run #47. Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
+- [ ] 0.17 — levar placas da fundidora por esteira até uma estiradora de fio de cobre; plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
