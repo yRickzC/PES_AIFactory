@@ -20,6 +20,10 @@ func _run_checks() -> void:
 	await process_frame
 	if not _expect(int((game.get("inventory") as Dictionary).get("crop_seed", 0)) == 1 and int((game.get("inventory") as Dictionary).get("field_food", -1)) == 0 and int((game.get("inventory") as Dictionary).get("credits", -1)) == 0 and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 0 and int((game.get("inventory") as Dictionary).get("refined_fuel", -1)) == 0 and int((game.get("inventory") as Dictionary).get("steel_plate", -1)) == 0, "A new world should start with a seed, no harvested food, no credits, empty petroleum inventory and no steel."):
 		return
+	game.call("_refresh_hud")
+	var starting_hud: Label = game.get("hud_label")
+	if not _expect(starting_hud != null and starting_hud.text.contains("Bioma: Floresta"), "The starting clearing should be in a forest and show its biome in the HUD."):
+		return
 	var dungeon_probe: Node = MAIN_SCENE.instantiate()
 	root.add_child(dungeon_probe)
 	await process_frame
@@ -27,6 +31,34 @@ func _run_checks() -> void:
 		dungeon_probe.set("world_seed", seed)
 		dungeon_probe.call("_generate_world")
 		if not _expect(_dungeon_layout_is_valid(dungeon_probe) and int(dungeon_probe.get("dungeon_layout_id")) == posmod(seed, 3), "Each seeded dungeon template should produce an accessible room and locked gate."):
+			return
+		var first_biomes: Dictionary = (dungeon_probe.get("biomes") as Dictionary).duplicate(true)
+		var first_resources: Dictionary = (dungeon_probe.get("resources") as Dictionary).duplicate(true)
+		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0}
+		var generated_terrain: Dictionary = dungeon_probe.get("terrain")
+		for cell_variant in first_biomes:
+			var cell: Vector2i = cell_variant
+			if int(generated_terrain.get(cell, 1)) != 1:
+				var biome_id := str(first_biomes[cell])
+				land_biome_counts[biome_id] = int(land_biome_counts.get(biome_id, 0)) + 1
+		if not _expect(int(land_biome_counts.get("forest", 0)) > 0 and int(land_biome_counts.get("desert", 0)) > 0 and int(land_biome_counts.get("highlands", 0)) > 0, "Each tested seed should generate land in all three biomes."):
+			return
+		var spawn_cell: Vector2i = dungeon_probe.get("spawn_cell")
+		if not _expect(str(first_biomes.get(spawn_cell, "")) == "forest", "The starter clearing should remain in a forest for every seed."):
+			return
+		var guaranteed_resources: Dictionary = dungeon_probe.get("resources")
+		var guaranteed_cells: Dictionary = {
+			"wood": spawn_cell + Vector2i(-2, 2),
+			"stone": spawn_cell + Vector2i(-2, -2),
+			"copper_ore": spawn_cell + Vector2i(5, 0),
+			"carbon_ore": spawn_cell + Vector2i(5, -4),
+			"iron_ore": spawn_cell + Vector2i(5, 4),
+		}
+		for resource_kind in guaranteed_cells:
+			var resource_cell: Vector2i = guaranteed_cells[resource_kind]
+			if not _expect(str(guaranteed_resources.get(resource_cell, {}).get("kind", "")) == str(resource_kind), "The starter %s deposit should remain guaranteed for every seed." % str(resource_kind)):
+				return
+		if not _expect(float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "wood")) > float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "wood")) and float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "copper_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "forest", "copper_ore")) and float(dungeon_probe.call("_resource_spawn_multiplier", "highlands", "iron_ore")) > float(dungeon_probe.call("_resource_spawn_multiplier", "desert", "iron_ore")), "Biomes should favor their planned existing resources."):
 			return
 		var first_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
 		if not _expect(first_wildlife.size() == 7, "Each seeded surface should place the planned small wildlife population."):
@@ -47,6 +79,8 @@ func _run_checks() -> void:
 		var first_dungeon_id := str(dungeon_probe.get("dungeon_id"))
 		dungeon_probe.call("_generate_world")
 		if not _expect(dungeon_probe.get("dungeon_center") == first_center and str(dungeon_probe.get("dungeon_id")) == first_dungeon_id, "Regenerating a world with the same seed should keep its dungeon stable."):
+			return
+		if not _expect((dungeon_probe.get("biomes") as Dictionary) == first_biomes and (dungeon_probe.get("resources") as Dictionary) == first_resources, "Regenerating a world with the same seed should reproduce biome regions and resource deposits."):
 			return
 		var second_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
 		var second_ids: Array = second_wildlife.keys()
@@ -133,6 +167,7 @@ func _run_checks() -> void:
 	var expected_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
 	var expected_seed := int(game.get("world_seed"))
 	var expected_building_count := (game.get("buildings") as Dictionary).size()
+	var expected_biomes: Dictionary = (game.get("biomes") as Dictionary).duplicate(true)
 	game.set("world_seed", expected_seed + 1)
 	inventory = game.get("inventory")
 	inventory["circuit"] = 99
@@ -144,6 +179,8 @@ func _run_checks() -> void:
 	if not _expect(buildings.size() == expected_building_count and str(buildings.get(copper_cell, {}).get("kind", "")) == "advanced_drill", "The 0.2 save should restore the factory and advanced drill."):
 		return
 	if not _expect(str(game.get("dungeon_id")) == expected_dungeon_id and game.get("dungeon_center") == expected_dungeon_center, "The cave dungeon layout should be stable for the same seed."):
+		return
+	if not _expect((game.get("biomes") as Dictionary) == expected_biomes, "Loading a save should regenerate the same biome map from its seed without a biome save field."):
 		return
 
 	game.set("current_layer", "cave")

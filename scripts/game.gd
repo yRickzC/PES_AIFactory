@@ -8,6 +8,19 @@ const BOSS_MAX_HP: int = 8
 const TERRAIN_GRASS: int = 0
 const TERRAIN_WATER: int = 1
 const TERRAIN_ROCK: int = 2
+const BIOME_FOREST: String = "forest"
+const BIOME_DESERT: String = "desert"
+const BIOME_HIGHLANDS: String = "highlands"
+const BIOME_NAMES: Dictionary = {
+	BIOME_FOREST: "Floresta",
+	BIOME_DESERT: "Deserto",
+	BIOME_HIGHLANDS: "Terras altas",
+}
+const BIOME_RESOURCE_MULTIPLIERS: Dictionary = {
+	BIOME_FOREST: {"wood": 1.7, "stone": 0.8, "copper_ore": 0.8, "carbon_ore": 0.8, "iron_ore": 0.7},
+	BIOME_DESERT: {"wood": 0.35, "stone": 1.1, "copper_ore": 1.55, "carbon_ore": 1.55, "iron_ore": 0.85},
+	BIOME_HIGHLANDS: {"wood": 0.65, "stone": 1.45, "copper_ore": 0.85, "carbon_ore": 0.85, "iron_ore": 1.6},
+}
 const ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore"]
 const ORE_TO_PLATE: Dictionary = {
 	"copper_ore": "copper_plate",
@@ -117,6 +130,7 @@ var goal_complete: bool = false
 var status_message: String = "Colha madeira e pedra; depois automatize o cobre."
 
 var terrain: Dictionary = {}
+var biomes: Dictionary = {}
 var resources: Dictionary = {}
 var buildings: Dictionary = {}
 var terrain_noise: FastNoiseLite
@@ -348,6 +362,7 @@ func _generate_world() -> void:
 	if market_open:
 		_close_village_market("Mercado fechado ao gerar um mundo.")
 	terrain.clear()
+	biomes.clear()
 	resources.clear()
 	buildings.clear()
 	power_consumer_states.clear()
@@ -381,6 +396,10 @@ func _generate_world() -> void:
 	terrain_noise.seed = world_seed
 	terrain_noise.frequency = 0.055
 	terrain_noise.fractal_octaves = 3
+	var biome_noise := FastNoiseLite.new()
+	biome_noise.seed = world_seed + 1307
+	biome_noise.frequency = 0.038
+	biome_noise.fractal_octaves = 2
 
 	copper_noise = FastNoiseLite.new()
 	copper_noise.seed = world_seed + 41
@@ -409,21 +428,23 @@ func _generate_world() -> void:
 			elif height > 0.34:
 				tile = TERRAIN_ROCK
 			terrain[cell] = tile
+			var biome := _biome_from_signal(biome_noise.get_noise_2d(float(x), float(y)))
+			biomes[cell] = biome
 
-			if tile == TERRAIN_GRASS and rng.randf() < 0.028:
+			if tile == TERRAIN_GRASS and rng.randf() < 0.028 * _resource_spawn_multiplier(biome, "wood"):
 				_set_resource(cell, "wood", rng.randi_range(3, 5))
-			elif tile == TERRAIN_ROCK and rng.randf() < 0.052:
+			elif tile == TERRAIN_ROCK and rng.randf() < 0.052 * _resource_spawn_multiplier(biome, "stone"):
 				_set_resource(cell, "stone", rng.randi_range(3, 6))
 
 			if tile != TERRAIN_WATER and not resources.has(cell):
 				var copper_signal := copper_noise.get_noise_2d(float(x), float(y))
 				var carbon_signal := carbon_noise.get_noise_2d(float(x), float(y))
 				var iron_signal := iron_noise.get_noise_2d(float(x), float(y))
-				if copper_signal > 0.53 and rng.randf() < 0.12:
+				if copper_signal > 0.53 and rng.randf() < 0.12 * _resource_spawn_multiplier(biome, "copper_ore"):
 					_set_resource(cell, "copper_ore", rng.randi_range(14, 28))
-				elif carbon_signal > 0.55 and rng.randf() < 0.13:
+				elif carbon_signal > 0.55 and rng.randf() < 0.13 * _resource_spawn_multiplier(biome, "carbon_ore"):
 					_set_resource(cell, "carbon_ore", rng.randi_range(14, 28))
-				elif iron_signal > 0.57 and rng.randf() < 0.13:
+				elif iron_signal > 0.57 and rng.randf() < 0.13 * _resource_spawn_multiplier(biome, "iron_ore"):
 					_set_resource(cell, "iron_ore", rng.randi_range(14, 28))
 
 	# A small guaranteed clearing and starter resources keep this seed playable.
@@ -431,6 +452,7 @@ func _generate_world() -> void:
 		for dx in range(-3, 4):
 			var safe_cell := spawn_cell + Vector2i(dx, dy)
 			terrain[safe_cell] = TERRAIN_GRASS
+			biomes[safe_cell] = BIOME_FOREST
 			if abs(dx) <= 1 and abs(dy) <= 1:
 				resources.erase(safe_cell)
 
@@ -441,6 +463,7 @@ func _generate_world() -> void:
 		for dy in range(-6, 7):
 			var starter_platform := spawn_cell + Vector2i(dx, dy)
 			terrain[starter_platform] = TERRAIN_GRASS
+			biomes[starter_platform] = BIOME_FOREST
 			resources.erase(starter_platform)
 	terrain[starter_ore] = TERRAIN_ROCK
 	_set_resource(starter_ore, "copper_ore", 24)
@@ -457,6 +480,24 @@ func _generate_world() -> void:
 	_generate_village()
 	_generate_oil_deposits()
 	_initialize_village_raid()
+
+
+func _biome_from_signal(signal_value: float) -> String:
+	if signal_value < -0.16:
+		return BIOME_DESERT
+	if signal_value > 0.16:
+		return BIOME_HIGHLANDS
+	return BIOME_FOREST
+
+
+func _resource_spawn_multiplier(biome: String, resource_kind: String) -> float:
+	var multipliers: Dictionary = BIOME_RESOURCE_MULTIPLIERS.get(biome, {})
+	return float(multipliers.get(resource_kind, 1.0))
+
+
+func _biome_name_at_cell(cell: Vector2i) -> String:
+	var biome := str(biomes.get(cell, BIOME_FOREST))
+	return str(BIOME_NAMES.get(biome, BIOME_NAMES[BIOME_FOREST]))
 
 
 func _initialize_village_raid() -> void:
@@ -963,11 +1004,24 @@ func _tile_color(cell: Vector2i) -> Color:
 	if current_layer == "surface":
 		if village_paths.has(cell):
 			return Color("9b805e") if (cell.x + cell.y) % 2 == 0 else Color("8c7355")
+		var biome := str(biomes.get(cell, BIOME_FOREST))
 		match int(terrain.get(cell, TERRAIN_WATER)):
 			TERRAIN_GRASS:
-				return Color("527c52") if (cell.x + cell.y) % 2 == 0 else Color("4d754d")
+				match biome:
+					BIOME_DESERT:
+						return Color("9a8351") if (cell.x + cell.y) % 2 == 0 else Color("90784b")
+					BIOME_HIGHLANDS:
+						return Color("6f8061") if (cell.x + cell.y) % 2 == 0 else Color("68785b")
+					_:
+						return Color("527c52") if (cell.x + cell.y) % 2 == 0 else Color("4d754d")
 			TERRAIN_ROCK:
-				return Color("777e79") if (cell.x + cell.y) % 2 == 0 else Color("707873")
+				match biome:
+					BIOME_DESERT:
+						return Color("9c8b70") if (cell.x + cell.y) % 2 == 0 else Color("8f8067")
+					BIOME_HIGHLANDS:
+						return Color("687480") if (cell.x + cell.y) % 2 == 0 else Color("626d79")
+					_:
+						return Color("777e79") if (cell.x + cell.y) % 2 == 0 else Color("707873")
 			_:
 				return Color("315e79") if (cell.x + cell.y) % 2 == 0 else Color("2d5872")
 	if cell == dungeon_gate_cell:
@@ -5441,7 +5495,8 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · aço %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.30\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.33\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:

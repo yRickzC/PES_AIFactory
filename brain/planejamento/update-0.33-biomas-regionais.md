@@ -29,21 +29,21 @@ A visão do usuário pede um universo procedural com planetas, luas e vários bi
 ### Documentação
 
 - [x] Registrar a proposta do assistente em cima da visão do usuário de vários biomas.
-- [ ] Publicar o plano em `master` e confirmar Actions verde antes de iniciar código.
+- [x] Publicar o plano em `master` e confirmar Actions verde antes de iniciar código.
 
 ### Produção
 
-- [ ] Criar um mapa de biomas determinístico por seed e manter a área inicial em floresta.
-- [ ] Aplicar multiplicadores de geração de madeira, pedra e minérios por bioma.
-- [ ] Colorir grama e rocha com paletas que diferenciem as três regiões.
-- [ ] Exibir o bioma atual na superfície e o bioma acima no subsolo.
+- [x] Criar um mapa de biomas determinístico por seed e manter a área inicial em floresta.
+- [x] Aplicar multiplicadores de geração de madeira, pedra e minérios por bioma.
+- [x] Colorir grama e rocha com paletas que diferenciem as três regiões.
+- [x] Exibir o bioma atual na superfície e o bioma acima no subsolo.
 
 ### Verificação e entrega
 
-- [ ] Confirmar que a mesma seed reproduz os mesmos biomas e recursos e que seeds variadas exibem as três regiões.
-- [ ] Confirmar que a área inicial e seus seis recursos garantidos continuam acessíveis.
-- [ ] Confirmar que os multiplicadores diferenciam as fontes sem adicionar tipos de item ou alterar o save v26.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Confirmar que a mesma seed reproduz os mesmos biomas e recursos e que as seeds 12345, 12346 e 12347 exibem as três regiões.
+- [x] Confirmar que a área inicial e seus cinco depósitos garantidos continuam acessíveis.
+- [x] Confirmar que os multiplicadores diferenciam as fontes sem adicionar tipos de item ou alterar o save v26.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -58,7 +58,12 @@ A visão do usuário pede um universo procedural com planetas, luas e vários bi
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.32, documentação `4dfb456`/run #78 e código `fcce576`/run #79 verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `f8bb4a5`, Actions run #80 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Implementação local:** o ruído `FastNoiseLite` com seed `world_seed + 1307`, frequência `0.038` e duas oitavas classifica valores abaixo de `-0.16` como deserto, acima de `0.16` como terras altas e o intervalo central como floresta. A clareira e a plataforma inicial são fixadas em floresta.
+- **Densidades por bioma:** floresta favorece madeira (`1.7x`); deserto favorece cobre e carbono (`1.55x`); terras altas favorecem ferro (`1.6x`) e pedra (`1.45x`). Os pesos reduzem ou aumentam as chances de depósitos já existentes, sem introduzir itens.
+- **Apresentação:** grama e rocha recebem paletas regionais; o HUD mostra o bioma da célula sob o jogador, inclusive ao consultar a posição correspondente no subsolo.
+- **Persistência:** o mapa de biomas é refeito pela seed; jazidas e quantidades continuam nos registros atuais; save v26 não mudou.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou, cobrindo as três seeds, cinco depósitos garantidos, pesos regionais, regeneração determinística e reconstrução do mapa ao carregar save.
+- **Graphify:** `graphify update .` terminou sem erro; o analisador informa que não classifica arquivos GDScript neste projeto.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
