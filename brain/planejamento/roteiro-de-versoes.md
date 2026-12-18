@@ -362,7 +362,22 @@ Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica
 
 Plano: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
 
-- **Status:** plano documental `9112d9c` aprovado no Actions run #72 após uma repetição por falha transitória de checkout; produção em andamento.
+- **Status:** estável; documentação `9112d9c` passou no run #72 e código `4497e03` passou no run #73 com gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.30 — Liga de aço
+
+**Objetivo:** acrescentar uma receita curta com dois minérios e dar um uso imediato à liga na progressão industrial.
+
+- Uma fundidora com `iron_ore` e `carbon_ore` disponíveis produz uma `steel_plate` por ciclo de 2,2 s.
+- A liga consome um minério de ferro e um minério de carbono; minério excedente não é consumido. Sem o par, as receitas atuais de chapa de cobre e ferro continuam funcionando.
+- Quando as duas entradas estão presentes, a fundidora prioriza aço. Linhas separadas permitem produzir aço, chapa de ferro e chapa de cobre em paralelo; a escolha nasce da logística, sem menu novo.
+- A `steel_plate` é adicionada ao final de `STORAGE_ITEM_KINDS`, com nome, inventário, esteiras e save v25; saves v24 iniciam sem unidades de aço.
+- A perfuradora avançada passa a custar 1 circuito, 1 chapa de ferro, 1 chapa de aço e 4 pedras. A liga tem uso concreto desde a primeira versão.
+- Sem novos prédios, som, imagens geradas, química longa ou elementos sem uso.
+
+Plano: [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
+
+- **Status:** aguardando o primeiro push documental.
 
 ## Update 1.0 — Era planetária
 

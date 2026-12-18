@@ -163,4 +163,15 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Persistir `storage_output_filter` em save v24. Saves v23 ou anteriores começam sem filtro e preservam estoque, direção e preferência circular.
 - **Limite crítico:** escolher entre os tipos que já existem no depósito; sem receitas, itens novos, prioridades adicionais ou menus de filtro.
 - **Risco:** filtro ativo pode parecer uma saída parada se o tipo estiver sem estoque. O estado da fábrica e o indicador do depósito devem mostrar o item selecionado e que ele está aguardando.
-- **Documentação:** `9112d9c`, Actions run #72 verde após repetição do job devido a uma falha transitória de rede no checkout; produção em andamento.
+- **Documentação:** `9112d9c`, Actions run #72 verde após repetição do job devido a uma falha transitória de rede no checkout. **Código:** `4497e03`, Actions run #73 verde; Update 0.29 estável.
+
+## Proposta para o Update 0.30 — Liga de aço
+
+- **Origem:** visão do usuário: a fábrica deve ter cadeias úteis, com receitas curtas; a logística deve oferecer espaço para planejamento. Minérios precisam ter funções e a perfuradora avançada já é uma etapa industrial importante.
+- Produzir uma chapa de aço na fundidora ao receber um `iron_ore` e um `carbon_ore`. Cada ciclo leva os mesmos 2,2 s das receitas atuais e consome somente o par exigido.
+- Se ferro e carbono estiverem juntos no buffer, priorizar aço. Caso contrário, conservar as receitas atuais de chapa de ferro e chapa de cobre. Separar as correias em fundidoras diferentes é a escolha para fazer vários produtos ao mesmo tempo.
+- Usar a chapa de aço na perfuradora avançada imediatamente: circuito 1, chapa de ferro 1, chapa de aço 1 e pedra 4. Evita um material novo sem função e torna a receita alternativa relevante.
+- Adicionar o item ao final da lista de tipos que atravessa depósitos, para não mudar o índice do cursor de saída já salvo. Persistir o novo estado de inventário em save v25; v24 migra com estoque de aço zero.
+- **Limite:** um material, uma receita, uma alteração de custo e integração com sistemas existentes. Sem nova máquina, menu de seleção, subprodutos ou cadeia química extensa.
+- **Risco de leitura:** a entrada mista passa a significar aço. Mostrar o produto/status da fundidora e documentar que linhas separadas controlam produtos simultâneos. Saída bloqueada conserva os dois minérios.
+- **Estado:** documentação do pacote em preparação; nenhuma alteração de código foi iniciada.

@@ -41,34 +41,34 @@ O Update 0.28 deu ao depósito uma saída automática justa, mas uma correia lig
 
 ### Produção
 
-- [ ] Configurar e desligar o filtro com `M` sem consumir itens.
-- [ ] Exportar somente o tipo configurado; reter os demais sem perdas.
-- [ ] Manter filtro ativo quando o estoque filtrado zerar e informar espera por reposição.
-- [ ] Preservar a saída round-robin sem filtro, entrada, coleta `E`, capacidade e desmontagem.
-- [ ] Exibir o filtro na fábrica e no marcador do depósito.
-- [ ] Salvar o filtro em v24 e migrar v23 ou anterior para sem filtro.
+- [x] Configurar e desligar o filtro com `M` sem consumir itens.
+- [x] Exportar somente o tipo configurado; reter os demais sem perdas.
+- [x] Manter filtro ativo quando o estoque filtrado zerar e informar espera por reposição.
+- [x] Preservar a saída round-robin sem filtro, entrada, coleta `E`, capacidade e desmontagem.
+- [x] Exibir o filtro na fábrica e no marcador do depósito.
+- [x] Salvar o filtro em v24 e migrar v23 ou anterior para sem filtro.
 
 ### Verificação e entrega
 
-- [ ] Testar filtros com um e vários tipos em estoque, avanço, retorno a sem filtro e depósito vazio.
-- [ ] Testar filtro sem estoque, bloqueios e retomada após reposição sem transferir tipo errado.
-- [ ] Testar a saída round-robin sem filtro e as regressões de entrada, coleta e desmontagem.
-- [ ] Testar save v24, migração v23 e preservação da direção, preferência circular e buffers anteriores.
-- [ ] Rodar Graphify, gameplay, smoke e `git diff --check` localmente.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Testar filtros com um e vários tipos em estoque, avanço, retorno a sem filtro e depósito vazio.
+- [x] Testar filtro sem estoque, bloqueios e retomada após reposição sem transferir tipo errado.
+- [x] Testar a saída round-robin sem filtro e as regressões de entrada, coleta e desmontagem.
+- [x] Testar save v24, migração v23 e preservação da direção, preferência circular e buffers anteriores.
+- [x] Rodar Graphify, gameplay, smoke e `git diff --check` localmente.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- [ ] Só itens do tipo filtrado saem enquanto o filtro está ativo.
-- [ ] A ausência de estoque filtrado não descarrega outro material nem apaga o filtro.
-- [ ] Sem filtro, o round-robin do Update 0.28 permanece justo.
-- [ ] `E`, entrada por correias, capacidade, desmontagem e saves anteriores continuam preservados.
-- [ ] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
+- [x] Só itens do tipo filtrado saem enquanto o filtro está ativo.
+- [x] A ausência de estoque filtrado não descarrega outro material nem apaga o filtro.
+- [x] Sem filtro, o round-robin do Update 0.28 permanece justo.
+- [x] `E`, entrada por correias, capacidade, desmontagem e saves anteriores continuam preservados.
+- [x] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.28, documentação `581d2e0`/Actions run #70 e código `ebd1f08`/Actions run #71 verdes.
 - **Push documental:** `9112d9c`, Actions run #72 verde após repetir a execução; a primeira tentativa falhou por conexão de rede do runner durante o checkout.
-- **Verificação local:** pendente.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Verificação local:** gameplay smoke, inicialização headless, `graphify update .` e `git diff --check` passaram.
+- **Push de código:** commit remoto `4497e03`; o push HTTPS falhou temporariamente com HTTP 503, então o mesmo tree foi enviado via GitHub Git Data API e a branch avançou com compare-and-swap.
+- **Actions do código:** run #73 verde para gameplay smoke, exports Android/Web/Windows, uploads e Pages.
