@@ -62,5 +62,5 @@ O usuário pediu esteiras mais rápidas como parte da progressão industrial. Os
 - **Estabilidade anterior:** Update 0.23, código `d12a41c`, Actions run #61 verde.
 - **Push documental:** `e7f7596`, Actions run #62 verde.
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd`, smoke `godot --headless --path . --quit-after 2`, Graphify e `git diff --check` passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `28181d6`, enviado para `master`.
+- **Actions do código:** run #63 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.

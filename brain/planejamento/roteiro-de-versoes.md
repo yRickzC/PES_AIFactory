@@ -287,7 +287,22 @@ Plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-corre
 
 Plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
 
-- **Status:** implementação local verificada; plano `e7f7596` passou no Actions run #62; aguardando o segundo push de código.
+- **Status:** estável. O plano `e7f7596` passou no run #62; o código `28181d6` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #63.
+
+## Update 0.25 — Distribuidor por item
+
+**Objetivo:** deixar o jogador orientar cargas por tipo, aproveitando as linhas separadas sem introduzir itens ou receitas.
+
+- Configurar o distribuidor existente com uma carga válida que esteja na esteira traseira; a interação próxima usa `E`.
+- O item configurado sai sempre pelo lado esquerdo; itens válidos diferentes saem pelo lado direito.
+- Se o filtro estiver vazio, preservar o roteamento alternado do Update 0.22.
+- O filtro bloqueia ambos os lados da máquina quando a saída correta estiver ausente, desalinhada ou ocupada; nunca enviar o item ao lado errado.
+- Persistir o filtro em save v20; save v19 começa sem filtro e conserva preferência, buffers e cargas anteriores.
+- Sem novo item, receita, construção separada ou interface ampla de configuração.
+
+Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
+
+- **Status:** planejado; aguardando o primeiro push documental.
 
 ## Update 1.0 — Era planetária
 

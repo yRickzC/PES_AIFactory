@@ -114,4 +114,12 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Reusar placas de ferro e circuito; não criar receita nem recurso sem função.
 - **Limite crítico:** preservar o buffer unitário e o bloqueio recuperável. A esteira rápida deve melhorar vazão, sem tornar a comum inútil nem antecipar uma cadeia nova de upgrades.
 - **Plano atual:** `brain/planejamento/update-0.24-esteira-rapida.md`; usar intervalos de 0,65 s e 0,35 s, sem alterar o save v19.
-- **Resultado local:** `Shift+2`, custo, rotação, velocidades, conexão com máquinas/correias, bloqueio e save v19 passaram na suíte; push de código pendente.
+- **Resultado:** estável no código `28181d6`, Actions run #63 verde. Hotkey, custo, rotação, velocidades, conexões, bloqueio e save v19 passaram.
+
+## Proposta para o Update 0.25 — Distribuidor por item
+
+- **Origem:** proposta do assistente para dar controle útil ao distribuidor do 0.22 depois que os updates 0.23 e 0.24 completaram junção e vazão.
+- Copiar o tipo de item que está esperando na entrada traseira para configurar uma saída esquerda fixa; demais itens vão à direita.
+- Configurar com `E` perto do distribuidor; pressionar sem item na entrada limpa o filtro. Não consumir a carga usada para configurar.
+- Sem filtro, manter o roteamento alternado existente. Com filtro, bloquear se a saída atribuída não puder receber a carga, em vez de encaminhar ao lado errado.
+- **Limite crítico:** permitir configuração apenas quando o buffer interno estiver vazio, para que uma mudança não altere o destino de um item que já foi aceito.
