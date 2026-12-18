@@ -45,23 +45,23 @@ Permitir uma linha automática de componentes básicos: esteiras alimentam dois 
 
 - [x] Registrar o Update 0.18 estável (`acec947`, Actions run #51).
 - [x] Definir receita, capacidades do buffer, montagem, fallback manual e migração.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação; commit `0748b72`, Actions run #52 verde.
 
 ### Produção
 
-- [ ] Adicionar a montadora, custo, nome, desenho, estado e atalho F9.
-- [ ] Aceitar fios e placas pela esteira até os limites da receita, sem consumir itens incompatíveis.
-- [ ] Montar um circuito em 1,5 segundo e manter o craft manual.
-- [ ] Persistir `input_buffer` em v15 e migrar save v14 com buffer vazio.
-- [ ] Devolver ingredientes guardados ao desmontar a máquina.
+- [x] Adicionar a montadora, custo, nome, desenho, estado e atalho F9.
+- [x] Aceitar fios e placas pela esteira até os limites da receita, sem consumir itens incompatíveis.
+- [x] Montar um circuito em 1,5 segundo e manter o craft manual.
+- [x] Persistir `input_buffer` em v15 e migrar save v14 com buffer vazio.
+- [x] Devolver ingredientes guardados ao desmontar a máquina.
 
 ### Verificação e entrega
 
-- [ ] Testar alimentação em ordens diferentes, capacidade cheia e item incompatível.
-- [ ] Testar montagem de um circuito e confirmar que a receita consome dois fios e uma placa.
-- [ ] Testar save v14 e save/load v15 durante um ciclo de montagem.
-- [ ] Testar desmontagem antes da receita ser concluída e craft manual `C`.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar entrada por várias correias, capacidade cheia e carga incompatível.
+- [x] Testar montagem de um circuito e confirmar que a receita consome dois fios e uma placa.
+- [x] Testar migração v14 e save/load v15 durante um ciclo de montagem.
+- [x] Testar desmontagem antes da receita ser concluída e craft manual `C`.
+- [x] Rodar Graphify, gameplay e smoke local.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -76,7 +76,7 @@ Permitir uma linha automática de componentes básicos: esteiras alimentam dois 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.18, plano `d7f078c` (Actions run #50) e código `acec947` (run #51) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `0748b72`, Actions run #52 verde.
+- **Verificação local:** suíte `tests/verify_game.gd` passou; Godot 4.7.2 smoke passou; `git diff --check` limpo.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

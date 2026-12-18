@@ -223,7 +223,7 @@ Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
 
 Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circuitos.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação concluída localmente; suíte de gameplay e smoke passaram. Plano `0748b72` (Actions run #52) verde; push do código e Actions pendentes.
 
 ## Update 1.0 — Era planetária
 
