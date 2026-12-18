@@ -293,7 +293,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.17 — levar placas da fundidora por esteira até uma estiradora de fio de cobre; estável em `a2fa089`, Actions run #49. Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
 - [x] 0.18 — enviar os fios pendentes da estiradora por esteira, com retenção e save v14; estável em `acec947`, Actions run #51. Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
 - [x] 0.19 — montar circuitos automaticamente com dois fios e uma placa de ferro recebidos por esteira; estável em `a57d27a`, Actions run #53. Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circuitos.md).
-- [ ] 0.20 — reunir saídas de esteira em um depósito local de 20 itens que o jogador recolhe com `E`; plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
+- [ ] 0.20 — reunir saídas de esteira em um depósito local de 20 itens que o jogador recolhe com `E`; implementação e verificações locais concluídas, aguardando push do código/Actions. Plano `9627131`, run #54 verde: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

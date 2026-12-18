@@ -71,6 +71,8 @@ const REFINERY_SECONDS: float = 6.0
 const ELECTRIC_DRILL_SECONDS: float = 0.55
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
+const STORAGE_DEPOT_CAPACITY: int = 20
+const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]
 const REFINED_FUEL_VALUE: int = 3
 const POWER_GENERATOR_CAPACITY: int = 2
 const POWER_GENERATOR_CHARGE_CAPACITY: int = 6
@@ -85,6 +87,7 @@ const BUILDING_COSTS: Dictionary = {
 	"smelter": {"wood": 2, "stone": 3},
 	"wire_mill": {"iron_plate": 2, "circuit": 1},
 	"circuit_assembler": {"iron_plate": 2, "circuit": 1},
+	"storage_depot": {"wood": 4, "stone": 2},
 	"farm_plot": {"wood": 2, "stone": 1},
 	"pumpjack": {"iron_plate": 2, "circuit": 1},
 	"fluid_pipe": {"iron_plate": 1, "copper_plate": 1},
@@ -267,6 +270,8 @@ func _input(event: InputEvent) -> void:
 				_select_building("wire_mill")
 			KEY_F9:
 				_select_building("circuit_assembler")
+			KEY_F10:
+				_select_building("storage_depot")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -1281,6 +1286,11 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("535f69"))
 			draw_rect(Rect2(center + Vector2(-8.0, -7.0), Vector2(16.0, 14.0)), Color("343f49"))
 			draw_circle(center, 4.0, Color("8ec5c3"))
+		"storage_depot":
+			draw_rect(outer, Color("685e4b"))
+			draw_rect(Rect2(center + Vector2(-9.0, -8.0), Vector2(18.0, 16.0)), Color("827456"))
+			draw_line(center + Vector2(-5.0, -2.0), center + Vector2(5.0, -2.0), Color("d4c293"), 2.0)
+			draw_line(center + Vector2(-5.0, 3.0), center + Vector2(5.0, 3.0), Color("d4c293"), 2.0)
 		"farm_plot":
 			draw_rect(outer, Color("71553b"))
 			draw_rect(Rect2(outer.position + Vector2(4.0, 4.0), outer.size - Vector2(8.0, 8.0)), Color("8d6947"))
@@ -1373,6 +1383,7 @@ func _place_building(cell: Vector2i) -> void:
 		"cargo": "",
 		"wire_output": 0,
 		"input_buffer": {},
+		"stored_items": {},
 		"ore_buffer": {},
 		"timer": 0.0,
 		"crop_state": "empty",
@@ -1394,6 +1405,8 @@ func _place_building(cell: Vector2i) -> void:
 		status_message = "Estiradora colocada. Alimente-a com uma esteira e use R para orientar a saída de fios."
 	elif selected_building == "circuit_assembler":
 		status_message = "Montadora colocada. Alimente-a com dois fios de cobre e uma placa de ferro."
+	elif selected_building == "storage_depot":
+		status_message = "Depósito colocado. Direcione esteiras para ele; use E por perto para recolher."
 	else:
 		status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
 	queue_redraw()
@@ -2153,6 +2166,13 @@ func _interact_surface_target() -> void:
 		var generator_distance := player.global_position.distance_to(_cell_center(generator_cell))
 		if generator_distance < best_distance:
 			action = "power_generator"
+			best_distance = generator_distance
+	var depot_cell := _nearest_storage_depot(player.global_position, TILE_SIZE * 1.6)
+	if depot_cell.x >= 0:
+		var depot_distance := player.global_position.distance_to(_cell_center(depot_cell))
+		if depot_distance < best_distance:
+			action = "storage_depot"
+			best_distance = depot_distance
 	match action:
 		"vehicle":
 			_refuel_vehicle()
@@ -2162,6 +2182,8 @@ func _interact_surface_target() -> void:
 			_interact_farm_plot(farm_cell)
 		"power_generator":
 			_refuel_power_generator(generator_cell)
+		"storage_depot":
+			_collect_storage_depot(depot_cell)
 		_:
 			_mine_at_mouse()
 
@@ -2180,6 +2202,38 @@ func _nearest_power_generator_cell(position: Vector2, max_distance: float) -> Ve
 			closest_cell = cell
 			closest_distance = distance
 	return closest_cell
+
+
+func _nearest_storage_depot(position: Vector2, max_distance: float) -> Vector2i:
+	if current_layer != "surface":
+		return Vector2i(-1, -1)
+	var closest_cell := Vector2i(-1, -1)
+	var closest_distance := max_distance
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "storage_depot":
+			continue
+		var distance := position.distance_to(_cell_center(cell))
+		if distance < closest_distance:
+			closest_cell = cell
+			closest_distance = distance
+	return closest_cell
+
+
+func _collect_storage_depot(cell: Vector2i) -> void:
+	if current_layer != "surface" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "storage_depot":
+		return
+	var stored_items := _normalize_storage_buffer(buildings[cell].get("stored_items", {}))
+	if stored_items.is_empty():
+		status_message = "O depósito está vazio."
+		return
+	var total := _storage_buffer_count(stored_items)
+	for item in stored_items:
+		inventory[item] = int(inventory.get(item, 0)) + int(stored_items[item])
+	var depot: Dictionary = buildings[cell]
+	depot["stored_items"] = {}
+	buildings[cell] = depot
+	status_message = "Você recolheu %d itens do depósito." % total
 
 
 func _refuel_power_generator(cell: Vector2i) -> void:
@@ -3239,6 +3293,10 @@ func _remove_building(cell: Vector2i) -> void:
 		var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {}))
 		for item in input_buffer:
 			inventory[item] = int(inventory.get(item, 0)) + int(input_buffer[item])
+	elif kind == "storage_depot":
+		var stored_items := _normalize_storage_buffer(building.get("stored_items", {}))
+		for item in stored_items:
+			inventory[item] = int(inventory.get(item, 0)) + int(stored_items[item])
 	var ore_buffer: Variant = building.get("ore_buffer", {})
 	if ore_buffer is Dictionary:
 		for ore_kind in ore_buffer:
@@ -3608,6 +3666,15 @@ func _advance_factory(delta: float) -> void:
 							buildings[destination_cell] = destination
 							building["cargo"] = ""
 							building["timer"] = 0.0
+					elif str(destination.get("kind", "")) == "storage_depot":
+						var stored_items := _normalize_storage_buffer(destination.get("stored_items", {}))
+						var storage_count := _storage_buffer_count(stored_items)
+						if STORAGE_ITEM_KINDS.has(cargo) and storage_count < STORAGE_DEPOT_CAPACITY:
+							stored_items[cargo] = int(stored_items.get(cargo, 0)) + 1
+							destination["stored_items"] = stored_items
+							buildings[destination_cell] = destination
+							building["cargo"] = ""
+							building["timer"] = 0.0
 					elif str(destination.get("kind", "")) == "power_generator":
 						var fuel_charge := 1 if cargo == "carbon_ore" else REFINED_FUEL_VALUE if cargo == "refined_fuel" else 0
 						var generator_charge := clampi(int(destination.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY)
@@ -3744,6 +3811,28 @@ func _circuit_recipe_ready(input_buffer: Dictionary) -> bool:
 	return int(input_buffer.get("copper_wire", 0)) >= 2 and int(input_buffer.get("iron_plate", 0)) >= 1
 
 
+func _normalize_storage_buffer(value: Variant) -> Dictionary:
+	var stored_items: Dictionary = {}
+	if not value is Dictionary:
+		return stored_items
+	var remaining := STORAGE_DEPOT_CAPACITY
+	for item in STORAGE_ITEM_KINDS:
+		var item_count := clampi(int(value.get(item, 0)), 0, remaining)
+		if item_count > 0:
+			stored_items[item] = item_count
+			remaining -= item_count
+		if remaining <= 0:
+			break
+	return stored_items
+
+
+func _storage_buffer_count(stored_items: Dictionary) -> int:
+	var total := 0
+	for item in stored_items:
+		total += int(stored_items[item])
+	return total
+
+
 func _factory_status() -> String:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
@@ -3770,6 +3859,11 @@ func _factory_status() -> String:
 					return "Montadora aguardando espaço para placa."
 				if belt_cargo != "copper_wire" and belt_cargo != "iron_plate":
 					return "Montadora bloqueada: aceita fios de cobre e placas de ferro."
+			if destination_kind == "storage_depot":
+				if not STORAGE_ITEM_KINDS.has(str(building.get("cargo", ""))):
+					return "Depósito bloqueado: item desconhecido no inventário."
+				if _storage_buffer_count(_normalize_storage_buffer(destination.get("stored_items", {}))) >= STORAGE_DEPOT_CAPACITY:
+					return "Depósito cheio: a esteira aguarda espaço."
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
@@ -3812,6 +3906,17 @@ func _factory_status() -> String:
 				var remaining := maxf(0.0, CIRCUIT_ASSEMBLER_SECONDS - float(building.get("timer", 0.0)))
 				return "Montadora processando circuito: %.1f s restantes." % remaining
 			return "Montadora aguardando: %d/2 fios, %d/1 placa." % [wire_count, plate_count]
+		if kind == "storage_depot":
+			var stored_items := _normalize_storage_buffer(building.get("stored_items", {}))
+			var stored_count := _storage_buffer_count(stored_items)
+			if stored_count <= 0:
+				return "Depósito vazio: direcione uma esteira para ele."
+			var contents: Array[String] = []
+			for item in stored_items:
+				contents.append("%s %d" % [_item_name(str(item)), int(stored_items[item])])
+			if stored_count >= STORAGE_DEPOT_CAPACITY:
+				return "Depósito cheio %d/%d: %s · E recolher." % [stored_count, STORAGE_DEPOT_CAPACITY, ", ".join(contents)]
+			return "Depósito %d/%d: %s · E recolher." % [stored_count, STORAGE_DEPOT_CAPACITY, ", ".join(contents)]
 	return "Fábrica ociosa: conecte uma mineradora, esteira e fundidora."
 
 
@@ -4107,8 +4212,9 @@ func _save_game() -> void:
 		var building: Dictionary = buildings[cell]
 		var kind := str(building.get("kind", ""))
 		var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {})) if kind == "circuit_assembler" else {}
+		var stored_items := _normalize_storage_buffer(building.get("stored_items", {})) if kind == "storage_depot" else {}
 		var building_timer := clampf(float(building.get("timer", 0.0)), 0.0, CIRCUIT_ASSEMBLER_SECONDS) if kind == "circuit_assembler" and _circuit_recipe_ready(input_buffer) else 0.0 if kind == "circuit_assembler" else float(building.get("timer", 0.0))
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "stored_items": stored_items, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -4126,7 +4232,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 15,
+		"save_version": 16,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -4287,6 +4393,7 @@ func _load_game() -> void:
 		var power_timer := clampf(float(row.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001) if kind == "power_generator" else 0.0
 		var wire_output := clampi(int(row.get("wire_output", 0)), 0, 2) if saved_version >= 14 and kind == "wire_mill" else 0
 		var input_buffer := _normalize_circuit_input_buffer(row.get("input_buffer", {})) if saved_version >= 15 and kind == "circuit_assembler" else {}
+		var stored_items := _normalize_storage_buffer(row.get("stored_items", {})) if saved_version >= 16 and kind == "storage_depot" else {}
 		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
 		if kind == "smelter":
 			building_timer = clampf(building_timer, 0.0, 2.2)
@@ -4302,7 +4409,7 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "stored_items": stored_items, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
@@ -4539,7 +4646,7 @@ func _refresh_hud() -> void:
 	if goal_complete:
 		goal_text = "Objetivo completo: a mineradora avançada está instalada."
 	var movement_controls := "WASD mover · Mouse mirar · E colher · F caverna"
-	var action_controls := "1 mineradora · 2 esteira · 3 fundidora · 4 avançada · F5 elétrica · F8 estiradora · F9 montadora · R girar · Q fio · C circuito"
+	var action_controls := "1 mineradora · 2 esteira · 3 fundidora · 4 avançada · F5 elétrica · F8 estiradora · F9 montadora · F10 depósito · R girar · Q fio · C circuito"
 	var combat_text := ""
 	if current_layer == "cave":
 		movement_controls = "WASD mover · Mouse mirar · F voltar à superfície"
@@ -4568,7 +4675,7 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.19\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.20\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -4663,6 +4770,8 @@ func _building_name(kind: String) -> String:
 			return "Estiradora de fio"
 		"circuit_assembler":
 			return "Montadora de circuitos"
+		"storage_depot":
+			return "Depósito de carga"
 		"farm_plot":
 			return "Canteiro"
 		"pumpjack":

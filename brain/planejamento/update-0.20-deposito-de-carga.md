@@ -44,23 +44,23 @@ Permitir que o jogador encerre linhas de esteira num ponto de coleta e retire os
 
 - [x] Registrar o Update 0.19 estável (`a57d27a`, Actions run #53).
 - [x] Definir capacidade, aceitação de itens, coleta, desmontagem e migração.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação; commit `9627131`, Actions run #54 verde.
 
 ### Produção
 
-- [ ] Adicionar depósito, custo, desenho, seleção F10 e estado no HUD.
-- [ ] Receber itens pela esteira até o limite de 20, sem perder carga incompatível ou excedente.
-- [ ] Transferir o conteúdo ao inventário com `E`, respeitando distância e prioridade da interação mais próxima.
-- [ ] Persistir buffer em v16 e migrar save v15 com buffer vazio.
-- [ ] Devolver todos os itens guardados ao desmontar.
+- [x] Adicionar depósito, custo, desenho, seleção F10 e estado no HUD.
+- [x] Receber itens pela esteira até o limite de 20, sem perder carga incompatível ou excedente.
+- [x] Transferir o conteúdo ao inventário com `E`, respeitando distância e prioridade da interação mais próxima.
+- [x] Persistir buffer em v16 e migrar save v15 com buffer vazio.
+- [x] Devolver todos os itens guardados ao desmontar.
 
 ### Verificação e entrega
 
-- [ ] Testar seleção, custo e entrada de tipos diferentes por esteira.
-- [ ] Testar limite, retenção de item excedente e recusa de item inválido.
-- [ ] Testar coleta com `E`, alcance, depósito vazio e compatibilidade das outras interações.
-- [ ] Testar desmontagem e save/load v16, além de migração v15.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar seleção, custo e entrada de tipos diferentes por esteira.
+- [x] Testar limite, retenção de item excedente e recusa de item inválido.
+- [x] Testar coleta com `E`, alcance, depósito vazio e interação concorrente com o gerador.
+- [x] Testar desmontagem e save/load v16, além de migração v15.
+- [x] Rodar Graphify, gameplay e smoke local.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -74,7 +74,7 @@ Permitir que o jogador encerre linhas de esteira num ponto de coleta e retire os
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.19, plano `0748b72` (Actions run #52) e código `a57d27a` (run #53) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `9627131`, Actions run #54 verde.
+- **Verificação local:** suíte `tests/verify_game.gd` passou; Godot 4.7.2 smoke passou; Graphify atualizado; `git diff --check` limpo.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

@@ -234,7 +234,7 @@ Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circui
 
 Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local concluída; gameplay, smoke e Graphify passaram. Plano `9627131` (Actions run #54) verde; push do código e Actions pendentes.
 
 ## Update 1.0 — Era planetária
 
