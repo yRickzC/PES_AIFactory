@@ -68,6 +68,7 @@ const OIL_TANK_CAPACITY: int = 8
 const PUMPJACK_SECONDS: float = 3.0
 const FLUID_PIPE_SECONDS: float = 0.8
 const REFINERY_SECONDS: float = 6.0
+const ELECTRIC_DRILL_SECONDS: float = 0.55
 const REFINED_FUEL_VALUE: int = 3
 const POWER_GENERATOR_CAPACITY: int = 2
 const POWER_GENERATOR_CHARGE_CAPACITY: int = 6
@@ -77,6 +78,7 @@ const POWER_CONSUMER_RANGE: int = 2
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
+	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"belt": {"wood": 1, "stone": 1},
 	"smelter": {"wood": 2, "stone": 3},
 	"farm_plot": {"wood": 2, "stone": 1},
@@ -255,6 +257,8 @@ func _input(event: InputEvent) -> void:
 				_select_building("power_generator")
 			KEY_F4:
 				_select_building("power_pole")
+			KEY_F5:
+				_select_building("electric_drill")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -1201,13 +1205,17 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 	var center := tile_rect.position + tile_rect.size * 0.5
 	var kind := str(building.get("kind", ""))
 	var outer := Rect2(tile_rect.position + Vector2(3, 3), tile_rect.size - Vector2(6, 6))
-	if kind == "drill" or kind == "advanced_drill":
-		var drill_color := Color("4d6673") if kind == "drill" else Color("8a7251")
+	if kind == "drill" or kind == "advanced_drill" or kind == "electric_drill":
+		var drill_color := Color("4d6673") if kind == "drill" else Color("8a7251") if kind == "advanced_drill" else Color("477d86")
 		draw_rect(outer, drill_color)
 		draw_circle(center, 7.0, Color("c5d1ce"))
 		draw_line(center, center + Vector2(DIRECTIONS[int(building.get("direction", 0))]) * 12.0, Color("f3cc76"), 3.0)
-		if kind == "advanced_drill":
+		if kind == "advanced_drill" or kind == "electric_drill":
 			draw_circle(center, 3.0, Color("f3d877"))
+		if kind == "electric_drill":
+			var drill_state := str(power_consumer_states.get(cell, "disconnected"))
+			var drill_state_color := Color("87c879") if drill_state == "powered" else Color("e3a65f") if drill_state == "unpowered" else Color("858b8d")
+			draw_circle(center + Vector2(10, -10), 3.0, drill_state_color)
 		return
 	match kind:
 		"pumpjack":
@@ -1319,7 +1327,7 @@ func _place_building(cell: Vector2i) -> void:
 			return
 
 	var deposit: Dictionary = resources.get(cell, {})
-	if selected_building == "drill" or selected_building == "advanced_drill":
+	if selected_building == "drill" or selected_building == "advanced_drill" or selected_building == "electric_drill":
 		if deposit.is_empty() or not ORE_KINDS.has(str(deposit.get("kind", ""))) or int(deposit.get("remaining", 0)) <= 0:
 			status_message = "A mineradora precisa ficar sobre um depósito de minério ativo."
 			return
@@ -3249,7 +3257,7 @@ func _power_cell_before(a: Vector2i, b: Vector2i) -> bool:
 
 
 func _is_power_consumer(kind: String) -> bool:
-	return kind == "pumpjack" or kind == "refinery"
+	return kind == "pumpjack" or kind == "refinery" or kind == "electric_drill"
 
 
 func _advance_power_grid(delta: float) -> Dictionary:
@@ -3425,6 +3433,26 @@ func _advance_factory(delta: float) -> void:
 					var belt: Dictionary = buildings[belt_cell]
 					belt["cargo"] = ore_kind
 					belt["timer"] = 0.0
+					building["timer"] = 0.0
+			buildings[cell] = building
+		elif kind == "electric_drill":
+			if not bool(powered_consumers.get(cell, false)):
+				continue
+			var deposit: Dictionary = resources.get(cell, {})
+			var ore_kind := str(deposit.get("kind", ""))
+			if not ORE_KINDS.has(ore_kind) or int(deposit.get("remaining", 0)) <= 0:
+				building["timer"] = 0.0
+			else:
+				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, ELECTRIC_DRILL_SECONDS)
+				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
+				var output_ready := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and str(buildings[output_cell].get("cargo", "")).is_empty()
+				if output_ready and float(building["timer"]) >= ELECTRIC_DRILL_SECONDS:
+					deposit["remaining"] = int(deposit["remaining"]) - 1
+					resources[cell] = deposit
+					var output_belt: Dictionary = buildings[output_cell]
+					output_belt["cargo"] = ore_kind
+					output_belt["timer"] = 0.0
+					buildings[output_cell] = output_belt
 					building["timer"] = 0.0
 			buildings[cell] = building
 		elif kind == "pumpjack":
@@ -4098,6 +4126,8 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, PUMPJACK_SECONDS - 0.001)
 		elif kind == "refinery":
 			building_timer = clampf(building_timer, 0.0, REFINERY_SECONDS - 0.001)
+		elif kind == "electric_drill":
+			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
 		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
@@ -4357,6 +4387,7 @@ func _refresh_hud() -> void:
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
 		action_controls += "\nF3 gerador · F4 poste · E abastecer gerador"
+		action_controls += "\nF5 perfuradora elétrica (requer rede)"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
@@ -4365,7 +4396,7 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.14\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.16\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -4450,6 +4481,8 @@ func _building_name(kind: String) -> String:
 			return "Mineradora"
 		"advanced_drill":
 			return "Mineradora avançada"
+		"electric_drill":
+			return "Perfuradora elétrica"
 		"belt":
 			return "Esteira"
 		"smelter":

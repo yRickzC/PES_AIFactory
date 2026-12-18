@@ -47,23 +47,23 @@ Dar ao jogador uma escolha industrial visível: montar uma rede curta de energia
 
 - [x] Registrar o Update 0.15 estável (`9825601`, Actions run #44).
 - [x] Definir a primeira aplicação elétrica diretamente ligada à mineração.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação (`95f96c9`, Actions run #45 verde).
 
 ### Produção
 
-- [ ] Adicionar a receita/custo e apresentação da perfuradora elétrica no menu de construções.
-- [ ] Integrar a máquina à alocação determinística de consumidores elétricos.
-- [ ] Produzir minério apenas com energia, depósito válido e saída disponível.
-- [ ] Limitar e preservar o progresso quando faltar energia ou espaço na esteira.
-- [ ] Manter o comportamento das perfuradoras mecânicas sem regressões.
+- [x] Adicionar a receita/custo e apresentação da perfuradora elétrica no menu de construções.
+- [x] Integrar a máquina à alocação determinística de consumidores elétricos.
+- [x] Produzir minério apenas com energia, depósito válido e saída disponível.
+- [x] Limitar e preservar o progresso quando faltar energia ou espaço na esteira.
+- [x] Manter o comportamento das perfuradoras mecânicas sem regressões.
 
 ### Verificação e entrega
 
-- [ ] Testar extração alimentada e transferência para esteira.
-- [ ] Testar estado sem energia, depósito vazio e saída bloqueada sem reduzir a reserva.
-- [ ] Testar prioridade repetível com três consumidores e capacidade de dois.
-- [ ] Testar save/load v13 com a máquina e uma unidade em trânsito.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar extração alimentada e transferência para esteira.
+- [x] Testar estado sem energia, depósito esgotado, sem esteira e saída bloqueada sem reduzir a reserva.
+- [x] Testar prioridade repetível com três consumidores e capacidade de dois.
+- [x] Testar save/load v13 com a máquina e uma unidade em trânsito.
+- [x] Rodar Graphify, gameplay e smoke local.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -78,7 +78,7 @@ Dar ao jogador uma escolha industrial visível: montar uma rede curta de energia
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.15, plano/documentação `6d92b17` (Actions run #42), consolidação `6826e79` (run #43) e código `9825601` (run #44) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `95f96c9` (Actions run #45 verde para exports Android/Web/Windows, uploads e Pages).
+- **Verificação local:** Graphify, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

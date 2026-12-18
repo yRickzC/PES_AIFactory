@@ -190,7 +190,7 @@ Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-autom
 
 Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local e verificações concluídas. Plano publicado em `95f96c9` (Actions run #45 verde); aguardando o push de código.
 
 ## Update 1.0 — Era planetária
 

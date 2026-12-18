@@ -951,13 +951,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_fuel_belt_logistics(dungeon_probe):
 		return
+	if not _verify_electric_drilling(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -2889,6 +2891,184 @@ func _verify_fuel_belt_logistics(game: Node) -> bool:
 	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "refined_fuel" and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 0, "A loaded refinery should finish once its saved output belt clears."):
 		return false
 	return true
+
+func _verify_electric_drilling(game: Node) -> bool:
+	var directions: Array = game.get("DIRECTIONS")
+	var east := directions.find(Vector2i(1, 0))
+	if not _expect(east >= 0, "Electric drilling should use the established east-facing direction."):
+		return false
+	var drill_cell := Vector2i(10, 10)
+	var belt_cell := Vector2i(11, 10)
+	var generator_cell := Vector2i(12, 10)
+	var resources: Dictionary = (game.get("resources") as Dictionary).duplicate(true)
+	resources[drill_cell] = {"kind": "copper_ore", "remaining": 3, "deposit_id": "electric-drill-test"}
+	game.set("resources", resources)
+	var terrain: Dictionary = (game.get("terrain") as Dictionary).duplicate(true)
+	terrain[drill_cell] = 0
+	game.set("terrain", terrain)
+	var player: Node2D = game.get_node("Player")
+	player.position = _cell_center(drill_cell)
+	game.set("current_layer", "surface")
+	game.set("direction_index", east)
+	game.set("selected_building", "electric_drill")
+	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["iron_plate"] = 3
+	inventory["circuit"] = 2
+	game.set("inventory", inventory)
+	game.set("buildings", {})
+	game.call("_place_building", drill_cell)
+	var buildings: Dictionary = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings.get(drill_cell, {}).get("kind", "")) == "electric_drill" and int(buildings[drill_cell].get("direction", -1)) == east and int(inventory.get("iron_plate", -1)) == 0 and int(inventory.get("circuit", -1)) == 0, "The electric drill should place on an active mineral deposit and charge its iron/circuit cost."):
+		return false
+	var belt := _test_factory_building("belt", east)
+	var generator := _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	buildings[belt_cell] = belt
+	buildings[generator_cell] = generator
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.55)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	var consumer_states: Dictionary = game.get("power_consumer_states")
+	if not _expect(int(resources[drill_cell].get("remaining", 0)) == 2 and str(buildings[belt_cell].get("cargo", "")) == "copper_ore" and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.0) and str(consumer_states.get(drill_cell, "")) == "powered", "A powered electric drill should mine one surface ore and send it to its facing belt."):
+		return false
+
+	var drill: Dictionary = buildings[drill_cell]
+	drill["timer"] = 0.4
+	belt = _test_factory_building("belt", east)
+	generator = _test_factory_building("power_generator")
+	resources[drill_cell]["remaining"] = 3
+	generator["power_charge"] = 0
+	buildings = {drill_cell: drill, belt_cell: belt, generator_cell: generator}
+	game.set("resources", resources)
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.2)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	consumer_states = game.get("power_consumer_states")
+	if not _expect(int(resources[drill_cell].get("remaining", 0)) == 3 and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.4) and str(buildings[belt_cell].get("cargo", "")) == "" and str(consumer_states.get(drill_cell, "")) == "unpowered", "An unpowered electric drill should preserve its deposit and progress until the grid supplies it."):
+		return false
+
+	drill = buildings[drill_cell]
+	drill["timer"] = 0.4
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	buildings = {drill_cell: drill, generator_cell: generator}
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.2)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(int(resources[drill_cell].get("remaining", 0)) == 3 and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.55), "An electric drill without an output belt should wait at completed progress without consuming ore."):
+		return false
+
+	drill = buildings[drill_cell]
+	drill["timer"] = 0.3
+	belt = _test_factory_building("belt", east)
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	resources[drill_cell]["remaining"] = 0
+	buildings = {drill_cell: drill, belt_cell: belt, generator_cell: generator}
+	game.set("resources", resources)
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.1)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(int(resources[drill_cell].get("remaining", -1)) == 0 and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.0) and str(buildings[belt_cell].get("cargo", "")) == "", "An electric drill should stop and clear progress at an exhausted deposit."):
+		return false
+	resources[drill_cell]["remaining"] = 3
+	game.set("resources", resources)
+
+	drill = buildings[drill_cell]
+	drill["timer"] = 0.5
+	belt = _test_factory_building("belt", east)
+	belt["cargo"] = "iron_ore"
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	buildings = {drill_cell: drill, belt_cell: belt, generator_cell: generator}
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.1)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(int(resources[drill_cell].get("remaining", 0)) == 3 and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.55) and str(buildings[belt_cell].get("cargo", "")) == "iron_ore", "A blocked output belt should retain both the drill's progress and the deposit."):
+		return false
+
+	var mechanical_cell := Vector2i(20, 20)
+	var mechanical_belt_cell := Vector2i(21, 20)
+	resources[mechanical_cell] = {"kind": "iron_ore", "remaining": 2, "deposit_id": "mechanical-drill-test"}
+	game.set("resources", resources)
+	var mechanical_drill := _test_factory_building("drill", east)
+	mechanical_drill["timer"] = 1.6
+	var mechanical_belt := _test_factory_building("belt", east)
+	game.set("buildings", {mechanical_cell: mechanical_drill, mechanical_belt_cell: mechanical_belt})
+	game.call("_advance_factory", 0.1)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(int(resources[mechanical_cell].get("remaining", 0)) == 1 and str(buildings[mechanical_belt_cell].get("cargo", "")) == "iron_ore", "The existing mechanical drill should continue working without electrical power."):
+		return false
+
+	var priority_generator_cell := Vector2i(30, 30)
+	var priority_drill_cell := Vector2i(31, 30)
+	var refinery_cell := Vector2i(32, 30)
+	var pumpjack_cell := Vector2i(30, 31)
+	var priority_generator := _test_factory_building("power_generator")
+	priority_generator["power_charge"] = 6
+	game.set("buildings", {
+		priority_generator_cell: priority_generator,
+		priority_drill_cell: _test_factory_building("electric_drill"),
+		refinery_cell: _test_factory_building("refinery"),
+		pumpjack_cell: _test_factory_building("pumpjack"),
+	})
+	game.call("_advance_power_grid", 0.0)
+	var priority_status: Dictionary = game.get("power_grid_status")
+	consumer_states = game.get("power_consumer_states")
+	if not _expect(int(priority_status.get("capacity", -1)) == 2 and int(priority_status.get("demand", -1)) == 3 and int(priority_status.get("unpowered", -1)) == 1 and str(consumer_states.get(priority_drill_cell, "")) == "powered" and str(consumer_states.get(refinery_cell, "")) == "powered" and str(consumer_states.get(pumpjack_cell, "")) == "unpowered", "The electric drill should join the existing stable row-major power allocation when demand exceeds generator capacity."):
+		return false
+
+	var downstream_belt_cell := Vector2i(12, 10)
+	var save_generator_cell := Vector2i(9, 10)
+	drill = _test_factory_building("electric_drill", east)
+	drill["timer"] = 0.55
+	belt = _test_factory_building("belt", east)
+	belt["cargo"] = "copper_ore"
+	belt["timer"] = 0.64
+	var downstream_belt := _test_factory_building("belt", east)
+	generator = _test_factory_building("power_generator")
+	generator["power_charge"] = 3
+	resources = (game.get("resources") as Dictionary).duplicate(true)
+	resources[drill_cell] = {"kind": "copper_ore", "remaining": 3, "deposit_id": "electric-drill-save-test"}
+	game.set("resources", resources)
+	game.set("buildings", {
+		drill_cell: drill,
+		belt_cell: belt,
+		downstream_belt_cell: downstream_belt,
+		save_generator_cell: generator,
+	})
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the electric drill save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The electric drill should keep save version 13 without new fields."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(str(buildings.get(drill_cell, {}).get("kind", "")) == "electric_drill" and is_equal_approx(float(buildings.get(drill_cell, {}).get("timer", -1.0)), 0.549) and str(buildings.get(belt_cell, {}).get("cargo", "")) == "copper_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and int(buildings.get(save_generator_cell, {}).get("power_charge", -1)) == 3 and int(resources.get(drill_cell, {}).get("remaining", -1)) == 3, "Save/load should preserve the electric drill, its near-complete cycle, moving ore, deposit and generator charge in v13."):
+		return false
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and str(buildings[downstream_belt_cell].get("cargo", "")) == "copper_ore" and int(resources[drill_cell].get("remaining", 0)) == 3, "A saved belt should resume its route before the drill consumes its preserved deposit."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "copper_ore" and int(resources[drill_cell].get("remaining", 0)) == 2, "The saved electric drill should resume once its output belt is clear."):
+		return false
+	return true
+
 
 func _test_factory_building(kind: String, direction: int = 0) -> Dictionary:
 	return {
