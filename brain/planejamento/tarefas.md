@@ -296,7 +296,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.20 — reunir saídas de esteira em um depósito local de 20 itens que o jogador recolhe com `E`; estável em `7ef1908`, Actions run #55. Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
 - [x] 0.21 — enviar os circuitos da montadora pela esteira até o depósito, com fila e bloqueio sem perda; estável em `6ace460`, Actions run #57; plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
 - [x] 0.22 — distribuir cargas de uma esteira entre duas saídas laterais, com alternância e buffer sem perdas; estável em `c585ad8`, Actions run #59; plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-correias.md).
-- [ ] 0.23 — combinar duas entradas de esteira em uma saída, com alternância e buffer sem perdas; plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
+- [ ] 0.23 — combinar duas entradas de esteira em uma saída, com alternância e buffer sem perdas; implementação local e testes passaram, aguardando push de código e Actions; plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

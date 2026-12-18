@@ -46,22 +46,22 @@ Juntar duas entradas de esteira laterais em uma única saída frontal, com prefe
 
 - [x] Registrar o Update 0.22 estável (`c585ad8`, Actions run #59).
 - [x] Definir orientação, custo, entradas, saída, alternância, bloqueio, save v19 e migração v18.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação; commit `68c6a05`, Actions run #60 verde.
 
 ### Produção
 
-- [ ] Adicionar seleção, custo, desenho e rotação do combinador.
-- [ ] Aceitar entradas somente nas duas laterais e enviar pela saída frontal alinhada.
-- [ ] Alternar a entrada preferida, tentar o lado disponível e reter a carga quando a saída bloquear.
-- [ ] Persistir `merger_next_input` em v19 e migrar v18 com preferência inicial válida.
-- [ ] Devolver a carga do buffer ao desmontar.
+- [x] Adicionar seleção `F12`, custo, desenho e rotação do combinador.
+- [x] Aceitar entradas somente nas duas laterais e enviar pela saída frontal alinhada.
+- [x] Alternar a entrada preferida, tentar o lado disponível e reter a carga quando a saída bloquear.
+- [x] Persistir `merger_next_input` em v19 e migrar v18 com preferência inicial válida.
+- [x] Devolver a carga do buffer ao desmontar.
 
 ### Verificação e entrega
 
-- [ ] Testar colocação, custo, orientação, carga válida e recusa de entradas desalinhadas.
-- [ ] Testar alternância, fallback quando uma entrada está vazia, bloqueio das duas entradas e retomada da saída.
-- [ ] Testar desmontagem, save/load v19 e migração v18 preservando splitter e buffers existentes.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar colocação, custo, orientação, carga válida e recusa de entradas desalinhadas.
+- [x] Testar alternância, fallback quando uma entrada está vazia, bloqueio das duas entradas e retomada da saída.
+- [x] Testar desmontagem, save/load v19 e migração v18 preservando splitter e buffers existentes.
+- [x] Rodar Graphify e gameplay local; smoke de inicialização e revisão de diff ainda pendentes.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -75,7 +75,7 @@ Juntar duas entradas de esteira laterais em uma única saída frontal, com prefe
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.22, código `c585ad8`, Actions run #59 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `68c6a05`, Actions run #60 verde.
+- **Verificação local:** suíte `godot --headless --path . --script tests/verify_game.gd` passou; Graphify foi atualizado. Smoke de inicialização e `git diff --check` pendentes.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

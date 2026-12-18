@@ -273,7 +273,7 @@ Plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-c
 
 Plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local verificada; aguardando o segundo push de código e Actions.
 
 ## Update 1.0 — Era planetária
 

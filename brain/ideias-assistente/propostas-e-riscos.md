@@ -105,3 +105,4 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Alternar a preferência de entrada depois de cada carga recebida; se um lado estiver vazio, usar o outro. Saída cheia mantém um item no buffer e deixa as duas entradas esperando.
 - Persistir a preferência deixa saves previsíveis e permite verificar a migração do Update 0.22.
 - **Limite crítico:** um buffer de uma unidade e sem filtros já provam a utilidade do merge; evitar controle manual de prioridade até que a rede mostre uma necessidade real.
+- **Resultado:** implementação local pronta; alternância, fallback, bloqueio, save v19 e migração v18 passaram na suíte de gameplay. O push de código ainda aguarda Actions.
