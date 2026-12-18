@@ -42,6 +42,8 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 
 **Critério de saída:** explorar a caverna e automatizar a superfície são atividades diferentes, mas ambas progridem o personagem.
 
+**Status:** estável. O smoke test, os exports Android/Web/Windows e o deploy Pages passaram no Actions run #19, com o código em `3b94e653997b5ae96da9a017424e8b2c35fd161b`.
+
 ## Update 0.4 — Vida selvagem e criaturas
 
 **Objetivo:** provar geração de espécies e simulação ambiental antes dos NPCs de cidade.
@@ -51,6 +53,8 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Captura, catálogo de espécies e identidade estável por seed.
 - Batalha observável de duas criaturas com ações próprias e habilidades limitadas.
 - Sem catálogo enorme no início: medir variedade e balanceamento com poucas combinações.
+
+**Status:** documentado; produção ainda não iniciada.
 
 ## Update 0.5 — Aldeias, relações e cidade
 

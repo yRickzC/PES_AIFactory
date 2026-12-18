@@ -62,6 +62,14 @@ Explorar a caverna → localizar uma passagem → entrar na sala do guardião �
 9. Saves 0.1 e 0.2 carregam com vida cheia e a nova dungeon disponível.
 10. Smoke test cobre geração, combate, adaptação, recompensa única, save/migração e o workflow Android/Web/Windows/Pages.
 
+## Resultado estável
+
+- Implementação entregue em `3b94e653997b5ae96da9a017424e8b2c35fd161b`; planejamento documental publicado antes do código em `68137d0`.
+- O smoke test local confirmou layout reproduzível, combate, padrões do guardião, esquiva, recompensa, save/load e migrações 0.1/0.2.
+- Actions run [#19](https://github.com/yRickzC/PES_AIFactory/actions/runs/50267966588) passou no smoke test, exports Android/Web/Windows, uploads de artefatos e deploy Pages.
+- A dungeon usa poucas salas modulares determinísticas e desenho simples. Variedade extensa, chefes múltiplos e arte final permanecem trabalho futuro.
+- Próximo pacote: [`update-0.4-vida-selvagem.md`](update-0.4-vida-selvagem.md), com criaturas ambientais, captura e combate entre criaturas.
+
 ## Fora do escopo
 
 Sem captura de criaturas, espécies procedurais, aldeias, NPCs, cidades, multiplayer/PvP, modo história, sistema amplo de armadura/acessórios, outras dungeons ou geração de áudio/imagem. A próxima versão de fauna recebe entidades e catálogo próprios.

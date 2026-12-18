@@ -87,14 +87,41 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Cobrir três layouts seedados, alcance/recarga de ataque, esquiva, padrões/adaptação, derrota, recompensa única, saves e migração 0.1/0.2.
 - [x] Rodar importação e smoke test localmente com Godot 4.7.2.
 - [x] Atualizar Graphify.
+- [x] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+
+**Entrega estável:** commit `3b94e653997b5ae96da9a017424e8b2c35fd161b`; Actions run #19 passou em smoke test, exports Android/Web/Windows, uploads e Pages. Registro detalhado em [`update-0.3-cavernas-combate.md`](update-0.3-cavernas-combate.md).
+
+## Update 0.4 — Vida selvagem e criaturas
+
+### Documentação
+
+- [x] Registrar a visão atualizada de criaturas ambientais, captura, catálogo e batalha em tempo real.
+- [x] Fechar escopo, identidade por seed, regras de IA, persistência, critérios de saída e tarefas antes do código.
+- [x] Fazer o primeiro push documental do update 0.4 em `master`.
+
+### Produção
+
+- [ ] Gerar poucos templates compatíveis de criaturas, com identidade determinística e variação de espécie/indivíduo.
+- [ ] Simular criaturas passivas e predadoras com alimentação, descanso, detecção, perseguição e recuo.
+- [ ] Capturar criaturas, consultar catálogo e salvar a coleção sem duplicar identidades.
+- [ ] Permitir uma batalha automática em tempo real entre criatura aliada e criatura selvagem, com ações e habilidades próprias.
+- [ ] Dar à batalha uma recompensa de vínculo que destrave uma habilidade simples, sem criar itens sem uso.
+- [ ] Preservar conteúdo e identidade ao salvar, carregar e migrar saves 0.1–0.3.
+
+### Verificação e entrega
+
+- [ ] Cobrir geração determinística, comportamento básico, captura/catálogo, batalha, recompensa e migração no smoke test.
+- [ ] Rodar importação e smoke test localmente.
+- [ ] Atualizar Graphify.
 - [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
 
-## Backlog depois de 0.3
+## Backlog depois de 0.4
 
-- [ ] 0.4 — criaturas procedurais, captura, catálogo e batalha automática.
 - [ ] 0.5 — aldeias, NPCs, relações, cidades e defesas.
 - [ ] 0.6 — veículo terrestre e logística intermediária.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
+- [ ] Minijogos, encontros dinâmicos e eventos com causa, local, participantes, janela de resposta e consequência.
+- [ ] Níveis, evolução, acessórios, tipos e itens de apoio para criaturas; adicionar somente quando cada sistema tiver uso claro.
 - [ ] Definir formato, número de jogadores e sincronização para PvP.
 - [ ] Catalogar os elementos químicos com função real e progressão, sem criar itens sem uso.
