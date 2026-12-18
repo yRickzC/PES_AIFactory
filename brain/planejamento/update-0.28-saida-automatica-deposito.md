@@ -10,7 +10,7 @@ O Update 0.27 está estável no código `fbc3f36`, Actions run #69. Esta propost
 
 - Usar o `storage_depot` existente, selecionado com `F10`; não criar outra máquina nem alterar seu custo ou capacidade de 20 itens.
 - Manter a entrada atual: esteiras podem depositar itens por qualquer lado, e itens não aceitos ou que excedam a capacidade continuam na esteira.
-- Usar a direção atual do depósito, ajustada com `R`, como única saída. Só uma esteira na célula indicada pela seta, apontada para fora do depósito, pode receber a carga.
+- Usar a direção salva no depósito como única saída; `R` escolhe essa direção antes da colocação. Só uma esteira na célula indicada pela seta, apontada para fora do depósito, pode receber a carga.
 - Quando a saída estiver alinhada e vazia, transferir um item guardado para ela. Aceitar esteira comum ou rápida; a velocidade da linha continua sendo controlada pela própria esteira.
 - Escolher o item percorrendo `STORAGE_ITEM_KINDS` em ordem circular a partir de `storage_output_next_item`. Após cada transferência concluída, avançar a preferência para depois do tipo enviado. Pular tipos sem estoque.
 - Remover o item do depósito somente quando a esteira aceitar a transferência. Sem saída, com saída desalinhada ou ocupada, conservar estoque e preferência.
@@ -41,38 +41,38 @@ A porta é opt-in pela conexão frontal: um depósito sem uma esteira de saída 
 
 - [x] Registrar a proposta, a origem, o limite sem filtro e o comportamento opt-in.
 - [x] Fechar custo, capacidade, entrada atual, saída circular, controles e migração.
-- [ ] Fazer o primeiro push documental e confirmar Actions verde.
+- [x] Fazer o primeiro push documental e confirmar Actions verde.
 
 ### Produção
 
-- [ ] Desenhar a seta de saída do depósito e explicar `R`/`E` na interface.
-- [ ] Implementar a saída pela esteira frontal com escolha circular e sem perda em bloqueios.
-- [ ] Preservar entrada por qualquer lado, coleta manual e desmontagem.
-- [ ] Salvar a preferência em v23 e migrar v22 ou anteriores para o primeiro tipo sem apagar estoque.
-- [ ] Exibir envio e bloqueio do depósito no estado da fábrica.
+- [x] Desenhar a seta de saída do depósito e explicar `R`/`E` na interface.
+- [x] Implementar a saída pela esteira frontal com escolha circular e sem perda em bloqueios.
+- [x] Preservar entrada por qualquer lado, coleta manual e desmontagem.
+- [x] Salvar a preferência em v23 e migrar v22 ou anteriores para o primeiro tipo sem apagar estoque.
+- [x] Exibir envio e bloqueio do depósito no estado da fábrica.
 
 ### Verificação e entrega
 
-- [ ] Testar saída pela direção, esteira comum e rápida, seleção circular e ausência de starvation.
-- [ ] Testar ausência de saída, saída desalinhada/ocupada e liberação sem consumir estoque ou avançar a preferência.
-- [ ] Testar recebimento em todos os lados, coleta manual e desmontagem com estoque.
-- [ ] Testar save v23 e migração v22 preservando direção, conteúdo e os demais buffers da fábrica.
-- [ ] Rodar Graphify, gameplay, smoke e `git diff --check`.
+- [x] Testar saída pela direção, esteira comum e rápida, seleção circular e ausência de starvation.
+- [x] Testar ausência de saída, saída desalinhada/ocupada e liberação sem consumir estoque ou avançar a preferência.
+- [x] Testar entradas por lados diferentes, coleta manual e desmontagem com estoque.
+- [x] Testar save v23 e migração v22 preservando direção, conteúdo e os demais buffers da fábrica.
+- [x] Rodar Graphify, gameplay, smoke e `git diff --check`.
 - [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- [ ] O depósito envia apenas para uma esteira vazia e alinhada na direção da seta.
-- [ ] Cada transferência remove exatamente uma unidade do estoque; bloqueios não removem nem duplicam itens.
-- [ ] A escolha circular visita os tipos com estoque e dá passagem a itens menos frequentes.
-- [ ] Entrada por qualquer lado, coleta com `E`, capacidade e desmontagem continuam funcionando.
-- [ ] Save v23 conserva a próxima preferência; saves v22 ou anteriores preservam o estado antigo do depósito e começam pelo primeiro tipo.
+- [x] O depósito envia apenas para uma esteira vazia e alinhada na direção da seta.
+- [x] Cada transferência remove exatamente uma unidade do estoque; bloqueios não removem nem duplicam itens.
+- [x] A escolha circular visita os tipos com estoque e dá passagem a itens menos frequentes.
+- [x] Entrada por qualquer lado, coleta com `E`, capacidade e desmontagem continuam funcionando.
+- [x] Save v23 conserva a próxima preferência; saves v22 ou anteriores preservam o estado antigo do depósito e começam pelo primeiro tipo.
 - [ ] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.27, código `fbc3f36`, Actions run #69 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `581d2e0`, Actions run #70 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Verificação local:** gameplay e smoke Godot passaram; `graphify update .` e `git diff --check` passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

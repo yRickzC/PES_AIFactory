@@ -340,7 +340,7 @@ Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-estei
 **Objetivo:** permitir que uma fábrica retire automaticamente materiais armazenados e os devolva à rede de esteiras.
 
 - O depósito continua recebendo itens por qualquer lado e o jogador ainda pode recolher todo o conteúdo com `E`.
-- A seta `R` indica a única saída automática: uma esteira alinhada e vazia na frente do depósito recebe um item armazenado.
+- A direção escolhida com `R` antes da colocação indica a única saída automática: uma esteira alinhada e vazia na frente do depósito recebe um item armazenado.
 - A saída percorre os tipos em ordem circular e pula itens ausentes; o próximo tipo é salvo para evitar que itens menos frequentes fiquem presos atrás dos mais comuns.
 - Esteira ausente, desalinhada ou ocupada não altera o conteúdo nem a preferência do depósito.
 - Save v23 conserva a próxima preferência; v22 ou anterior começa pelo primeiro tipo e mantém os itens existentes.
@@ -348,7 +348,7 @@ Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-estei
 
 Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica-deposito.md).
 
-- **Status:** documentação preparada para o primeiro push; produção ainda não começou.
+- **Status:** plano documental `581d2e0` aprovado no Actions run #70; implementação, gameplay, smoke, Graphify e `git diff --check` passaram localmente; push de código e Actions pendentes.
 
 ## Update 1.0 — Era planetária
 

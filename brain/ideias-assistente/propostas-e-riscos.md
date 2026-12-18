@@ -146,9 +146,10 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 ## Proposta para o Update 0.28 — Saída automática do depósito
 
 - **Origem:** o depósito 0.20 já recebe e guarda itens de forma automática, mas só devolve o conteúdo inteiro ao jogador. Uma saída para esteira fecha uma lacuna concreta na automação e permite abastecer outra linha.
-- Usar a direção já ajustável com `R` como uma única porta de saída automática. Quando houver uma esteira vazia e alinhada na frente, enviar um item guardado.
+- Usar a direção escolhida com `R` antes da colocação como uma única porta de saída automática. Quando houver uma esteira vazia e alinhada na frente, enviar um item guardado.
 - Percorrer os tipos de item em ordem circular, avançando a preferência após cada entrega e pulando tipos sem estoque. Isso evita que uma pilha reposta continuamente monopolize a saída.
 - Sem esteira, com a saída desalinhada ou ocupada, manter o estoque e a preferência; o jogador ainda pode recolher tudo com `E`.
 - Persistir a preferência circular em save v23; saves v22 ou anteriores começam no primeiro tipo e preservam todo o estoque.
 - **Limite crítico:** sem filtro configurável nesta fatia; a ordem circular mantém produção justa e previsível sem acrescentar interface de seleção.
 - **Risco:** um depósito com uma esteira na seta começará a esvaziar sozinho depois da atualização. O comportamento fica opt-in pela conexão frontal e deve aparecer claramente no ícone e no status da fábrica.
+- **Documentação:** `581d2e0`, Actions run #70 verde. Implementação e verificações locais passaram; o push de código e o Actions continuam pendentes.
