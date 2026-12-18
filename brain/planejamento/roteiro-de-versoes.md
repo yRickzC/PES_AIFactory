@@ -259,7 +259,21 @@ Plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
 
 Plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-correias.md).
 
-- **Status:** implementação local verificada; push documental `c6d96f6` e Actions run #58 verdes. Push de código e Actions ainda pendentes.
+- **Status:** estável. O push documental `c6d96f6` passou no Actions run #58; o código `c585ad8` passou gameplay, exports Android/Web/Windows e Pages no run #59.
+
+## Update 0.23 — Combinador de correias
+
+**Objetivo:** combinar duas linhas de materiais numa única saída, completando as bifurcações logísticas introduzidas no 0.22.
+
+- Um combinador de um tile recebe esteiras pelas laterais e envia uma carga por vez à esteira que aponta para a frente.
+- Alternar entre as duas entradas quando ambas têm carga; quando a entrada preferida estiver vazia, usar a outra.
+- Um buffer unitário aguarda a saída livre e bloqueia ambas as entradas enquanto estiver ocupado.
+- A direção aponta para a esteira de saída. Reusar itens existentes; custo de duas placas de ferro e um circuito, `F12` seleciona, `R` gira, save v19.
+- Sem filtros, filas grandes, receitas ou itens novos.
+
+Plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 

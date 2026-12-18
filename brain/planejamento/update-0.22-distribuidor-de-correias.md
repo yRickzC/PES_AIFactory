@@ -61,7 +61,7 @@ Permitir que uma linha de esteira distribua itens alternadamente por duas saída
 - [x] Testar alternância entre os dois lados, fallback quando um lado bloqueia, retenção quando ambos bloqueiam e retomada sem perda.
 - [x] Testar desmontagem, save/load v18 e migração v17 preservando os dados antigos.
 - [x] Rodar Graphify, gameplay e smoke local.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -76,5 +76,6 @@ Permitir que uma linha de esteira distribua itens alternadamente por duas saída
 - **Estabilidade anterior:** Update 0.21, código `6ace460`, Actions run #57 verde.
 - **Push documental:** `c6d96f6`, Actions run #58 verde.
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou; `godot --headless --path . --quit-after 2` passou; `git diff --check` passa. `graphify update .` executado; sem mudança na topologia AST.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `c585ad8` em `master`.
+- **Actions do código:** run #59 verde para gameplay, exports Android/Web/Windows e deploy Pages.
+- **Estado:** estável; a suíte de gameplay e a inicialização headless passaram localmente.

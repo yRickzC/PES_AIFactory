@@ -97,3 +97,11 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Alternar o lado preferido após cada entrega. Se o preferido estiver bloqueado, usar o outro; se ambos bloquearem, reter um item e bloquear a entrada.
 - Salvar a preferência de saída evita que carregar uma partida sempre resete a sequência. A migração de save v17 começa por um lado determinístico.
 - **Limite crítico:** não adicionar filtro nem fila grande. Medir primeiro se a bifurcação de duas saídas oferece decisões suficientes e mantém o estado legível.
+
+## Proposta para o Update 0.23 — Combinador de correias
+
+- **Origem:** proposta do assistente para completar a rede local com a operação inversa do distribuidor estável do Update 0.22.
+- Duas entradas laterais podem alimentar uma saída frontal, útil para juntar recursos de linhas separadas antes da transformação ou do depósito.
+- Alternar a preferência de entrada depois de cada carga recebida; se um lado estiver vazio, usar o outro. Saída cheia mantém um item no buffer e deixa as duas entradas esperando.
+- Persistir a preferência deixa saves previsíveis e permite verificar a migração do Update 0.22.
+- **Limite crítico:** um buffer de uma unidade e sem filtros já provam a utilidade do merge; evitar controle manual de prioridade até que a rede mostre uma necessidade real.
