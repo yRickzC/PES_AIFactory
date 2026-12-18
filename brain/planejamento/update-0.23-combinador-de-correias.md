@@ -62,7 +62,7 @@ Juntar duas entradas de esteira laterais em uma única saída frontal, com prefe
 - [x] Testar alternância, fallback quando uma entrada está vazia, bloqueio das duas entradas e retomada da saída.
 - [x] Testar desmontagem, save/load v19 e migração v18 preservando splitter e buffers existentes.
 - [x] Rodar Graphify e gameplay local; smoke de inicialização e revisão de diff ainda pendentes.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -76,6 +76,6 @@ Juntar duas entradas de esteira laterais em uma única saída frontal, com prefe
 
 - **Estabilidade anterior:** Update 0.22, código `c585ad8`, Actions run #59 verde.
 - **Push documental:** `68c6a05`, Actions run #60 verde.
-- **Verificação local:** suíte `godot --headless --path . --script tests/verify_game.gd` passou; Graphify foi atualizado. Smoke de inicialização e `git diff --check` pendentes.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Verificação local:** gameplay passou; smoke `godot --headless --path . --quit-after 2` e `git diff --check` passaram; Graphify atualizado.
+- **Push de código:** `d12a41c`, enviado para `master`.
+- **Actions do código:** run #61 verde; gameplay, Android, Web, Windows, uploads e Pages concluídos.

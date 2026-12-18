@@ -105,4 +105,12 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Alternar a preferência de entrada depois de cada carga recebida; se um lado estiver vazio, usar o outro. Saída cheia mantém um item no buffer e deixa as duas entradas esperando.
 - Persistir a preferência deixa saves previsíveis e permite verificar a migração do Update 0.22.
 - **Limite crítico:** um buffer de uma unidade e sem filtros já provam a utilidade do merge; evitar controle manual de prioridade até que a rede mostre uma necessidade real.
-- **Resultado:** implementação local pronta; alternância, fallback, bloqueio, save v19 e migração v18 passaram na suíte de gameplay. O push de código ainda aguarda Actions.
+- **Resultado:** estável no código `d12a41c`, Actions run #61 verde. Alternância, fallback, bloqueio, save v19 e migração v18 passaram.
+
+## Proposta para o Update 0.24 — Esteira rápida
+
+- **Origem:** ideia do usuário de incluir esteiras mais rápidas, refinada como resposta ao gargalo de vazão criado pelos módulos 0.22 e 0.23.
+- Criar uma esteira de custo industrial que mantenha a mesma carga e orientação da correia comum, mas mova item em cerca de metade do tempo.
+- Reusar placas de ferro e circuito; não criar receita nem recurso sem função.
+- **Limite crítico:** preservar o buffer unitário e o bloqueio recuperável. A esteira rápida deve melhorar vazão, sem tornar a comum inútil nem antecipar uma cadeia nova de upgrades.
+- **Plano atual:** `brain/planejamento/update-0.24-esteira-rapida.md`; usar intervalos de 0,65 s e 0,35 s, sem alterar o save v19.

@@ -273,7 +273,21 @@ Plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-c
 
 Plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
 
-- **Status:** implementação local verificada; aguardando o segundo push de código e Actions.
+- **Status:** estável. A documentação `68c6a05` passou no run #60; o código `d12a41c` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #61.
+
+## Update 0.24 — Esteira rápida
+
+**Objetivo:** oferecer mais vazão às linhas congestionadas usando uma esteira mais cara, sem acrescentar materiais ou receitas.
+
+- Uma esteira rápida mantém o buffer unitário, a orientação e as regras de carga da esteira comum.
+- Move carga em cerca de metade do intervalo da esteira comum, sem descartar item quando a saída fica ocupada.
+- Requer duas placas de ferro e um circuito; `Shift+2` seleciona e `R` gira.
+- Reusa os dados genéricos de construção e carga, mantendo o save v19.
+- Sem variantes rápidas de máquinas, distribuidores ou combinadores neste pacote.
+
+Plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
+
+- **Status:** planejado; aguardando o primeiro push documental.
 
 ## Update 1.0 — Era planetária
 
