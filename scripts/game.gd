@@ -1421,6 +1421,7 @@ func _place_building(cell: Vector2i) -> void:
 		"input_buffer": {},
 		"circuit_output": 0,
 		"splitter_next_output": 0,
+		"splitter_filter_item": "",
 		"merger_next_input": 0,
 		"stored_items": {},
 		"ore_buffer": {},
@@ -2216,6 +2217,12 @@ func _interact_surface_target() -> void:
 		if depot_distance < best_distance:
 			action = "storage_depot"
 			best_distance = depot_distance
+	var splitter_cell := _nearest_belt_splitter_cell(player.global_position, TILE_SIZE * 1.6)
+	if splitter_cell.x >= 0:
+		var splitter_distance := player.global_position.distance_to(_cell_center(splitter_cell))
+		if splitter_distance < best_distance:
+			action = "belt_splitter"
+			best_distance = splitter_distance
 	match action:
 		"vehicle":
 			_refuel_vehicle()
@@ -2227,6 +2234,8 @@ func _interact_surface_target() -> void:
 			_refuel_power_generator(generator_cell)
 		"storage_depot":
 			_collect_storage_depot(depot_cell)
+		"belt_splitter":
+			_configure_belt_splitter_filter(splitter_cell)
 		_:
 			_mine_at_mouse()
 
@@ -2261,6 +2270,54 @@ func _nearest_storage_depot(position: Vector2, max_distance: float) -> Vector2i:
 			closest_cell = cell
 			closest_distance = distance
 	return closest_cell
+
+
+func _nearest_belt_splitter_cell(position: Vector2, max_distance: float) -> Vector2i:
+	if current_layer != "surface":
+		return Vector2i(-1, -1)
+	var closest_cell := Vector2i(-1, -1)
+	var closest_distance := max_distance
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "belt_splitter":
+			continue
+		var distance := position.distance_to(_cell_center(cell))
+		if distance < closest_distance:
+			closest_cell = cell
+			closest_distance = distance
+	return closest_cell
+
+
+func _configure_belt_splitter_filter(cell: Vector2i) -> void:
+	if current_layer != "surface" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "belt_splitter":
+		return
+	var splitter: Dictionary = buildings[cell]
+	var splitter_cargo := str(splitter.get("cargo", ""))
+	if not splitter_cargo.is_empty():
+		status_message = "Espere o buffer do distribuidor esvaziar antes de mudar o filtro."
+		return
+	var splitter_direction := posmod(int(splitter.get("direction", 0)), DIRECTIONS.size())
+	var input_cell := cell - DIRECTIONS[splitter_direction]
+	var filter_candidate := ""
+	if buildings.has(input_cell):
+		var input_belt: Dictionary = buildings[input_cell]
+		var input_cargo := str(input_belt.get("cargo", ""))
+		if not input_cargo.is_empty():
+			if not _is_belt_kind(str(input_belt.get("kind", ""))) or int(input_belt.get("direction", -1)) != splitter_direction or not STORAGE_ITEM_KINDS.has(input_cargo):
+				status_message = "Ajuste o filtro com um item válido na esteira traseira alinhada."
+				return
+			filter_candidate = input_cargo
+	var current_filter := str(splitter.get("splitter_filter_item", ""))
+	if not STORAGE_ITEM_KINDS.has(current_filter):
+		current_filter = ""
+	if filter_candidate.is_empty() or filter_candidate == current_filter:
+		splitter["splitter_filter_item"] = ""
+		status_message = "Filtro do distribuidor removido; as saídas voltarão a alternar." if not current_filter.is_empty() else "O distribuidor já está sem filtro."
+	else:
+		splitter["splitter_filter_item"] = filter_candidate
+		status_message = "Filtro definido: %s sai à esquerda; os outros itens à direita." % _item_name(filter_candidate)
+	buildings[cell] = splitter
+	queue_redraw()
 
 
 func _collect_storage_depot(cell: Vector2i) -> void:
@@ -3742,10 +3799,16 @@ func _advance_factory(delta: float) -> void:
 		elif kind == "belt_splitter":
 			var splitter_cargo := str(building.get("cargo", ""))
 			var next_output := clampi(int(building.get("splitter_next_output", 0)), 0, 1)
+			var splitter_filter := str(building.get("splitter_filter_item", ""))
+			if not STORAGE_ITEM_KINDS.has(splitter_filter):
+				splitter_filter = ""
 			if not splitter_cargo.is_empty():
 				var output_directions := _splitter_output_directions(int(building.get("direction", 0)))
-				for attempt in range(2):
+				var output_attempts := 2 if splitter_filter.is_empty() else 1
+				for attempt in range(output_attempts):
 					var side_index := (next_output + attempt) % 2
+					if not splitter_filter.is_empty():
+						side_index = 0 if splitter_cargo == splitter_filter else 1
 					var output_direction: int = output_directions[side_index]
 					var output_cell := cell + DIRECTIONS[output_direction]
 					if not buildings.has(output_cell):
@@ -3757,9 +3820,11 @@ func _advance_factory(delta: float) -> void:
 					output_belt["timer"] = 0.0
 					buildings[output_cell] = output_belt
 					building["cargo"] = ""
-					next_output = 1 - next_output
+					if splitter_filter.is_empty():
+						next_output = 1 - next_output
 					break
 			building["splitter_next_output"] = next_output
+			building["splitter_filter_item"] = splitter_filter
 			buildings[cell] = building
 		elif kind == "belt_merger":
 			var merger_cargo := str(building.get("cargo", ""))
@@ -3999,13 +4064,30 @@ func _factory_status() -> String:
 		var splitter_cargo := str(building.get("cargo", ""))
 		if str(building.get("kind", "")) != "belt_splitter" or splitter_cargo.is_empty():
 			continue
-		for output_direction in _splitter_output_directions(int(building.get("direction", 0))):
+		var splitter_filter := str(building.get("splitter_filter_item", ""))
+		if not STORAGE_ITEM_KINDS.has(splitter_filter):
+			splitter_filter = ""
+		var preferred_sides: Array = []
+		if splitter_filter.is_empty():
+			var next_output := clampi(int(building.get("splitter_next_output", 0)), 0, 1)
+			preferred_sides = [next_output, 1 - next_output]
+		else:
+			preferred_sides = [0 if splitter_cargo == splitter_filter else 1]
+		var output_directions := _splitter_output_directions(int(building.get("direction", 0)))
+		for side_index_variant in preferred_sides:
+			var side_index := int(side_index_variant)
+			var output_direction: int = output_directions[side_index]
 			var output_cell := cell + DIRECTIONS[output_direction]
 			if not buildings.has(output_cell):
 				continue
 			var output_belt: Dictionary = buildings[output_cell]
 			if _is_belt_kind(str(output_belt.get("kind", ""))) and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
+				if not splitter_filter.is_empty():
+					var side_label := "esquerda" if side_index == 0 else "direita"
+					return "Distribuidor enviando %s à saída %s." % [_item_name(splitter_cargo), side_label]
 				return "Distribuidor enviando %s." % _item_name(splitter_cargo)
+		if not splitter_filter.is_empty():
+			return "Distribuidor aguardando espaço na saída atribuída pelo filtro."
 		return "Distribuidor aguardando espaço nas saídas."
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
@@ -4099,7 +4181,10 @@ func _factory_status() -> String:
 					return "%s opera a fundidora: +50%%; fila %d." % [str(worker.get("name", "O ferreiro")), count]
 				return "Fundidora processando; fila: %d." % count
 		if kind == "belt_splitter":
-			return "Distribuidor aguardando carga."
+			var splitter_filter := str(building.get("splitter_filter_item", ""))
+			if STORAGE_ITEM_KINDS.has(splitter_filter):
+				return "Distribuidor filtrando %s; E perto para limpar ou trocar." % _item_name(splitter_filter)
+			return "Distribuidor aguardando carga; E perto com item na traseira configura o filtro."
 		if kind == "belt_merger":
 			return "Combinador aguardando carga."
 		if kind == "wire_mill":
@@ -4434,10 +4519,13 @@ func _save_game() -> void:
 		var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {})) if kind == "circuit_assembler" else {}
 		var circuit_output := clampi(int(building.get("circuit_output", 0)), 0, 1) if kind == "circuit_assembler" else 0
 		var splitter_next_output := clampi(int(building.get("splitter_next_output", 0)), 0, 1) if kind == "belt_splitter" else 0
+		var splitter_filter_item := str(building.get("splitter_filter_item", "")) if kind == "belt_splitter" else ""
+		if not STORAGE_ITEM_KINDS.has(splitter_filter_item):
+			splitter_filter_item = ""
 		var merger_next_input := clampi(int(building.get("merger_next_input", 0)), 0, 1) if kind == "belt_merger" else 0
 		var stored_items := _normalize_storage_buffer(building.get("stored_items", {})) if kind == "storage_depot" else {}
 		var building_timer := clampf(float(building.get("timer", 0.0)), 0.0, CIRCUIT_ASSEMBLER_SECONDS) if kind == "circuit_assembler" and _circuit_recipe_ready(input_buffer) else 0.0 if kind == "circuit_assembler" else float(building.get("timer", 0.0))
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "merger_next_input": merger_next_input, "stored_items": stored_items, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "stored_items": stored_items, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -4455,7 +4543,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 19,
+		"save_version": 20,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -4618,6 +4706,9 @@ func _load_game() -> void:
 		var input_buffer := _normalize_circuit_input_buffer(row.get("input_buffer", {})) if saved_version >= 15 and kind == "circuit_assembler" else {}
 		var circuit_output := clampi(int(row.get("circuit_output", 0)), 0, 1) if saved_version >= 17 and kind == "circuit_assembler" else 0
 		var splitter_next_output := clampi(int(row.get("splitter_next_output", 0)), 0, 1) if saved_version >= 18 and kind == "belt_splitter" else 0
+		var splitter_filter_item := str(row.get("splitter_filter_item", "")) if saved_version >= 20 and kind == "belt_splitter" else ""
+		if not STORAGE_ITEM_KINDS.has(splitter_filter_item):
+			splitter_filter_item = ""
 		var merger_next_input := clampi(int(row.get("merger_next_input", 0)), 0, 1) if saved_version >= 19 and kind == "belt_merger" else 0
 		var stored_items := _normalize_storage_buffer(row.get("stored_items", {})) if saved_version >= 16 and kind == "storage_depot" else {}
 		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
@@ -4635,7 +4726,7 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "merger_next_input": merger_next_input, "stored_items": stored_items, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "stored_items": stored_items, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
@@ -4888,6 +4979,7 @@ func _refresh_hud() -> void:
 	else:
 		movement_controls = "WASD mover · Mouse mirar · E interagir/colher · F caverna"
 		action_controls += "\nF11 distribuidor de correias"
+		action_controls += "\nE perto do distribuidor: definir/limpar filtro"
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
@@ -4903,7 +4995,7 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.23\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.25\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:

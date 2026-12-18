@@ -36,36 +36,36 @@ Os Updates 0.22 a 0.24 acrescentaram uma bifurcação, sua junção e uma opçã
 ### Documentação
 
 - [x] Registrar origem, controles, lados, bloqueios, save e migração.
-- [ ] Fazer o primeiro push documental e confirmar Actions verde.
+- [x] Fazer o primeiro push documental `b4cfbf2`; Actions run #64 passou.
 
 ### Produção
 
-- [ ] Encontrar e selecionar o distribuidor próximo na interação `E`.
-- [ ] Capturar, substituir ou limpar o filtro pela carga da entrada traseira, sem consumir a carga.
-- [ ] Roteamento filtrado: alvo à esquerda, restante à direita; conservar alternância sem filtro.
-- [ ] Reter e exibir estado correto quando o destino fixo estiver ausente, desalinhado ou ocupado.
-- [ ] Salvar `splitter_filter_item` em v20 e migrar v19 com filtro vazio, preservando campos anteriores.
+- [x] Encontrar e selecionar o distribuidor próximo na interação `E`.
+- [x] Capturar, substituir ou limpar o filtro pela carga da entrada traseira, sem consumir a carga.
+- [x] Roteamento filtrado: alvo à esquerda, restante à direita; conservar alternância sem filtro.
+- [x] Reter e exibir estado correto quando o destino fixo estiver ausente, desalinhado ou ocupado.
+- [x] Salvar `splitter_filter_item` em v20 e migrar v19 com filtro vazio, preservando campos anteriores.
 
 ### Verificação e entrega
 
-- [ ] Testar alcance e tecla `E`, filtro válido, troca, limpeza, entrada inválida e buffer ocupado durante tentativa de configuração.
-- [ ] Testar itens correspondentes e diferentes, bloqueio do destino atribuído, retomada sem perda e alternância original sem filtro.
-- [ ] Testar rotação, desmontagem, save/load v20 e migração v19 mantendo splitter, combinador e outros buffers.
-- [ ] Rodar Graphify, gameplay, smoke e `git diff --check`.
+- [x] Testar interação `E`, filtro válido, troca, limpeza, entrada desalinhada e buffer ocupado durante tentativa de configuração.
+- [x] Testar itens correspondentes e diferentes, saída ausente/desalinhada/ocupada, retomada sem perda e alternância original sem filtro.
+- [x] Testar rotação nas quatro direções, desmontagem, save/load v20 e migração v19 mantendo splitter, combinador e outros buffers.
+- [x] Rodar Graphify, gameplay, smoke e `git diff --check` localmente.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- [ ] A configuração usa somente um item real na entrada, sem tirá-lo da correia.
-- [ ] O item-alvo sempre segue à esquerda e os outros tipos válidos à direita; ausência de destino nunca desvia carga.
-- [ ] Sem filtro, o distribuidor mantém sua alternância original.
-- [ ] Save v20 conserva o filtro; migração v19 começa sem filtro e mantém o restante do estado fabril.
-- [ ] O push documental e o de código terminam verdes no Actions, incluindo deploy Pages.
+- [x] A configuração usa somente um item real na entrada, sem tirá-lo da correia.
+- [x] O item-alvo sempre segue à esquerda e os outros tipos válidos à direita; ausência de destino nunca desvia carga.
+- [x] Sem filtro, o distribuidor mantém sua alternância original.
+- [x] Save v20 conserva o filtro; migração v19 começa sem filtro e mantém o restante do estado fabril.
+- [ ] Os pushes documental e de código terminam verdes no Actions, incluindo deploy Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.24, código `28181d6`, Actions run #63 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `b4cfbf2`, Actions run #64 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Verificação local:** suíte `tests/verify_game.gd`, smoke headless, Graphify e `git diff --check` passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

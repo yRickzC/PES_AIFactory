@@ -302,7 +302,7 @@ Plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
 
 Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
 
-- **Status:** planejado; aguardando o primeiro push documental.
+- **Status:** documentação publicada em `b4cfbf2` (Actions run #64 verde); implementação concluída e validada localmente, aguardando push do código.
 
 ## Update 1.0 — Era planetária
 

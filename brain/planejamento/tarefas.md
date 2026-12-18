@@ -298,7 +298,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.22 — distribuir cargas de uma esteira entre duas saídas laterais, com alternância e buffer sem perdas; estável em `c585ad8`, Actions run #59; plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-correias.md).
 - [x] 0.23 — combinar duas entradas de esteira em uma saída, com alternância e buffer sem perdas; estável em `d12a41c`, Actions run #61; plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
 - [x] 0.24 — dar uma opção de maior vazão às linhas com uma esteira rápida de custo industrial; estável em `28181d6`, Actions run #63; plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
-- [ ] 0.25 — encaminhar um item-alvo pela lateral esquerda do distribuidor e os outros pela direita; plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
+- [ ] 0.25 — encaminhar um item-alvo pela lateral esquerda do distribuidor e os outros pela direita; documentação `b4cfbf2` passou no run #64 e a implementação passou gameplay, smoke e diff local; push de código pendente. Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
