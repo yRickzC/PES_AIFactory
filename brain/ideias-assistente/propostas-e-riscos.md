@@ -28,6 +28,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 16. **Intervenção pequena em batalha de companheiros:** manter o combate automático em tempo real e começar com uma ação ofensiva persistente por equipamento e um tônico de cura com recarga. A batalha continua enquanto o jogador decide usar o tônico; não multiplicar atalhos nem pausar o perigo.
 17. **Tipos pequenos antes da taxonomia:** associar três afinidades às famílias de criaturas já existentes e usar um ciclo de vantagem com bônus de dano de apenas um ponto. Isso prova a leitura tática sem criar dezenas de espécies, estatísticas ou receitas antes de existir uma necessidade de balanceamento.
 18. **Evolução legível sem arte nova:** manter a silhueta atual da criatura e usar uma segunda borda geométrica, além do ganho permanente de vida, para mostrar a evolução sem custo de geração de imagem.
+19. **Um posto antes da economia de trabalho:** provar a rotina de uma pessoa em uma máquina existente e medir o efeito em produção antes de simular salários, vários cargos, coerção, fuga ou sabotagem.
 
 ## Riscos que precisam de revisão por update
 

@@ -87,6 +87,6 @@ As criaturas capturadas devem ter tipos, habilidades, níveis, evolução e equi
 ## Registro de execução
 
 - **Push documental:** `f3ba77a`; Actions run #28 verde (smoke, exports Android/Web/Windows, uploads e Pages).
-- **Push de código:** pendente.
-- **Actions:** pendente.
-- **Commit estável:** pendente.
+- **Push de código:** `b4361ca`.
+- **Actions:** run #29 verde (smoke, exports Android/Web/Windows, uploads e Pages).
+- **Commit estável:** `b4361ca`.

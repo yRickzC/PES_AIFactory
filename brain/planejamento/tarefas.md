@@ -207,13 +207,37 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Cobrir afinidades, níveis, evolução, equipamento, tônico, recarga e save durante batalha.
 - [x] Cobrir migração v7 para v8 e compatibilidade com saves anteriores.
 - [x] Rodar Graphify, importar o projeto, executar a suíte e fazer smoke local.
+- [x] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages; `b4361ca`, run #29.
+
+## Update 0.9 — Trabalho e autonomia dos moradores
+
+### Documentação
+
+- [x] Registrar a visão do usuário e identificar a menor fatia jogável de trabalho de moradores.
+- [x] Separar a cooperação imediata da rota futura de trabalho forçado e suas consequências.
+- [x] Publicar [`update-0.9-trabalho-e-autonomia.md`](update-0.9-trabalho-e-autonomia.md) em `master` antes de alterar código.
+- [x] Registrar a estabilidade do Update 0.8: código `b4361ca`, Actions run #29 verde.
+
+### Produção
+
+- [ ] Permitir que o ferreiro com pedido concluído seja contratado perto de uma fundidora do jogador.
+- [ ] Fazer o trabalhador caminhar até o posto durante a fase de trabalho e melhorar a velocidade da fundidora em 50% enquanto estiver trabalhando.
+- [ ] Pausar o bônus durante descanso, hostilidade ou abrigo de invasão; dispensar ao desmontar a máquina.
+- [ ] Persistir a associação do trabalhador e atualizar saves para v9 com migração de v8.
+
+### Verificação e entrega
+
+- [ ] Cobrir contratação, bloqueios de reputação/relação, rotina, bônus único, hostilidade e desmontagem.
+- [ ] Cobrir save v9 e migração v8 sem perder vila, veículo, criaturas ou fábrica.
+- [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
 ## Backlog depois de 0.6
 
 - [x] 0.7 — veículo terrestre e logística intermediária.
-- [ ] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
-- [ ] 0.9 — trabalho de moradores, rota cooperativa/dominação e consequências de fuga/sabotagem.
+- [x] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
+- [ ] 0.9 — contratar um morador para operar uma máquina existente pela rota cooperativa.
+- [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
 - [ ] Minijogos, encontros dinâmicos e eventos com causa, local, participantes, janela de resposta e consequência.

@@ -100,14 +100,19 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 
 Plano e tarefas: [`update-0.8-companheiros-equipamento.md`](update-0.8-companheiros-equipamento.md).
 
-**Status:** código implementado e verificado localmente; o push documental `f3ba77a` passou os exports e Pages no Actions run #28. O push de código aguarda publicação e validação.
+**Status:** estável. Código `b4361ca`; Actions run #29 passou smoke, exports Android/Web/Windows, uploads e Pages. O push documental `f3ba77a` também passou no run #28.
 
 ## Update 0.9 — Trabalho, rotas e autonomia dos moradores
 
-- Abrir trabalhos simples para moradores com efeitos observáveis em fazenda, oficina e fábrica.
-- Diferenciar acordos cooperativos de trabalho forçado por benefícios, fuga, sabotagem e risco de retaliação.
-- Ligar a produção local ao transporte terrestre sem inutilizar o veículo após o próximo avanço.
-- **Status:** planejado; expandir depois que construção e defesa urbana funcionarem.
+- Dar ao ferreiro um contrato cooperativo para operar uma fundidora construída pelo jogador, depois que o jogador completar o pedido dele.
+- Fazer o morador caminhar até a máquina na fase de trabalho; produção fica 50% mais rápida só enquanto ele está no posto e não está fugindo de uma invasão.
+- Permitir contratar e dispensar o trabalhador perto dele; uma máquina e um funcionário nesta primeira fatia.
+- Preservar o veículo terrestre como opção de transporte; manter trens e logística de carga para um pacote posterior.
+- Deixar trabalho forçado, fuga e sabotagem para uma versão futura, após o contrato cooperativo funcionar e ser testado.
+
+Plano e tarefas: [`update-0.9-trabalho-e-autonomia.md`](update-0.9-trabalho-e-autonomia.md).
+
+- **Status:** documentado; a implementação começa depois do primeiro push deste plano.
 
 ## Update 1.0 — Era planetária
 
