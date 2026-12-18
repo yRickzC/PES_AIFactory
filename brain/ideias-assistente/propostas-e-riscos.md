@@ -89,3 +89,11 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Com uma esteira, produz um circuito para a correia; se ela estiver ocupada, mantém uma unidade pendente e não consome a próxima receita.
 - O depósito pode coletar circuitos sem inventar uma segunda forma de armazenamento ou novos itens.
 - **Limite crítico:** deixar a fila com uma unidade; não acrescentar filtros ou novas receitas até existir um consumidor real para os circuitos.
+
+## Proposta para o Update 0.22 — Distribuidor de correias
+
+- **Origem:** proposta do assistente para testar ramificação logística depois que montadora e depósito formam uma linha útil.
+- Um distribuidor de uma entrada e duas saídas laterais cria um problema de layout e balanceamento usando itens e esteiras que já existem.
+- Alternar o lado preferido após cada entrega. Se o preferido estiver bloqueado, usar o outro; se ambos bloquearem, reter um item e bloquear a entrada.
+- Salvar a preferência de saída evita que carregar uma partida sempre resete a sequência. A migração de save v17 começa por um lado determinístico.
+- **Limite crítico:** não adicionar filtro nem fila grande. Medir primeiro se a bifurcação de duas saídas oferece decisões suficientes e mantém o estado legível.

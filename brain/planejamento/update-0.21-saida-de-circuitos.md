@@ -56,7 +56,7 @@ Permitir que uma montadora envie circuitos à esteira e ao depósito, sem descar
 - [x] Testar fallback sem esteira, coleta pelo depósito, desmontagem e save/load v17.
 - [x] Testar migração v16 preservando `input_buffer` e demais dados da montadora.
 - [x] Rodar Graphify, gameplay e smoke local.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -71,5 +71,6 @@ Permitir que uma montadora envie circuitos à esteira e ao depósito, sem descar
 - **Estabilidade anterior:** Update 0.20, plano `9627131` (Actions run #54) e código `7ef1908` (run #55) verdes.
 - **Push documental:** `0b15dbb`, Actions run #56 verde.
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou; `godot --headless --path . --quit-after 2` passou; `git diff --check` passou. `graphify update .` executado; GDScript não tem extrator AST neste Graphify, sem mudança na topologia.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `6ace460` em `master`.
+- **Actions do código:** run #57 verde para exports Android/Web/Windows e deploy Pages; o gameplay smoke do workflow também passou.
+- **Estado:** estável; a suíte de gameplay e a inicialização headless passaram localmente.

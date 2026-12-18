@@ -245,7 +245,21 @@ Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
 
 Plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
 
-- **Status:** implementação local verificada; push documental `0b15dbb` e Actions run #56 verdes. Push de código e Actions ainda pendentes.
+- **Status:** estável. O push documental `0b15dbb` passou no Actions run #56; o código `6ace460` passou gameplay, exports Android/Web/Windows e Pages no run #57.
+
+## Update 0.22 — Distribuidor de correias
+
+**Objetivo:** acrescentar uma decisão de roteamento física à fábrica sem multiplicar receitas ou materiais.
+
+- Uma junção de um tile recebe uma esteira pela traseira e distribui a carga entre duas saídas laterais.
+- Alternar as saídas após cada entrega; se a preferida estiver ausente ou bloqueada, tentar a outra.
+- Manter somente um item no buffer local. Se as duas saídas não aceitarem carga, guardar o item e deixar a esteira de entrada esperando.
+- Reusar itens existentes. Construção custa duas placas de ferro e um circuito; `F11` seleciona, `R` gira, com save v18.
+- Sem filtros, receitas ou itens novos nesta versão.
+
+Plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-correias.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 
