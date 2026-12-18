@@ -1,0 +1,88 @@
+# Caderno de sistemas
+
+Este documento detalha os sistemas descritos pelo usuário. A implementação deve respeitar o escopo da versão em andamento; esta lista não significa que todos os sistemas estão aprovados para a primeira entrega.
+
+## 1. Geração procedural
+
+### Requisitos da visão
+
+- Gerar mundos, planetas, biomas, recursos e encontros sem mapas de campanha pré-montados.
+- Permitir salas e componentes autorais para dungeons, com ordem, conexões e layout escolhidos proceduralmente.
+- Manter um identificador estável para cada mundo, depósito, espécie, cidade, nave e evento.
+- Gerar combinações numerosas, mas válidas: regras determinam compatibilidade entre habitat, clima, recurso, criatura e máquina.
+
+### Proposta de implementação incremental
+
+Começar com seed fixa e uma única região de superfície. Separar geração em funções determinísticas e tabelas de dados. Gerar em blocos ao expandir o mundo. Guardar a seed e as alterações do jogador, não uma cópia redundante de cada tile. Só adicionar múltiplos planetas depois que geração, salvamento e recarga de um planeta forem confiáveis.
+
+## 2. Depósitos e equivalência de minério
+
+Um depósito lógico pode possuir uma manifestação de superfície para máquina e uma continuação subterrânea para exploração. Ambas apontam para o mesmo `deposit_id` e compartilham quantidade/estado, para não duplicar minério. Máquinas coletam eficientemente recursos expostos; o jogador encontra veios e geodos no subsolo usando ferramentas.
+
+Receitas futuras podem aceitar grupos de insumos com função semelhante. Exemplo: minérios locais de famílias diferentes podem fornecer material condutor suficiente para um fio básico; juntar dois insumos raros pode abrir uma liga superior. As alternativas precisam ser explicitadas na receita, não decididas de maneira invisível.
+
+## 3. Produção e logística
+
+- Receitas básicas devem poder ser compreendidas sem uma cadeia enorme de subprodutos.
+- A complexidade vem primeiro de layout, distância, gargalos, throughput, energia e terreno.
+- Petróleo, gases e química aparecem quando há infraestrutura para armazenar e movimentar fluidos.
+- Cada fábrica precisa de uma finalidade: equipamento, construção, energia, comércio, missão ou pesquisa.
+- Mineração e agricultura podem formar zonas dedicadas. Trabalhadores ajudam tarefas de bancada e alimentação de máquinas em versões próprias.
+- Robôs de logística e construção entram depois que a logística manual por máquina/veículo já é divertida.
+- Carro, trens e transporte interplanetário devem ocupar faixas de progressão distintas; cada meio conserva alguma utilidade após o próximo desbloqueio.
+
+## 4. Elementos químicos
+
+### Requisito recebido
+
+A visão pede todos os elementos da tabela periódica no jogo e admite que minérios e materiais variem entre planetas.
+
+### Decisão provisória de escopo
+
+Tratar os 118 elementos como uma meta do catálogo completo, não como 118 minérios soltos da primeira versão. Alguns aparecem em minérios ou ligas, outros como gás, composto, subproduto, material raro ou apenas dado de composição. Cada inclusão precisa servir à progressão, fabricação, mundo ou descoberta. A primeira versão usa um conjunto pequeno e coerente de recursos substituíveis.
+
+## 5. Criaturas e espécies
+
+O gerador combina partes visuais, tipo, atributos, habitat, dieta e comportamento. Uma identidade pode usar `world_seed + species_seed + template_version`, para que um catálogo raro continue reconhecível em saves e compartilhamentos. A aleatoriedade deve multiplicar combinações válidas sem criar espécies impossíveis de renderizar ou balancear.
+
+Comportamento sugerido para uma primeira escada de IA:
+
+1. Ambiental: vaguear, alimentar-se, procurar abrigo.
+2. Predador: detectar presa em alcance, perseguir, abandonar se for perigoso, atacar ou emboscar.
+3. Criatura domesticável: responder ao dono e participar de batalhas automáticas.
+4. Espécie inteligente: usar rotinas, profissão, relações, agenda e objetivos em versões futuras.
+
+Atualizar IA distante em intervalos maiores e manter decisões táticas locais em frequência alta. Isso conserva a sensação de inteligência sem simular cada entidade complexamente a cada quadro.
+
+## 6. NPCs, relações e cidades
+
+NPCs gerados têm profissão, rotina, casa/local de trabalho, relações e necessidades compatíveis com a vila. Ações de jogador alteram reputação, comércio, ajuda, missões e risco de hostilidade. Uma cidade criada pelo jogador pode conter porto, ferreiro, moradias, produção e defesas. Grupos hostis ou dungeons podem atacá-la.
+
+A rota de dominação/trabalho forçado é opcional e deve ter custo sistêmico explícito: fuga, sabotagem, revolta, perda de comércio ou retaliação. A rota cooperativa oferece acesso gradual a serviços e recursos por reputação, missões e presença.
+
+## 7. Combate e progressão
+
+- Ação em tempo real, com ataque, defesa/esquiva e habilidade.
+- Habilidade associada a cada arma ou família de armas.
+- Equipamentos e acessórios afetam velocidade, altura de salto, pulo duplo e outras estratégias.
+- Uma escala de defesa consistente limita explosões de poder.
+- Chefes têm conjuntos de ataques legíveis, variação controlada e oportunidades de punição.
+- Adaptação a hábitos do jogador é leve e configurável; nunca anula uma estratégia válida.
+- Combates entre criaturas são automáticos e visíveis, com habilidades, tipos, nível, equipamentos e itens consumíveis.
+- Exploração, chefes, indústria e comércio entregam recompensas equivalentes em poder para não forçar uma única rota.
+
+## 8. Dungeons e eventos
+
+Dungeons podem combinar módulos de sala com conectores e regras de profundidade. Guardiões controlam acesso a tesouros ou à desmontagem da estrutura. Mini-chefes podem destravar setores. Algumas dungeons conectam superfície e subsolo; dungeons espaciais são uma etapa posterior.
+
+Um evento deve registrar: causa, local, participantes, objetivo, janela de resposta, recompensa/risco e resultado. Evento de cargueiro deve vir de uma rota e manifesto reais. Evento de ataque deve vir de uma facção, necessidade ou conflito. Isso evita aparições arbitrárias sem relação com o mundo.
+
+## 9. Espaço e rede de carga
+
+Naves têm módulos funcionais e visuais separados, peso, capacidade de motor, combustível, armas, tripulação, computador e carga. O mapa espacial contém planetas, luas, postos, rotas, comunidades, cargueiros e encontros. Cada local tem condições e conteúdo próprios.
+
+Uma rede de carga conecta produtores e consumidores e produz manifesto e histórico. O computador da nave pode revelar origem e destino da carga. O jogador pode criar rotas, vender itens, interceptar naves e rastrear os elos anteriores para descobrir por que uma carga existia.
+
+## 10. Salvamento e consistência
+
+Guardar seed do mundo, versão do gerador, alterações do jogador e estado de simulação essencial. Atualizações futuras precisam tratar saves antigos de maneira explícita. Identidades persistentes e resultados determinísticos facilitam replays, eventos orgânicos e eventual rede/PvP.

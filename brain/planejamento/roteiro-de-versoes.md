@@ -1,0 +1,107 @@
+# Roadmap de versões
+
+O roadmap transforma uma visão de muitos anos em pacotes com saída verificável. As versões futuras são intenção e podem ser reordenadas quando os protótipos mostrarem o que funciona. Nenhuma versão deve absorver escopo infinito.
+
+## Update 0.1 — Primeiro planeta jogável
+
+**Objetivo:** provar o ciclo básico de movimento, coleta, fabricação e exploração em uma área procedural pequena.
+
+- Mundo de superfície 2D top-down com seed reproduzível.
+- Movimento, câmera, interação e HUD claros.
+- Recursos iniciais limitados; coleta manual e uma máquina simples de extração.
+- Um encadeamento curto de fabricação e logística visível.
+- Uma entrada para uma área subterrânea simples ou uma demonstração de como depósitos de superfície e subterrâneos se relacionam.
+- Objetivo curto para o jogador concluir a sessão e voltar a jogar; não depende de conteúdo espacial.
+- Sem multiplayer online, arte/áudio gerados ou simulação de centenas de entidades.
+
+**Critério de saída:** projeto abre e inicia; o jogador consegue se mover, coletar, fabricar algo útil e completar o pequeno objetivo; o save ou a seed não contradiz a geração. Build/deploy do workflow existente fica verde para os alvos que o projeto já exporta.
+
+## Update 0.2 — Fábrica útil
+
+**Objetivo:** tornar automação e recursos locais em um ciclo que convide a otimizar.
+
+- Mais de uma família de minério de início e receitas equivalentes.
+- Minerador, transporte, transformação e armazenamento com fluxo observável.
+- Zonas de mineração e transformação; gargalos reais de distância e throughput.
+- Itens iniciais com usos em construção, produção, ferramenta ou comércio.
+- Persistência para máquinas e recursos alterados.
+
+**Critério de saída:** uma cadeia pode funcionar sem alimentação manual constante e o jogador tem motivo para redesenhar sua logística.
+
+## Update 0.3 — Cavernas, equipamentos e chefes
+
+**Objetivo:** dar à exploração uma progressão comparável à indústria.
+
+- Camada subterrânea persistente, escadas/transições e depósitos sincronizados.
+- Mineração manual de veios e geodos, inimigo básico e sala de dungeon modular.
+- Ataque, defesa/esquiva e habilidade de arma.
+- Chefe com padrão curto e recompensa de poder útil para mais de uma rota.
+- Regras para dungeon indestrutível até derrotar o guardião.
+
+**Critério de saída:** explorar a caverna e automatizar a superfície são atividades diferentes, mas ambas progridem o personagem.
+
+## Update 0.4 — Vida selvagem e criaturas
+
+**Objetivo:** provar geração de espécies e simulação ambiental antes dos NPCs de cidade.
+
+- Gerador de criaturas a partir de templates e tags compatíveis.
+- Criaturas pacíficas com alimentação/abrigo simples; predadores detectam, perseguem e abandonam alvos.
+- Captura, catálogo de espécies e identidade estável por seed.
+- Batalha observável de duas criaturas com ações próprias e habilidades limitadas.
+- Sem catálogo enorme no início: medir variedade e balanceamento com poucas combinações.
+
+## Update 0.5 — Aldeias, relações e cidade
+
+**Objetivo:** introduzir atores persistentes com rotinas e motivo para o jogador interagir.
+
+- Vila gerada com NPCs, profissões, rotina curta e reputação.
+- Missões, troca, relação positiva e hostilidade.
+- Um conjunto pequeno de estruturas de cidade: moradia, oficina/ferreiro, mercado e defesa.
+- Ataque de uma dungeon ou grupo hostil com causa legível.
+- Rota de dominação registrada como opção de design com consequências sistêmicas.
+
+## Update 0.6 — Veículos e logística de mundo
+
+**Objetivo:** dar uma etapa intermediária entre caminhar e montar uma nave.
+
+- Veículo terrestre útil por uma faixa longa de progressão.
+- Trem e transporte pesado podem entrar nesta etapa ou na seguinte, dependendo do teste de ritmo.
+- Compradores, vendedores e recursos raros que tornam transporte útil.
+- Condições planetárias que mudam onde máquinas e fundações funcionam.
+
+## Update 1.0 — Era planetária
+
+**Objetivo:** fechar uma experiência pre-space completa e estável.
+
+- Várias regiões/biomas de um planeta inicial, dungeons, eventos e rota de chefes.
+- Automação, exploração, criaturas e assentamentos combinados em uma progressão coerente.
+- Um encerramento de ato na conquista ou preparação da primeira nave, sem revelar o espaço cedo demais.
+- Meta aspiracional de 8–10 horas de progressão; validar por teste de jogo, não por suposição.
+- Conteúdo e receitas têm uso; atualizações do save são tratadas.
+- PvP precisa ter formato decidido e uma fatia demonstrada antes de afirmar que a versão o entrega.
+
+## Update 1.x — Expansão e estabilidade planetária
+
+- Expandir famílias de recursos, química, subprodutos e petróleo em doses compreensíveis.
+- Ampliar catálogo procedural de espécies, NPCs, missões, eventos, dungeons e chefes.
+- Adicionar agricultura, trabalho de NPC, robôs e trens conforme evidência de uso.
+- Usar pesquisa de referência para sistemas específicos; não copiar código ou ativos de terceiros sem licença compatível.
+
+## Update 2.0 — Era espacial
+
+**Objetivo:** abrir a segunda escala do jogo e triplicar o espaço de descoberta.
+
+- Obter nave por construção, comércio, resgate ou recompensa.
+- Nave modular com lógica/decoração, motor/peso, combustível e tripulação.
+- Múltiplos planetas e luas, postos e comunidades procedurais.
+- Rotas de cargueiros justificadas por oferta/demanda e manifestos rastreáveis.
+- Comércio, venda de excedente, captura/abordagem e combate entre naves.
+- Dungeons espaciais, eventos e estruturas de mundo raras.
+- Expansão das fábricas para conectar planetas sem tornar a construção de fábrica obrigatória para quem prefere aventura.
+
+## Updates 2.x+ — Universo vivo
+
+- Mais facções, espécies inteligentes, galáxias e economias.
+- Eventos interplanetários e naves que viajam entre locais reais.
+- PvP e possível cooperação em formato decidido; consistência da simulação e segurança passam a requisitos centrais.
+- Catálogo químico completo conforme receitas e descoberta criem uso para os elementos adicionais.

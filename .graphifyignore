@@ -1,0 +1,6 @@
+# Keep Graphify's own instructions and generated output out of the project graph.
+.codex/
+AGENTS.md
+graphify-out/
+.godot/
+build/

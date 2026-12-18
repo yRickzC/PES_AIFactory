@@ -1,0 +1,51 @@
+# Propostas e riscos do assistente
+
+Estas são propostas, não falas do usuário. Servem para tornar a visão viável, manter sistemas relacionados e evitar que uma ideia grande vire um protótipo impossível de concluir.
+
+## Escopo do primeiro protótipo
+
+Começar com uma fatia vertical de um planeta: terreno pequeno gerado por seed, personagem, coleta de poucos recursos, uma linha de produção curta, uma transição de caverna e um objetivo simples. O loop ideal é: explorar → coletar → automatizar → descobrir uma barreira → preparar o próximo passo. Não implementar espaço, cidade, coleção completa, PvP nem 118 receitas antes de validar esse loop.
+
+Essa redução é de sequência, não de visão. O projeto continua orientado à combinação de indústria e aventura; versões posteriores adicionam camadas conforme os sistemas funcionam.
+
+## Recomendações de design
+
+1. **Origem dos eventos:** modelar eventos como consequências da simulação (rota, recurso, conflito ou relação) com uma apresentação procedural. Cada evento precisa de causa, opções de resposta e resultado persistente.
+2. **Recursos equivalentes:** criar famílias de propriedades/receitas, como `condutor`, `combustivel_denso` ou `estrutura`, além dos nomes de minério. Isso permite planetas diferentes sem exigir receita alternativa escrita para cada planeta.
+3. **Elementos da tabela:** manter catálogo de 118 elementos como objetivo final, mas representar cada elemento de acordo com uso real de jogo: minério, componente de liga, gás, composto, traço raro ou dado de composição. Não colocar os 118 na primeira versão.
+4. **Sementes estáveis:** separar seed de mundo, gerador, espécie e facção. Versão do gerador junto ao save permite consertar algoritmos sem corromper partidas.
+5. **Escada de inteligência:** criaturas ambientais usam necessidades e regras simples; predadores usam decisão local; NPCs ganham rotina e relação; estratégias complexas aparecem apenas perto do jogador. Isso reduz custo sem deixar os animais como figuras andando sem propósito.
+6. **Adaptação de chefes:** medir hábitos em uma janela curta e escolher entre algumas contramedidas legíveis. Adaptar com aviso visual e cooldown; nunca aprender a neutralizar para sempre um estilo do jogador.
+7. **Dungeons combinatórias:** criar sala inicial/final e um pequeno conjunto de módulos com portas compatíveis e tags de dificuldade. Gerar caminhos e layout com esses módulos evita salas aleatórias sem conexão funcional.
+8. **Rede de cargueiros:** manter um grafo produtor → carregamento → rota → consumidor. O manifesto e o histórico são derivados desse grafo, de modo que investigar uma carga leva a locais existentes.
+9. **Simulação por distância:** simular detalhes perto do jogador; resumir necessidades, trabalho e tráfego de entidades distantes em ticks menos frequentes. Recalcular visual e combate local quando o jogador chega.
+10. **PvP:** primeiro provar combate e resultados determinísticos em uma máquina; depois testar um duelo pequeno com autoridade do servidor. Base livre persistente e invasões exigem regras de desconexão, proteção contra griefing e custo de servidor, então não devem surgir sem modo definido.
+11. **Visual e som econômicos:** usar inicialmente formas geométricas, tilemaps simples e paleta curta. Dar prioridade a animações funcionais e efeitos de leitura. Não chamar geração externa de imagem/áudio para o primeiro protótipo.
+12. **Título:** manter nome de trabalho `PES_AIFactory` até uma rodada de nomes original, depois de provar o protótipo.
+
+## Riscos que precisam de revisão por update
+
+- **Escala:** simular fábrica, ecologia, dezenas de NPCs, cidades, naves, muitos planetas e PvP é uma visão de vários anos. Critério: cada update é finalizável sem depender de todos os outros sistemas.
+- **Procedural sem direção:** aleatoriedade pode produzir mundos vazios ou injustos. Critério: validar seeds com regras de viabilidade, recursos mínimos e rotas de progressão alternativas.
+- **Economia sem propósito:** itens e recursos podem se acumular sem uso. Critério: cada receita ou item deve servir a uma mecânica, avanço, comércio, missão ou coleção.
+- **Múltiplas rotas desequilibradas:** indústria pode dominar combate ou o inverso. Critério: testar recompensas de poder similares e comparar tempo/esforço por rota.
+- **IA pesada:** comportamento detalhado de muitos agentes pode comprometer FPS. Critério: taxas de simulação por distância e orçamento por quadro.
+- **PvP cedo demais:** rede amplia o custo de cada sistema e pode transformar o loop em infraestrutura. Critério: estabilizar simulação local e testar uma fatia multiplayer pequena antes de projetar mundos persistentes online.
+- **Referências externas:** pesquisar jogos e algoritmos para entender princípios; não assumir que conteúdo ou código de terceiros pode ser copiado. Conferir licença e fazer implementação própria.
+- **Builds:** a infraestrutura atual tem Godot 4.4.1 e jobs de Android, Web e Windows. Cada update de código deve continuar abrindo e exportando nesses alvos quando o workflow aplicável exigir.
+
+## Pesquisa pendente
+
+- Identificar o jogo 2D top-down de simulação de natureza citado pelo usuário como referência para caça, fuga e abrigo.
+- Identificar o jogo de gerenciamento de cidade citado sem nome e comparar apenas o que faz sentido para geração de vilas e rotinas.
+- Pesquisar como Starbound organiza o interior e a construção de naves e como Factorio: Space Age faz o lançamento de carga/foguetes, sem copiar implementação proprietária.
+- Localizar o gerador procedural de planetas/estrelas/black holes mencionado para Godot; avaliar licença, versão e adequação antes de adotar qualquer código.
+
+## Decisões provisórias até uma nova instrução
+
+- Um jogador e save local no Update 0.1; manter código organizado para uma futura camada de rede.
+- Sem história principal no primeiro teste; progressão por objetivos curtos e descoberta.
+- Usar `PES_AIFactory` apenas como nome do projeto/repositório.
+- Mundo inicial pequeno e seed fixa no primeiro protótipo; escala infinita e streaming de chunks vêm depois.
+- Recursos do protótipo em número reduzido; o requisito de tabela periódica completa é da visão de longo prazo.
+- Conflitos de cidade e rota moral sombria são sistemas futuros, não parte da primeira cena jogável.
