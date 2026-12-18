@@ -2933,6 +2933,8 @@ func _verify_electric_drilling(game: Node) -> bool:
 	var consumer_states: Dictionary = game.get("power_consumer_states")
 	if not _expect(int(resources[drill_cell].get("remaining", 0)) == 2 and str(buildings[belt_cell].get("cargo", "")) == "copper_ore" and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.0) and str(consumer_states.get(drill_cell, "")) == "powered", "A powered electric drill should mine one surface ore and send it to its facing belt."):
 		return false
+	if not _expect(str(game.call("_factory_status")) == "Perfuradora elétrica ligada.", "The factory status should identify a working electric drill."):
+		return false
 
 	var drill: Dictionary = buildings[drill_cell]
 	drill["timer"] = 0.4
@@ -2948,6 +2950,8 @@ func _verify_electric_drilling(game: Node) -> bool:
 	resources = game.get("resources")
 	consumer_states = game.get("power_consumer_states")
 	if not _expect(int(resources[drill_cell].get("remaining", 0)) == 3 and is_equal_approx(float(buildings[drill_cell].get("timer", -1.0)), 0.4) and str(buildings[belt_cell].get("cargo", "")) == "" and str(consumer_states.get(drill_cell, "")) == "unpowered", "An unpowered electric drill should preserve its deposit and progress until the grid supplies it."):
+		return false
+	if not _expect(str(game.call("_factory_status")) == "Perfuradora elétrica sem energia.", "The factory status should identify an electric drill waiting for power."):
 		return false
 
 	drill = buildings[drill_cell]

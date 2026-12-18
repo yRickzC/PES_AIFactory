@@ -3636,10 +3636,12 @@ func _factory_status() -> String:
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
 		var kind := str(building.get("kind", ""))
-		if kind == "drill" or kind == "advanced_drill":
+		if kind == "drill" or kind == "advanced_drill" or kind == "electric_drill":
 			var deposit: Dictionary = resources.get(cell, {})
 			if int(deposit.get("remaining", 0)) <= 0:
 				return "Mineradora parada: jazida esgotada."
+			if kind == "electric_drill" and str(power_consumer_states.get(cell, "disconnected")) != "powered":
+				return "Perfuradora elétrica sem energia."
 			var front := cell + DIRECTIONS[int(building.get("direction", 0))]
 			if not buildings.has(front) or str(buildings[front].get("kind", "")) != "belt":
 				return "Mineradora aguardando uma esteira na seta."
