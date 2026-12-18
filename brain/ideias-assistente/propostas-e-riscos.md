@@ -42,6 +42,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 30. **Dar uma finalidade industrial à energia com uma perfuradora elétrica:** testar um consumidor claro na mineração, deixando a máquina mecânica ativa como alternativa sem energia. Limitar o update a uma máquina, um recurso mineral e a esteira existente para validar a rede antes de energizar toda a fábrica.
 31. **Fechar uma transformação física de placa em componente:** permitir saída da fundidora para a esteira e usar uma estiradora que consome uma placa de cobre para gerar os dois fios que o jogo já usa. Isso reduz crafting manual repetitivo sem criar outro item ou uma cadeia longa; postes e circuitos dão uso imediato ao fio produzido.
 32. **Continuar o fio pela logística física:** permitir que a estiradora solte cada fio em uma esteira de saída, mantendo uma fila persistente quando a correia está cheia. Isso prepara a montagem automática de circuitos em um update futuro, sem empilhar toda essa complexidade na primeira transformação.
+33. **Montar o circuito pela linha automatizada:** reutilizar a receita atual de dois fios e uma placa de ferro em uma máquina de montagem. Buffer limitado e esteiras bloqueáveis mantêm a logística legível; o craft manual deve seguir como alternativa para quem prefere explorar.
 
 ## Riscos que precisam de revisão por update
 

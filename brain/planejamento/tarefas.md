@@ -291,7 +291,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.15 — transportar combustível refinado pela esteira até o gerador; estável em `9825601`, Actions run #44. Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-automatizado.md).
 - [x] 0.16 — introduzir mineração elétrica de superfície usando a rede existente, sem substituir perfuradoras mecânicas; estável em `288edf0`, Actions run #47. Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
 - [x] 0.17 — levar placas da fundidora por esteira até uma estiradora de fio de cobre; estável em `a2fa089`, Actions run #49. Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
-- [ ] 0.18 — enviar os fios pendentes da estiradora por esteira, com retenção e save v14; implementação e gameplay locais passaram, aguardando push/Actions. Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
+- [x] 0.18 — enviar os fios pendentes da estiradora por esteira, com retenção e save v14; estável em `acec947`, Actions run #51. Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
+- [ ] 0.19 — montar circuitos automaticamente com dois fios e uma placa de ferro recebidos por esteira; plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circuitos.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

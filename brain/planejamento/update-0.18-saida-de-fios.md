@@ -66,7 +66,7 @@ Completar uma linha simples de cobre: minério → fundidora → placa pela este
 - [x] Testar desmontagem com fios pendentes.
 - [x] Testar save v13 e save/load v14 com saída parcialmente concluída.
 - [x] Rodar Graphify, gameplay e smoke local em Godot 4.7.2.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (`acec947`, run #51).
 
 ## Critérios de saída
 
@@ -82,5 +82,5 @@ Completar uma linha simples de cobre: minério → fundidora → placa pela este
 - **Estabilidade anterior:** Update 0.17, plano `906ab9d` (Actions run #48) e código `a2fa089` (run #49) verdes.
 - **Push documental:** `d7f078c` (Actions run #50 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
 - **Verificação local:** `graphify update .`, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `acec947`.
+- **Actions do código:** run #51 verde; gameplay, exports Android/Web/Windows, uploads e Pages passaram.

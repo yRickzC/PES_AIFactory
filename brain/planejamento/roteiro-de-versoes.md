@@ -212,7 +212,18 @@ Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.
 
 Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
 
-- **Status:** implementação local e gameplay verificados. Plano documental `d7f078c` (Actions run #50 verde); smoke headless local passou em Godot 4.7.2. Implementação e testes aguardam push.
+- **Status:** estável. Plano `d7f078c` (Actions run #50) e código `acec947` (run #51) passaram em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.19 — Montadora de circuitos
+
+- Adicionar uma montadora que recebe por esteira dois fios de cobre e uma placa de ferro, usando a receita manual de circuito que já existe.
+- Guardar os insumos até completar a receita; item incompatível ou buffer cheio continua na esteira, sem consumo parcial.
+- Processar um circuito em tempo fixo e entregar o resultado ao inventário; manter `C` como rota manual.
+- Persistir o buffer de ingredientes em save v15 e migrar save v14 com entradas vazias.
+
+Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circuitos.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 
