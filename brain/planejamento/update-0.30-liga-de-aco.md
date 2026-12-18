@@ -35,39 +35,39 @@ Introduzir uma liga de aço que use duas matérias-primas já existentes, tenha 
 
 ### Documentação
 
-- [ ] Registrar o pacote no Brain, concluir o estado estável do 0.29 e publicar o primeiro push documental em `master`.
-- [ ] Confirmar Actions verde antes de iniciar código.
+- [x] Registrar o pacote no Brain, concluir o estado estável do 0.29 e publicar o primeiro push documental em `master` (`5441965`).
+- [x] Confirmar Actions verde antes de iniciar código (run #74).
 
 ### Produção
 
-- [ ] Adicionar `steel_plate` mantendo os índices existentes de `STORAGE_ITEM_KINDS`.
-- [ ] Implementar seleção do par de minérios e retenção sem perdas em saída bloqueada.
-- [ ] Atualizar custo da perfuradora avançada, HUD e contagens de inventário.
-- [ ] Persistir save v25 e migrar saves v24 ou anteriores.
+- [x] Adicionar `steel_plate` mantendo os índices existentes de `STORAGE_ITEM_KINDS`.
+- [x] Implementar seleção do par de minérios e retenção sem perdas em saída bloqueada.
+- [x] Atualizar custo da perfuradora avançada, HUD e contagens de inventário.
+- [x] Persistir save v25 e migrar saves v24 ou anteriores.
 
 ### Verificação e entrega
 
-- [ ] Testar aço com entradas pareadas, sem consumir excedentes.
-- [ ] Testar separadamente as receitas antigas de cobre/carbono e ferro.
-- [ ] Testar saída por esteira bloqueada e saída por inventário sem perda de insumos.
-- [ ] Testar produção contínua de receitas diferentes em fundidoras separadas.
-- [ ] Testar a nova receita da perfuradora avançada e os saves v24/v25.
-- [ ] Rodar gameplay, smoke, exports Android/Web/Windows, uploads e Pages; conferir `graphify update .` e `git diff --check`.
-- [ ] Publicar o push de código e confirmar Actions verde.
+- [x] Testar aço com entradas pareadas, sem consumir excedentes.
+- [x] Testar separadamente as receitas antigas de cobre/carbono e ferro.
+- [x] Testar saída por esteira bloqueada e saída por inventário sem perda de insumos.
+- [x] Testar produção contínua de receitas diferentes em fundidoras separadas.
+- [x] Testar a nova receita da perfuradora avançada e os saves v24/v25.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- A liga só consome um minério de ferro e um minério de carbono por unidade produzida.
-- Nenhum insumo é consumido se o destino não puder receber a chapa.
-- As receitas anteriores continuam disponíveis quando o par de aço não está no buffer.
-- A perfuradora avançada consome a nova liga e mantém todos os materiais visíveis na interface.
-- Um save anterior carrega sem aço e conserva seus dados; um save novo preserva aço após reiniciar.
-- O push de código termina verde no Actions, incluindo gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] A liga só consome um minério de ferro e um minério de carbono por unidade produzida.
+- [x] Nenhum insumo é consumido se o destino não puder receber a chapa.
+- [x] As receitas anteriores continuam disponíveis quando o par de aço não está no buffer.
+- [x] A perfuradora avançada consome a nova liga e mantém todos os materiais visíveis na interface.
+- [x] Um save anterior carrega sem aço e conserva seus dados; um save novo preserva aço após reiniciar.
+- [ ] O push de código termina verde no Actions, incluindo gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.29, documentação `9112d9c`/run #72 e código `4497e03`/run #73 verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `5441965`, Actions run #74 verde.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou, com gameplay check completo; smoke headless, `graphify update .` e `git diff --check` também passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

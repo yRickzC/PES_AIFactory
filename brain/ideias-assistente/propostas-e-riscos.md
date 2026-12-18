@@ -174,4 +174,4 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Adicionar o item ao final da lista de tipos que atravessa depósitos, para não mudar o índice do cursor de saída já salvo. Persistir o novo estado de inventário em save v25; v24 migra com estoque de aço zero.
 - **Limite:** um material, uma receita, uma alteração de custo e integração com sistemas existentes. Sem nova máquina, menu de seleção, subprodutos ou cadeia química extensa.
 - **Risco de leitura:** a entrada mista passa a significar aço. Mostrar o produto/status da fundidora e documentar que linhas separadas controlam produtos simultâneos. Saída bloqueada conserva os dois minérios.
-- **Estado:** documentação do pacote em preparação; nenhuma alteração de código foi iniciada.
+- **Estado:** documentação `5441965`/Actions run #74 verde; implementação local concluída, gameplay e smoke passaram; push de código e Actions pendentes.

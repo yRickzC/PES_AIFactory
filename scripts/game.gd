@@ -74,7 +74,7 @@ const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
-const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]
+const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate"]
 const REFINED_FUEL_VALUE: int = 3
 const POWER_GENERATOR_CAPACITY: int = 2
 const POWER_GENERATOR_CHARGE_CAPACITY: int = 6
@@ -83,7 +83,7 @@ const POWER_POLE_RANGE: int = 4
 const POWER_CONSUMER_RANGE: int = 2
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
-	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
+	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"belt": {"wood": 1, "stone": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1},
@@ -126,7 +126,7 @@ var cave_noise: FastNoiseLite
 var inventory: Dictionary = {
 	"wood": 4, "stone": 4,
 	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0,
-	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
+	"copper_plate": 0, "iron_plate": 0, "steel_plate": 0, "copper_wire": 0, "circuit": 0,
 	"bio_capsule": 0,
 	"bond_charm": 0, "bond_tonic": 0,
 	"crop_seed": 1, "field_food": 0, "credits": 0,
@@ -1475,7 +1475,7 @@ func _place_building(cell: Vector2i) -> void:
 	}
 	if selected_building == "advanced_drill":
 		goal_complete = true
-		status_message = "Mineradora avançada instalada: o circuito agora tem uma função."
+		status_message = "Mineradora avançada instalada: circuito e aço agora impulsionam a mineração."
 	elif selected_building == "power_generator":
 		status_message = "Gerador instalado. Use E perto dele para abastecer e F4 para conduzir energia."
 	elif selected_building == "power_pole":
@@ -4024,26 +4024,32 @@ func _advance_factory(delta: float) -> void:
 			buildings[cell] = building
 		elif kind == "smelter":
 			var ore_buffer: Dictionary = building.get("ore_buffer", {})
-			var ore_kind := _first_buffered_ore(ore_buffer)
-			if not ore_kind.is_empty():
+			var product_kind := _smelter_product(ore_buffer)
+			if not product_kind.is_empty():
 				var worker_multiplier := BLACKSMITH_SMELTER_SPEED_MULTIPLIER if not _active_smelter_worker(cell).is_empty() else 1.0
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta * worker_multiplier, 2.2)
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
 				var has_output_belt := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", "")))
 				var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
 				var output_ready := not has_output_belt or str(output_belt.get("cargo", "")).is_empty()
-				var plate_kind := str(ORE_TO_PLATE.get(ore_kind, ""))
-				if float(building["timer"]) >= 2.2 and output_ready and not plate_kind.is_empty():
+				if float(building["timer"]) >= 2.2 and output_ready:
 					building["timer"] = 0.0
-					ore_buffer[ore_kind] = int(ore_buffer[ore_kind]) - 1
-					if int(ore_buffer[ore_kind]) <= 0:
-						ore_buffer.erase(ore_kind)
+					if product_kind == "steel_plate":
+						for required_ore in ["iron_ore", "carbon_ore"]:
+							ore_buffer[required_ore] = int(ore_buffer[required_ore]) - 1
+							if int(ore_buffer[required_ore]) <= 0:
+								ore_buffer.erase(required_ore)
+					else:
+						var ore_kind := _first_buffered_ore(ore_buffer)
+						ore_buffer[ore_kind] = int(ore_buffer[ore_kind]) - 1
+						if int(ore_buffer[ore_kind]) <= 0:
+							ore_buffer.erase(ore_kind)
 					if has_output_belt:
-						output_belt["cargo"] = plate_kind
+						output_belt["cargo"] = product_kind
 						output_belt["timer"] = 0.0
 						buildings[output_cell] = output_belt
 					else:
-						inventory[plate_kind] = int(inventory.get(plate_kind, 0)) + 1
+						inventory[product_kind] = int(inventory.get(product_kind, 0)) + 1
 			else:
 				building["timer"] = 0.0
 			building["ore_buffer"] = ore_buffer
@@ -4154,6 +4160,13 @@ func _first_buffered_ore(ore_buffer: Dictionary) -> String:
 		if int(ore_buffer.get(ore_kind, 0)) > 0:
 			return ore_kind
 	return ""
+
+
+func _smelter_product(ore_buffer: Dictionary) -> String:
+	if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0:
+		return "steel_plate"
+	var ore_kind := _first_buffered_ore(ore_buffer)
+	return str(ORE_TO_PLATE.get(ore_kind, ""))
 
 
 func _normalize_circuit_input_buffer(value: Variant) -> Dictionary:
@@ -4460,13 +4473,15 @@ func _factory_status() -> String:
 		if kind == "smelter":
 			var count := _ore_buffer_count(building.get("ore_buffer", {}))
 			if count > 0:
+				var product_kind := _smelter_product(building.get("ore_buffer", {}))
+				var product_name := _item_name(product_kind)
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
 				if float(building.get("timer", 0.0)) >= 2.2 and buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
-					return "Fundidora aguardando espaço na esteira de saída."
+					return "Fundidora aguardando espaço para %s na esteira." % product_name
 				var worker: Dictionary = _active_smelter_worker(cell)
 				if not worker.is_empty():
-					return "%s opera a fundidora: +50%%; fila %d." % [str(worker.get("name", "O ferreiro")), count]
-				return "Fundidora processando; fila: %d." % count
+					return "%s opera a fundidora: +50%%; produz %s; fila %d." % [str(worker.get("name", "O ferreiro")), product_name, count]
+				return "Fundidora produz %s; fila: %d." % [product_name, count]
 		if kind == "belt_splitter":
 			var splitter_filter := str(building.get("splitter_filter_item", ""))
 			if STORAGE_ITEM_KINDS.has(splitter_filter):
@@ -4848,7 +4863,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 24,
+		"save_version": 25,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -5051,7 +5066,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "steel_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
@@ -5279,7 +5294,7 @@ func _refresh_hud() -> void:
 	var selected_text := "nenhuma"
 	if not selected_building.is_empty():
 		selected_text = "%s (%s)" % [_building_name(selected_building), _cost_text(_building_cost(selected_building))]
-	var goal_text := "Produza um circuito e instale a mineradora avançada."
+	var goal_text := "Produza um circuito e uma chapa de aço para instalar a mineradora avançada."
 	if goal_complete:
 		goal_text = "Objetivo completo: a mineradora avançada está instalada."
 	var movement_controls := "WASD mover · Mouse mirar · E colher · F caverna"
@@ -5316,8 +5331,8 @@ func _refresh_hud() -> void:
 		hud_panel.size = Vector2(660.0, 710.0)
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
-	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.29\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	var processed_items := "placa Cu %d · placa Fe %d · aço %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.30\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -5459,6 +5474,8 @@ func _item_name(kind: String) -> String:
 			return "placa de cobre"
 		"iron_plate":
 			return "placa de ferro"
+		"steel_plate":
+			return "chapa de aço"
 		"copper_wire":
 			return "fio de cobre"
 		"circuit":

@@ -377,7 +377,7 @@ Plano: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
 
 Plano: [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
 
-- **Status:** aguardando o primeiro push documental.
+- **Status:** documentação `5441965` aprovada no Actions run #74; implementação e verificações locais concluídas; aguardando o push de código.
 
 ## Update 1.0 — Era planetária
 

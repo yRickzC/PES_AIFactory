@@ -303,7 +303,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.27 — cruzar uma linha horizontal e uma vertical sem misturar suas cargas; estável no código `fbc3f36`, Actions run #69 verde. Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
 - [x] 0.28 — exportar automaticamente os itens guardados no depósito pela seta, com preferência circular sem perdas; estável no código `ebd1f08`, Actions run #71 verde. Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica-deposito.md).
 - [x] 0.29 — filtrar a saída automática do depósito por um tipo presente no estoque, mantendo o round-robin quando o filtro estiver desligado; estável no código `4497e03`, Actions run #73 verde. Plano `9112d9c`: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
-- [ ] 0.30 — produzir uma chapa de aço com ferro e carbono e usá-la na perfuradora avançada; documentação em preparação. [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
+- [ ] 0.30 — produzir uma chapa de aço com ferro e carbono e usá-la na perfuradora avançada; plano `5441965`/run #74 verde, implementação e verificações locais concluídas, push de código pendente. [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
