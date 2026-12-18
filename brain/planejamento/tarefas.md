@@ -160,7 +160,31 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 - [x] Cobrir posicionamento, condições da dungeon, aviso, vitória/derrota e migrações.
 - [x] Rodar importação, smoke e Graphify local.
-- [ ] Fazer o segundo push de código e confirmar Actions para Android/Web/Windows e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions para Android/Web/Windows e Pages.
+
+**Entrega estável:** código em `2c72337`; Actions run #25 passou em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.7 — Veículo terrestre e combustível
+
+### Documentação
+
+- [x] Ligar o veículo ao roadmap de exploração e transporte.
+- [x] Definir veículo, custo, combustível, controles, persistência e limites do pacote.
+- [x] Publicar [`update-0.7-veiculo-e-combustivel.md`](update-0.7-veiculo-e-combustivel.md) em `master` antes do código.
+
+### Produção
+
+- [ ] Implementar construção e estado persistente de um único rastreador.
+- [ ] Integrar direção ao movimento e impedir uso dentro de cavernas.
+- [ ] Abastecer com carbono e consumir somente durante deslocamento.
+- [ ] Mostrar estado/combustível no HUD com formas primitivas.
+- [ ] Atualizar save para v7 e migrar saves 0.1–0.6.
+
+### Verificação e entrega
+
+- [ ] Cobrir construção, direção, abastecimento, consumo, save/load e migrações.
+- [ ] Rodar Graphify, revisar diff, importar e executar smoke local.
+- [ ] Fazer o segundo push de código em `master` e confirmar Actions verde.
 
 ## Backlog depois de 0.6
 

@@ -74,18 +74,19 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Um ataque ligado a uma dungeon próxima tem aviso, origem, participantes, janela de resposta e resultado persistente.
 - Moradores procuram abrigo; o jogador e as defesas locais podem repelir o grupo ou reduzir o dano à cidade.
 - Preservar a rota cooperativa e as consequências sociais da intimidação. Sistema amplo de governo e trabalho forçado fica para um pacote próprio.
-- **Status:** implementação v6 e smoke local concluídos; aguardando o segundo push e Actions para confirmar exports Android/Web/Windows e Pages.
+- **Status:** estável; Actions run #25 passou em gameplay, exports Android/Web/Windows, uploads e Pages. Código em `2c72337`.
 
 ## Update 0.7 — Veículos e logística de mundo
 
 **Objetivo:** dar uma etapa intermediária entre caminhar e montar uma nave.
 
 - Veículo terrestre útil por uma faixa longa de progressão.
-- Trem e transporte pesado podem entrar nesta etapa ou na seguinte, dependendo do teste de ritmo.
+- Um veículo terrestre com combustível finito e alcance legível; o jogador precisa decidir entre reservar carbono para a fábrica ou usá-lo em deslocamentos.
+- Trem e transporte pesado ficam para depois de testar a utilidade do veículo individual e existir uma necessidade de carga em distâncias maiores.
 - Compradores, vendedores e recursos raros que tornam transporte útil.
 - Condições planetárias que mudam onde máquinas e fundações funcionam.
 
-**Status:** planejado.
+**Status:** documentado; implementação começa depois do push deste plano.
 
 ## Update 0.8 — Companheiros e equipamento
 

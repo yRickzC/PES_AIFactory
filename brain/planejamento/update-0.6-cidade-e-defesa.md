@@ -90,12 +90,13 @@ Permitir que o jogador transforme o vilarejo 0.5 em um assentamento fisicamente 
 
 - [x] Cobrir posicionamento, elegibilidade, resposta, vitória/derrota, aviso persistido e migração v5 nos testes de gameplay.
 - [x] Rodar importação e smoke local.
-- [ ] Atualizar Graphify, revisar diff e rodar os exports do workflow.
-- [ ] Fazer o segundo push de código em `master` e confirmar Actions verde.
+- [x] Atualizar Graphify, revisar diff e rodar os exports do workflow.
+- [x] Fazer o segundo push de código em `master` e confirmar Actions verde.
 
 ## Resultado local
 
 - Implementação v6: peças de defesa no raio de 10 tiles, uma torre por vila, integridade e dia local, invasão única ligada à dungeon próxima, alerta de 12 segundos (+8 com torre), abrigo de moradores, muralhas que atrasam invasores, torre com disparo automático e combate do jogador.
 - A cidade não pode ser destruída nesta versão. Uma invasão repelida ou concluída não volta a disparar; vitória e falha alteram reputação, e a falha também reduz integridade.
 - Save v6 guarda construções, integridade, dia, descoberta, temporizadores, estado e saúde/posição dos invasores. Saves v5 ganham defaults neutros; as migrações anteriores permanecem cobertas pela suíte.
-- `godot --headless --editor --path . --quit`, `godot --headless --path . --script tests/verify_game.gd` e `godot --headless --path . --quit-after 2` passaram localmente. Exportações e Actions ainda aguardam o segundo push.
+- `godot --headless --editor --path . --quit`, `godot --headless --path . --script tests/verify_game.gd` e `godot --headless --path . --quit-after 2` passaram localmente.
+- Entrega estável: código em `2c72337`; Actions run #25 passou o smoke, exports Android/Web/Windows, uploads e publicação Pages.
