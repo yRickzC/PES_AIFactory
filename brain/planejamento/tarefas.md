@@ -266,16 +266,16 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Permitir contratar ou dispensar o fazendeiro com `P` quando os requisitos sociais forem atendidos.
-- [ ] Atribuir um fazendeiro a um canteiro livre, acessível e próximo.
-- [ ] Plantar e colher automaticamente somente quando o fazendeiro estiver trabalhando no canteiro.
-- [ ] Reusar a semente, os itens de colheita e o progresso persistente da versão atual.
+- [x] Permitir contratar ou dispensar o fazendeiro com `P` quando os requisitos sociais forem atendidos.
+- [x] Atribuir um fazendeiro a um canteiro livre, acessível e próximo.
+- [x] Plantar e colher automaticamente somente quando o fazendeiro estiver trabalhando no canteiro.
+- [x] Reusar a semente, os itens de colheita e o progresso persistente da versão atual.
 
 ### Verificação e entrega
 
-- [ ] Testar vínculo com o canteiro, horário, alcance, semente insuficiente e colheita única.
-- [ ] Testar dispensa, hostilidade e desmontagem para que nenhum contrato órfão permaneça.
-- [ ] Confirmar save v10, migração anterior, teste de gameplay, smoke e Graphify.
+- [x] Testar vínculo com o canteiro, horário, alcance, acesso, semente insuficiente e colheita única.
+- [x] Testar dispensa, hostilidade, ameaça, abrigo e desmontagem para que nenhum contrato órfão permaneça.
+- [x] Confirmar save v10, migração anterior, teste de gameplay, smoke e Graphify.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
 ## Backlog depois de 0.6

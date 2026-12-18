@@ -60,20 +60,20 @@ Fechar o primeiro ciclo de trabalho agrícola automatizado: concluir o pedido do
 
 ### Produção
 
-- [ ] Generalizar o alvo de trabalho validado para permitir `farmer → farm_plot` mantendo `blacksmith → smelter`.
-- [ ] Implementar atribuição e dispensa do fazendeiro por `P`, com validação social, alcance e posição acessível.
-- [ ] Direcionar o fazendeiro até o canteiro durante o expediente e impedir produção fora do posto.
-- [ ] Automatizar plantio e colheita usando os mesmos itens e quantidades do ciclo manual.
-- [ ] Apresentar a associação e o estado atual no HUD.
+- [x] Generalizar o alvo de trabalho validado para permitir `farmer → farm_plot` mantendo `blacksmith → smelter`.
+- [x] Implementar atribuição e dispensa do fazendeiro por `P`, com validação social, alcance e posição acessível.
+- [x] Direcionar o fazendeiro até o canteiro durante o expediente e impedir produção fora do posto.
+- [x] Automatizar plantio e colheita usando os mesmos itens e quantidades do ciclo manual.
+- [x] Apresentar a associação e o estado atual no HUD.
 
 ### Verificação local
 
-- [ ] Testar ausência de contrato antes de pedido/relação concluídos e contratação válida depois deles.
-- [ ] Testar canteiro ausente, fora do alcance, ocupado e sem posição de trabalho acessível.
-- [ ] Testar chegada ao posto, bloqueio fora de expediente e interrupção por ameaça/abrigo/hostilidade.
-- [ ] Testar plantio com e sem semente, crescimento, uma colheita por maturação e renovação exata dos itens.
-- [ ] Testar dispensa, desmontagem, save/load e coexistência com o contrato do ferreiro.
-- [ ] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
+- [x] Testar ausência de contrato antes de pedido/relação concluídos e contratação válida depois deles.
+- [x] Testar canteiro ausente, fora do alcance, ocupado e sem posição de trabalho acessível.
+- [x] Testar chegada ao posto, bloqueio fora de expediente e interrupção por ameaça/abrigo/hostilidade.
+- [x] Testar plantio com e sem semente, crescimento, uma colheita por maturação e renovação exata dos itens.
+- [x] Testar dispensa, desmontagem, save/load e coexistência com o contrato do ferreiro.
+- [x] Rodar Graphify, importação Godot, suíte de gameplay e smoke local.
 
 ### Verificação e entrega
 
@@ -92,6 +92,6 @@ Fechar o primeiro ciclo de trabalho agrícola automatizado: concluir o pedido do
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.10, código `f1fa819`, Actions run #33 verde.
-- **Push documental:** pendente.
+- **Push documental:** `709c8fe` em `master`; Actions run #34 verde.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

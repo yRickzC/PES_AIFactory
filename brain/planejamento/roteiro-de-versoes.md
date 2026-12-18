@@ -134,7 +134,7 @@ Plano e tarefas: [`update-0.10-cultivo-e-comida.md`](update-0.10-cultivo-e-comid
 
 Plano e tarefas: [`update-0.11-fazendeiro-cooperativo.md`](update-0.11-fazendeiro-cooperativo.md).
 
-- **Status:** plano documental publicado antes da implementação; executar após a verificação deste push.
+- **Status:** documentação `709c8fe` e Actions run #34 verdes; implementação local validada, segundo push de código pendente.
 
 ## Update 1.0 — Era planetária
 
