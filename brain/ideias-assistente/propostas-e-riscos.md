@@ -123,3 +123,12 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Configurar com `E` perto do distribuidor; pressionar sem item na entrada limpa o filtro. Não consumir a carga usada para configurar.
 - Sem filtro, manter o roteamento alternado existente. Com filtro, bloquear se a saída atribuída não puder receber a carga, em vez de encaminhar ao lado errado.
 - **Limite crítico:** permitir configuração apenas quando o buffer interno estiver vazio, para que uma mudança não altere o destino de um item que já foi aceito.
+
+## Proposta para o Update 0.26 — Prioridade no combinador
+
+- **Origem:** proposta do assistente, revisitando a prioridade configurável que ficou fora do escopo do combinador 0.23. Depois do filtro do distribuidor 0.25, faz sentido dar controle equivalente à entrada das linhas.
+- Ciclar perto do combinador entre alternância justa, prioridade à entrada esquerda e prioridade à entrada direita.
+- Em modo prioritário, escolher a entrada selecionada quando houver item válido; recorrer à outra se a prioritária estiver vazia, desalinhada ou sem item reconhecido.
+- Preservar a carga não escolhida na esteira e manter o buffer unitário e o bloqueio sem perdas.
+- **Risco:** prioridade fixa pode deixar a linha secundária esperando se a prioritária nunca esvaziar. Manter alternância justa como padrão e exibir sempre o modo ativo.
+- Salvar a preferência em v21 e migrar v20 para alternância, preservando a preferência de alternância anterior.

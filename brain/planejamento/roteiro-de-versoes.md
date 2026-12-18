@@ -302,7 +302,22 @@ Plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
 
 Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
 
-- **Status:** documentação publicada em `b4cfbf2` (Actions run #64 verde); implementação concluída e validada localmente, aguardando push do código.
+- **Status:** estável. O plano `b4cfbf2` passou no run #64; o código `a095457` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #65.
+
+## Update 0.26 — Prioridade no combinador
+
+**Objetivo:** dar controle sobre qual linha alimenta primeiro um combinador, sem remover a alternância justa já disponível.
+
+- Ciclar com `E` entre alternância, prioridade à entrada esquerda e prioridade à entrada direita.
+- Em modo prioritário, aceitar primeiro a entrada selecionada quando ela tiver item válido e alinhado; usar a outra entrada quando a prioritária estiver vazia ou inválida.
+- Preservar o buffer unitário, a saída frontal e a alternância existentes.
+- Mostrar o modo atual no estado da fábrica; prioridade fixa pode deixar a outra linha esperando enquanto a escolhida estiver continuamente abastecida, e alternância permanece como modo inicial.
+- Salvar `merger_input_priority` no save v21; saves v20 ou anteriores iniciam em alternância e preservam buffers e preferência existentes.
+- Sem construção, receita, item, custo ou painel novo.
+
+Plano: [`update-0.26-prioridade-do-combinador.md`](update-0.26-prioridade-do-combinador.md).
+
+- **Status:** documentação preparada para o primeiro push; implementação ainda não começou.
 
 ## Update 1.0 — Era planetária
 

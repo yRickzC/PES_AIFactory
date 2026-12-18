@@ -52,7 +52,7 @@ Os Updates 0.22 a 0.24 acrescentaram uma bifurcação, sua junção e uma opçã
 - [x] Testar itens correspondentes e diferentes, saída ausente/desalinhada/ocupada, retomada sem perda e alternância original sem filtro.
 - [x] Testar rotação nas quatro direções, desmontagem, save/load v20 e migração v19 mantendo splitter, combinador e outros buffers.
 - [x] Rodar Graphify, gameplay, smoke e `git diff --check` localmente.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código `a095457` e confirmar Actions run #65 verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -60,12 +60,13 @@ Os Updates 0.22 a 0.24 acrescentaram uma bifurcação, sua junção e uma opçã
 - [x] O item-alvo sempre segue à esquerda e os outros tipos válidos à direita; ausência de destino nunca desvia carga.
 - [x] Sem filtro, o distribuidor mantém sua alternância original.
 - [x] Save v20 conserva o filtro; migração v19 começa sem filtro e mantém o restante do estado fabril.
-- [ ] Os pushes documental e de código terminam verdes no Actions, incluindo deploy Pages.
+- [x] Os pushes documental e de código terminam verdes no Actions, incluindo deploy Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.24, código `28181d6`, Actions run #63 verde.
 - **Push documental:** `b4cfbf2`, Actions run #64 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 - **Verificação local:** suíte `tests/verify_game.gd`, smoke headless, Graphify e `git diff --check` passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `a095457`, branch `master`.
+- **Actions do código:** run #65 verde em gameplay, exports Android/Web/Windows, uploads e deploy Pages.
+- **Status:** estável.
