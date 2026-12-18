@@ -317,7 +317,7 @@ Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-ite
 
 Plano: [`update-0.26-prioridade-do-combinador.md`](update-0.26-prioridade-do-combinador.md).
 
-- **Status:** documentação preparada para o primeiro push; implementação ainda não começou.
+- **Status:** documentação `f8bb8f2` aprovada no run #66; implementação validada localmente, aguardando push do código e Actions.
 
 ## Update 1.0 — Era planetária
 

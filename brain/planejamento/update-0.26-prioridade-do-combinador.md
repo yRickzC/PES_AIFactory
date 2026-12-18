@@ -40,41 +40,41 @@ O recurso deve melhorar controle de fluxo sem adicionar item, receita, construç
 ### Documentação
 
 - [x] Registrar origem como proposta do assistente, controles, semântica, risco de espera e migração.
-- [ ] Fazer o primeiro push documental em `master` e confirmar Actions verde antes de alterar código.
+- [x] Fazer o primeiro push documental `f8bb8f2`; Actions run #66 passou antes de começar o código.
 - [x] Registrar estável o Update 0.25: código `a095457`, Actions run #65 verde.
 
 ### Produção
 
-- [ ] Adicionar modo de prioridade ao estado do combinador e inicializar edifícios novos em alternância.
-- [ ] Ciclar os três modos com `E` perto do combinador sem interferir com o alvo interativo mais próximo.
-- [ ] Respeitar prioridades esquerda/direita após rotação, usando entradas válidas e alinhadas.
-- [ ] Fazer fallback para a outra entrada quando a escolhida não puder fornecer item; reter cargas inválidas.
-- [ ] Manter alternância, buffer, saída e preferência `merger_next_input` compatíveis com o 0.23.
-- [ ] Mostrar o modo atual no estado da fábrica e no HUD.
-- [ ] Salvar `merger_input_priority` em v21 e carregar saves v20 ou anteriores em modo alternado.
+- [x] Adicionar modo de prioridade ao estado do combinador e inicializar edifícios novos em alternância.
+- [x] Ciclar os três modos com `E` perto do combinador sem interferir com o alvo interativo mais próximo.
+- [x] Respeitar prioridades esquerda/direita após rotação, usando entradas válidas e alinhadas.
+- [x] Fazer fallback para a outra entrada quando a escolhida não puder fornecer item; reter cargas inválidas.
+- [x] Manter alternância, buffer, saída e preferência `merger_next_input` compatíveis com o 0.23.
+- [x] Mostrar o modo atual no estado da fábrica e no HUD.
+- [x] Salvar `merger_input_priority` em v21 e carregar saves v20 ou anteriores em modo alternado.
 
 ### Verificação e entrega
 
-- [ ] Testar ciclo de modos, alcance e escolha do alvo `E` mais próximo.
-- [ ] Testar alternância idêntica à atual, prioridade de cada entrada, entrada prioritária indisponível e fallback sem perda.
-- [ ] Testar as três orientações de prioridade relativas à saída, buffer ocupado, saída frontal bloqueada e retomada.
-- [ ] Testar persistência v21, migração v20 com `merger_next_input` preservado e os demais estados da fábrica.
-- [ ] Rodar Graphify, gameplay, smoke e `git diff --check`.
+- [x] Testar ciclo de modos, alcance e escolha do alvo `E` mais próximo.
+- [x] Testar alternância idêntica à atual, prioridade de cada entrada, entrada prioritária indisponível e fallback sem perda.
+- [x] Testar a orientação do combinador nas quatro direções, buffer ocupado, saída frontal bloqueada e retomada.
+- [x] Testar persistência v21, migração v20 com `merger_next_input` preservado e os demais estados da fábrica.
+- [x] Rodar Graphify, gameplay, smoke e `git diff --check` localmente.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- [ ] Alternância começa como padrão e mantém a sequência e o estado anteriores.
-- [ ] Em modo prioritário, uma entrada válida escolhida ganha quando ambas têm carga, sem apagar ou descartar a secundária.
-- [ ] Entrada prioritária ausente, vazia, desalinhada ou inválida permite fallback para a outra entrada válida.
-- [ ] Rotação muda as posições físicas e preserva o significado esquerda/direita relativo à saída.
-- [ ] Save v21 preserva o modo; save v20 migra para alternância e conserva a preferência e os buffers antigos.
+- [x] Alternância começa como padrão e mantém a sequência e o estado anteriores.
+- [x] Em modo prioritário, uma entrada válida escolhida ganha quando ambas têm carga, sem apagar ou descartar a secundária.
+- [x] Entrada prioritária ausente, vazia, desalinhada ou inválida permite fallback para a outra entrada válida.
+- [x] Rotação muda as posições físicas e preserva o significado esquerda/direita relativo à saída.
+- [x] Save v21 preserva o modo; save v20 migra para alternância e conserva a preferência e os buffers antigos.
 - [ ] Os pushes documental e de código terminam verdes no Actions, incluindo os exports e o deploy Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.25, código `a095457`, Actions run #65 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `f8bb8f2`, Actions run #66 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Verificação local:** `tests/verify_game.gd`, smoke headless, Graphify e `git diff --check` passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
