@@ -29,20 +29,20 @@ O selo será explícito e legível: `AUTO`, `Cu`, `Fe` ou `AÇO`, com fundo escu
 ### Documentação
 
 - [x] Registrar a proposta do assistente e concluir o Update 0.31 estável no Brain.
-- [ ] Publicar este planejamento em `master` e confirmar Actions verde antes de iniciar código.
+- [x] Publicar este planejamento em `master` e confirmar Actions verde antes de iniciar código.
 
 ### Produção
 
-- [ ] Criar uma função que converta cada modo no selo curto `AUTO`, `Cu`, `Fe` ou `AÇO`.
-- [ ] Desenhar o selo sobre todas as fundidoras visíveis, com fundo e contraste legíveis.
-- [ ] Acrescentar ao HUD o lembrete de alternância com `E`.
+- [x] Criar uma função que converta cada modo no selo curto `AUTO`, `Cu`, `Fe` ou `AÇO`.
+- [x] Desenhar o selo sobre todas as fundidoras visíveis, com fundo e contraste legíveis.
+- [x] Acrescentar ao HUD o lembrete de alternância com `E`.
 
 ### Verificação e entrega
 
-- [ ] Testar os quatro rótulos e a normalização do modo desconhecido para `AUTO`.
-- [ ] Testar visualmente o selo com fundidoras próximas, paralelas e em zoom normal.
-- [ ] Confirmar que saída, direção, receitas e save v26 continuam iguais.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Testar os quatro rótulos e a normalização do modo desconhecido para `AUTO`.
+- [x] Testar rótulo, tamanho e orientação nas quatro direções; o selo precisa caber no azulejo sem cobrir o centro ou a seta de saída.
+- [x] Confirmar que saída, direção, receitas e save v26 continuam iguais.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -56,7 +56,7 @@ O selo será explícito e legível: `AUTO`, `Cu`, `Fe` ou `AÇO`, com fundo escu
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.31, documentação `a36d6a4`/run #76 e código `7675846`/run #77 verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `4dfb456` / Actions #78 verde.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), startup headless (`godot --headless --path . --quit`), `graphify update .` e `git diff --check` aprovados.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

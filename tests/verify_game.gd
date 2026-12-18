@@ -1003,7 +1003,7 @@ func _run_checks() -> void:
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: selectable smelter recipes, steel alloy, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depot input/output/filter, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: smelter recipe selection and badges, steel alloy, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depot input/output/filter, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -5313,6 +5313,21 @@ func _ore_buffer_count_for_test(ore_buffer: Dictionary) -> int:
 
 
 func _verify_smelter_recipe_modes(game: Node) -> bool:
+	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"]]
+	for badge_case in badge_cases:
+		if not _expect(str(game.call("_smelter_recipe_badge_text", str(badge_case[0]))) == str(badge_case[1]), "Each smelter mode should have its explicit short map label."):
+			return false
+	if not _expect(str(game.call("_smelter_recipe_badge_text", "unknown")) == "AUTO", "An invalid smelter mode should display the automatic badge."):
+		return false
+	var badge_tile := Rect2(Vector2.ZERO, Vector2(TILE_SIZE, TILE_SIZE))
+	var badge_center := badge_tile.position + badge_tile.size * 0.5
+	for direction_variant in game.get("DIRECTIONS"):
+		var output_direction: Vector2i = direction_variant
+		var badge_rect: Rect2 = game.call("_smelter_recipe_badge_rect", badge_tile, output_direction)
+		var arrow_end := badge_center + Vector2(output_direction) * 12.0
+		var arrow_bounds := Rect2(Vector2(minf(badge_center.x, arrow_end.x) - 1.0, minf(badge_center.y, arrow_end.y) - 1.0), Vector2(absf(arrow_end.x - badge_center.x) + 2.0, absf(arrow_end.y - badge_center.y) + 2.0))
+		if not _expect(badge_tile.encloses(badge_rect) and not badge_rect.has_point(badge_center) and not badge_rect.intersects(arrow_bounds), "The smelter badge should stay within the tile and clear the machine center and output arrow in every direction."):
+			return false
 	var original_buildings: Dictionary = (game.get("buildings") as Dictionary).duplicate(true)
 	var original_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
 	var original_villagers: Dictionary = (game.get("villagers") as Dictionary).duplicate(true)
@@ -5345,6 +5360,10 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 		var expected_message := "Fundidora agora em modo %s." % str(game.call("_smelter_recipe_mode_name", expected_mode))
 		if not _expect(str(game.get("status_message")) == expected_message, "The interaction should confirm the selected smelter recipe."):
 			return false
+	game.call("_refresh_hud")
+	var hud_label: Label = game.get("hud_label")
+	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO"), "The surface HUD should explain the smelter mode sequence."):
+		return false
 
 	var recipe_cell := Vector2i(50, 50)
 	var recipe_smelter := _test_factory_building("smelter", east)

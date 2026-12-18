@@ -1330,7 +1330,21 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("65616a"))
 			draw_circle(center, 8.0, Color("eb8552"))
 			draw_circle(center, 4.0, Color("ffc77a"))
-			draw_line(center, center + Vector2(DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]) * 12.0, Color("f0d49a"), 2.0)
+			var smelter_output_direction: Vector2i = DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
+			draw_line(center, center + Vector2(smelter_output_direction) * 12.0, Color("f0d49a"), 2.0)
+			var recipe_mode := _normalize_smelter_recipe_mode(building.get("smelter_recipe_mode", "automatic"))
+			var badge_color := Color("888d94")
+			match recipe_mode:
+				"copper_plate":
+					badge_color = Color("68b4c0")
+				"iron_plate":
+					badge_color = Color("d0aa65")
+				"steel_plate":
+					badge_color = Color("d9825f")
+			var badge_rect := _smelter_recipe_badge_rect(tile_rect, smelter_output_direction)
+			draw_rect(badge_rect, Color("25272a"))
+			draw_rect(badge_rect, badge_color, false, 1.0)
+			draw_string(ThemeDB.fallback_font, badge_rect.position + Vector2(1.0, 7.5), _smelter_recipe_badge_text(recipe_mode), HORIZONTAL_ALIGNMENT_LEFT, badge_rect.size.x - 2.0, 7, Color("fff3df"))
 		"wire_mill":
 			draw_rect(outer, Color("536777"))
 			draw_circle(center, 7.0, Color("d2ad6b"), false, 3.0)
@@ -4240,6 +4254,24 @@ func _smelter_recipe_mode_name(mode: String) -> String:
 	return "Automático"
 
 
+func _smelter_recipe_badge_text(mode: String) -> String:
+	match _normalize_smelter_recipe_mode(mode):
+		"copper_plate":
+			return "Cu"
+		"iron_plate":
+			return "Fe"
+		"steel_plate":
+			return "AÇO"
+	return "AUTO"
+
+
+func _smelter_recipe_badge_rect(tile_rect: Rect2, output_direction: Vector2i) -> Rect2:
+	var badge_position := tile_rect.position + Vector2((tile_rect.size.x - 20.0) * 0.5, 2.0)
+	if output_direction.y < 0:
+		badge_position.y = tile_rect.position.y + tile_rect.size.y - 12.0
+	return Rect2(badge_position, Vector2(20.0, 10.0))
+
+
 func _normalize_circuit_input_buffer(value: Variant) -> Dictionary:
 	var input_buffer: Dictionary = {}
 	if not value is Dictionary:
@@ -5393,6 +5425,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nE perto do distribuidor: definir/limpar filtro"
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\nE perto do combinador: alternar/priorizar entradas"
+		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"

@@ -195,4 +195,4 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Reutilizar `smelter_recipe_mode` do save v26; não adicionar campos, receitas, tempos ou custos.
 - **Risco de interface:** rótulos podem ficar ilegíveis em zoom baixo ou cobrir o desenho. Limitar a área do selo ao topo do azulejo, testar o tamanho e preferir abreviações explícitas.
 - **Limite:** indicador visual e instrução de controle; sem mudar simulação, arte gerada, som ou balanceamento.
-- **Estado:** plano documental preparado; código ainda não iniciado.
+- **Estado:** código implementado e aprovado localmente após documentação `4dfb456`/Actions #78; aguardando push e Actions do código.

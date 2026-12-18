@@ -407,7 +407,7 @@ Plano: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
 
 Plano: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
 
-- **Status:** documentação enviada antes do código; aguardando Actions verde.
+- **Status:** plano `4dfb456` aprovado no Actions run #78; selos, HUD e testes locais implementados; aguardando push de código.
 
 ## Update 1.0 — Era planetária
 
