@@ -967,13 +967,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_belt_merger(dungeon_probe):
 		return
+	if not _verify_fast_belt(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depot, belt splitter and merger, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: factory, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depot, belt splitter and merger, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -3125,7 +3127,7 @@ func _verify_copper_wire_mill(game: Node) -> bool:
 	var belt_cell := Vector2i(11, 20)
 	var smelter := _test_factory_building("smelter", east)
 	smelter["ore_buffer"] = {"copper_ore": 1}
-	smelter["timer"] = 2.19
+	smelter["timer"] = 2.2
 	var belt := _test_factory_building("belt", east)
 	game.set("buildings", {smelter_cell: smelter, belt_cell: belt, mill_cell: buildings[mill_cell]})
 	game.call("_advance_factory", 0.02)
@@ -4297,6 +4299,144 @@ func _verify_belt_merger(game: Node) -> bool:
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")
 	if not _expect(not buildings.has(removal_cell) and int(inventory.get("iron_plate", 0)) == 1 and int(inventory.get("circuit", 0)) == 1, "Dismantling a merger should return its buffered item and half of its build cost."):
+		return false
+	return true
+
+
+func _verify_fast_belt(game: Node) -> bool:
+	var directions: Array = game.get("DIRECTIONS")
+	var east := directions.find(Vector2i(1, 0))
+	var north := directions.find(Vector2i(0, -1))
+	if not _expect(east >= 0 and north >= 0, "The fast belt should use the established cardinal directions."):
+		return false
+	var player: Node2D = game.get_node("Player")
+	var build_cell := Vector2i(16, 27)
+	player.position = _cell_center(build_cell)
+	game.set("current_layer", "surface")
+	game.set("buildings", {})
+	var resources: Dictionary = (game.get("resources") as Dictionary).duplicate(true)
+	resources.erase(build_cell)
+	game.set("resources", resources)
+	var terrain: Dictionary = (game.get("terrain") as Dictionary).duplicate(true)
+	terrain[build_cell] = 0
+	game.set("terrain", terrain)
+	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["iron_plate"] = 4
+	inventory["circuit"] = 2
+	game.set("inventory", inventory)
+	game.set("direction_index", east)
+	var select_fast_key := InputEventKey.new()
+	select_fast_key.pressed = true
+	select_fast_key.shift_pressed = true
+	select_fast_key.keycode = KEY_2
+	game.call("_input", select_fast_key)
+	var rotate_key := InputEventKey.new()
+	rotate_key.pressed = true
+	rotate_key.keycode = KEY_R
+	game.call("_input", rotate_key)
+	game.call("_place_building", build_cell)
+	var buildings: Dictionary = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(str(buildings.get(build_cell, {}).get("kind", "")) == "fast_belt" and int(buildings.get(build_cell, {}).get("direction", -1)) == posmod(east + 1, directions.size()) and int(inventory.get("iron_plate", -1)) == 2 and int(inventory.get("circuit", -1)) == 1 and str(game.call("_building_name", "fast_belt")) == "Esteira rápida", "Shift+2 should select a rotatable fast belt that costs two iron plates and one circuit."):
+		return false
+	game.call("_refresh_hud")
+	var hud_label: Label = game.get("hud_label")
+	if not _expect(hud_label != null and hud_label.text.contains("Shift+2 rápida"), "The surface HUD should explain the fast-belt shortcut."):
+		return false
+
+	var fast_cell := Vector2i(25, 25)
+	var fast_output_cell := Vector2i(26, 25)
+	var fast_belt := _test_factory_building("fast_belt", east)
+	fast_belt["cargo"] = "iron_plate"
+	fast_belt["timer"] = 0.34
+	var standard_output := _test_factory_building("belt", east)
+	game.set("buildings", {fast_cell: fast_belt, fast_output_cell: standard_output})
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[fast_cell].get("cargo", "")).is_empty() and str(buildings[fast_output_cell].get("cargo", "")) == "iron_plate", "A fast belt should send cargo after 0.35 seconds into a standard belt."):
+		return false
+
+	var standard_cell := Vector2i(30, 25)
+	var fast_destination_cell := Vector2i(31, 25)
+	var standard_belt := _test_factory_building("belt", east)
+	standard_belt["cargo"] = "copper_plate"
+	standard_belt["timer"] = 0.34
+	var fast_destination := _test_factory_building("fast_belt", east)
+	game.set("buildings", {standard_cell: standard_belt, fast_destination_cell: fast_destination})
+	game.call("_advance_factory", 0.30)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[standard_cell].get("cargo", "")) == "copper_plate" and str(buildings[fast_destination_cell].get("cargo", "")).is_empty(), "A standard belt should keep its 0.65-second interval even when feeding a fast belt."):
+		return false
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[standard_cell].get("cargo", "")).is_empty() and str(buildings[fast_destination_cell].get("cargo", "")) == "copper_plate", "A standard belt should deliver at 0.65 seconds into a fast belt."):
+		return false
+
+	var smelter_cell := Vector2i(35, 25)
+	var producer_output_cell := Vector2i(36, 25)
+	var smelter := _test_factory_building("smelter", east)
+	smelter["ore_buffer"] = {"copper_ore": 1}
+	smelter["timer"] = 2.19
+	var producer_output := _test_factory_building("fast_belt", east)
+	game.set("buildings", {smelter_cell: smelter, producer_output_cell: producer_output})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[producer_output_cell].get("cargo", "")) == "copper_plate" and int(buildings[smelter_cell].get("ore_buffer", {}).get("copper_ore", 0)) == 0, "A smelter should discharge production into an empty fast belt."):
+		return false
+
+	var blocked_cell := Vector2i(40, 25)
+	var blocked_output_cell := Vector2i(41, 25)
+	var blocked_fast_belt := _test_factory_building("fast_belt", east)
+	blocked_fast_belt["cargo"] = "circuit"
+	blocked_fast_belt["timer"] = 0.34
+	var occupied_fast_output := _test_factory_building("fast_belt", east)
+	occupied_fast_output["cargo"] = "stone"
+	game.set("buildings", {blocked_cell: blocked_fast_belt, blocked_output_cell: occupied_fast_output})
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[blocked_cell].get("cargo", "")) == "circuit" and str(buildings[blocked_output_cell].get("cargo", "")) == "stone", "A fast belt should retain cargo while its output is occupied."):
+		return false
+	occupied_fast_output = buildings[blocked_output_cell]
+	occupied_fast_output["cargo"] = ""
+	occupied_fast_output["timer"] = 0.0
+	buildings[blocked_output_cell] = occupied_fast_output
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.01)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[blocked_cell].get("cargo", "")).is_empty() and str(buildings[blocked_output_cell].get("cargo", "")) == "circuit", "The fast belt should resume without losing its held item when output clears."):
+		return false
+
+	var save_cell := Vector2i(75, 30)
+	var save_fast_belt := _test_factory_building("fast_belt", north)
+	save_fast_belt["cargo"] = "copper_wire"
+	save_fast_belt["timer"] = 0.27
+	game.set("buildings", {save_cell: save_fast_belt})
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the v19 fast-belt save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(saved_payload.get("buildings", [])[0].get("kind", "")) == "fast_belt" and str(saved_payload.get("buildings", [])[0].get("cargo", "")) == "copper_wire" and int(saved_payload.get("buildings", [])[0].get("direction", -1)) == north and is_equal_approx(float(saved_payload.get("buildings", [])[0].get("timer", -1.0)), 0.27), "Save v19 should preserve fast-belt kind, cargo, direction and partial travel time."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[save_cell].get("kind", "")) == "fast_belt" and str(buildings[save_cell].get("cargo", "")) == "copper_wire" and int(buildings[save_cell].get("direction", -1)) == north and is_equal_approx(float(buildings[save_cell].get("timer", -1.0)), 0.27), "Loading v19 should restore fast-belt cargo, direction and partial travel time without a schema migration."):
+		return false
+
+	var removal_cell := Vector2i(85, 30)
+	var removal_fast_belt := _test_factory_building("fast_belt", east)
+	removal_fast_belt["cargo"] = "circuit"
+	player.position = _cell_center(removal_cell)
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["iron_plate"] = 0
+	inventory["circuit"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", {removal_cell: removal_fast_belt})
+	game.call("_remove_building", removal_cell)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(not buildings.has(removal_cell) and int(inventory.get("iron_plate", 0)) == 1 and int(inventory.get("circuit", 0)) == 1, "Dismantling a fast belt should return its held item and half of its build cost."):
 		return false
 	return true
 

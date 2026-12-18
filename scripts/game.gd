@@ -69,6 +69,8 @@ const PUMPJACK_SECONDS: float = 3.0
 const FLUID_PIPE_SECONDS: float = 0.8
 const REFINERY_SECONDS: float = 6.0
 const ELECTRIC_DRILL_SECONDS: float = 0.55
+const BELT_SECONDS: float = 0.65
+const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
@@ -84,6 +86,7 @@ const BUILDING_COSTS: Dictionary = {
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"belt": {"wood": 1, "stone": 1},
+	"fast_belt": {"iron_plate": 2, "circuit": 1},
 	"belt_splitter": {"iron_plate": 2, "circuit": 1},
 	"belt_merger": {"iron_plate": 2, "circuit": 1},
 	"smelter": {"wood": 2, "stone": 3},
@@ -241,7 +244,7 @@ func _input(event: InputEvent) -> void:
 			KEY_1:
 				_select_building("drill")
 			KEY_2:
-				_select_building("belt")
+				_select_building("fast_belt" if event.shift_pressed else "belt")
 			KEY_3:
 				_select_building("smelter")
 			KEY_4:
@@ -1270,10 +1273,11 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("485257"))
 			draw_line(center + Vector2(0, -10), center + Vector2(0, 10), Color("d1bd87"), 3.0)
 			draw_line(center + Vector2(-8, -5), center + Vector2(8, -5), Color("d1bd87"), 3.0)
-		"belt":
-			draw_rect(outer, Color("a17645"))
+		"belt", "fast_belt":
+			var belt_kind := str(building.get("kind", "belt"))
+			draw_rect(outer, Color("557e8d") if belt_kind == "fast_belt" else Color("a17645"))
 			var arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
-			draw_line(center - arrow * 8.0, center + arrow * 8.0, Color("f2d6a3"), 3.0)
+			draw_line(center - arrow * 8.0, center + arrow * 8.0, Color("b8ecf0") if belt_kind == "fast_belt" else Color("f2d6a3"), 3.0)
 			if not str(building.get("cargo", "")).is_empty():
 				draw_circle(center, 4.0, Color("df8d54"))
 		"belt_splitter":
@@ -3529,11 +3533,11 @@ func _fuel_logistics_hud_text() -> String:
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
 		var kind := str(building.get("kind", ""))
-		if kind == "belt" and str(building.get("cargo", "")) == "refined_fuel":
+		if _is_belt_kind(kind) and str(building.get("cargo", "")) == "refined_fuel":
 			refined_fuel_on_belts += 1
 		elif kind == "refinery" and float(building.get("timer", 0.0)) >= REFINERY_SECONDS:
 			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-			if buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and not str(buildings[output_cell].get("cargo", "")).is_empty():
+			if buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
 				blocked_refineries += 1
 	if refined_fuel_on_belts == 0 and blocked_refineries == 0:
 		return ""
@@ -3558,7 +3562,7 @@ func _advance_factory(delta: float) -> void:
 				var belt_cell := cell + direction
 				var deposit: Dictionary = resources.get(cell, {})
 				var ore_kind := str(deposit.get("kind", ""))
-				if buildings.has(belt_cell) and str(buildings[belt_cell].get("kind", "")) == "belt" and str(buildings[belt_cell].get("cargo", "")).is_empty() and ORE_KINDS.has(ore_kind) and int(deposit.get("remaining", 0)) > 0:
+				if buildings.has(belt_cell) and _is_belt_kind(str(buildings[belt_cell].get("kind", ""))) and str(buildings[belt_cell].get("cargo", "")).is_empty() and ORE_KINDS.has(ore_kind) and int(deposit.get("remaining", 0)) > 0:
 					deposit["remaining"] = int(deposit["remaining"]) - 1
 					resources[cell] = deposit
 					var belt: Dictionary = buildings[belt_cell]
@@ -3576,7 +3580,7 @@ func _advance_factory(delta: float) -> void:
 			else:
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, ELECTRIC_DRILL_SECONDS)
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-				var output_ready := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and str(buildings[output_cell].get("cargo", "")).is_empty()
+				var output_ready := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and str(buildings[output_cell].get("cargo", "")).is_empty()
 				if output_ready and float(building["timer"]) >= ELECTRIC_DRILL_SECONDS:
 					deposit["remaining"] = int(deposit["remaining"]) - 1
 					resources[cell] = deposit
@@ -3643,7 +3647,7 @@ func _advance_factory(delta: float) -> void:
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, REFINERY_SECONDS)
 				if float(building["timer"]) >= REFINERY_SECONDS:
 					var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-					var has_output_belt := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt"
+					var has_output_belt := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", "")))
 					var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
 					var output_ready := not has_output_belt or str(output_belt.get("cargo", "")).is_empty()
 					if output_ready:
@@ -3663,16 +3667,17 @@ func _advance_factory(delta: float) -> void:
 			else:
 				building["timer"] = 0.0
 			buildings[cell] = building
-		elif kind == "belt":
+		elif _is_belt_kind(kind):
 			var cargo := str(building.get("cargo", ""))
 			if cargo.is_empty():
 				continue
 			building["timer"] = float(building.get("timer", 0.0)) + delta
-			if float(building["timer"]) >= 0.65:
+			var belt_interval := FAST_BELT_SECONDS if kind == "fast_belt" else BELT_SECONDS
+			if float(building["timer"]) >= belt_interval:
 				var destination_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
 				if buildings.has(destination_cell):
 					var destination: Dictionary = buildings[destination_cell]
-					if str(destination.get("kind", "")) == "belt" and str(destination.get("cargo", "")).is_empty():
+					if _is_belt_kind(str(destination.get("kind", ""))) and str(destination.get("cargo", "")).is_empty():
 						destination["cargo"] = cargo
 						destination["timer"] = 0.0
 						buildings[destination_cell] = destination
@@ -3746,7 +3751,7 @@ func _advance_factory(delta: float) -> void:
 					if not buildings.has(output_cell):
 						continue
 					var output_belt: Dictionary = buildings[output_cell]
-					if str(output_belt.get("kind", "")) != "belt" or int(output_belt.get("direction", -1)) != output_direction or not str(output_belt.get("cargo", "")).is_empty():
+					if not _is_belt_kind(str(output_belt.get("kind", ""))) or int(output_belt.get("direction", -1)) != output_direction or not str(output_belt.get("cargo", "")).is_empty():
 						continue
 					output_belt["cargo"] = splitter_cargo
 					output_belt["timer"] = 0.0
@@ -3764,7 +3769,7 @@ func _advance_factory(delta: float) -> void:
 				var output_cell := cell + DIRECTIONS[output_direction]
 				if buildings.has(output_cell):
 					var output_belt: Dictionary = buildings[output_cell]
-					if str(output_belt.get("kind", "")) == "belt" and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
+					if _is_belt_kind(str(output_belt.get("kind", ""))) and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
 						output_belt["cargo"] = merger_cargo
 						output_belt["timer"] = 0.0
 						buildings[output_cell] = output_belt
@@ -3778,7 +3783,7 @@ func _advance_factory(delta: float) -> void:
 					if not buildings.has(input_cell):
 						continue
 					var input_belt: Dictionary = buildings[input_cell]
-					if str(input_belt.get("kind", "")) != "belt" or int(input_belt.get("direction", -1)) != posmod(input_direction + 2, DIRECTIONS.size()):
+					if not _is_belt_kind(str(input_belt.get("kind", ""))) or int(input_belt.get("direction", -1)) != posmod(input_direction + 2, DIRECTIONS.size()):
 						continue
 					var input_cargo := str(input_belt.get("cargo", ""))
 					if input_cargo.is_empty() or not STORAGE_ITEM_KINDS.has(input_cargo):
@@ -3798,7 +3803,7 @@ func _advance_factory(delta: float) -> void:
 				var worker_multiplier := BLACKSMITH_SMELTER_SPEED_MULTIPLIER if not _active_smelter_worker(cell).is_empty() else 1.0
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta * worker_multiplier, 2.2)
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-				var has_output_belt := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt"
+				var has_output_belt := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", "")))
 				var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
 				var output_ready := not has_output_belt or str(output_belt.get("cargo", "")).is_empty()
 				var plate_kind := str(ORE_TO_PLATE.get(ore_kind, ""))
@@ -3821,7 +3826,7 @@ func _advance_factory(delta: float) -> void:
 			var cargo := str(building.get("cargo", ""))
 			var wire_output := clampi(int(building.get("wire_output", 0)), 0, 2)
 			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-			var has_output_belt := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt"
+			var has_output_belt := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", "")))
 			var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
 			if wire_output > 0:
 				building["timer"] = 0.0
@@ -3851,7 +3856,7 @@ func _advance_factory(delta: float) -> void:
 			var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {}))
 			var circuit_output := clampi(int(building.get("circuit_output", 0)), 0, 1)
 			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-			var has_output_belt := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt"
+			var has_output_belt := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", "")))
 			var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
 			if circuit_output > 0:
 				building["timer"] = 0.0
@@ -3947,6 +3952,10 @@ func _splitter_output_directions(direction: int) -> Array[int]:
 	return [posmod(forward - 1, DIRECTIONS.size()), posmod(forward + 1, DIRECTIONS.size())]
 
 
+func _is_belt_kind(kind: String) -> bool:
+	return kind == "belt" or kind == "fast_belt"
+
+
 func _merger_input_directions(direction: int) -> Array[int]:
 	var forward := posmod(direction, DIRECTIONS.size())
 	return [posmod(forward - 1, DIRECTIONS.size()), posmod(forward + 1, DIRECTIONS.size())]
@@ -3981,7 +3990,7 @@ func _factory_status() -> String:
 		if str(building.get("kind", "")) != "circuit_assembler" or int(building.get("circuit_output", 0)) <= 0:
 			continue
 		var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-		if buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and not str(buildings[output_cell].get("cargo", "")).is_empty():
+		if buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
 			return "Montadora aguardando saída: circuito pendente."
 		return "Montadora enviando circuito pendente."
 	for cell_variant in buildings.keys():
@@ -3995,7 +4004,7 @@ func _factory_status() -> String:
 			if not buildings.has(output_cell):
 				continue
 			var output_belt: Dictionary = buildings[output_cell]
-			if str(output_belt.get("kind", "")) == "belt" and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
+			if _is_belt_kind(str(output_belt.get("kind", ""))) and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
 				return "Distribuidor enviando %s." % _item_name(splitter_cargo)
 		return "Distribuidor aguardando espaço nas saídas."
 	for cell_variant in buildings.keys():
@@ -4008,13 +4017,13 @@ func _factory_status() -> String:
 		var output_cell := cell + DIRECTIONS[output_direction]
 		if buildings.has(output_cell):
 			var output_belt: Dictionary = buildings[output_cell]
-			if str(output_belt.get("kind", "")) == "belt" and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
+			if _is_belt_kind(str(output_belt.get("kind", ""))) and int(output_belt.get("direction", -1)) == output_direction and str(output_belt.get("cargo", "")).is_empty():
 				return "Combinador enviando %s." % _item_name(merger_cargo)
 		return "Combinador aguardando espaço na esteira de saída."
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
-		if str(building.get("kind", "")) == "belt" and not str(building.get("cargo", "")).is_empty():
+		if _is_belt_kind(str(building.get("kind", ""))) and not str(building.get("cargo", "")).is_empty():
 			var next_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
 			if not buildings.has(next_cell):
 				return "Esteira bloqueada: falta máquina adiante."
@@ -4076,14 +4085,14 @@ func _factory_status() -> String:
 			if kind == "electric_drill" and str(power_consumer_states.get(cell, "disconnected")) != "powered":
 				return "Perfuradora elétrica sem energia."
 			var front := cell + DIRECTIONS[int(building.get("direction", 0))]
-			if not buildings.has(front) or str(buildings[front].get("kind", "")) != "belt":
+			if not buildings.has(front) or not _is_belt_kind(str(buildings[front].get("kind", ""))):
 				return "Mineradora aguardando uma esteira na seta."
 			return "%s ligada." % _building_name(kind)
 		if kind == "smelter":
 			var count := _ore_buffer_count(building.get("ore_buffer", {}))
 			if count > 0:
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-				if float(building.get("timer", 0.0)) >= 2.2 and buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and not str(buildings[output_cell].get("cargo", "")).is_empty():
+				if float(building.get("timer", 0.0)) >= 2.2 and buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
 					return "Fundidora aguardando espaço na esteira de saída."
 				var worker: Dictionary = _active_smelter_worker(cell)
 				if not worker.is_empty():
@@ -4097,7 +4106,7 @@ func _factory_status() -> String:
 			var pending_wires := clampi(int(building.get("wire_output", 0)), 0, 2)
 			if pending_wires > 0:
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-				if buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and not str(buildings[output_cell].get("cargo", "")).is_empty():
+				if buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
 					return "Estiradora aguardando saída: %d fios pendentes." % pending_wires
 				return "Estiradora enviando fios: %d pendentes." % pending_wires
 			if str(building.get("cargo", "")) == "copper_plate":
@@ -4108,7 +4117,7 @@ func _factory_status() -> String:
 			var pending_circuit := clampi(int(building.get("circuit_output", 0)), 0, 1)
 			if pending_circuit > 0:
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-				if buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "belt" and not str(buildings[output_cell].get("cargo", "")).is_empty():
+				if buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
 					return "Montadora aguardando saída: circuito pendente."
 				return "Montadora enviando circuito pendente."
 			var wire_count := int(input_buffer.get("copper_wire", 0))
@@ -4863,7 +4872,7 @@ func _refresh_hud() -> void:
 	if goal_complete:
 		goal_text = "Objetivo completo: a mineradora avançada está instalada."
 	var movement_controls := "WASD mover · Mouse mirar · E colher · F caverna"
-	var action_controls := "1 mineradora · 2 esteira · 3 fundidora · 4 avançada · F5 elétrica · F8 estiradora · F9 montadora · F10 depósito · R girar · Q fio · C circuito"
+	var action_controls := "1 mineradora · 2 esteira · Shift+2 rápida · 3 fundidora · 4 avançada · F5 elétrica · F8 estiradora · F9 montadora · F10 depósito · R girar · Q fio · C circuito"
 	var combat_text := ""
 	if current_layer == "cave":
 		movement_controls = "WASD mover · Mouse mirar · F voltar à superfície"
@@ -4983,6 +4992,8 @@ func _building_name(kind: String) -> String:
 			return "Perfuradora elétrica"
 		"belt":
 			return "Esteira"
+		"fast_belt":
+			return "Esteira rápida"
 		"smelter":
 			return "Fundidora"
 		"wire_mill":

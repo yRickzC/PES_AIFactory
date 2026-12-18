@@ -114,3 +114,4 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Reusar placas de ferro e circuito; não criar receita nem recurso sem função.
 - **Limite crítico:** preservar o buffer unitário e o bloqueio recuperável. A esteira rápida deve melhorar vazão, sem tornar a comum inútil nem antecipar uma cadeia nova de upgrades.
 - **Plano atual:** `brain/planejamento/update-0.24-esteira-rapida.md`; usar intervalos de 0,65 s e 0,35 s, sem alterar o save v19.
+- **Resultado local:** `Shift+2`, custo, rotação, velocidades, conexão com máquinas/correias, bloqueio e save v19 passaram na suíte; push de código pendente.

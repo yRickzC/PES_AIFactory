@@ -287,7 +287,7 @@ Plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-corre
 
 Plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
 
-- **Status:** planejado; aguardando o primeiro push documental.
+- **Status:** implementação local verificada; plano `e7f7596` passou no Actions run #62; aguardando o segundo push de código.
 
 ## Update 1.0 — Era planetária
 

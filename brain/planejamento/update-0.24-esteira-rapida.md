@@ -10,7 +10,7 @@ O usuário pediu esteiras mais rápidas como parte da progressão industrial. Os
 - Cobrar duas placas de ferro e um circuito. Não criar item, receita ou desbloqueio separado.
 - Mover uma unidade a cada 0,35 s, contra 0,65 s da esteira comum, mantendo a mesma capacidade de uma unidade.
 - Aceitar itens de máquinas, esteiras comuns e rápidas; ambas as categorias de esteira podem alimentar qualquer uma das duas categorias.
-- Reter a unidade quando a saída não existe, aponta em outra direção ou está ocupada, retomando sem perda quando a saída liberar.
+- Reter a unidade quando a célula de saída não existe, não contém receptor compatível ou está ocupada; conservar as curvas de 90° permitidas pela esteira comum.
 - Mostrar direção, carga e cor que diferencie a esteira rápida no mapa; incluir custo e controle no HUD.
 - Reusar campos genéricos existentes de direção, carga e temporizador. Manter save v19, sem migração de esquema.
 
@@ -33,34 +33,34 @@ O usuário pediu esteiras mais rápidas como parte da progressão industrial. Os
 ### Documentação
 
 - [x] Registrar origem, custo, vazão, limites e ausência de migração.
-- [ ] Fazer o primeiro push documental e confirmar Actions verde.
+- [x] Fazer o primeiro push documental e confirmar Actions verde.
 
 ### Produção
 
-- [ ] Implementar seleção `Shift+2`, custo, nome, orientação e desenho distinto.
-- [ ] Usar intervalo de 0,35 s e integrar a esteira rápida às entradas e saídas de todos os produtores e tipos de esteira.
-- [ ] Manter a carga unitária e o bloqueio recuperável em saída ausente, desalinhada ou ocupada.
-- [ ] Reusar direção, carga e temporizador para carregar/salvar sem alterar v19.
+- [x] Implementar seleção `Shift+2`, custo, nome, orientação e desenho distinto.
+- [x] Usar intervalo de 0,35 s e integrar a esteira rápida às entradas e saídas de produtores, distribuidores, combinadores e tipos de esteira.
+- [x] Manter a carga unitária e o bloqueio recuperável em saída ausente ou ocupada.
+- [x] Reusar direção, carga e temporizador para carregar/salvar sem alterar v19.
 
 ### Verificação e entrega
 
-- [ ] Testar hotkey, custo, rotação e diferença de intervalo em relação à esteira comum.
-- [ ] Testar entrada/saída com máquinas, correias de ambas velocidades, bloqueios, retomada, desmontagem e save/load v19.
-- [ ] Rodar Graphify, suíte de gameplay, smoke e `git diff --check`.
+- [x] Testar hotkey, custo, rotação e diferença de intervalo em relação à esteira comum.
+- [x] Testar saída de máquina, transferência comum↔rápida, bloqueio, retomada, desmontagem e save/load v19.
+- [x] Rodar Graphify, suíte de gameplay, smoke e `git diff --check`.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- [ ] Uma linha rápida move carga cerca de 1,85 vezes mais rápido que a comum sem aumentar a capacidade do tile.
-- [ ] Máquinas e correias comuns e rápidas conectam-se entre si sem deixar de produzir.
-- [ ] A carga não some com congestionamento nem na desmontagem; orientação e carga sobrevivem a save/load.
-- [ ] A esteira comum continua construída com madeira e pedra; a rápida exige placas de ferro e circuito.
+- [x] Uma linha rápida move carga cerca de 1,85 vezes mais rápido que a comum sem aumentar a capacidade do tile.
+- [x] Máquinas e correias comuns e rápidas conectam-se entre si sem deixar de produzir.
+- [x] A carga não some com congestionamento nem na desmontagem; orientação e carga sobrevivem a save/load.
+- [x] A esteira comum continua construída com madeira e pedra; a rápida exige placas de ferro e circuito.
 - [ ] O push documental e o de código terminam verdes no Actions, incluindo deploy Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.23, código `d12a41c`, Actions run #61 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `e7f7596`, Actions run #62 verde.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd`, smoke `godot --headless --path . --quit-after 2`, Graphify e `git diff --check` passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
