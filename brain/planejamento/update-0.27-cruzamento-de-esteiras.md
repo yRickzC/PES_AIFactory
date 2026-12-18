@@ -41,40 +41,40 @@ O cruzamento deve ser uma peça logística útil, sem virar depósito ou caminho
 ### Documentação
 
 - [x] Registrar origem como proposta do assistente, utilidade, arbitragem e limite de um item por eixo.
-- [ ] Fazer o primeiro push documental em `master` e confirmar Actions verde antes de alterar código.
+- [x] Fazer o primeiro push documental `5ff24ae`; Actions run #68 passou antes de começar o código.
 - [x] Registrar estável o Update 0.26: código `f1a88d6`, Actions run #67 verde.
 
 ### Produção
 
-- [ ] Adicionar `belt_crossing`, custo, controle `Shift+3`, nome e instrução de uso.
-- [ ] Desenhar as duas vias com geometria simples e distinguir as cargas sem gerar assets.
-- [ ] Implementar buffers, direções e alternância separadas por eixo.
-- [ ] Conservar cargas de entrada inválidas ou desalinhadas; bloquear somente o canal cuja saída não pode receber.
-- [ ] Devolver ambas as cargas ao desmontar e mostrar estado/bloqueio dos dois eixos.
-- [ ] Salvar os seis campos de canal em v22 e migrar saves v21 com os novos canais vazios.
+- [x] Adicionar `belt_crossing`, custo, controle `Shift+3`, nome e instrução de uso.
+- [x] Desenhar as duas vias com geometria simples e distinguir as cargas sem gerar assets.
+- [x] Implementar buffers, direções e alternância separadas por eixo.
+- [x] Conservar cargas de entrada inválidas ou desalinhadas; bloquear somente o canal cuja saída não pode receber.
+- [x] Devolver ambas as cargas ao desmontar e mostrar estado/bloqueio dos dois eixos.
+- [x] Salvar os seis campos de canal em v22 e migrar saves v21 com os novos canais vazios.
 
 ### Verificação e entrega
 
-- [ ] Testar seleção, construção, custo, fluxo horizontal/vertical nos dois sentidos e ausência de rotação.
-- [ ] Testar canais simultâneos, cada bloqueio isolado, saída desalinhada, buffer ocupado e liberação sem perda.
-- [ ] Testar duas entradas do mesmo eixo e alternância independente nos dois eixos.
-- [ ] Testar save v22, migração v21 com os buffers antigos preservados e desmontagem com ambas as cargas retidas.
-- [ ] Rodar Graphify, gameplay, smoke e `git diff --check`.
+- [x] Testar seleção, construção, custo, fluxo horizontal/vertical nos dois sentidos e ausência de rotação.
+- [x] Testar canais simultâneos, bloqueio independente, saída desalinhada, buffer ocupado e liberação sem perda.
+- [x] Testar entradas dos dois lados e alternância independente nos dois eixos.
+- [x] Testar save v22, migração v21 com os buffers antigos preservados e desmontagem com ambas as cargas retidas.
+- [x] Rodar Graphify, gameplay, smoke e `git diff --check`.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
-- [ ] As vias horizontal e vertical movimentam cargas sem misturá-las.
-- [ ] O item conserva a direção do lado de entrada e só sai pelo lado oposto do mesmo eixo.
-- [ ] Cada buffer segura no máximo um item; a preferência alterna separadamente em cada eixo.
-- [ ] Saída bloqueada paralisa só o eixo afetado; entrada inválida e congestionamento nunca descartam carga.
-- [ ] Save v22 conserva cargas, direções e preferências; saves v21 ou anteriores abrem sem dados novos e preservam a fábrica existente.
+- [x] As vias horizontal e vertical movimentam cargas sem misturá-las.
+- [x] O item conserva a direção do lado de entrada e só sai pelo lado oposto do mesmo eixo.
+- [x] Cada buffer segura no máximo um item; a preferência alterna separadamente em cada eixo.
+- [x] Saída bloqueada paralisa só o eixo afetado; entrada inválida e congestionamento nunca descartam carga.
+- [x] Save v22 conserva cargas, direções e preferências; saves v21 ou anteriores abrem sem dados novos e preservam a fábrica existente.
 - [ ] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.26, código `f1a88d6`, Actions run #67 verde.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `5ff24ae`, Actions run #68 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Verificação local:** Graphify atualizado; gameplay passou com canais simultâneos, bloqueios, alternância, save/migração e desmontagem; smoke headless e `git diff --check` passaram.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

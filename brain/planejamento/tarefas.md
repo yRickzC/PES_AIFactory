@@ -300,8 +300,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.24 — dar uma opção de maior vazão às linhas com uma esteira rápida de custo industrial; estável em `28181d6`, Actions run #63; plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
 - [x] 0.25 — encaminhar um item-alvo pela lateral esquerda do distribuidor e os outros pela direita; estável em `a095457`, Actions run #65. Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
 - [x] 0.26 — permitir alternância ou prioridade de entrada no combinador sem perder a carga; estável em `f1a88d6`, Actions run #67. Plano: [`update-0.26-prioridade-do-combinador.md`](update-0.26-prioridade-do-combinador.md).
-- [ ] 0.27 — cruzar uma linha horizontal e uma vertical sem misturar suas cargas; documentação preparada, push documental pendente. Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
-- [ ] 0.27 — cruzar uma linha horizontal e uma vertical sem misturar suas cargas; documentação preparada, push documental pendente. Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
+- [ ] 0.27 — cruzar uma linha horizontal e uma vertical sem misturar suas cargas; documentação `5ff24ae` passou no run #68 e implementação, gameplay, smoke e Graphify passaram localmente, aguardando push de código e Actions. Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

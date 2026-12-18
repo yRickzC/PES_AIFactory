@@ -89,6 +89,7 @@ const BUILDING_COSTS: Dictionary = {
 	"fast_belt": {"iron_plate": 2, "circuit": 1},
 	"belt_splitter": {"iron_plate": 2, "circuit": 1},
 	"belt_merger": {"iron_plate": 2, "circuit": 1},
+	"belt_crossing": {"iron_plate": 2, "circuit": 1},
 	"smelter": {"wood": 2, "stone": 3},
 	"wire_mill": {"iron_plate": 2, "circuit": 1},
 	"circuit_assembler": {"iron_plate": 2, "circuit": 1},
@@ -246,7 +247,7 @@ func _input(event: InputEvent) -> void:
 			KEY_2:
 				_select_building("fast_belt" if event.shift_pressed else "belt")
 			KEY_3:
-				_select_building("smelter")
+				_select_building("belt_crossing" if event.shift_pressed else "smelter")
 			KEY_4:
 				_select_building("advanced_drill")
 			KEY_5:
@@ -1304,6 +1305,23 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_line(center, center + merger_forward * 11.0, Color("f2d6a3"), 3.0)
 			if not str(building.get("cargo", "")).is_empty():
 				draw_circle(center, 3.5, Color("df8d54"))
+		"belt_crossing":
+			draw_rect(outer, Color("4c5f62"))
+			var horizontal_color := Color("f0d49a")
+			var vertical_color := Color("9bd1dc")
+			draw_line(center + Vector2(-13.0, 0.0), center + Vector2(-3.0, 0.0), horizontal_color, 4.0)
+			draw_line(center + Vector2(3.0, 0.0), center + Vector2(13.0, 0.0), horizontal_color, 4.0)
+			draw_line(center + Vector2(0.0, -13.0), center + Vector2(0.0, -3.0), vertical_color, 4.0)
+			draw_line(center + Vector2(0.0, 3.0), center + Vector2(0.0, 13.0), vertical_color, 4.0)
+			draw_rect(Rect2(center + Vector2(-3.0, -3.0), Vector2(6.0, 6.0)), Color("303b3e"))
+			var horizontal_cargo := str(building.get("cross_horizontal_cargo", ""))
+			if not horizontal_cargo.is_empty():
+				var horizontal_direction := Vector2(DIRECTIONS[posmod(int(building.get("cross_horizontal_direction", 0)), DIRECTIONS.size())])
+				draw_circle(center + horizontal_direction * 7.0, 3.0, Color("df8d54"))
+			var vertical_cargo := str(building.get("cross_vertical_cargo", ""))
+			if not vertical_cargo.is_empty():
+				var vertical_direction := Vector2(DIRECTIONS[posmod(int(building.get("cross_vertical_direction", 0)), DIRECTIONS.size())])
+				draw_circle(center + vertical_direction * 7.0, 3.0, Color("8ec5c3"))
 		"smelter":
 			draw_rect(outer, Color("65616a"))
 			draw_circle(center, 8.0, Color("eb8552"))
@@ -1424,6 +1442,12 @@ func _place_building(cell: Vector2i) -> void:
 		"splitter_filter_item": "",
 		"merger_next_input": 0,
 		"merger_input_priority": 0,
+		"cross_horizontal_cargo": "",
+		"cross_horizontal_direction": 0,
+		"cross_horizontal_next_input": 0,
+		"cross_vertical_cargo": "",
+		"cross_vertical_direction": 0,
+		"cross_vertical_next_input": 0,
 		"stored_items": {},
 		"ore_buffer": {},
 		"timer": 0.0,
@@ -1452,6 +1476,8 @@ func _place_building(cell: Vector2i) -> void:
 		status_message = "Distribuidor colocado. Alimente pela traseira e conecte uma esteira em cada lado."
 	elif selected_building == "belt_merger":
 		status_message = "Combinador colocado. Alimente pelos lados e conecte uma esteira à saída frontal."
+	elif selected_building == "belt_crossing":
+		status_message = "Cruzamento colocado. Os canais horizontal e vertical seguem separados."
 	else:
 		status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
 	queue_redraw()
@@ -3423,6 +3449,11 @@ func _remove_building(cell: Vector2i) -> void:
 	var cargo := str(building.get("cargo", ""))
 	if not cargo.is_empty():
 		inventory[cargo] = int(inventory.get(cargo, 0)) + 1
+	if kind == "belt_crossing":
+		for crossing_cargo_key in ["cross_horizontal_cargo", "cross_vertical_cargo"]:
+			var crossing_cargo := str(building.get(crossing_cargo_key, ""))
+			if STORAGE_ITEM_KINDS.has(crossing_cargo):
+				inventory[crossing_cargo] = int(inventory.get(crossing_cargo, 0)) + 1
 	if kind == "wire_mill":
 		var pending_wires := clampi(int(building.get("wire_output", 0)), 0, 2)
 		inventory["copper_wire"] = int(inventory.get("copper_wire", 0)) + pending_wires
@@ -3905,6 +3936,12 @@ func _advance_factory(delta: float) -> void:
 			building["merger_next_input"] = next_input
 			building["merger_input_priority"] = merger_input_priority
 			buildings[cell] = building
+		elif kind == "belt_crossing":
+			var horizontal_inputs: Array = [DIRECTIONS.find(Vector2i(-1, 0)), DIRECTIONS.find(Vector2i(1, 0))]
+			var vertical_inputs: Array = [DIRECTIONS.find(Vector2i(0, -1)), DIRECTIONS.find(Vector2i(0, 1))]
+			_advance_belt_crossing_channel(cell, building, "cross_horizontal_cargo", "cross_horizontal_direction", "cross_horizontal_next_input", horizontal_inputs)
+			_advance_belt_crossing_channel(cell, building, "cross_vertical_cargo", "cross_vertical_direction", "cross_vertical_next_input", vertical_inputs)
+			buildings[cell] = building
 		elif kind == "smelter":
 			var ore_buffer: Dictionary = building.get("ore_buffer", {})
 			var ore_kind := _first_buffered_ore(ore_buffer)
@@ -4070,6 +4107,55 @@ func _merger_input_directions(direction: int) -> Array[int]:
 	return [posmod(forward - 1, DIRECTIONS.size()), posmod(forward + 1, DIRECTIONS.size())]
 
 
+func _is_crossing_flow_direction(direction: int, horizontal: bool) -> bool:
+	var flow: Vector2i = DIRECTIONS[posmod(direction, DIRECTIONS.size())]
+	return flow.y == 0 if horizontal else flow.x == 0
+
+
+func _advance_belt_crossing_channel(cell: Vector2i, building: Dictionary, cargo_key: String, direction_key: String, next_input_key: String, input_directions: Array) -> void:
+	var crossing_cargo := str(building.get(cargo_key, ""))
+	var next_input := clampi(int(building.get(next_input_key, 0)), 0, 1)
+	var horizontal := cargo_key == "cross_horizontal_cargo"
+	if not crossing_cargo.is_empty():
+		var flow_direction := posmod(int(building.get(direction_key, 0)), DIRECTIONS.size())
+		if not STORAGE_ITEM_KINDS.has(crossing_cargo) or not _is_crossing_flow_direction(flow_direction, horizontal):
+			return
+		var output_cell := cell + DIRECTIONS[flow_direction]
+		if buildings.has(output_cell):
+			var output_belt: Dictionary = buildings[output_cell]
+			if _is_belt_kind(str(output_belt.get("kind", ""))) and int(output_belt.get("direction", -1)) == flow_direction and str(output_belt.get("cargo", "")).is_empty():
+				output_belt["cargo"] = crossing_cargo
+				output_belt["timer"] = 0.0
+				buildings[output_cell] = output_belt
+				building[cargo_key] = ""
+		building[next_input_key] = next_input
+		return
+
+	for attempt in range(2):
+		var side_index := (next_input + attempt) % 2
+		var input_direction := int(input_directions[side_index])
+		var input_cell := cell + DIRECTIONS[input_direction]
+		if not buildings.has(input_cell):
+			continue
+		var input_belt: Dictionary = buildings[input_cell]
+		if not _is_belt_kind(str(input_belt.get("kind", ""))) or int(input_belt.get("direction", -1)) != posmod(input_direction + 2, DIRECTIONS.size()):
+			continue
+		var input_cargo := str(input_belt.get("cargo", ""))
+		if input_cargo.is_empty() or not STORAGE_ITEM_KINDS.has(input_cargo):
+			continue
+		var input_interval := FAST_BELT_SECONDS if str(input_belt.get("kind", "")) == "fast_belt" else BELT_SECONDS
+		if float(input_belt.get("timer", 0.0)) < input_interval:
+			continue
+		building[cargo_key] = input_cargo
+		building[direction_key] = posmod(input_direction + 2, DIRECTIONS.size())
+		building[next_input_key] = 1 - side_index
+		input_belt["cargo"] = ""
+		input_belt["timer"] = 0.0
+		buildings[input_cell] = input_belt
+		break
+	building[next_input_key] = clampi(int(building.get(next_input_key, next_input)), 0, 1)
+
+
 func _merger_priority_label(priority: int) -> String:
 	match clampi(priority, 0, 2):
 		1:
@@ -4161,6 +4247,24 @@ func _factory_status() -> String:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
+		if str(building.get("kind", "")) != "belt_crossing":
+			continue
+		for axis in ["horizontal", "vertical"]:
+			var crossing_cargo_key := "cross_%s_cargo" % axis
+			var crossing_direction_key := "cross_%s_direction" % axis
+			var crossing_cargo := str(building.get(crossing_cargo_key, ""))
+			if crossing_cargo.is_empty():
+				continue
+			var flow_direction := posmod(int(building.get(crossing_direction_key, 0)), DIRECTIONS.size())
+			var output_cell := cell + DIRECTIONS[flow_direction]
+			if buildings.has(output_cell):
+				var output_belt: Dictionary = buildings[output_cell]
+				if _is_belt_kind(str(output_belt.get("kind", ""))) and int(output_belt.get("direction", -1)) == flow_direction and str(output_belt.get("cargo", "")).is_empty():
+					return "Cruzamento enviando %s pelo eixo %s." % [_item_name(crossing_cargo), axis]
+			return "Cruzamento aguardando espaço na saída do eixo %s." % axis
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		var building: Dictionary = buildings[cell]
 		if _is_belt_kind(str(building.get("kind", ""))) and not str(building.get("cargo", "")).is_empty():
 			var next_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
 			if not buildings.has(next_cell):
@@ -4244,6 +4348,8 @@ func _factory_status() -> String:
 		if kind == "belt_merger":
 			var merger_input_priority := clampi(int(building.get("merger_input_priority", 0)), 0, 2)
 			return "Combinador %s; E perto para mudar." % _merger_priority_label(merger_input_priority)
+		if kind == "belt_crossing":
+			return "Cruzamento: canais horizontal e vertical independentes."
 		if kind == "wire_mill":
 			var pending_wires := clampi(int(building.get("wire_output", 0)), 0, 2)
 			if pending_wires > 0:
@@ -4581,9 +4687,19 @@ func _save_game() -> void:
 			splitter_filter_item = ""
 		var merger_next_input := clampi(int(building.get("merger_next_input", 0)), 0, 1) if kind == "belt_merger" else 0
 		var merger_input_priority := clampi(int(building.get("merger_input_priority", 0)), 0, 2) if kind == "belt_merger" else 0
+		var cross_horizontal_cargo := str(building.get("cross_horizontal_cargo", "")) if kind == "belt_crossing" else ""
+		var cross_horizontal_direction := posmod(int(building.get("cross_horizontal_direction", 0)), DIRECTIONS.size()) if kind == "belt_crossing" else 0
+		var cross_horizontal_next_input := clampi(int(building.get("cross_horizontal_next_input", 0)), 0, 1) if kind == "belt_crossing" else 0
+		if not STORAGE_ITEM_KINDS.has(cross_horizontal_cargo) or not _is_crossing_flow_direction(cross_horizontal_direction, true):
+			cross_horizontal_cargo = ""
+		var cross_vertical_cargo := str(building.get("cross_vertical_cargo", "")) if kind == "belt_crossing" else ""
+		var cross_vertical_direction := posmod(int(building.get("cross_vertical_direction", 0)), DIRECTIONS.size()) if kind == "belt_crossing" else 0
+		var cross_vertical_next_input := clampi(int(building.get("cross_vertical_next_input", 0)), 0, 1) if kind == "belt_crossing" else 0
+		if not STORAGE_ITEM_KINDS.has(cross_vertical_cargo) or not _is_crossing_flow_direction(cross_vertical_direction, false):
+			cross_vertical_cargo = ""
 		var stored_items := _normalize_storage_buffer(building.get("stored_items", {})) if kind == "storage_depot" else {}
 		var building_timer := clampf(float(building.get("timer", 0.0)), 0.0, CIRCUIT_ASSEMBLER_SECONDS) if kind == "circuit_assembler" and _circuit_recipe_ready(input_buffer) else 0.0 if kind == "circuit_assembler" else float(building.get("timer", 0.0))
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "stored_items": stored_items, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -4601,7 +4717,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 21,
+		"save_version": 22,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -4769,6 +4885,16 @@ func _load_game() -> void:
 			splitter_filter_item = ""
 		var merger_next_input := clampi(int(row.get("merger_next_input", 0)), 0, 1) if saved_version >= 19 and kind == "belt_merger" else 0
 		var merger_input_priority := clampi(int(row.get("merger_input_priority", 0)), 0, 2) if saved_version >= 21 and kind == "belt_merger" else 0
+		var cross_horizontal_cargo := str(row.get("cross_horizontal_cargo", "")) if saved_version >= 22 and kind == "belt_crossing" else ""
+		var cross_horizontal_direction := posmod(int(row.get("cross_horizontal_direction", 0)), DIRECTIONS.size()) if saved_version >= 22 and kind == "belt_crossing" else 0
+		var cross_horizontal_next_input := clampi(int(row.get("cross_horizontal_next_input", 0)), 0, 1) if saved_version >= 22 and kind == "belt_crossing" else 0
+		if not STORAGE_ITEM_KINDS.has(cross_horizontal_cargo) or not _is_crossing_flow_direction(cross_horizontal_direction, true):
+			cross_horizontal_cargo = ""
+		var cross_vertical_cargo := str(row.get("cross_vertical_cargo", "")) if saved_version >= 22 and kind == "belt_crossing" else ""
+		var cross_vertical_direction := posmod(int(row.get("cross_vertical_direction", 0)), DIRECTIONS.size()) if saved_version >= 22 and kind == "belt_crossing" else 0
+		var cross_vertical_next_input := clampi(int(row.get("cross_vertical_next_input", 0)), 0, 1) if saved_version >= 22 and kind == "belt_crossing" else 0
+		if not STORAGE_ITEM_KINDS.has(cross_vertical_cargo) or not _is_crossing_flow_direction(cross_vertical_direction, false):
+			cross_vertical_cargo = ""
 		var stored_items := _normalize_storage_buffer(row.get("stored_items", {})) if saved_version >= 16 and kind == "storage_depot" else {}
 		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
 		if kind == "smelter":
@@ -4785,7 +4911,7 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "stored_items": stored_items, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
@@ -5022,7 +5148,7 @@ func _refresh_hud() -> void:
 	if goal_complete:
 		goal_text = "Objetivo completo: a mineradora avançada está instalada."
 	var movement_controls := "WASD mover · Mouse mirar · E colher · F caverna"
-	var action_controls := "1 mineradora · 2 esteira · Shift+2 rápida · 3 fundidora · 4 avançada · F5 elétrica · F8 estiradora · F9 montadora · F10 depósito · R girar · Q fio · C circuito"
+	var action_controls := "1 mineradora · 2 esteira · Shift+2 rápida · 3 fundidora · Shift+3 cruzamento · 4 avançada · F5 elétrica · F8 estiradora · F9 montadora · F10 depósito · R girar · Q fio · C circuito"
 	var combat_text := ""
 	if current_layer == "cave":
 		movement_controls = "WASD mover · Mouse mirar · F voltar à superfície"
@@ -5055,7 +5181,7 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.26\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.27\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -5156,6 +5282,8 @@ func _building_name(kind: String) -> String:
 			return "Distribuidor de correias"
 		"belt_merger":
 			return "Combinador de correias"
+		"belt_crossing":
+			return "Cruzamento de esteiras"
 		"storage_depot":
 			return "Depósito de carga"
 		"farm_plot":
