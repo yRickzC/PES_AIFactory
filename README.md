@@ -16,6 +16,10 @@ Os arquivos também ficam disponíveis em **Actions → execução do workflow �
 
 Na primeira execução, abra **Settings → Pages** e escolha **GitHub Actions** como fonte de publicação. Depois, os pushes na `master` publicam o build Web automaticamente. A URL do site aparece no job **Deploy Web to GitHub Pages**.
 
+## Graphify
+
+O skill Codex do Graphify está versionado em `.codex/skills/graphify/`, com as instruções de uso em `AGENTS.md`. Instale a CLI no ambiente com `uv tool install graphifyy`; depois, no Codex, invoque `$graphify .` na raiz do projeto. O grafo e os relatórios ficam em `graphify-out/`.
+
 ## Exportar localmente
 
 Instale Godot 4.4.1 e os templates de exportação correspondentes. Para Android, instale também o JDK 17 e o Android SDK.
