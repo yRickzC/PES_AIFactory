@@ -44,7 +44,7 @@ A visão do usuário pede um universo procedural com planetas, luas e vários bi
 - [x] Confirmar que a área inicial e seus cinco depósitos garantidos continuam acessíveis.
 - [x] Confirmar que os multiplicadores diferenciam as fontes sem adicionar tipos de item ou alterar o save v26.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -65,5 +65,5 @@ A visão do usuário pede um universo procedural com planetas, luas e vários bi
 - **Persistência:** o mapa de biomas é refeito pela seed; jazidas e quantidades continuam nos registros atuais; save v26 não mudou.
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou, cobrindo as três seeds, cinco depósitos garantidos, pesos regionais, regeneração determinística e reconstrução do mapa ao carregar save.
 - **Graphify:** `graphify update .` terminou sem erro; o analisador informa que não classifica arquivos GDScript neste projeto.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `b09e890` em `master`.
+- **Actions do código:** run #81 verde para gameplay, exports Android/Web/Windows, uploads e Pages.

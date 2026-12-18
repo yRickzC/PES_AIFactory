@@ -422,7 +422,21 @@ Plano: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md
 
 Plano: [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
 
-- **Status:** documentação em preparação; nenhum código iniciado.
+- **Status:** estável. Documentação `f8bb4a5`/Actions #80 e código `b09e890`/Actions #81 passaram gameplay, exports Android/Web/Windows e deploy Pages; save v26 foi mantido.
+
+## Update 0.34 — Habitats regionais da fauna
+
+**Objetivo:** dar função ecológica às regiões do planeta, ligando a distribuição dos animais aos biomas procedurais.
+
+- Manter o elenco e a população atuais: três herbívoros, dois animais pequenos e dois predadores.
+- Usar preferências de habitat por arquétipo para sortear células de surgimento entre floresta, deserto e terras altas, com busca limitada e alternativa segura quando o habitat preferido não tiver uma célula válida.
+- Preservar variedade entre regiões e a sobreposição necessária para que predadores encontrem presas; indivíduos podem cruzar as fronteiras com a IA atual.
+- Usar a seed para reproduzir posições, identidades e distribuição; não alterar rotinas, dieta, captura, batalha, itens ou save.
+- Não adicionar animais, assets, som ou simulação de ambiente neste pacote.
+
+Plano: [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
+
+- **Status:** plano documental publicado; código não iniciado.
 
 ## Update 1.0 — Era planetária
 

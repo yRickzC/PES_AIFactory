@@ -16,7 +16,7 @@ Este documento detalha os sistemas descritos pelo usuário. A implementação de
 
 Começar com seed fixa e uma única região de superfície. Separar geração em funções determinísticas e tabelas de dados. Gerar em blocos ao expandir o mundo. Guardar a seed e as alterações do jogador, não uma cópia redundante de cada tile. Só adicionar múltiplos planetas depois que geração, salvamento e recarga de um planeta forem confiáveis.
 
-O Update 0.33 começa a entregar variedade dentro do primeiro planeta: biomas regionais derivados da seed mudam a distribuição de recursos existentes e a leitura visual do terreno. O ponto inicial mantém floresta e jazidas garantidas; a atualização não cria clima, novas receitas ou dados duplicados de save.
+O Update 0.33 entrega variedade dentro do primeiro planeta: biomas regionais derivados da seed mudam a distribuição de recursos existentes e a leitura visual do terreno. O ponto inicial mantém floresta e jazidas garantidas; o save continua v26, sem clima ou receitas novas.
 
 ## 2. Depósitos e equivalência de minério
 
@@ -65,6 +65,8 @@ Comportamento sugerido para uma primeira escada de IA:
 4. Espécie inteligente: usar rotinas, profissão, relações, agenda e objetivos em versões futuras.
 
 Atualizar IA distante em intervalos maiores e manter decisões táticas locais em frequência alta. Isso conserva a sensação de inteligência sem simular cada entidade complexamente a cada quadro.
+
+A proposta do Update 0.34 conecta a fauna à geografia: os mesmos sete indivíduos e arquétipos recebem preferências de habitat na escolha de onde surgem. A distribuição usa as três regiões já geradas por seed e mantém presas e predadores próximos o suficiente para que a IA existente continue encontrando alvos. Não acrescentar templates, campos de save ou decisões por quadro nesta etapa.
 
 ## 6. NPCs, relações e cidades
 

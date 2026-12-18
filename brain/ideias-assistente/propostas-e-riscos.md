@@ -206,4 +206,15 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Recalcular biomas pela seed no load. Não persistir uma segunda cópia do mapa nem alterar o save v26; as jazidas e quantidades continuam nos registros de recurso já salvos.
 - **Risco:** mudanças em chances de spawn não podem ocupar o clareamento inicial ou remover depósitos garantidos. Aplicar as garantias depois de gerar o bioma e testar várias seeds.
 - **Limite:** primeira passagem de biomas no planeta atual; clima hostil, máquinas que exigem aquecimento/fundação e planetas não habitáveis ficam em versões posteriores.
-- **Estado:** proposta escolhida para o Update 0.33; código não iniciado.
+- **Estado:** estável no Update 0.33; documentação `f8bb4a5`/run #80 e código `b09e890`/run #81 verdes.
+
+## Proposta para o Update 0.34 — Habitats regionais da fauna
+
+- **Origem:** proposta do assistente para conectar os três biomas do Update 0.33 ao sistema de vida selvagem pedido pelo usuário. Regiões mudam a oferta de minérios e madeira; agora também podem explicar onde cada grupo de animal costuma aparecer.
+- Manter os sete indivíduos e três arquétipos existentes, distribuindo herbívoros, animais pequenos e predadores por células que correspondam a pesos de habitat por bioma.
+- Dar aos herbívoros preferência por floresta e terras altas, aos animais pequenos preferência por deserto e bordas de floresta, e aos predadores preferência por áreas onde já surgem presas. Usar uma alternativa determinística se faltarem células válidas.
+- Preservar movimentos e decisões de caça atuais: as preferências guiam o surgimento, não confinam espécies a uma região. Isso evita predadores isolados e custo constante de navegação ambiental.
+- Usar o RNG do mundo para manter sete animais e reproduzir espécies/posições por seed; os dados já salvos de animais continuam válidos e não exigem migração.
+- **Risco:** regiões pequenas ou terreno bloqueado podem deixar um arquétipo sem lugar adequado. Limitar tentativas e usar fallback em uma célula transitável não ocupada; garantir sobreposição entre predadores e presas.
+- **Limite:** sem animais novos, nomes/atributos novos, plantas, drops, equipamento, IA de clima, itens, áudio ou campos de save. Reavaliar variedade após observar as três sementes de teste.
+- **Estado:** plano documental do Update 0.34 publicado; aguardando Actions. Código não iniciado.
