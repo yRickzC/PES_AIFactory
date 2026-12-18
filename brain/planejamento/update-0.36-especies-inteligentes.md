@@ -48,7 +48,7 @@ Dar aos moradores da vila identidades de espécie procedurais e visíveis, prepa
 - [x] Confirmar que as quatro profissões e rotinas da vila permanecem intactas e que o HUD mostra espécie e profissão.
 - [x] Confirmar save v28, round-trip de campos de espécie e migração v27 sem perder nomes pessoais, relação, pedido, rotina ou contrato.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Fazer push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Fazer push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages: commit `d63ffd1`, run #87 verde.
 
 ## Critérios de saída
 
@@ -62,8 +62,9 @@ Dar aos moradores da vila identidades de espécie procedurais e visíveis, prepa
 
 - **Push de documentação:** commit `481f1c0` em `master`; Actions run #86 verde antes da implementação.
 - **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** commit `d63ffd1` em `master`.
+- **Actions do código:** run #87 verde em gameplay, exports Android/Web/Windows, uploads e deploy Pages.
+- **Estabilidade:** Update 0.36 concluído; ciclo 0.37 começa pela documentação.
 
 - **Estabilidade anterior:** Update 0.35, documentação `39001ce`/Actions #84 e código `d6f4ca2`/Actions #85 verdes.
 - **Push documental:** pendente.
