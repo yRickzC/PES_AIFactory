@@ -3,6 +3,7 @@ extends SceneTree
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const SAVE_PATH: String = "user://pes_aifactory_save.json"
 const TILE_SIZE: float = 32.0
+const BOSS_MAX_HP: int = 8
 
 
 func _initialize() -> void:
@@ -13,6 +14,21 @@ func _run_checks() -> void:
 	var game: Node = MAIN_SCENE.instantiate()
 	root.add_child(game)
 	await process_frame
+	await process_frame
+	var dungeon_probe: Node = MAIN_SCENE.instantiate()
+	root.add_child(dungeon_probe)
+	await process_frame
+	for seed in [12345, 12346, 12347]:
+		dungeon_probe.set("world_seed", seed)
+		dungeon_probe.call("_generate_world")
+		if not _expect(_dungeon_layout_is_valid(dungeon_probe) and int(dungeon_probe.get("dungeon_layout_id")) == posmod(seed, 3), "Each seeded dungeon template should produce an accessible room and locked gate."):
+			return
+		var first_center: Vector2i = dungeon_probe.get("dungeon_center")
+		var first_dungeon_id := str(dungeon_probe.get("dungeon_id"))
+		dungeon_probe.call("_generate_world")
+		if not _expect(dungeon_probe.get("dungeon_center") == first_center and str(dungeon_probe.get("dungeon_id")) == first_dungeon_id, "Regenerating a world with the same seed should keep its dungeon stable."):
+			return
+	dungeon_probe.queue_free()
 	await process_frame
 
 	var copper_cell := Vector2i(45, 40)
@@ -70,6 +86,8 @@ func _run_checks() -> void:
 	if not _expect(str(buildings.get(copper_cell, {}).get("kind", "")) == "advanced_drill" and bool(game.get("goal_complete")), "The circuit should install and unlock the faster drill."):
 		return
 
+	var expected_dungeon_id := str(game.get("dungeon_id"))
+	var expected_dungeon_center: Vector2i = game.get("dungeon_center")
 	game.call("_save_game")
 	var expected_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
 	var expected_seed := int(game.get("world_seed"))
@@ -83,6 +101,223 @@ func _run_checks() -> void:
 	if not _expect(int(game.get("world_seed")) == expected_seed and int(inventory.get("iron_plate", 0)) == int(expected_inventory.get("iron_plate", 0)) and int(inventory.get("circuit", 0)) == int(expected_inventory.get("circuit", 0)), "The 0.2 save should restore its seed and new inventory."):
 		return
 	if not _expect(buildings.size() == expected_building_count and str(buildings.get(copper_cell, {}).get("kind", "")) == "advanced_drill", "The 0.2 save should restore the factory and advanced drill."):
+		return
+	if not _expect(str(game.get("dungeon_id")) == expected_dungeon_id and game.get("dungeon_center") == expected_dungeon_center, "The cave dungeon layout should be stable for the same seed."):
+		return
+
+	game.set("current_layer", "cave")
+	game.call("_refresh_hud")
+	var cave_entrance: Vector2i = game.get("cave_entrance")
+	var dungeon_center: Vector2i = game.get("dungeon_center")
+	var gate_cell: Vector2i = game.get("dungeon_gate_cell")
+	var carved_cells: Dictionary = game.get("cave_carved_cells")
+	var dungeon_floors: Dictionary = game.get("dungeon_floor_cells")
+	if not _expect(carved_cells.has(cave_entrance) and carved_cells.size() > 8 and dungeon_floors.has(dungeon_center), "The seeded room should connect to a carved cave corridor."):
+		return
+	for carved_cell in carved_cells:
+		if not _expect(not bool(game.call("_is_cave_wall", carved_cell)), "A generated cave corridor cell should be walkable."):
+			return
+	var gate_world_position := _cell_center(gate_cell)
+	if not _expect(bool(game.call("_is_cave_wall", gate_cell)) and not bool(game.call("is_walkable", gate_world_position)), "The dungeon gate should block the exit before the guardian is defeated."):
+		return
+	resources = game.get("resources")
+	resources[gate_cell] = {"kind": "copper_ore", "remaining": 1, "deposit_id": "sealed-wall-test"}
+	if not _expect(not bool(game.call("_mine_cell", gate_cell)) and int(resources[gate_cell].get("remaining", 0)) == 1, "A resource marker must not make an intact dungeon wall mineable."):
+		return
+	resources.erase(gate_cell)
+
+	var player: Node2D = game.get_node("Player")
+	var boss_position: Vector2 = game.get("boss_position")
+	player.position = boss_position + Vector2(-130.0, 0.0)
+	player.look_direction = Vector2.RIGHT
+	var boss_hp_before := int(game.get("boss_hp"))
+	game.set("attack_cooldown", 0.0)
+	game.call("_player_attack")
+	if not _expect(int(game.get("boss_hp")) == boss_hp_before, "A blade attack should not hit a boss outside its reach."):
+		return
+	var mouse_attack_event := InputEventMouseButton.new()
+	mouse_attack_event.button_index = MOUSE_BUTTON_LEFT
+	mouse_attack_event.pressed = true
+	game.call("_input", mouse_attack_event)
+	if not _expect(int(game.get("boss_hp")) == boss_hp_before, "A cave mouse click should be routed to combat even when a factory item is selected."):
+		return
+	player.position = boss_position + Vector2(-50.0, 0.0)
+	player.look_direction = Vector2.LEFT
+	game.set("attack_cooldown", 0.0)
+	game.call("_player_attack")
+	if not _expect(int(game.get("boss_hp")) == boss_hp_before, "A blade attack should respect its facing direction."):
+		return
+	player.look_direction = Vector2.RIGHT
+	game.set("attack_cooldown", 0.0)
+	var attack_event := InputEventKey.new()
+	attack_event.keycode = KEY_SPACE
+	attack_event.pressed = true
+	game.call("_input", attack_event)
+	if not _expect(int(game.get("boss_hp")) == boss_hp_before - 1, "A close, forward blade attack should damage the boss."):
+		return
+	game.call("_player_attack")
+	if not _expect(int(game.get("boss_hp")) == boss_hp_before - 1, "The basic attack should respect its cooldown."):
+		return
+	game.set("weapon_skill_cooldown", 0.0)
+	var skill_event := InputEventKey.new()
+	skill_event.keycode = KEY_X
+	skill_event.pressed = true
+	game.call("_input", skill_event)
+	if not _expect(int(game.get("boss_hp")) == boss_hp_before - 3, "The weapon skill should deal its stronger attack damage."):
+		return
+
+	game.set("boss_pattern_index", 0)
+	game.set("boss_state", "idle")
+	game.set("boss_state_timer", 0.0)
+	player.position = (game.get("boss_position") as Vector2) + Vector2(-64.0, 0.0)
+	player.look_direction = Vector2.RIGHT
+	var hp_before_dodge := int(game.get("player_hp"))
+	game.call("_advance_boss", 0.01)
+	if not _expect(str(game.get("boss_state")) == "telegraph" and str(game.get("boss_attack_kind")) == "charge", "The guardian should telegraph its first charge."):
+		return
+	var dodge_event := InputEventKey.new()
+	dodge_event.keycode = KEY_SHIFT
+	dodge_event.pressed = true
+	game.call("_input", dodge_event)
+	var dodge_started: bool = player.is_dodging()
+	game.call("_input", dodge_event)
+	if not _expect(dodge_started and player.is_dodging() and player.dodge_cooldown > 0.0, "A dodge should activate once and then respect its cooldown."):
+		return
+	game.set("boss_state_timer", 0.9)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.2)
+	if not _expect(str(game.get("boss_state")) == "recover" and int(game.get("player_hp")) == hp_before_dodge, "A timed dodge should avoid the telegraphed charge."):
+		return
+
+	player.dodge_remaining = 0.0
+	player.dodge_cooldown = 0.0
+	game.set("player_hurt_timer", 0.0)
+	game.set("boss_state", "recover")
+	game.set("boss_state_timer", 1.0)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.01)
+	if not _expect(str(game.get("boss_state")) == "telegraph" and str(game.get("boss_attack_kind")) == "slam", "The guardian should alternate to its area attack."):
+		return
+	game.set("boss_state_timer", 0.9)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.2)
+	if not _expect(int(game.get("player_hp")) == hp_before_dodge - 1, "Standing in the area attack should deal damage."):
+		return
+	var boss_hp_before_respawn := int(game.get("boss_hp"))
+	game.set("player_hp", 1)
+	game.set("player_hurt_timer", 0.0)
+	game.call("_damage_player", 1)
+	if not _expect(int(game.get("player_hp")) == 6 and player.position == _cell_center(cave_entrance) and int(game.get("boss_hp")) == boss_hp_before_respawn, "A knockout should return the player to the cave entrance without losing boss progress."):
+		return
+
+	boss_position = game.get("boss_position")
+	player.position = boss_position + Vector2(64.0, 0.0)
+	player.look_direction = Vector2.LEFT
+	player.dodge_remaining = 0.0
+	player.dodge_cooldown = 0.0
+	game.set("boss_pattern_index", 0)
+	game.set("boss_state", "recover")
+	game.set("boss_state_timer", 1.0)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.01)
+	if not _expect(player.try_dodge(), "The first adaptive-combat dodge should be available."):
+		return
+	game.set("boss_state_timer", 0.9)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.2)
+	player.dodge_remaining = 0.0
+	player.dodge_cooldown = 0.0
+	game.set("boss_state", "recover")
+	game.set("boss_state_timer", 1.0)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.01)
+	if not _expect(str(game.get("boss_attack_kind")) == "slam" and player.try_dodge(), "The second pattern should be a dodgeable area attack."):
+		return
+	game.set("boss_state_timer", 0.9)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.2)
+	if not _expect(int(game.get("successful_player_dodges")) == 2, "Two successful dodges should be recorded as a player habit (count=%d, state=%s, dodging=%s, distance=%.1f)." % [int(game.get("successful_player_dodges")), str(game.get("boss_state")), player.is_dodging(), player.global_position.distance_to(game.get("boss_position"))]):
+		return
+	player.dodge_remaining = 0.0
+	player.dodge_cooldown = 0.0
+	game.set("boss_state", "recover")
+	game.set("boss_state_timer", 1.0)
+	game.call("_advance_boss", 0.01)
+	game.call("_advance_boss", 0.01)
+	if not _expect(float(game.get("boss_telegraph_duration")) < 0.7 and str(game.get("status_message")).contains("esquivas"), "After repeated dodges, the guardian should shorten one warning and explain why."):
+		return
+	game.set("boss_state_timer", 0.57)
+	game.call("_advance_boss", 0.01)
+	if not _expect(str(game.get("boss_state")) == "charge", "The adaptive warning should remain reactable but be shorter."):
+		return
+
+	player.position = (game.get("boss_position") as Vector2) + Vector2(40.0, 0.0)
+	player.look_direction = Vector2.LEFT
+	game.set("attack_cooldown", 0.0)
+	game.call("_player_attack")
+	if not _expect(int(game.get("boss_hp")) == 4, "The boss should enter its faster second phase at half health."):
+		return
+	game.set("boss_state", "idle")
+	game.set("boss_state_timer", 0.0)
+	game.set("boss_pattern_index", 0)
+	game.call("_advance_boss", 0.01)
+	game.set("boss_state_timer", 0.5)
+	game.call("_advance_boss", 0.06)
+	if not _expect(str(game.get("boss_state")) == "charge", "The second phase should shorten its telegraph."):
+		return
+	for _hit in range(8):
+		if int(game.get("boss_hp")) <= 0:
+			break
+		boss_position = game.get("boss_position")
+		player.position = boss_position + Vector2(40.0, 0.0)
+		player.look_direction = Vector2.LEFT
+		game.set("attack_cooldown", 0.0)
+		game.call("_player_attack")
+	var reward_cell: Vector2i = game.get("dungeon_reward_cell")
+	if not _expect(bool(game.get("boss_defeated")) and int(game.get("weapon_skill_level")) == 2 and bool(game.call("is_walkable", gate_world_position)) and bool(game.call("is_walkable", _cell_center(reward_cell))), "Defeating the guardian should improve the weapon and open the exit path."):
+		return
+	game.call("_damage_boss", 4)
+	if not _expect(int(game.get("boss_hp")) == 0 and int(game.get("weapon_skill_level")) == 2, "The one-time guardian reward should not be granted twice."):
+		return
+
+	game.set("player_hp", 4)
+	game.call("_save_game")
+	var defeated_dungeon_id := str(game.get("dungeon_id"))
+	game.set("player_hp", 1)
+	game.set("boss_hp", BOSS_MAX_HP)
+	game.set("boss_defeated", false)
+	game.set("weapon_skill_level", 1)
+	game.call("_load_game")
+	if not _expect(int(game.get("player_hp")) == 4 and int(game.get("boss_hp")) == 0 and bool(game.get("boss_defeated")) and int(game.get("weapon_skill_level")) == 2 and str(game.get("dungeon_id")) == defeated_dungeon_id, "A 0.3 save should preserve player health, boss victory and the weapon upgrade."):
+		return
+	if not _expect(bool(game.call("is_walkable", gate_world_position)), "A defeated guardian should not relock its gate after loading."):
+		return
+
+	var version_2_payload := {
+		"save_version": 2,
+		"seed": 22222,
+		"layer": "surface",
+		"player": [float(copper_cell.x) * TILE_SIZE + TILE_SIZE * 0.5, float(copper_cell.y) * TILE_SIZE + TILE_SIZE * 0.5],
+		"inventory": {"wood": 12, "stone": 13, "copper_ore": 4, "carbon_ore": 5, "iron_ore": 6, "copper_plate": 7, "iron_plate": 8, "copper_wire": 9, "circuit": 2},
+		"resources": [{"x": copper_cell.x, "y": copper_cell.y, "kind": "copper_ore", "remaining": 19, "deposit_id": "version-2-copper"}],
+		"buildings": [
+			{"x": copper_cell.x, "y": copper_cell.y, "kind": "drill", "direction": 0, "cargo": "", "ore_buffer": {}, "timer": 0.0},
+			{"x": copper_cell.x + 2, "y": copper_cell.y, "kind": "smelter", "direction": 0, "cargo": "", "ore_buffer": {"iron_ore": 2}, "timer": 0.5},
+		],
+	}
+	var version_2_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(version_2_file != null, "Could not create the 0.2 migration fixture."):
+		return
+	version_2_file.store_string(JSON.stringify(version_2_payload))
+	version_2_file.close()
+	game.call("_load_game")
+	inventory = game.get("inventory")
+	resources = game.get("resources")
+	buildings = game.get("buildings")
+	var migrated_version_2_smelter: Dictionary = buildings[Vector2i(copper_cell.x + 2, copper_cell.y)]
+	if not _expect(int(game.get("world_seed")) == 22222 and int(inventory.get("circuit", 0)) == 2 and int(resources[copper_cell].get("remaining", 0)) == 19 and int(migrated_version_2_smelter.get("ore_buffer", {}).get("iron_ore", 0)) == 2, "Loading a 0.2 save should retain inventory, resources, buildings and smelter queue."):
+		return
+	if not _expect(int(game.get("player_hp")) == 6 and int(game.get("boss_hp")) == BOSS_MAX_HP and not bool(game.get("boss_defeated")) and int(game.get("weapon_skill_level")) == 1, "A 0.2 save should begin the new cave encounter with safe defaults."):
 		return
 
 	var legacy_payload := {
@@ -142,7 +377,7 @@ func _run_checks() -> void:
 		return
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	print("Gameplay check passed: copper/carbon/iron lines, crafting, advanced drill, save migration, deconstruction, shared cave deposit.")
+	print("Gameplay check passed: factory progression, seeded dungeon, combat patterns, dodge, boss reward, save migration and cave deposit sync.")
 	quit(0)
 
 
@@ -168,6 +403,24 @@ func _wait_for_count(game: Node, item: String, target: int, max_ticks: int) -> b
 			return true
 		await process_frame
 	return false
+
+
+func _cell_center(cell: Vector2i) -> Vector2:
+	return Vector2(cell) * TILE_SIZE + Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5)
+
+
+func _dungeon_layout_is_valid(game: Node) -> bool:
+	var entrance: Vector2i = game.get("cave_entrance")
+	var center: Vector2i = game.get("dungeon_center")
+	var gate: Vector2i = game.get("dungeon_gate_cell")
+	var carved: Dictionary = game.get("cave_carved_cells")
+	var floors: Dictionary = game.get("dungeon_floor_cells")
+	if not carved.has(entrance) or not floors.has(center) or not bool(game.call("_is_cave_wall", gate)):
+		return false
+	for cell in carved:
+		if bool(game.call("_is_cave_wall", cell)):
+			return false
+	return not bool(game.call("_is_cave_wall", center))
 
 
 func _expect(condition: bool, message: String) -> bool:

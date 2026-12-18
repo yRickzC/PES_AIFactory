@@ -76,17 +76,18 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Gerar uma sala de dungeon reproduzível por seed e conectá-la à caverna.
-- [ ] Implementar lâmina, ataque direcional, esquiva, vida e HUD de combate.
-- [ ] Implementar guardião com investida e golpe em área telegrafados, recuperação e segunda fase.
-- [ ] Abrir a saída e melhorar a habilidade da arma uma única vez ao vencer.
-- [ ] Persistir vida, dano/vitória do guardião e melhoria da arma; migrar saves 0.1 e 0.2.
+- [x] Gerar uma sala de dungeon reproduzível por seed e conectá-la à caverna.
+- [x] Implementar lâmina, ataque direcional, esquiva, vida e HUD de combate.
+- [x] Implementar guardião com investida, golpe em área, recuperação, segunda fase e reação leve a esquivas repetidas.
+- [x] Abrir a saída e melhorar a habilidade da arma uma única vez ao vencer.
+- [x] Persistir vida, dano/vitória do guardião e melhoria da arma; migrar saves 0.1 e 0.2.
 
 ### Verificação e entrega
 
-- [ ] Cobrir geração, alcance/recarga de ataque, esquiva, padrões, derrota, recompensa única e reload.
-- [ ] Rodar importação e smoke test localmente.
-- [ ] Atualizar Graphify, fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+- [x] Cobrir três layouts seedados, alcance/recarga de ataque, esquiva, padrões/adaptação, derrota, recompensa única, saves e migração 0.1/0.2.
+- [x] Rodar importação e smoke test localmente com Godot 4.7.2.
+- [x] Atualizar Graphify.
+- [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
 
 ## Backlog depois de 0.3
 

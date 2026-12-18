@@ -15,7 +15,7 @@ Explorar a caverna → localizar uma passagem → entrar na sala do guardião �
 ## Geração da caverna e dungeon
 
 - Manter a caverna ligada à mesma seed e às jazidas compartilhadas com a superfície.
-- Escolher uma sala de uma pequena biblioteca de layouts autorais e variar rotação/espelhamento e corredor de acesso pela seed. A sala é um módulo; sua posição, ligação e configuração são geradas.
+- Escolher uma sala de uma pequena biblioteca de layouts autorais e variar forma, dimensões e deslocamento do corredor pela seed. A sala é um módulo; sua posição, ligação e configuração são geradas.
 - Dar à dungeon um identificador estável derivado da seed. Carregar o mesmo mundo não pode mover a sala, duplicar o guardião ou reaparecer sua recompensa.
 - Usar uma única sala e um guardião neste pacote. A estrutura deve aceitar outras salas e dungeons mais tarde, sem prometer geração infinita agora.
 - A área da dungeon não pode ser removida enquanto o guardião estiver vivo; derrotá-lo abre a saída e libera a recompensa.
@@ -23,12 +23,12 @@ Explorar a caverna → localizar uma passagem → entrar na sala do guardião �
 ## Combate
 
 - Visão top-down em tempo real, sem trocar para combate por turnos.
-- O jogador começa com uma lâmina de campo: `Espaço` faz um golpe curto na direção do olhar; `Shift` esquiva com uma janela breve de invulnerabilidade e recarga; `X` usa uma habilidade de arma com recarga maior.
+- O jogador começa com uma lâmina de campo: `Espaço` ou clique esquerdo faz um golpe curto na direção do olhar; `Shift` esquiva com uma janela breve de invulnerabilidade e recarga; `X` usa uma habilidade de arma com recarga maior.
 - O HUD mostra vida do jogador, vida do guardião, recargas e controles. A esquiva não consome item.
 - O Guardião de Veio tem 8 pontos de vida; o jogador começa com 6. Golpes têm distância e direção limitadas para evitar ataques globais.
 - O guardião alterna entre telegráfico, ataque e recuperação. Dois padrões são suficientes: investida em linha reta e impacto em área com aviso visual. Abaixo da metade da vida ele encurta as pausas, sem mudar as regras do golpe.
 - Se a vida do jogador zerar, ele volta à entrada da caverna com vida cheia. Itens, fábrica e dano já causado ao chefe permanecem; não há perda de inventário nesta prova.
-- A adaptação a hábitos do jogador não entra neste pacote. Primeiro deixar os padrões claros, repetíveis e vencíveis por movimento e esquiva.
+- Adaptação mínima: após duas esquivas perfeitas, o guardião encurta uma vez o aviso do golpe seguinte (mantendo uma janela visível de reação) e informa isso na interface. Não tenta invalidar uma estratégia válida.
 
 ## Recompensa e progressão
 
@@ -56,10 +56,11 @@ Explorar a caverna → localizar uma passagem → entrar na sala do guardião �
 3. Ataque do jogador respeita alcance, direção e recarga.
 4. A esquiva evita um golpe telegrafado quando usada no tempo certo; um jogador parado pode receber dano.
 5. Os dois padrões do guardião são legíveis e podem ser vencidos sem dano inevitável.
-6. Derrotar o guardião uma única vez melhora a habilidade e desbloqueia a saída.
-7. Morte, save e load preservam o estado essencial sem apagar itens ou máquinas.
-8. Saves 0.1 e 0.2 carregam com vida cheia e a nova dungeon disponível.
-9. Smoke test cobre geração, combate, recompensa única, save/migração e o workflow Android/Web/Windows/Pages.
+6. Após duas esquivas perfeitas, o guardião encurta um aviso uma única vez, com feedback e tempo ainda reagível.
+7. Derrotar o guardião uma única vez melhora a habilidade e desbloqueia a saída.
+8. Morte, save e load preservam o estado essencial sem apagar itens ou máquinas.
+9. Saves 0.1 e 0.2 carregam com vida cheia e a nova dungeon disponível.
+10. Smoke test cobre geração, combate, adaptação, recompensa única, save/migração e o workflow Android/Web/Windows/Pages.
 
 ## Fora do escopo
 

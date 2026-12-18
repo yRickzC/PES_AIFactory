@@ -37,7 +37,7 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Camada subterrânea persistente, escadas/transições e depósitos sincronizados.
 - Mineração manual de veios subterrâneos e uma sala de dungeon modular com guardião.
 - Ataque direcional, esquiva com janela de invulnerabilidade e habilidade de arma melhorável.
-- Chefe com investida e golpe em área telegrafados; vitória libera a sala e uma melhoria de arma.
+- Chefe com investida e golpe em área telegrafados; reage levemente a esquivas repetidas e vitória libera a sala e uma melhoria de arma.
 - Regras para dungeon indestrutível até derrotar o guardião.
 
 **Critério de saída:** explorar a caverna e automatizar a superfície são atividades diferentes, mas ambas progridem o personagem.

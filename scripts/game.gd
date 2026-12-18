@@ -3,6 +3,8 @@ extends Node2D
 const TILE_SIZE: float = 32.0
 const WORLD_SIZE: int = 80
 const DEFAULT_SEED: int = 73421
+const PLAYER_MAX_HP: int = 6
+const BOSS_MAX_HP: int = 8
 const TERRAIN_GRASS: int = 0
 const TERRAIN_WATER: int = 1
 const TERRAIN_ROCK: int = 2
@@ -46,6 +48,30 @@ var inventory: Dictionary = {
 	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
 }
 var hud_label: Label
+var hud_panel: Panel
+var cave_carved_cells: Dictionary = {}
+var dungeon_floor_cells: Dictionary = {}
+var dungeon_wall_cells: Dictionary = {}
+var dungeon_center: Vector2i = Vector2i.ZERO
+var dungeon_gate_cell: Vector2i = Vector2i.ZERO
+var dungeon_reward_cell: Vector2i = Vector2i.ZERO
+var dungeon_layout_id: int = 0
+var dungeon_id: String = ""
+var boss_position: Vector2 = Vector2.ZERO
+var boss_target: Vector2 = Vector2.ZERO
+var boss_hp: int = BOSS_MAX_HP
+var boss_defeated: bool = false
+var boss_state: String = "idle"
+var boss_state_timer: float = 0.0
+var boss_pattern_index: int = 0
+var boss_attack_kind: String = "charge"
+var boss_telegraph_duration: float = 0.82
+var successful_player_dodges: int = 0
+var player_hp: int = PLAYER_MAX_HP
+var player_hurt_timer: float = 0.0
+var attack_cooldown: float = 0.0
+var weapon_skill_cooldown: float = 0.0
+var weapon_skill_level: int = 1
 
 
 func _ready() -> void:
@@ -60,6 +86,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_advance_factory(delta)
+	_advance_combat(delta)
 	_refresh_hud()
 	queue_redraw()
 
@@ -86,6 +113,18 @@ func _input(event: InputEvent) -> void:
 					_craft_copper_wire()
 			KEY_C:
 					_craft_circuit()
+			KEY_SPACE:
+				if current_layer == "cave":
+					_player_attack()
+			KEY_X:
+				if current_layer == "cave":
+					_use_weapon_skill()
+			KEY_SHIFT:
+				if current_layer == "cave":
+					if player.try_dodge():
+						status_message = "Esquiva pronta."
+					else:
+						status_message = "Esquiva recarregando."
 			KEY_ESCAPE:
 				selected_building = ""
 				status_message = "Construção cancelada."
@@ -96,8 +135,11 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed:
 		var target_cell := _world_to_cell(get_global_mouse_position())
-		if event.button_index == MOUSE_BUTTON_LEFT and not selected_building.is_empty():
-			_place_building(target_cell)
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if current_layer == "cave":
+				_player_attack()
+			elif current_layer == "surface" and not selected_building.is_empty():
+				_place_building(target_cell)
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_remove_building(target_cell)
 
@@ -182,6 +224,7 @@ func _generate_world() -> void:
 	_set_resource(starter_iron, "iron_ore", 24)
 	terrain[cave_entrance] = TERRAIN_GRASS
 	resources.erase(cave_entrance)
+	_generate_dungeon()
 
 
 func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
@@ -192,18 +235,105 @@ func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
 	}
 
 
+func _generate_dungeon() -> void:
+	cave_carved_cells.clear()
+	dungeon_floor_cells.clear()
+	dungeon_wall_cells.clear()
+	dungeon_layout_id = posmod(world_seed, 3)
+	dungeon_id = "vein_guardian_%d" % world_seed
+	var horizontal_offset := posmod(floori(float(world_seed) / 9.0), 9) - 4
+	var vertical_offset := posmod(world_seed, 9) - 4
+	dungeon_center = spawn_cell + Vector2i(20 + horizontal_offset, vertical_offset)
+	var half_width := 5
+	var half_height := 4
+	match dungeon_layout_id:
+		1:
+			half_width = 6
+			half_height = 3
+		2:
+			half_width = 5
+			half_height = 5
+
+	for y_offset in range(-half_height - 1, half_height + 2):
+		for x_offset in range(-half_width - 1, half_width + 2):
+			var cell := dungeon_center + Vector2i(x_offset, y_offset)
+			var inside_room: bool = abs(x_offset) <= half_width and abs(y_offset) <= half_height
+			if inside_room:
+				var is_pillar: bool = dungeon_layout_id == 2 and ((abs(x_offset) == 3 and y_offset == 0) or (x_offset == 0 and abs(y_offset) == 2))
+				var is_clipped_corner: bool = dungeon_layout_id == 1 and abs(x_offset) == half_width and abs(y_offset) == half_height
+				if is_pillar or is_clipped_corner:
+					dungeon_wall_cells[cell] = true
+				else:
+					dungeon_floor_cells[cell] = true
+			elif abs(x_offset) == half_width + 1 or abs(y_offset) == half_height + 1:
+				dungeon_wall_cells[cell] = true
+
+	var west_door := dungeon_center + Vector2i(-half_width - 1, 0)
+	dungeon_wall_cells.erase(west_door)
+	dungeon_floor_cells[west_door] = true
+	dungeon_gate_cell = dungeon_center + Vector2i(half_width + 1, 0)
+	dungeon_wall_cells[dungeon_gate_cell] = true
+	dungeon_reward_cell = dungeon_center + Vector2i(half_width + 3, 0)
+	for x in range(dungeon_gate_cell.x + 1, dungeon_reward_cell.x + 1):
+		var exit_floor := Vector2i(x, dungeon_center.y)
+		dungeon_wall_cells.erase(exit_floor)
+		dungeon_floor_cells[exit_floor] = true
+		for wall_y in [-1, 1]:
+			var exit_wall := Vector2i(x, dungeon_center.y + wall_y)
+			dungeon_floor_cells.erase(exit_wall)
+			dungeon_wall_cells[exit_wall] = true
+	for wall_y in [-1, 1]:
+		dungeon_wall_cells[dungeon_gate_cell + Vector2i(0, wall_y)] = true
+
+	var corridor_y := cave_entrance.y
+	for x in range(cave_entrance.x, west_door.x + 1):
+		var horizontal_cell := Vector2i(x, corridor_y)
+		dungeon_wall_cells.erase(horizontal_cell)
+		cave_carved_cells[horizontal_cell] = true
+	for y in range(mini(corridor_y, west_door.y), maxi(corridor_y, west_door.y) + 1):
+		var vertical_cell := Vector2i(west_door.x, y)
+		dungeon_wall_cells.erase(vertical_cell)
+		cave_carved_cells[vertical_cell] = true
+
+	boss_position = _cell_center(dungeon_center)
+	boss_target = boss_position
+	boss_hp = BOSS_MAX_HP
+	boss_defeated = false
+	boss_state = "idle"
+	boss_state_timer = 0.0
+	boss_pattern_index = 0
+	boss_attack_kind = "charge"
+	boss_telegraph_duration = 0.82
+	successful_player_dodges = 0
+	player_hp = PLAYER_MAX_HP
+	player_hurt_timer = 0.0
+	attack_cooldown = 0.0
+	weapon_skill_cooldown = 0.0
+	weapon_skill_level = 1
+
+
 func is_walkable(world_position: Vector2) -> bool:
 	var cell := _world_to_cell(world_position)
 	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
 		return false
 	if current_layer == "surface":
 		return int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_WATER
-	return not _is_cave_wall(cell)
+	if _is_cave_wall(cell):
+		return false
+	if not boss_defeated and world_position.distance_to(boss_position) < TILE_SIZE * 0.55:
+		return false
+	return true
 
 
 func _is_cave_wall(cell: Vector2i) -> bool:
 	if cell.x < 1 or cell.y < 1 or cell.x >= WORLD_SIZE - 1 or cell.y >= WORLD_SIZE - 1:
 		return true
+	if cell == dungeon_gate_cell:
+		return not boss_defeated
+	if dungeon_wall_cells.has(cell):
+		return true
+	if dungeon_floor_cells.has(cell) or cave_carved_cells.has(cell):
+		return false
 	if abs(cell.x - spawn_cell.x) <= 4 and abs(cell.y - spawn_cell.y) <= 4:
 		return false
 	if cell.y == spawn_cell.y and cell.x >= spawn_cell.x - 2 and cell.x <= spawn_cell.x + 8:
@@ -233,13 +363,20 @@ func _draw() -> void:
 			draw_rect(tile_rect, tile_color)
 			draw_rect(tile_rect, Color(0.03, 0.05, 0.06, 0.16), false, 1.0)
 
-			if resources.has(cell) and (current_layer == "surface" or ORE_KINDS.has(str(resources[cell].get("kind", "")))):
+			var can_draw_resource := resources.has(cell) and (current_layer == "surface" or ORE_KINDS.has(str(resources[cell].get("kind", ""))))
+			if current_layer == "cave" and _is_cave_wall(cell):
+				can_draw_resource = false
+			if can_draw_resource:
 				_draw_resource(cell, tile_rect)
 			if cell == cave_entrance:
 				_draw_cave_entrance(tile_rect)
+				if current_layer == "cave" and (cell == dungeon_gate_cell or cell == dungeon_reward_cell):
+					_draw_dungeon_marker(cell, tile_rect)
 			if buildings.has(cell):
 				_draw_building(cell, tile_rect, buildings[cell])
 
+	if current_layer == "cave":
+		_draw_boss()
 	_draw_player_goal()
 	if not selected_building.is_empty():
 		var hovered_cell := _world_to_cell(get_global_mouse_position())
@@ -256,6 +393,14 @@ func _tile_color(cell: Vector2i) -> Color:
 				return Color("777e79") if (cell.x + cell.y) % 2 == 0 else Color("707873")
 			_:
 				return Color("315e79") if (cell.x + cell.y) % 2 == 0 else Color("2d5872")
+	if cell == dungeon_gate_cell:
+		return Color("343b3c") if boss_defeated else Color("704b3d")
+	if dungeon_wall_cells.has(cell):
+		return Color("34343a") if (cell.x + cell.y) % 2 == 0 else Color("302f35")
+	if dungeon_floor_cells.has(cell):
+		return Color("665b50") if (cell.x + cell.y) % 2 == 0 else Color("5d544b")
+	if cave_carved_cells.has(cell):
+		return Color("55504b") if (cell.x + cell.y) % 2 == 0 else Color("4f4a46")
 	if _is_cave_wall(cell):
 		return Color("252b32") if (cell.x + cell.y) % 2 == 0 else Color("20262d")
 	return Color("504d4b") if (cell.x + cell.y) % 2 == 0 else Color("494745")
@@ -291,6 +436,47 @@ func _draw_cave_entrance(tile_rect: Rect2) -> void:
 	draw_circle(center, 12.0, Color("252127"))
 	draw_arc(center, 14.0, 0.0, TAU, 24, Color("d1bb7d"), 2.0)
 	draw_circle(center + Vector2(0, -1), 6.0, Color("111418"))
+
+
+func _draw_dungeon_marker(cell: Vector2i, tile_rect: Rect2) -> void:
+	var center := tile_rect.position + tile_rect.size * 0.5
+	if cell == dungeon_gate_cell:
+		if boss_defeated:
+			draw_arc(center, 11.0, PI, TAU, 16, Color("91d5b2"), 3.0)
+		else:
+			draw_rect(Rect2(center + Vector2(-8, -12), Vector2(4, 24)), Color("b8815d"))
+			draw_rect(Rect2(center + Vector2(4, -12), Vector2(4, 24)), Color("b8815d"))
+			draw_line(center + Vector2(-8, 0), center + Vector2(8, 0), Color("e0bd84"), 2.0)
+	elif boss_defeated:
+		draw_circle(center, 9.0, Color("4d927c"))
+		draw_circle(center, 4.0, Color("a5edc6"))
+
+
+func _draw_boss() -> void:
+	if boss_defeated:
+		return
+	var boss_color := Color("8e5650")
+	if boss_state == "telegraph":
+		boss_color = Color("db8354")
+	elif boss_state == "recover":
+		boss_color = Color("a99778")
+	if boss_state == "telegraph":
+		if boss_attack_kind == "charge":
+			draw_line(boss_position, boss_target, Color(0.92, 0.31, 0.24, 0.55), 7.0)
+		else:
+			draw_arc(boss_position, 74.0, 0.0, TAU, 32, Color(0.96, 0.47, 0.23, 0.8), 3.0)
+	elif boss_state == "slam":
+		draw_circle(boss_position, 74.0, Color(0.95, 0.36, 0.2, 0.24))
+	draw_colored_polygon(PackedVector2Array([
+		boss_position + Vector2(-15, -5), boss_position + Vector2(-11, -18), boss_position + Vector2(-3, -9),
+		boss_position + Vector2(4, -19), boss_position + Vector2(13, -8), boss_position + Vector2(16, 6),
+		boss_position + Vector2(7, 16), boss_position + Vector2(-9, 14), boss_position + Vector2(-17, 5),
+	]), boss_color)
+	draw_circle(boss_position + Vector2(-5, -2), 2.5, Color("f7d685"))
+	draw_circle(boss_position + Vector2(5, -2), 2.5, Color("f7d685"))
+	var bar_rect := Rect2(boss_position + Vector2(-19, -28), Vector2(38, 5))
+	draw_rect(bar_rect, Color("211f24"))
+	draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * float(boss_hp) / float(BOSS_MAX_HP), bar_rect.size.y)), Color("d65f54"))
 
 
 func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> void:
@@ -388,6 +574,9 @@ func _mine_cell(cell: Vector2i) -> bool:
 	if not resources.has(cell):
 		status_message = "Não há recurso nesse ponto."
 		return false
+	if current_layer == "cave" and _is_cave_wall(cell):
+		status_message = "A parede selada da dungeon não pode ser minerada."
+		return false
 	var deposit: Dictionary = resources[cell]
 	var remaining := int(deposit.get("remaining", 0))
 	if remaining <= 0:
@@ -407,8 +596,157 @@ func _toggle_cave_layer() -> void:
 		status_message = "A entrada da caverna está marcada pelo círculo dourado."
 		return
 	current_layer = "cave" if current_layer == "surface" else "surface"
-	status_message = "Camada: %s. O cobre em pilar compartilha a jazida da superfície." % _layer_name()
+	status_message = "Camada: %s. Jazidas mantêm a mesma posição; a sala do guardião fica além do túnel." % _layer_name()
 	queue_redraw()
+
+
+func _advance_combat(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	weapon_skill_cooldown = maxf(0.0, weapon_skill_cooldown - delta)
+	player_hurt_timer = maxf(0.0, player_hurt_timer - delta)
+	if current_layer == "cave" and not boss_defeated:
+		_advance_boss(delta)
+
+
+func _advance_boss(delta: float) -> void:
+	if boss_defeated:
+		return
+	var distance_to_player := player.global_position.distance_to(boss_position)
+	if boss_state == "idle":
+		if distance_to_player <= TILE_SIZE * 8.0:
+			boss_pattern_index += 1
+			boss_attack_kind = "charge" if boss_pattern_index % 2 == 1 else "slam"
+			boss_target = player.global_position
+			boss_state = "telegraph"
+			boss_state_timer = 0.0
+			var second_phase := boss_hp <= BOSS_MAX_HP / 2
+			if successful_player_dodges >= 2:
+				boss_telegraph_duration = 0.58 if not second_phase else 0.42
+				successful_player_dodges = 0
+				status_message = "O Guardião antecipou suas esquivas: o próximo aviso será mais curto."
+			else:
+				boss_telegraph_duration = 0.82 if not second_phase else 0.55
+				status_message = "O Guardião prepara uma %s." % ("investida" if boss_attack_kind == "charge" else "onda de impacto")
+		return
+
+	boss_state_timer += delta
+	if boss_state == "telegraph":
+		if boss_state_timer >= boss_telegraph_duration:
+			boss_state = "charge" if boss_attack_kind == "charge" else "slam"
+			boss_state_timer = 0.0
+	elif boss_state == "charge":
+		var direction := (boss_target - boss_position).normalized()
+		var charge_speed := 255.0 if boss_hp > BOSS_MAX_HP / 2 else 315.0
+		var charge_distance := charge_speed * delta
+		var charge_steps := maxi(1, ceili(charge_distance / (TILE_SIZE * 0.25)))
+		for _step in range(charge_steps):
+			var next_boss_position := boss_position + direction * (charge_distance / float(charge_steps))
+			if _is_cave_wall(_world_to_cell(next_boss_position)):
+				boss_state = "recover"
+				boss_state_timer = 0.0
+				return
+			boss_position = next_boss_position
+			if player.global_position.distance_to(boss_position) <= TILE_SIZE * 0.85:
+				if player.is_dodging():
+					successful_player_dodges += 1
+					status_message = "Esquiva perfeita: a investida passou."
+				else:
+					_damage_player(2)
+				boss_state = "recover"
+				boss_state_timer = 0.0
+				return
+		if boss_state_timer >= 0.55 or boss_position.distance_to(boss_target) <= 7.0:
+			boss_state = "recover"
+			boss_state_timer = 0.0
+	elif boss_state == "slam":
+		if boss_state_timer >= 0.18:
+			if player.global_position.distance_to(boss_position) <= 74.0:
+				if player.is_dodging():
+					successful_player_dodges += 1
+					status_message = "Esquiva perfeita: a onda de impacto passou."
+				else:
+					_damage_player(1)
+			boss_state = "recover"
+			boss_state_timer = 0.0
+	elif boss_state == "recover" and boss_state_timer >= (0.95 if boss_hp > BOSS_MAX_HP / 2 else 0.62):
+		boss_state = "idle"
+		boss_state_timer = 0.0
+
+
+func _player_attack() -> void:
+	if boss_defeated:
+		status_message = "A sala do guardião está livre; siga pela saída aberta."
+		return
+	if attack_cooldown > 0.0:
+		status_message = "A lâmina ainda está se recuperando."
+		return
+	attack_cooldown = 0.42
+	if not _can_hit_boss(52.0):
+		status_message = "O golpe não alcançou o guardião; aproxime-se e mire nele."
+		return
+	_damage_boss(1)
+	if not boss_defeated:
+		status_message = "Golpe acertou o Guardião de Veio (%d/%d)." % [boss_hp, BOSS_MAX_HP]
+
+
+func _use_weapon_skill() -> void:
+	if weapon_skill_cooldown > 0.0:
+		status_message = "Habilidade da lâmina recarregando: %.1f s." % weapon_skill_cooldown
+		return
+	weapon_skill_cooldown = 2.8 if weapon_skill_level == 1 else 2.3
+	var reach := 76.0 if weapon_skill_level == 1 else 104.0
+	if not _can_hit_boss(reach):
+		status_message = "A habilidade errou; o guardião está fora do arco."
+		return
+	var damage := 2 if weapon_skill_level == 1 else 3
+	_damage_boss(damage)
+	if not boss_defeated:
+		status_message = "Arco de lâmina acertou (%d/%d)." % [boss_hp, BOSS_MAX_HP]
+
+
+func _can_hit_boss(reach: float) -> bool:
+	if boss_defeated:
+		return false
+	var to_boss := boss_position - player.global_position
+	var distance := to_boss.length()
+	if distance > reach:
+		return false
+	var direction := to_boss / distance if distance > 0.0 else Vector2.ZERO
+	var step_count := maxi(1, ceili(distance / (TILE_SIZE * 0.25)))
+	for step_index in range(1, step_count):
+		var sample_position := player.global_position + direction * (distance * float(step_index) / float(step_count))
+		if _is_cave_wall(_world_to_cell(sample_position)):
+			return false
+	return player.look_direction.normalized().dot(to_boss.normalized()) >= 0.45
+
+
+func _damage_boss(amount: int) -> void:
+	if boss_defeated:
+		return
+	boss_hp = maxi(0, boss_hp - amount)
+	if boss_hp == 0:
+		boss_defeated = true
+		boss_state = "defeated"
+		boss_state_timer = 0.0
+		weapon_skill_level = 2
+		weapon_skill_cooldown = 0.0
+		status_message = "Guardião vencido: o Núcleo de Veio melhorou sua habilidade e abriu a saída."
+	queue_redraw()
+
+
+func _damage_player(amount: int) -> void:
+	if player.is_dodging() or player_hurt_timer > 0.0:
+		return
+	successful_player_dodges = 0
+	player_hp = maxi(0, player_hp - amount)
+	player_hurt_timer = 0.7
+	if player_hp <= 0:
+		player_hp = PLAYER_MAX_HP
+		player.position = _cell_center(cave_entrance)
+		player_hurt_timer = 0.0
+		status_message = "Você caiu; voltou à entrada. A fábrica, inventário e dano no guardião foram preservados."
+	else:
+		status_message = "Você recebeu dano; vida: %d/%d." % [player_hp, PLAYER_MAX_HP]
 
 
 func _craft_copper_wire() -> void:
@@ -585,13 +923,20 @@ func _save_game() -> void:
 		var building: Dictionary = buildings[cell]
 		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"]})
 	var payload := {
-		"save_version": 2,
+		"save_version": 3,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
+		"player_hp": player_hp,
 		"inventory": inventory.duplicate(true),
 		"resources": resource_rows,
 		"buildings": building_rows,
+		"dungeon_id": dungeon_id,
+		"dungeon_layout_id": dungeon_layout_id,
+		"boss_hp": boss_hp,
+		"boss_defeated": boss_defeated,
+		"boss_pattern_index": boss_pattern_index,
+		"weapon_skill_level": weapon_skill_level,
 	}
 	var file := FileAccess.open("user://pes_aifactory_save.json", FileAccess.WRITE)
 	if file == null:
@@ -646,6 +991,23 @@ func _load_game() -> void:
 	var saved_position: Variant = payload.get("player", [player.position.x, player.position.y])
 	if saved_position is Array and saved_position.size() >= 2:
 		player.position = Vector2(float(saved_position[0]), float(saved_position[1]))
+	player_hp = clampi(int(payload.get("player_hp", PLAYER_MAX_HP)), 1, PLAYER_MAX_HP)
+	boss_hp = clampi(int(payload.get("boss_hp", BOSS_MAX_HP)), 0, BOSS_MAX_HP)
+	boss_defeated = bool(payload.get("boss_defeated", boss_hp <= 0))
+	if boss_defeated:
+		boss_hp = 0
+		boss_state = "defeated"
+		weapon_skill_level = maxi(2, int(payload.get("weapon_skill_level", 1)))
+	else:
+		if boss_hp <= 0:
+			boss_hp = BOSS_MAX_HP
+		boss_state = "idle"
+		weapon_skill_level = clampi(int(payload.get("weapon_skill_level", 1)), 1, 2)
+	boss_pattern_index = maxi(0, int(payload.get("boss_pattern_index", 0)))
+	boss_state_timer = 0.0
+	player_hurt_timer = 0.0
+	attack_cooldown = 0.0
+	weapon_skill_cooldown = 0.0
 	goal_complete = _has_advanced_drill()
 	status_message = "Save carregado. Seed %d restaurada." % world_seed
 	queue_redraw()
@@ -656,8 +1018,9 @@ func _create_hud() -> void:
 	canvas.layer = 5
 	add_child(canvas)
 	var panel := Panel.new()
+	hud_panel = panel
 	panel.position = Vector2(16.0, 16.0)
-	panel.size = Vector2(660.0, 260.0)
+	panel.size = Vector2(660.0, 340.0)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.055, 0.075, 0.085, 0.92)
 	panel_style.border_color = Color("899b89")
@@ -667,7 +1030,7 @@ func _create_hud() -> void:
 	canvas.add_child(panel)
 	hud_label = Label.new()
 	hud_label.position = Vector2(14.0, 10.0)
-	hud_label.size = Vector2(630.0, 240.0)
+	hud_label.size = Vector2(630.0, 320.0)
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_label.add_theme_color_override("font_color", Color("f2f0df"))
 	hud_label.add_theme_font_size_override("font_size", 14)
@@ -683,9 +1046,26 @@ func _refresh_hud() -> void:
 	var goal_text := "Produza um circuito e instale a mineradora avançada."
 	if goal_complete:
 		goal_text = "Objetivo completo: a mineradora avançada está instalada."
+	var movement_controls := "WASD mover · Mouse mirar · E colher · F caverna"
+	var action_controls := "1 mineradora · 2 esteira · 3 fundidora · 4 avançada · R girar · clique construir · direito desmontar · Q fio · C circuito"
+	var combat_text := ""
+	if current_layer == "cave":
+		movement_controls = "WASD mover · Mouse mirar · F voltar à superfície"
+		action_controls = "Espaço/clique atacar · Shift esquivar · X habilidade de arma"
+		var boss_text := "vencido · saída aberta" if boss_defeated else "%d/%d HP" % [boss_hp, BOSS_MAX_HP]
+		var skill_text := "%.1f s" % weapon_skill_cooldown if weapon_skill_cooldown > 0.0 else "pronta"
+		combat_text = "\nVida %d/%d · Guardião %s · Arco Nv.%d: %s" % [player_hp, PLAYER_MAX_HP, boss_text, weapon_skill_level, skill_text]
+		goal_text = "Vença o guardião para melhorar o arco e abrir a saída."
+		if boss_defeated:
+			goal_text = "Guardião vencido: saída aberta; habilidade melhorada."
+		hud_panel.size = Vector2(660.0, 340.0)
+		hud_label.size = Vector2(630.0, 320.0)
+	else:
+		hud_panel.size = Vector2(660.0, 300.0)
+		hud_label.size = Vector2(630.0, 280.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.2\nSeed %d · %s\nWASD andar · Mouse mirar · E colher · F caverna\n1 mineradora · 2 esteira · 3 fundidora · 4 avançada · R girar\nClique esquerdo construir · direito desmontar · Q fio · C circuito\nF6 salvar · F7 carregar · Esc cancelar construção\nMadeira %d · pedra %d · minério: %s\nProdução: %s\n%s\nConstrução: %s\n%s\n%s" % [world_seed, _layer_name(), int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, _factory_status(), goal_text, selected_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.3\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
