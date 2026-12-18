@@ -39,23 +39,23 @@ Permitir que uma montadora envie circuitos à esteira e ao depósito, sem descar
 
 - [x] Registrar o Update 0.20 estável (`7ef1908`, Actions run #55).
 - [x] Definir saída opcional, fila unitária, bloqueio, depósito e migração.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação; commit `0b15dbb`, Actions run #56 verde.
 
 ### Produção
 
-- [ ] Enviar circuitos pela esteira de saída e manter o fallback para o inventário.
-- [ ] Aguardar saída ocupada com uma unidade pendente e interromper novas entradas.
-- [ ] Retomar a saída para o belt e permitir coleta pelo depósito.
-- [ ] Persistir `circuit_output` em v17 e migrar saves v16 com saída vazia.
-- [ ] Devolver a saída pendente e entradas armazenadas ao desmontar.
+- [x] Enviar circuitos pela esteira de saída e manter o fallback para o inventário.
+- [x] Aguardar saída ocupada com uma unidade pendente e interromper novas entradas.
+- [x] Retomar a saída para o belt e permitir coleta pelo depósito.
+- [x] Persistir `circuit_output` em v17 e migrar saves v16 com saída vazia.
+- [x] Devolver a saída pendente e entradas armazenadas ao desmontar.
 
 ### Verificação e entrega
 
-- [ ] Testar saída livre, saída bloqueada, retenção e retomada após liberar a correia.
-- [ ] Testar bloqueio da entrada enquanto há uma saída pendente.
-- [ ] Testar fallback sem esteira, coleta pelo depósito, desmontagem e save/load v17.
-- [ ] Testar migração v16 preservando `input_buffer` e demais dados da montadora.
-- [ ] Rodar Graphify, gameplay e smoke local.
+- [x] Testar saída livre, saída bloqueada, retenção e retomada após liberar a correia.
+- [x] Testar bloqueio da entrada enquanto há uma saída pendente.
+- [x] Testar fallback sem esteira, coleta pelo depósito, desmontagem e save/load v17.
+- [x] Testar migração v16 preservando `input_buffer` e demais dados da montadora.
+- [x] Rodar Graphify, gameplay e smoke local.
 - [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -69,7 +69,7 @@ Permitir que uma montadora envie circuitos à esteira e ao depósito, sem descar
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.20, plano `9627131` (Actions run #54) e código `7ef1908` (run #55) verdes.
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `0b15dbb`, Actions run #56 verde.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd` passou; `godot --headless --path . --quit-after 2` passou; `git diff --check` passou. `graphify update .` executado; GDScript não tem extrator AST neste Graphify, sem mudança na topologia.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

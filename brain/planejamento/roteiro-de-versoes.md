@@ -245,7 +245,7 @@ Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
 
 Plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
 
-- **Status:** planejado; primeiro push documental pendente.
+- **Status:** implementação local verificada; push documental `0b15dbb` e Actions run #56 verdes. Push de código e Actions ainda pendentes.
 
 ## Update 1.0 — Era planetária
 
