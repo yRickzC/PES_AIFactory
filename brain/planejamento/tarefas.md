@@ -196,17 +196,17 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Adicionar três afinidades com um ciclo pequeno de vantagem, tipos visíveis no HUD e níveis derivados das vitórias.
-- [ ] Fazer vínculo nível 2 desbloquear habilidade e nível 3 aplicar uma evolução persistente, sem trocar a identidade da espécie.
-- [ ] Criar e equipar amuleto de vínculo com bônus de dano persistente.
-- [ ] Criar tônico de recuperação e permitir uso em batalha sem pausar, com cura limitada e recarga persistente.
-- [ ] Atualizar saves para v8, incluindo migração de v7 e preservação do veículo e das criaturas.
+- [x] Adicionar três afinidades com um ciclo pequeno de vantagem, tipos visíveis no HUD e níveis derivados das vitórias.
+- [x] Fazer vínculo nível 2 desbloquear habilidade e nível 3 aplicar uma evolução persistente, sem trocar a identidade da espécie.
+- [x] Criar e equipar amuleto de vínculo com bônus de dano persistente.
+- [x] Criar tônico de recuperação e permitir uso em batalha sem pausar, com cura limitada e recarga persistente.
+- [x] Atualizar saves para v8, incluindo migração de v7 e preservação do veículo e das criaturas.
 
 ### Verificação e entrega
 
-- [ ] Cobrir afinidades, níveis, evolução, equipamento, tônico, recarga e save durante batalha.
-- [ ] Cobrir migração v7 para v8 e compatibilidade com saves anteriores.
-- [ ] Rodar Graphify, importar o projeto, executar a suíte e fazer smoke local.
+- [x] Cobrir afinidades, níveis, evolução, equipamento, tônico, recarga e save durante batalha.
+- [x] Cobrir migração v7 para v8 e compatibilidade com saves anteriores.
+- [x] Rodar Graphify, importar o projeto, executar a suíte e fazer smoke local.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
 ## Backlog depois de 0.6

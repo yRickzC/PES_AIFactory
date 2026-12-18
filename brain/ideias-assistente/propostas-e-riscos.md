@@ -27,6 +27,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 15. **Veículo antes do trem:** introduzir um único veículo terrestre com papel claro de travessia e custo de combustível; guardar trem, carga automatizada e rede entre regiões para depois que o mapa criar uma necessidade real. Usar carbono do planeta inicial como combustível provisório cria uma escolha industrial, sem declarar que toda variante planetária terá o mesmo recurso.
 16. **Intervenção pequena em batalha de companheiros:** manter o combate automático em tempo real e começar com uma ação ofensiva persistente por equipamento e um tônico de cura com recarga. A batalha continua enquanto o jogador decide usar o tônico; não multiplicar atalhos nem pausar o perigo.
 17. **Tipos pequenos antes da taxonomia:** associar três afinidades às famílias de criaturas já existentes e usar um ciclo de vantagem com bônus de dano de apenas um ponto. Isso prova a leitura tática sem criar dezenas de espécies, estatísticas ou receitas antes de existir uma necessidade de balanceamento.
+18. **Evolução legível sem arte nova:** manter a silhueta atual da criatura e usar uma segunda borda geométrica, além do ganho permanente de vida, para mostrar a evolução sem custo de geração de imagem.
 
 ## Riscos que precisam de revisão por update
 

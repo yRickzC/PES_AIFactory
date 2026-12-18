@@ -29,7 +29,7 @@ As criaturas capturadas devem ter tipos, habilidades, níveis, evolução e equi
 - Um ataque com vantagem recebe +1 de dano. A regra vale para ambos os lados e não empilha mais de uma vantagem por golpe.
 - Exibir afinidade, nível, habilidade e estado de evolução no HUD do companheiro selecionado.
 - Reaproveitar `bond_xp`: nível 1 antes de duas vitórias; nível 2 a partir de duas, mantendo o desbloqueio atual de habilidade; nível 3 a partir de quatro vitórias.
-- Ao alcançar o nível 3, evoluir uma única vez: somar 2 à vida máxima e à vida atual, até o limite. Manter ID, seed, nome e afinidade da espécie. Mostrar a forma evoluída sem exigir nova arte.
+- Ao alcançar o nível 3, evoluir uma única vez: somar 2 à vida máxima e à vida atual, até o limite. Manter ID, seed, nome e afinidade da espécie. Mostrar a forma evoluída com uma borda geométrica simples, sem exigir nova arte.
 
 ### Amuleto de vínculo
 
@@ -68,25 +68,25 @@ As criaturas capturadas devem ter tipos, habilidades, níveis, evolução e equi
 
 ### Produção
 
-- [ ] Implementar afinidades, regra de vantagem, níveis e evolução idempotente.
-- [ ] Implementar receita, inventário, slot e bônus do amuleto.
-- [ ] Implementar receita, uso em combate, cura limitada e recarga do tônico.
-- [ ] Atualizar HUD, save v8 e migração compatível com saves anteriores.
+- [x] Implementar afinidades, regra de vantagem, níveis e evolução idempotente.
+- [x] Implementar receita, inventário, slot e bônus do amuleto.
+- [x] Implementar receita, uso em combate, cura limitada e recarga do tônico.
+- [x] Atualizar HUD, save v8 e migração compatível com saves anteriores.
 
 ### Critérios de saída
 
-- [ ] Testar cada afinidade contra sua vantagem, sem bônus acumulado, e ataques sem vantagem.
-- [ ] Testar níveis 1–3, desbloqueio de habilidade, evolução única e vida máxima/atual.
-- [ ] Testar criar, equipar e desequipar amuleto; confirmar o efeito no ataque normal e na habilidade.
-- [ ] Testar fabricar/usar tônico, cura máxima, ausência de item e recarga sem pausar o combate.
-- [ ] Salvar/carregar com itens, acessório equipado, evolução e batalha/recarga ativa.
-- [ ] Migrar fixtures v7 e versões anteriores sem perder rastreador, criaturas ou progresso.
-- [ ] Rodar importação Godot, suíte de verificação, smoke local e Graphify.
+- [x] Testar cada afinidade contra sua vantagem, sem bônus acumulado, e ataques sem vantagem.
+- [x] Testar níveis 1–3, desbloqueio de habilidade, evolução única e vida máxima/atual.
+- [x] Testar criar, equipar e desequipar amuleto; confirmar o efeito no ataque normal e na habilidade.
+- [x] Testar fabricar/usar tônico, cura máxima, ausência de item e recarga sem pausar o combate.
+- [x] Salvar/carregar com itens, acessório equipado, evolução e batalha/recarga ativa.
+- [x] Migrar fixtures v7 e versões anteriores sem perder rastreador, criaturas ou progresso.
+- [x] Rodar importação Godot, suíte de verificação, smoke local e Graphify.
 - [ ] Fazer o segundo push de código em `master`; confirmar Actions verde para smoke, Android, Web, Windows, uploads e Pages.
 
 ## Registro de execução
 
-- **Push documental:** pendente.
+- **Push documental:** `f3ba77a`; Actions run #28 verde (smoke, exports Android/Web/Windows, uploads e Pages).
 - **Push de código:** pendente.
 - **Actions:** pendente.
 - **Commit estável:** pendente.

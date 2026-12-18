@@ -100,7 +100,7 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 
 Plano e tarefas: [`update-0.8-companheiros-equipamento.md`](update-0.8-companheiros-equipamento.md).
 
-**Status:** documentado; implementação começa depois do push deste plano.
+**Status:** código implementado e verificado localmente; o push documental `f3ba77a` passou os exports e Pages no Actions run #28. O push de código aguarda publicação e validação.
 
 ## Update 0.9 — Trabalho, rotas e autonomia dos moradores
 

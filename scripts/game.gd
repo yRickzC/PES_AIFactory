@@ -21,6 +21,10 @@ const CREATURE_NAME_MIDDLES: Array[String] = ["na", "ri", "vo", "ka", "lu", "mi"
 const CREATURE_NAME_SUFFIXES: Array[String] = ["ri", "mon", "tek", "va", "shi", "no", "lum", "ra"]
 const CREATURE_BATTLE_RADIUS: float = 8.0 * TILE_SIZE
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
+const CREATURE_EVOLUTION_THRESHOLD: int = 4
+const CREATURE_EVOLUTION_HEALTH_BONUS: int = 2
+const CREATURE_TONIC_COOLDOWN: float = 4.0
+const CREATURE_TONIC_HEAL: int = 2
 const VILLAGE_DAY_LENGTH: float = 240.0
 const VILLAGE_NPC_ROLES: Array[String] = ["farmer", "blacksmith", "trader", "scout"]
 const VILLAGER_NAME_PREFIXES: Array[String] = ["Aru", "Bel", "Cai", "Daro", "Ena", "Feli", "Gora", "Ivo", "Luma", "Miri"]
@@ -74,6 +78,7 @@ var inventory: Dictionary = {
 	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0,
 	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
 	"bio_capsule": 0,
+	"bond_charm": 0, "bond_tonic": 0,
 }
 var hud_label: Label
 var hud_panel: Panel
@@ -194,6 +199,14 @@ func _input(event: InputEvent) -> void:
 					_craft_circuit()
 			KEY_T:
 				_craft_bio_capsule()
+			KEY_J:
+				_craft_bond_charm()
+			KEY_U:
+				_toggle_bond_charm()
+			KEY_Y:
+				_craft_bond_tonic()
+			KEY_H:
+				_use_bond_tonic()
 			KEY_G:
 				_capture_nearest_creature()
 			KEY_B:
@@ -511,6 +524,7 @@ func _make_creature(template: String, species_seed: int, spawn: Vector2i) -> Dic
 		"damage": int(stats["damage"]),
 		"ability_name": str(stats["ability_name"]),
 		"color_index": int(stats["color_index"]),
+		"affinity": str(stats["affinity"]),
 		"state": "roaming",
 		"hunger": 0.25 + float(posmod(species_seed, 6)) * 0.1,
 		"think_timer": float(posmod(species_seed, 5)) * 0.08,
@@ -522,6 +536,8 @@ func _make_creature(template: String, species_seed: int, spawn: Vector2i) -> Dic
 		"decision_count": 0,
 		"bond_xp": 0,
 		"ability_unlocked": false,
+		"evolution_stage": 0,
+		"bond_charm_equipped": false,
 	}
 
 
@@ -529,24 +545,29 @@ func _creature_template_stats(template: String, species_seed: int) -> Dictionary
 	var max_health := 6
 	var speed := 46.0
 	var ability_name := "Ritmo Selvagem"
+	var affinity := "flora"
 	match template:
 		"grazer":
 			max_health = 7 + posmod(species_seed, 2)
 			speed = 42.0 + float(posmod(floori(float(species_seed) / 3.0), 9))
 			ability_name = "Investida de Pasto"
+			affinity = "flora"
 		"skitter":
 			max_health = 5 + posmod(species_seed, 2)
 			speed = 55.0 + float(posmod(floori(float(species_seed) / 5.0), 12))
 			ability_name = "Passo Veloz"
+			affinity = "vento"
 		"stalker":
 			max_health = 6 + posmod(species_seed, 2)
 			speed = 48.0 + float(posmod(floori(float(species_seed) / 7.0), 10))
 			ability_name = "Bote Curto"
+			affinity = "mineral"
 	return {
 		"max_health": max_health,
 		"speed": speed,
 		"damage": 1,
 		"ability_name": ability_name,
+		"affinity": affinity,
 		"color_index": posmod(species_seed, 5),
 	}
 
@@ -1007,6 +1028,8 @@ func _draw_creature_actor(position: Vector2, creature: Dictionary, is_companion:
 	draw_circle(position + Vector2(3, -1), 1.5, Color("20262a"))
 	if is_companion:
 		draw_arc(position, 14.0, 0.0, TAU, 20, Color("9fe8f2"), 2.0)
+	if int(creature.get("evolution_stage", 0)) > 0:
+		draw_arc(position, 18.0, 0.0, TAU, 24, Color("f3d278"), 2.5)
 	var hp := int(creature.get("health", 1)) if displayed_health < 0 else displayed_health
 	var max_health := maxi(1, int(creature.get("max_health", 1)))
 	if hp < max_health or is_companion:
@@ -2051,6 +2074,106 @@ func _craft_bio_capsule() -> void:
 	status_message = "Bio-selo montado. Aproxime-se de uma criatura para capturá-la."
 
 
+func _craft_bond_charm() -> void:
+	if creature_battle.get("active", false):
+		status_message = "Prepare o amuleto antes da batalha."
+		return
+	if int(inventory.get("circuit", 0)) < 1 or int(inventory.get("iron_plate", 0)) < 1:
+		status_message = "O amuleto de vínculo precisa de 1 circuito e 1 placa de ferro."
+		return
+	inventory["circuit"] = int(inventory.get("circuit", 0)) - 1
+	inventory["iron_plate"] = int(inventory.get("iron_plate", 0)) - 1
+	inventory["bond_charm"] = int(inventory.get("bond_charm", 0)) + 1
+	status_message = "Amuleto de vínculo montado. Pressione U para equipá-lo."
+
+
+func _toggle_bond_charm() -> void:
+	if creature_battle.get("active", false):
+		status_message = "Só é possível trocar equipamento fora de batalha."
+		return
+	var companion_index := _companion_index(selected_companion_id)
+	if companion_index < 0:
+		status_message = "Capture uma criatura antes de equipar o amuleto."
+		return
+	var companion: Dictionary = creature_catalog[companion_index]
+	if bool(companion.get("bond_charm_equipped", false)):
+		companion["bond_charm_equipped"] = false
+		inventory["bond_charm"] = int(inventory.get("bond_charm", 0)) + 1
+		status_message = "%s guardou o amuleto de vínculo." % str(companion.get("name", "Seu companheiro"))
+	else:
+		if int(inventory.get("bond_charm", 0)) <= 0:
+			status_message = "Sem amuleto; pressione J para montar um."
+			return
+		companion["bond_charm_equipped"] = true
+		inventory["bond_charm"] = int(inventory.get("bond_charm", 0)) - 1
+		status_message = "%s equipou o amuleto: +1 de dano." % str(companion.get("name", "Seu companheiro"))
+	creature_catalog[companion_index] = companion
+
+
+func _craft_bond_tonic() -> void:
+	if creature_battle.get("active", false):
+		status_message = "Prepare o tônico antes da batalha."
+		return
+	if int(inventory.get("bio_capsule", 0)) < 1 or int(inventory.get("wood", 0)) < 1:
+		status_message = "Um tônico precisa de 1 bio-selo e 1 madeira."
+		return
+	inventory["bio_capsule"] = int(inventory.get("bio_capsule", 0)) - 1
+	inventory["wood"] = int(inventory.get("wood", 0)) - 1
+	inventory["bond_tonic"] = int(inventory.get("bond_tonic", 0)) + 1
+	status_message = "Tônico de recuperação preparado. Pressione H durante uma batalha."
+
+
+func _use_bond_tonic() -> void:
+	if not creature_battle.get("active", false):
+		status_message = "O tônico só pode ser usado durante uma batalha de criaturas."
+		return
+	var cooldown := float(creature_battle.get("tonic_cooldown", 0.0))
+	if cooldown > 0.0:
+		status_message = "Tônico recarregando: %.1f s." % cooldown
+		return
+	if int(inventory.get("bond_tonic", 0)) <= 0:
+		status_message = "Sem tônico; pressione Y para preparar um antes da próxima batalha."
+		return
+	var companion_index := _companion_index(str(creature_battle.get("companion_id", "")))
+	if companion_index < 0:
+		status_message = "O companheiro desta batalha não está no catálogo."
+		return
+	var companion: Dictionary = creature_catalog[companion_index]
+	var current_health := int(creature_battle.get("companion_hp", 0))
+	var max_health := int(companion.get("max_health", 1))
+	if current_health >= max_health:
+		status_message = "O companheiro já está com a vida cheia."
+		return
+	var restored_health := mini(max_health, current_health + CREATURE_TONIC_HEAL)
+	creature_battle["companion_hp"] = restored_health
+	creature_battle["tonic_cooldown"] = CREATURE_TONIC_COOLDOWN
+	inventory["bond_tonic"] = int(inventory.get("bond_tonic", 0)) - 1
+	status_message = "Tônico usado: %d/%d HP. A batalha continua." % [restored_health, max_health]
+
+
+func _creature_level(creature: Dictionary) -> int:
+	return clampi(1 + floori(float(int(creature.get("bond_xp", 0))) / float(CREATURE_BOND_SKILL_THRESHOLD)), 1, 3)
+
+
+func _creature_affinity(template: String) -> String:
+	return str(_creature_template_stats(template, 1).get("affinity", "flora"))
+
+
+func _has_creature_affinity_advantage(attacker: Dictionary, defender: Dictionary) -> bool:
+	var attacker_affinity := _creature_affinity(str(attacker.get("template", "grazer")))
+	var defender_affinity := _creature_affinity(str(defender.get("template", "grazer")))
+	return (attacker_affinity == "flora" and defender_affinity == "mineral") or (attacker_affinity == "mineral" and defender_affinity == "vento") or (attacker_affinity == "vento" and defender_affinity == "flora")
+
+
+func _creature_attack_damage(attacker: Dictionary, defender: Dictionary, base_damage: int, use_charm: bool = false) -> int:
+	var damage := maxi(1, base_damage)
+	if use_charm and bool(attacker.get("bond_charm_equipped", false)):
+		damage += 1
+	if _has_creature_affinity_advantage(attacker, defender):
+		damage += 1
+	return damage
+
+
 func _capture_nearest_creature() -> void:
 	if current_layer != "surface":
 		status_message = "A fauna só aparece na superfície neste update."
@@ -2144,6 +2267,7 @@ func _start_creature_battle() -> void:
 		"wild_attack_timer": 0.75,
 		"companion_ability_timer": 2.0,
 		"wild_ability_timer": 2.5,
+		"tonic_cooldown": 0.0,
 		"elapsed": 0.0,
 	}
 	wild["state"] = "battle"
@@ -2169,6 +2293,7 @@ func _advance_creature_battle(delta: float) -> void:
 	creature_battle["wild_attack_timer"] = maxf(0.0, float(creature_battle.get("wild_attack_timer", 0.0)) - delta)
 	creature_battle["companion_ability_timer"] = maxf(0.0, float(creature_battle.get("companion_ability_timer", 0.0)) - delta)
 	creature_battle["wild_ability_timer"] = maxf(0.0, float(creature_battle.get("wild_ability_timer", 0.0)) - delta)
+	creature_battle["tonic_cooldown"] = maxf(0.0, float(creature_battle.get("tonic_cooldown", 0.0)) - delta)
 	var distance := companion_position.distance_to(wild_position)
 	if distance > 24.0:
 		companion_position = _move_creature_position(companion_position, wild_position, float(companion.get("speed", 45.0)), delta)
@@ -2182,6 +2307,7 @@ func _advance_creature_battle(delta: float) -> void:
 			ally_damage = 2
 			creature_battle["companion_ability_timer"] = 3.2
 			status_message = "%s usa %s!" % [str(companion.get("name", "Seu companheiro")), str(companion.get("ability_name", "sua habilidade"))]
+		ally_damage = _creature_attack_damage(companion, wild, ally_damage, true)
 		enemy_hp = maxi(0, enemy_hp - ally_damage)
 		creature_battle["companion_attack_timer"] = 0.82
 	if enemy_hp > 0 and distance <= 27.0 and float(creature_battle["wild_attack_timer"]) <= 0.0:
@@ -2189,6 +2315,7 @@ func _advance_creature_battle(delta: float) -> void:
 		if float(creature_battle["wild_ability_timer"]) <= 0.0:
 			enemy_damage += 1
 			creature_battle["wild_ability_timer"] = 3.5
+		enemy_damage = _creature_attack_damage(wild, companion, enemy_damage)
 		ally_hp = maxi(0, ally_hp - enemy_damage)
 		creature_battle["wild_attack_timer"] = 0.96
 	creature_battle["companion_position"] = companion_position
@@ -2201,6 +2328,11 @@ func _advance_creature_battle(delta: float) -> void:
 		var skill_unlocked_now := not bool(companion.get("ability_unlocked", false)) and int(companion["bond_xp"]) >= CREATURE_BOND_SKILL_THRESHOLD
 		if skill_unlocked_now:
 			companion["ability_unlocked"] = true
+		var evolved_now := int(companion.get("evolution_stage", 0)) < 1 and int(companion["bond_xp"]) >= CREATURE_EVOLUTION_THRESHOLD
+		if evolved_now:
+			companion["evolution_stage"] = 1
+			companion["max_health"] = int(companion.get("max_health", 1)) + CREATURE_EVOLUTION_HEALTH_BONUS
+			companion["health"] = mini(int(companion["max_health"]), int(companion["health"]) + CREATURE_EVOLUTION_HEALTH_BONUS)
 		wild["health"] = 0
 		wild["state"] = "exhausted"
 		wild["position"] = wild_position
@@ -2208,7 +2340,9 @@ func _advance_creature_battle(delta: float) -> void:
 		creature_catalog[companion_index] = companion
 		wild_creatures[wild_id] = wild
 		creature_battle.clear()
-		if skill_unlocked_now:
+		if evolved_now:
+			status_message = "%s evoluiu ao alcançar o nível 3: +%d vida máxima." % [str(companion.get("name", "Seu companheiro")), CREATURE_EVOLUTION_HEALTH_BONUS]
+		elif skill_unlocked_now:
 			status_message = "%s venceu: vínculo nível 2 desbloqueou %s." % [str(companion.get("name", "Seu companheiro")), str(companion.get("ability_name", "uma habilidade"))]
 		else:
 			status_message = "%s venceu e ganhou 1 ponto de vínculo (%d/%d)." % [str(companion.get("name", "Seu companheiro")), int(companion["bond_xp"]), CREATURE_BOND_SKILL_THRESHOLD]
@@ -2508,6 +2642,8 @@ func _serialize_companion(creature: Dictionary) -> Dictionary:
 	row.erase("decision_seed")
 	row.erase("decision_count")
 	row.erase("target_id")
+	row["evolution_stage"] = clampi(int(creature.get("evolution_stage", 0)), 0, 1)
+	row["bond_charm_equipped"] = bool(creature.get("bond_charm_equipped", false))
 	return row
 
 
@@ -2536,24 +2672,35 @@ func _deserialize_companion(row: Dictionary) -> Dictionary:
 		return {}
 	var species_seed := int(row.get("species_seed", 1))
 	var stats := _creature_template_stats(template, species_seed)
-	var max_health := maxi(1, int(row.get("max_health", stats["max_health"])))
 	var creature_id := str(row.get("id", ""))
 	if creature_id.is_empty():
 		return {}
 	var bond_xp := maxi(0, int(row.get("bond_xp", 0)))
+	var has_saved_evolution := row.has("evolution_stage")
+	var evolution_stage := clampi(int(row.get("evolution_stage", 0)), 0, 1)
+	if bond_xp >= CREATURE_EVOLUTION_THRESHOLD:
+		evolution_stage = 1
+	var expected_max_health := int(stats["max_health"]) + CREATURE_EVOLUTION_HEALTH_BONUS * evolution_stage
+	var max_health := maxi(expected_max_health, int(row.get("max_health", expected_max_health)))
+	var saved_health := int(row.get("health", max_health))
+	if not has_saved_evolution and bond_xp >= CREATURE_EVOLUTION_THRESHOLD:
+		saved_health += CREATURE_EVOLUTION_HEALTH_BONUS
 	return {
 		"id": creature_id,
 		"species_id": str(row.get("species_id", "%s_%d" % [template, species_seed])),
 		"species_seed": species_seed,
 		"template": template,
 		"name": str(row.get("name", _generated_creature_name(species_seed))),
-		"health": clampi(int(row.get("health", max_health)), 0, max_health),
+		"health": clampi(saved_health, 0, max_health),
 		"max_health": max_health,
 		"speed": maxf(10.0, float(row.get("speed", stats["speed"]))),
 		"damage": clampi(int(row.get("damage", stats["damage"])), 1, 3),
 		"ability_name": str(row.get("ability_name", stats["ability_name"])),
+		"affinity": str(stats["affinity"]),
 		"color_index": posmod(int(row.get("color_index", stats["color_index"])), 5),
 		"bond_xp": bond_xp,
+		"evolution_stage": evolution_stage,
+		"bond_charm_equipped": bool(row.get("bond_charm_equipped", false)),
 		"recovery_timer": maxf(0.0, float(row.get("recovery_timer", 0.0))),
 		"ability_unlocked": bool(row.get("ability_unlocked", bond_xp >= CREATURE_BOND_SKILL_THRESHOLD)),
 	}
@@ -2584,6 +2731,7 @@ func _deserialize_creature_battle(value: Variant) -> Dictionary:
 		"wild_attack_timer": maxf(0.0, float(row.get("wild_attack_timer", 0.0))),
 		"companion_ability_timer": maxf(0.0, float(row.get("companion_ability_timer", 0.0))),
 		"wild_ability_timer": maxf(0.0, float(row.get("wild_ability_timer", 0.0))),
+		"tonic_cooldown": clampf(float(row.get("tonic_cooldown", 0.0)), 0.0, CREATURE_TONIC_COOLDOWN),
 		"elapsed": maxf(0.0, float(row.get("elapsed", 0.0))),
 	}
 
@@ -2749,7 +2897,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 7,
+		"save_version": 8,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -2877,7 +3025,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic"]:
 			if not inventory.has(item):
 				inventory[item] = 0
 	creature_catalog.clear()
@@ -2965,17 +3113,26 @@ func _wildlife_hud_text() -> String:
 	if companion_index >= 0:
 		var companion: Dictionary = creature_catalog[companion_index]
 		var ability_text := str(companion.get("ability_name", "habilidade")) if bool(companion.get("ability_unlocked", false)) else "habilidade no vínculo %d" % CREATURE_BOND_SKILL_THRESHOLD
-		companion_text = "%s · vínculo %d · %s · vida %d/%d" % [str(companion.get("name", "criatura")), int(companion.get("bond_xp", 0)), ability_text, int(companion.get("health", 0)), int(companion.get("max_health", 1))]
+		var form_text := " · forma evoluída" if int(companion.get("evolution_stage", 0)) > 0 else ""
+		var charm_text := " · amuleto" if bool(companion.get("bond_charm_equipped", false)) else ""
+		companion_text = "%s · %s Nv.%d · vínculo %d · %s · vida %d/%d%s%s" % [str(companion.get("name", "criatura")), _creature_affinity(str(companion.get("template", "grazer"))).capitalize(), _creature_level(companion), int(companion.get("bond_xp", 0)), ability_text, int(companion.get("health", 0)), int(companion.get("max_health", 1)), form_text, charm_text]
+	var support_text := "%d amuletos · %d tônicos" % [int(inventory.get("bond_charm", 0)), int(inventory.get("bond_tonic", 0))]
 	if creature_battle.get("active", false):
 		var battle_wild: Dictionary = wild_creatures.get(str(creature_battle.get("wild_id", "")), {})
-		var battle_companion_name := str(creature_catalog[companion_index].get("name", "companheiro")) if companion_index >= 0 else "companheiro"
-		return "\nFauna %d · catálogo %d · bio-selos %d\nBatalha automática: %s %d HP × %s %d HP\nCompanheiro: %s" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), battle_companion_name, int(creature_battle.get("companion_hp", 0)), str(battle_wild.get("name", "predador")), int(creature_battle.get("wild_hp", 0)), companion_text]
+		var battle_companion_index := _companion_index(str(creature_battle.get("companion_id", "")))
+		var battle_companion: Dictionary = creature_catalog[battle_companion_index] if battle_companion_index >= 0 else {}
+		var battle_companion_name := str(battle_companion.get("name", "companheiro"))
+		var battle_companion_affinity := _creature_affinity(str(battle_companion.get("template", "grazer"))).capitalize()
+		var battle_wild_affinity := _creature_affinity(str(battle_wild.get("template", "grazer"))).capitalize()
+		var cooldown := float(creature_battle.get("tonic_cooldown", 0.0))
+		var cooldown_text := "recarga %.1f s" % cooldown if cooldown > 0.0 else "H disponível"
+		return "\nFauna %d · catálogo %d · bio-selos %d\nBatalha: %s (%s) %d HP × %s (%s) %d HP\nCompanheiro: %s\nSuporte: %s · %s" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), battle_companion_name, battle_companion_affinity, int(creature_battle.get("companion_hp", 0)), str(battle_wild.get("name", "predador")), battle_wild_affinity, int(creature_battle.get("wild_hp", 0)), companion_text, support_text, cooldown_text]
 	var nearby_id := _closest_wild_creature(player.global_position, TILE_SIZE * 2.2, "", "")
 	var nearby_text := "nenhuma por perto"
 	if not nearby_id.is_empty():
 		var nearby: Dictionary = wild_creatures[nearby_id]
 		nearby_text = "%s · %d/%d HP · %s" % [str(nearby.get("name", "criatura")), int(nearby.get("health", 0)), int(nearby.get("max_health", 1)), str(nearby.get("state", "roaming"))]
-	return "\nFauna %d · catálogo %d · bio-selos %d\nCompanheiro: %s\nCriatura próxima: %s" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), companion_text, nearby_text]
+	return "\nFauna %d · catálogo %d · bio-selos %d\nCompanheiro: %s\nCriatura próxima: %s\nSuporte: %s · J amuleto · U equipar · Y tônico" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), companion_text, nearby_text, support_text]
 
 
 func _village_hud_text() -> String:
@@ -3070,12 +3227,13 @@ func _refresh_hud() -> void:
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
+		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text()
-		hud_panel.size = Vector2(660.0, 520.0)
-		hud_label.size = Vector2(630.0, 500.0)
+		hud_panel.size = Vector2(660.0, 560.0)
+		hud_label.size = Vector2(630.0, 540.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.7\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.8\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:

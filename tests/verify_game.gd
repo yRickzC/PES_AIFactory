@@ -4,6 +4,7 @@ const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const SAVE_PATH: String = "user://pes_aifactory_save.json"
 const TILE_SIZE: float = 32.0
 const BOSS_MAX_HP: int = 8
+const CREATURE_BOND_SKILL_THRESHOLD: int = 2
 
 
 func _initialize() -> void:
@@ -435,6 +436,35 @@ func _run_checks() -> void:
 		return
 	var selected_companion := str(dungeon_probe.get("selected_companion_id"))
 	var companion: Dictionary = creature_catalog[0]
+	var grazer_type := {"template": "grazer"}
+	var skitter_type := {"template": "skitter"}
+	var stalker_type := {"template": "stalker"}
+	if not _expect(str(companion.get("affinity", "")) == "flora" and str(dungeon_probe.call("_creature_affinity", "skitter")) == "vento" and str(dungeon_probe.call("_creature_affinity", "stalker")) == "mineral", "Each creature family should receive its documented affinity."):
+		return
+	if not _expect(bool(dungeon_probe.call("_has_creature_affinity_advantage", grazer_type, stalker_type)) and bool(dungeon_probe.call("_has_creature_affinity_advantage", stalker_type, skitter_type)) and bool(dungeon_probe.call("_has_creature_affinity_advantage", skitter_type, grazer_type)) and not bool(dungeon_probe.call("_has_creature_affinity_advantage", stalker_type, grazer_type)), "Creature affinities should follow one non-stacking advantage cycle."):
+		return
+	if not _expect(int(dungeon_probe.call("_creature_attack_damage", grazer_type, stalker_type, 1, false)) == 2 and int(dungeon_probe.call("_creature_level", companion)) == 1, "Type advantage should add one damage and a new companion should start at level 1."):
+		return
+	probe_inventory["circuit"] = 1
+	probe_inventory["iron_plate"] = 1
+	dungeon_probe.call("_craft_bond_charm")
+	if not _expect(int(probe_inventory.get("bond_charm", 0)) == 1 and int(probe_inventory.get("circuit", 0)) == 0 and int(probe_inventory.get("iron_plate", 0)) == 0, "The amulet recipe should consume one circuit and one iron plate."):
+		return
+	dungeon_probe.call("_toggle_bond_charm")
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	companion = creature_catalog[0]
+	if not _expect(bool(companion.get("bond_charm_equipped", false)) and int(probe_inventory.get("bond_charm", 0)) == 0 and int(dungeon_probe.call("_creature_attack_damage", companion, stalker_type, 1, true)) == 3, "The crafted amulet should persist on the companion and add one damage alongside type advantage."):
+		return
+	dungeon_probe.call("_toggle_bond_charm")
+	if not _expect(not bool((dungeon_probe.get("creature_catalog") as Array)[0].get("bond_charm_equipped", true)) and int(probe_inventory.get("bond_charm", 0)) == 1, "Unequipping the amulet should return it to the inventory."):
+		return
+	dungeon_probe.call("_toggle_bond_charm")
+	dungeon_probe.call("_craft_bio_capsule")
+	dungeon_probe.call("_craft_bond_tonic")
+	if not _expect(int(probe_inventory.get("bond_tonic", 0)) == 1 and int(probe_inventory.get("bio_capsule", 0)) == 0, "The field tonic should consume one bio-seal and one wood."):
+		return
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	companion = creature_catalog[0]
 	companion["max_health"] = 9
 	companion["health"] = 9
 	companion["speed"] = 130.0
@@ -541,7 +571,7 @@ func _run_checks() -> void:
 		dungeon_probe.call("_advance_creature_battle", 0.1)
 	creature_catalog = dungeon_probe.get("creature_catalog")
 	companion = creature_catalog[0]
-	if not _expect(int(companion.get("bond_xp", 0)) == 2 and bool(companion.get("ability_unlocked", false)), "Two battle wins should unlock the companion's useful species skill."):
+	if not _expect(int(companion.get("bond_xp", 0)) == 2 and bool(companion.get("ability_unlocked", false)) and int(dungeon_probe.call("_creature_level", companion)) == 2, "Two battle wins should unlock the species skill at level 2."):
 		return
 	companion["health"] = 1
 	companion["recovery_timer"] = 0.0
@@ -557,14 +587,78 @@ func _run_checks() -> void:
 	creature_catalog[0] = companion
 	dungeon_probe.set("creature_catalog", creature_catalog)
 	var roaming_predator: Dictionary = probe_wildlife[stalker_ids[0]]
-	roaming_predator["health"] = int(roaming_predator.get("max_health", 6))
+	var max_health_before_evolution := int(companion.get("max_health", 1))
+	companion["bond_xp"] = 3
+	companion["health"] = max_health_before_evolution
+	companion["evolution_stage"] = 0
+	creature_catalog[0] = companion
+	dungeon_probe.set("creature_catalog", creature_catalog)
+	roaming_predator["health"] = 1
 	roaming_predator["state"] = "roaming"
 	roaming_predator["recovery_timer"] = 0.0
 	roaming_predator["position"] = probe_player.position + Vector2(48.0, 0.0)
 	probe_wildlife[stalker_ids[0]] = roaming_predator
 	dungeon_probe.call("_start_creature_battle")
+	for _tick in range(120):
+		if not bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)):
+			break
+		dungeon_probe.call("_advance_creature_battle", 0.1)
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	companion = creature_catalog[0]
+	if not _expect(not bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)) and int(companion.get("bond_xp", 0)) == 4 and int(dungeon_probe.call("_creature_level", companion)) == 3 and int(companion.get("evolution_stage", 0)) == 1 and int(companion.get("max_health", 0)) == max_health_before_evolution + 2, "The fourth win should evolve the companion once and add two maximum health."):
+		return
+	probe_wildlife = dungeon_probe.get("wild_creatures")
+	roaming_predator = probe_wildlife[stalker_ids[0]]
+	roaming_predator["health"] = int(roaming_predator.get("max_health", 6))
+	roaming_predator["state"] = "roaming"
+	roaming_predator["recovery_timer"] = 0.0
+	roaming_predator["position"] = probe_player.position + Vector2(48.0, 0.0)
+	probe_wildlife[stalker_ids[0]] = roaming_predator
+	dungeon_probe.set("wild_creatures", probe_wildlife)
+	dungeon_probe.call("_start_creature_battle")
 	dungeon_probe.call("_advance_creature_battle", 0.1)
 	if not _expect(bool((dungeon_probe.get("creature_battle") as Dictionary).get("active", false)), "The test should reach an in-progress creature encounter before saving."):
+		return
+	probe_inventory = dungeon_probe.get("inventory")
+	probe_inventory["bond_tonic"] = 3
+	var tonic_battle: Dictionary = dungeon_probe.get("creature_battle")
+	var evolution_max_health := int(companion.get("max_health", 1))
+	tonic_battle["companion_hp"] = evolution_max_health
+	tonic_battle["wild_hp"] = 10
+	dungeon_probe.set("creature_battle", tonic_battle)
+	dungeon_probe.call("_use_bond_tonic")
+	if not _expect(int(probe_inventory.get("bond_tonic", 0)) == 3 and int((dungeon_probe.get("creature_battle") as Dictionary).get("tonic_cooldown", 0)) == 0, "A tonic should not be spent when the companion already has full health."):
+		return
+	tonic_battle = dungeon_probe.get("creature_battle")
+	tonic_battle["companion_hp"] = evolution_max_health - 3
+	dungeon_probe.set("creature_battle", tonic_battle)
+	dungeon_probe.call("_use_bond_tonic")
+	tonic_battle = dungeon_probe.get("creature_battle")
+	if not _expect(int(tonic_battle.get("companion_hp", 0)) == evolution_max_health - 1 and int(tonic_battle.get("tonic_cooldown", 0)) == 4 and int(probe_inventory.get("bond_tonic", 0)) == 2, "A tonic should restore two HP, consume one item and start its cooldown."):
+		return
+	dungeon_probe.call("_use_bond_tonic")
+	if not _expect(int(probe_inventory.get("bond_tonic", 0)) == 2, "A tonic used during cooldown should leave the remaining items untouched."):
+		return
+	tonic_battle = dungeon_probe.get("creature_battle")
+	tonic_battle["companion_position"] = Vector2.ZERO
+	tonic_battle["wild_position"] = Vector2(1000.0, 0.0)
+	tonic_battle["wild_hp"] = 20
+	dungeon_probe.set("creature_battle", tonic_battle)
+	var battle_elapsed_before_tonic_wait := float(tonic_battle.get("elapsed", 0.0))
+	dungeon_probe.call("_advance_creature_battle", 4.0)
+	tonic_battle = dungeon_probe.get("creature_battle")
+	if not _expect(bool(tonic_battle.get("active", false)) and is_equal_approx(float(tonic_battle.get("tonic_cooldown", 1.0)), 0.0) and float(tonic_battle.get("elapsed", 0.0)) > battle_elapsed_before_tonic_wait, "The fight should keep advancing while the tonic cooldown runs."):
+		return
+	tonic_battle["companion_hp"] = evolution_max_health - 1
+	dungeon_probe.set("creature_battle", tonic_battle)
+	dungeon_probe.call("_use_bond_tonic")
+	tonic_battle = dungeon_probe.get("creature_battle")
+	if not _expect(int(tonic_battle.get("companion_hp", 0)) == evolution_max_health and int(tonic_battle.get("tonic_cooldown", 0)) == 4 and int(probe_inventory.get("bond_tonic", 0)) == 1, "A tonic should cap its healing at the companion's maximum HP."):
+		return
+	battle_elapsed_before_tonic_wait = float(tonic_battle.get("elapsed", 0.0))
+	dungeon_probe.call("_advance_creature_battle", 0.5)
+	tonic_battle = dungeon_probe.get("creature_battle")
+	if not _expect(bool(tonic_battle.get("active", false)) and is_equal_approx(float(tonic_battle.get("tonic_cooldown", 0.0)), 3.5) and float(tonic_battle.get("elapsed", 0.0)) > battle_elapsed_before_tonic_wait, "The battle and tonic timer should continue advancing after recovery."):
 		return
 	var expected_battle: Dictionary = (dungeon_probe.get("creature_battle") as Dictionary).duplicate(true)
 	var expected_companion_position: Vector2 = expected_battle.get("companion_position", Vector2.ZERO)
@@ -594,7 +688,7 @@ func _run_checks() -> void:
 	var restored_inventory: Dictionary = dungeon_probe.get("inventory")
 	var restored_battle: Dictionary = dungeon_probe.get("creature_battle")
 	var restored_companion: Dictionary = creature_catalog[0] if not creature_catalog.is_empty() else {}
-	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 2 and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A 0.4 save should retain the captured catalog, bond skill, unique wildlife IDs and original seed."):
+	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v8 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
 		return
 	var dynamic_wildlife_restored := true
 	for saved_id_variant in saved_wild_ids:
@@ -606,7 +700,47 @@ func _run_checks() -> void:
 			break
 	if not _expect(dynamic_wildlife_restored, "A 0.4 save should retain wildlife movement state, health and positions."):
 		return
-	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp, "A 0.4 save should restore the active battle positions, health and unused bio-capsules."):
+	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v8 save should restore the active battle, tonic inventory and cooldown."):
+		return
+	var current_save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(current_save_file != null, "Could not read the current v8 save for the migration check."):
+		return
+	var legacy_v7: Variant = JSON.parse_string(current_save_file.get_as_text())
+	current_save_file.close()
+	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == 8, "The current creature save should use version 8."):
+		return
+	legacy_v7["save_version"] = 7
+	var legacy_inventory: Dictionary = legacy_v7.get("inventory", {}).duplicate(true)
+	legacy_inventory.erase("bond_charm")
+	legacy_inventory.erase("bond_tonic")
+	legacy_v7["inventory"] = legacy_inventory
+	var legacy_catalog: Array = legacy_v7.get("creature_catalog", [])
+	for legacy_companion_variant in legacy_catalog:
+		if legacy_companion_variant is Dictionary:
+			legacy_companion_variant["bond_xp"] = CREATURE_BOND_SKILL_THRESHOLD
+			legacy_companion_variant.erase("evolution_stage")
+			legacy_companion_variant.erase("bond_charm_equipped")
+	legacy_v7["creature_catalog"] = legacy_catalog
+	var legacy_battle: Dictionary = legacy_v7.get("creature_battle", {}).duplicate(true)
+	legacy_battle.erase("tonic_cooldown")
+	legacy_v7["creature_battle"] = legacy_battle
+	var legacy_v7_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_v7_file != null, "Could not write the version-7 creature migration fixture."):
+		return
+	legacy_v7_file.store_string(JSON.stringify(legacy_v7))
+	legacy_v7_file.close()
+	dungeon_probe.call("_load_game")
+	creature_catalog = dungeon_probe.get("creature_catalog")
+	probe_inventory = dungeon_probe.get("inventory")
+	restored_battle = dungeon_probe.get("creature_battle")
+	var migrated_v7_companion: Dictionary = creature_catalog[0] if not creature_catalog.is_empty() else {}
+	if not _expect(bool(restored_battle.get("active", false)) and int(restored_battle.get("tonic_cooldown", 0)) == 0 and int(probe_inventory.get("bond_charm", -1)) == 0 and int(probe_inventory.get("bond_tonic", -1)) == 0 and int(migrated_v7_companion.get("bond_xp", 0)) == 2 and bool(migrated_v7_companion.get("ability_unlocked", false)) and int(migrated_v7_companion.get("evolution_stage", -1)) == 0 and not bool(migrated_v7_companion.get("bond_charm_equipped", true)), "A v7 save should preserve its active battle and default new items, gear and cooldown safely."):
+		return
+	var legacy_base_stats: Dictionary = dungeon_probe.call("_creature_template_stats", "grazer", 17)
+	var legacy_companion := {"id": "legacy-evolved", "template": "grazer", "species_seed": 17, "bond_xp": 4, "health": int(legacy_base_stats["max_health"]), "max_health": int(legacy_base_stats["max_health"])}
+	var evolved_legacy_companion: Dictionary = dungeon_probe.call("_deserialize_companion", legacy_companion)
+	var reloaded_evolved_companion: Dictionary = dungeon_probe.call("_deserialize_companion", dungeon_probe.call("_serialize_companion", evolved_legacy_companion))
+	if not _expect(int(evolved_legacy_companion.get("evolution_stage", 0)) == 1 and int(evolved_legacy_companion.get("max_health", 0)) == int(legacy_base_stats["max_health"]) + 2 and int(reloaded_evolved_companion.get("max_health", 0)) == int(evolved_legacy_companion.get("max_health", 0)) and int(reloaded_evolved_companion.get("evolution_stage", 0)) == 1, "Migrating an old level-3 companion should grant its evolution only once."):
 		return
 	var version_3_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 	if not _expect(version_3_file != null, "Could not read the 0.4 save fixture for version-3 migration."):
@@ -967,7 +1101,7 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 7, "The current save should use version 7."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 8, "The current save should use version 8."):
 		return false
 	game.set("city_buildings", {})
 	game.set("raid_units", {})
@@ -1134,11 +1268,11 @@ func _verify_vehicle(game: Node) -> bool:
 		return false
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the version-7 rastreador save."):
+	if not _expect(save_file != null, "Could not read the version-8 rastreador save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 7 and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-7 save."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 8 and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-8 save."):
 		return false
 	var saved_vehicle_row: Dictionary = saved_payload.get("vehicle_state", {})
 	var saved_position_row: Array = saved_vehicle_row.get("position", [])
@@ -1149,7 +1283,24 @@ func _verify_vehicle(game: Node) -> bool:
 	game.set("current_layer", "cave")
 	game.call("_load_game")
 	vehicle_state = game.get("vehicle_state")
-	if not _expect(bool(vehicle_state.get("exists", false)) and bool(vehicle_state.get("mounted", false)) and Vector2(vehicle_state.get("position", Vector2.ZERO)) == expected_vehicle_position and player.position == expected_vehicle_position and int(vehicle_state.get("fuel", 0)) == 3 and is_equal_approx(float(vehicle_state.get("fuel_timer", 0.0)), 0.1) and int((game.get("inventory") as Dictionary).get("carbon_ore", 0)) == 2, "A version-7 save should restore the vehicle position, fuel, partial timer, mount and inventory."):
+	if not _expect(bool(vehicle_state.get("exists", false)) and bool(vehicle_state.get("mounted", false)) and Vector2(vehicle_state.get("position", Vector2.ZERO)) == expected_vehicle_position and player.position == expected_vehicle_position and int(vehicle_state.get("fuel", 0)) == 3 and is_equal_approx(float(vehicle_state.get("fuel_timer", 0.0)), 0.1) and int((game.get("inventory") as Dictionary).get("carbon_ore", 0)) == 2, "A version-8 save should restore the vehicle position, fuel, partial timer, mount and inventory."):
+		return false
+	var legacy_v7: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	legacy_v7["save_version"] = 7
+	var legacy_v7_inventory: Dictionary = legacy_v7.get("inventory", {}).duplicate(true)
+	legacy_v7_inventory.erase("bond_charm")
+	legacy_v7_inventory.erase("bond_tonic")
+	legacy_v7["inventory"] = legacy_v7_inventory
+	var legacy_v7_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_v7_file != null, "Could not write the version-7 save migration fixture."):
+		return false
+	legacy_v7_file.store_string(JSON.stringify(legacy_v7))
+	legacy_v7_file.close()
+	game.set("vehicle_state", {"exists": false})
+	game.call("_load_game")
+	vehicle_state = game.get("vehicle_state")
+	var migrated_inventory: Dictionary = game.get("inventory")
+	if not _expect(bool(vehicle_state.get("exists", false)) and bool(vehicle_state.get("mounted", false)) and int(vehicle_state.get("fuel", 0)) == 3 and int(migrated_inventory.get("bond_charm", -1)) == 0 and int(migrated_inventory.get("bond_tonic", -1)) == 0, "A version-7 save should preserve its rastreador and default new inventory items to zero."):
 		return false
 	game.call("_advance_vehicle_fuel", 44.8, true)
 	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", 0)) == 3, "The saved partial timer should resume before consuming the next fuel unit."):
@@ -1176,6 +1327,10 @@ func _verify_vehicle(game: Node) -> bool:
 	var legacy_v6: Dictionary = saved_v7.duplicate(true)
 	legacy_v6["save_version"] = 6
 	legacy_v6.erase("vehicle_state")
+	var legacy_v6_inventory: Dictionary = legacy_v6.get("inventory", {}).duplicate(true)
+	legacy_v6_inventory.erase("bond_charm")
+	legacy_v6_inventory.erase("bond_tonic")
+	legacy_v6["inventory"] = legacy_v6_inventory
 	var old_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not _expect(old_file != null, "Could not create the version-6 migration fixture."):
 		return false
