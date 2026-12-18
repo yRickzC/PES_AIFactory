@@ -234,7 +234,18 @@ Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circui
 
 Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
 
-- **Status:** implementação local concluída; gameplay, smoke e Graphify passaram. Plano `9627131` (Actions run #54) verde; push do código e Actions pendentes.
+- **Status:** estável. Plano `9627131` (Actions run #54) e código `7ef1908` (run #55) verdes para gameplay, Android, Web, Windows, Pages e quatro artefatos.
+
+## Update 0.21 — Saída de circuitos pela esteira
+
+- A montadora pode enviar um circuito pronto pela esteira que aponta para a saída; sem esteira, continua entregando no inventário.
+- Se a saída está ocupada, guardar um circuito pendente e bloquear novas entradas até liberar o espaço.
+- A saída conecta a linha de circuitos ao depósito do Update 0.20, para coleta local pelo jogador.
+- Persistir a unidade pendente em save v17 e migrar save v16 com saída vazia.
+
+Plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 

@@ -61,7 +61,7 @@ Permitir que o jogador encerre linhas de esteira num ponto de coleta e retire os
 - [x] Testar coleta com `E`, alcance, depósito vazio e interação concorrente com o gerador.
 - [x] Testar desmontagem e save/load v16, além de migração v15.
 - [x] Rodar Graphify, gameplay e smoke local.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (`7ef1908`, run #55).
 
 ## Critérios de saída
 
@@ -76,5 +76,6 @@ Permitir que o jogador encerre linhas de esteira num ponto de coleta e retire os
 - **Estabilidade anterior:** Update 0.19, plano `0748b72` (Actions run #52) e código `a57d27a` (run #53) verdes.
 - **Push documental:** `9627131`, Actions run #54 verde.
 - **Verificação local:** suíte `tests/verify_game.gd` passou; Godot 4.7.2 smoke passou; Graphify atualizado; `git diff --check` limpo.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `7ef1908` em `master`.
+- **Actions do código:** run #55 verde; gameplay, APK Android, Web, Windows, publicação Pages e quatro artefatos disponíveis.
+- **Estado:** Update 0.20 estável.

@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 28 files · ~32,378 words
+- 29 files · ~33,336 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 477 nodes · 510 edges · 30 communities (29 shown, 1 thin omitted)
+- 493 nodes · 528 edges · 31 communities (30 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `96271311`
+- Built from commit: `7ef19087`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,9 +45,10 @@
 - Update 0.18 — Saída de fios pela esteira
 - Update 0.1 — Primeiro planeta jogável
 - Brain do PES_AIFactory
+- Update 0.21 — Saída de circuitos pela esteira
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 25 edges
+1. `Roadmap de versões` - 26 edges
 2. `Quadro de tarefas` - 14 edges
 3. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
 4. `Visão do jogo` - 11 edges
@@ -71,7 +72,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (30 total, 1 thin omitted)
+## Communities (31 total, 1 thin omitted)
 
 ### Community 0 - "deploy-web"
 Cohesion: 0.06
@@ -111,15 +112,15 @@ Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.08
-Nodes (25): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+17 more)
+Nodes (26): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+18 more)
 
 ### Community 10 - "Update 0.10 — Cultivo e comida de campo"
 Cohesion: 0.14
 Nodes (14): Canteiro e controles, Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e escolhas, Produção (+6 more)
 
 ### Community 11 - "Propostas e riscos do assistente"
-Cohesion: 0.25
-Nodes (7): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Proposta para o Update 0.20 — Depósito de carga, Propostas e riscos do assistente, Recomendações de design, Riscos que precisam de revisão por update
+Cohesion: 0.22
+Nodes (8): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Proposta para o Update 0.20 — Depósito de carga, Proposta para o Update 0.21 — Saída de circuitos pela esteira, Propostas e riscos do assistente, Recomendações de design, Riscos que precisam de revisão por update
 
 ### Community 12 - "Update 0.6 — Expansão da vila e defesa"
 Cohesion: 0.11
@@ -189,22 +190,26 @@ Nodes (7): Controles propostos, Critérios de saída, Depois da implementação,
 Cohesion: 0.40
 Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual
 
+### Community 30 - "Update 0.21 — Saída de circuitos pela esteira"
+Cohesion: 0.15
+Nodes (13): Critérios de saída, Documentação, Escopo fechado, Fora do escopo, Objetivo, Origem e decisão, Produção, Registro de execução (+5 more)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 352 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 364 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `README.md`?**
-  _High betweenness centrality (0.153) - this node is a cross-community bridge._
+  _High betweenness centrality (0.149) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `deploy-web` be split into smaller, more focused modules?**
   _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `README.md`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Export Toolchain` be split into smaller, more focused modules?**

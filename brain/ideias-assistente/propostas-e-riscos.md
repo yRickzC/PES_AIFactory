@@ -81,3 +81,11 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Quando o depósito está cheio, a correia conserva o item e volta a andar quando houver espaço. Carga que não pertença ao inventário também fica na correia.
 - Ao desmontar o depósito, os materiais armazenados retornam ao inventário; o conteúdo persiste em save v16.
 - **Limite crítico:** como o inventário do jogador já é global, o depósito vale pela coleta por correia e pelo buffer local; evitar acrescentar filtros, empilhamento por qualidade ou interface de baús neste pacote.
+
+## Proposta para o Update 0.21 — Saída de circuitos pela esteira
+
+- **Origem:** proposta do assistente para completar a ligação entre máquinas de fábrica e o depósito local aprovado no Update 0.20.
+- A montadora conserva a saída atual para o inventário quando não há esteira na direção configurada.
+- Com uma esteira, produz um circuito para a correia; se ela estiver ocupada, mantém uma unidade pendente e não consome a próxima receita.
+- O depósito pode coletar circuitos sem inventar uma segunda forma de armazenamento ou novos itens.
+- **Limite crítico:** deixar a fila com uma unidade; não acrescentar filtros ou novas receitas até existir um consumidor real para os circuitos.
