@@ -50,21 +50,22 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Ampliar a mineradora e a fundidora para aceitar minério de ferro, cobre e carbono.
-- [ ] Modelar uma família condutora: cobre ou carbono podem fornecer a entrada que vira placa de cobre/fio.
-- [ ] Produzir placa de ferro como uma cadeia distinta.
-- [ ] Adicionar receitas para fio de cobre e circuito, usando a placa condutora equivalente e ferro.
-- [ ] Criar um objetivo do protótipo que consome o circuito e dá utilidade a toda a cadeia.
-- [ ] Mostrar estoque e status suficiente para entender se uma máquina está sem minério, bloqueada ou processando.
-- [ ] Permitir desmontar uma construção com devolução parcial dos materiais para apoiar rearranjo da fábrica.
-- [ ] Migrar saves 0.1 sem apagar placas, máquinas ou seed.
+- [x] Ampliar a mineradora e a fundidora para aceitar minério de ferro, cobre e carbono.
+- [x] Modelar uma família condutora: cobre ou carbono podem fornecer a entrada que vira placa de cobre/fio.
+- [x] Produzir placa de ferro como uma cadeia distinta.
+- [x] Adicionar receitas para fio de cobre e circuito, usando a placa condutora equivalente e ferro.
+- [x] Criar um objetivo do protótipo que consome o circuito e dá utilidade a toda a cadeia.
+- [x] Mostrar estoque e status suficiente para entender se uma máquina está sem minério, bloqueada ou processando.
+- [x] Permitir desmontar uma construção com devolução parcial dos materiais para apoiar rearranjo da fábrica.
+- [x] Migrar saves 0.1 sem apagar placas, máquinas ou seed.
 
 ### Verificação e entrega
 
-- [ ] Cobrir cobre e carbono como duas entradas equivalentes na produção de fio.
-- [ ] Cobrir ferro, produção de placa, fio, circuito, desmontagem e migração de save no smoke test.
-- [ ] Rodar importação e smoke test localmente.
-- [ ] Atualizar Graphify, fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
+- [x] Cobrir cobre e carbono como duas entradas equivalentes na produção de fio.
+- [x] Cobrir ferro, produção de placa, fio, circuito, desmontagem e migração de save no smoke test.
+- [x] Rodar importação e smoke test localmente com Godot 4.7.2.
+- [x] Atualizar Graphify.
+- [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
 
 ## Backlog depois de 0.1
 

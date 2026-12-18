@@ -6,9 +6,16 @@ const DEFAULT_SEED: int = 73421
 const TERRAIN_GRASS: int = 0
 const TERRAIN_WATER: int = 1
 const TERRAIN_ROCK: int = 2
+const ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore"]
+const ORE_TO_PLATE: Dictionary = {
+	"copper_ore": "copper_plate",
+	"carbon_ore": "copper_plate",
+	"iron_ore": "iron_plate",
+}
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
+	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
 	"belt": {"wood": 1, "stone": 1},
 	"smelter": {"wood": 2, "stone": 3},
 }
@@ -30,8 +37,14 @@ var resources: Dictionary = {}
 var buildings: Dictionary = {}
 var terrain_noise: FastNoiseLite
 var copper_noise: FastNoiseLite
+var carbon_noise: FastNoiseLite
+var iron_noise: FastNoiseLite
 var cave_noise: FastNoiseLite
-var inventory: Dictionary = {"wood": 4, "stone": 4, "copper_ore": 0, "copper_plate": 0}
+var inventory: Dictionary = {
+	"wood": 4, "stone": 4,
+	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0,
+	"copper_plate": 0, "iron_plate": 0, "copper_wire": 0, "circuit": 0,
+}
 var hud_label: Label
 
 
@@ -67,6 +80,12 @@ func _input(event: InputEvent) -> void:
 				_select_building("belt")
 			KEY_3:
 				_select_building("smelter")
+			KEY_4:
+				_select_building("advanced_drill")
+			KEY_Q:
+					_craft_copper_wire()
+			KEY_C:
+					_craft_circuit()
 			KEY_ESCAPE:
 				selected_building = ""
 				status_message = "Construção cancelada."
@@ -75,9 +94,12 @@ func _input(event: InputEvent) -> void:
 			KEY_F7:
 				_load_game()
 
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if not selected_building.is_empty():
-			_place_building(_world_to_cell(get_global_mouse_position()))
+	if event is InputEventMouseButton and event.pressed:
+		var target_cell := _world_to_cell(get_global_mouse_position())
+		if event.button_index == MOUSE_BUTTON_LEFT and not selected_building.is_empty():
+			_place_building(target_cell)
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_remove_building(target_cell)
 
 
 func _generate_world() -> void:
@@ -93,6 +115,12 @@ func _generate_world() -> void:
 	copper_noise = FastNoiseLite.new()
 	copper_noise.seed = world_seed + 41
 	copper_noise.frequency = 0.13
+	carbon_noise = FastNoiseLite.new()
+	carbon_noise.seed = world_seed + 113
+	carbon_noise.frequency = 0.12
+	iron_noise = FastNoiseLite.new()
+	iron_noise.seed = world_seed + 239
+	iron_noise.frequency = 0.10
 
 	cave_noise = FastNoiseLite.new()
 	cave_noise.seed = world_seed + 907
@@ -117,9 +145,16 @@ func _generate_world() -> void:
 			elif tile == TERRAIN_ROCK and rng.randf() < 0.052:
 				_set_resource(cell, "stone", rng.randi_range(3, 6))
 
-			var ore_signal := copper_noise.get_noise_2d(float(x), float(y))
-			if tile != TERRAIN_WATER and ore_signal > 0.53 and rng.randf() < 0.15:
-				_set_resource(cell, "copper_ore", rng.randi_range(14, 28))
+			if tile != TERRAIN_WATER and not resources.has(cell):
+				var copper_signal := copper_noise.get_noise_2d(float(x), float(y))
+				var carbon_signal := carbon_noise.get_noise_2d(float(x), float(y))
+				var iron_signal := iron_noise.get_noise_2d(float(x), float(y))
+				if copper_signal > 0.53 and rng.randf() < 0.12:
+					_set_resource(cell, "copper_ore", rng.randi_range(14, 28))
+				elif carbon_signal > 0.55 and rng.randf() < 0.13:
+					_set_resource(cell, "carbon_ore", rng.randi_range(14, 28))
+				elif iron_signal > 0.57 and rng.randf() < 0.13:
+					_set_resource(cell, "iron_ore", rng.randi_range(14, 28))
 
 	# A small guaranteed clearing and starter resources keep this seed playable.
 	for dy in range(-3, 4):
@@ -133,12 +168,18 @@ func _generate_world() -> void:
 	_set_resource(spawn_cell + Vector2i(-2, -2), "stone", 6)
 	var starter_ore := spawn_cell + Vector2i(5, 0)
 	for dx in range(3, 9):
-		for dy in range(-3, 4):
+		for dy in range(-6, 7):
 			var starter_platform := spawn_cell + Vector2i(dx, dy)
 			terrain[starter_platform] = TERRAIN_GRASS
 			resources.erase(starter_platform)
 	terrain[starter_ore] = TERRAIN_ROCK
 	_set_resource(starter_ore, "copper_ore", 24)
+	var starter_carbon := spawn_cell + Vector2i(5, -4)
+	var starter_iron := spawn_cell + Vector2i(5, 4)
+	terrain[starter_carbon] = TERRAIN_ROCK
+	terrain[starter_iron] = TERRAIN_ROCK
+	_set_resource(starter_carbon, "carbon_ore", 24)
+	_set_resource(starter_iron, "iron_ore", 24)
 	terrain[cave_entrance] = TERRAIN_GRASS
 	resources.erase(cave_entrance)
 
@@ -167,7 +208,7 @@ func _is_cave_wall(cell: Vector2i) -> bool:
 		return false
 	if cell.y == spawn_cell.y and cell.x >= spawn_cell.x - 2 and cell.x <= spawn_cell.x + 8:
 		return false
-	if resources.has(cell) and str(resources[cell].get("kind", "")) == "copper_ore":
+	if resources.has(cell) and ORE_KINDS.has(str(resources[cell].get("kind", ""))):
 		return false
 	return cave_noise.get_noise_2d(float(cell.x), float(cell.y)) > 0.24
 
@@ -192,7 +233,7 @@ func _draw() -> void:
 			draw_rect(tile_rect, tile_color)
 			draw_rect(tile_rect, Color(0.03, 0.05, 0.06, 0.16), false, 1.0)
 
-			if resources.has(cell) and (current_layer == "surface" or str(resources[cell].get("kind", "")) == "copper_ore"):
+			if resources.has(cell) and (current_layer == "surface" or ORE_KINDS.has(str(resources[cell].get("kind", "")))):
 				_draw_resource(cell, tile_rect)
 			if cell == cave_entrance:
 				_draw_cave_entrance(tile_rect)
@@ -237,6 +278,12 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 			draw_circle(center, 10.0, Color("a96a43"))
 			draw_circle(center + Vector2(-4, -2), 3.0, Color("e8a160"))
 			draw_circle(center + Vector2(4, 4), 2.5, Color("dd8c52"))
+		"carbon_ore":
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-10, 7), center + Vector2(-7, -7), center + Vector2(1, -10), center + Vector2(10, -4), center + Vector2(8, 8)]), Color("38434b"))
+			draw_circle(center + Vector2(-3, -2), 2.5, Color("9cb9bf"))
+		"iron_ore":
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-10, 6), center + Vector2(-7, -7), center + Vector2(2, -9), center + Vector2(10, -3), center + Vector2(9, 8)]), Color("9aa5a2"))
+			draw_circle(center + Vector2(3, -2), 2.5, Color("d8ded3"))
 
 
 func _draw_cave_entrance(tile_rect: Rect2) -> void:
@@ -250,11 +297,15 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 	var center := tile_rect.position + tile_rect.size * 0.5
 	var kind := str(building.get("kind", ""))
 	var outer := Rect2(tile_rect.position + Vector2(3, 3), tile_rect.size - Vector2(6, 6))
+	if kind == "drill" or kind == "advanced_drill":
+		var drill_color := Color("4d6673") if kind == "drill" else Color("8a7251")
+		draw_rect(outer, drill_color)
+		draw_circle(center, 7.0, Color("c5d1ce"))
+		draw_line(center, center + Vector2(DIRECTIONS[int(building.get("direction", 0))]) * 12.0, Color("f3cc76"), 3.0)
+		if kind == "advanced_drill":
+			draw_circle(center, 3.0, Color("f3d877"))
+		return
 	match kind:
-		"drill":
-			draw_rect(outer, Color("4d6673"))
-			draw_circle(center, 7.0, Color("c5d1ce"))
-			draw_line(center, center + Vector2(DIRECTIONS[int(building.get("direction", 0))]) * 12.0, Color("f3cc76"), 3.0)
 		"belt":
 			draw_rect(outer, Color("a17645"))
 			var arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
@@ -294,9 +345,9 @@ func _place_building(cell: Vector2i) -> void:
 		return
 
 	var deposit: Dictionary = resources.get(cell, {})
-	if selected_building == "drill":
-		if deposit.is_empty() or str(deposit.get("kind", "")) != "copper_ore" or int(deposit.get("remaining", 0)) <= 0:
-			status_message = "A mineradora precisa ficar sobre um depósito de cobre ativo."
+	if selected_building == "drill" or selected_building == "advanced_drill":
+		if deposit.is_empty() or not ORE_KINDS.has(str(deposit.get("kind", ""))) or int(deposit.get("remaining", 0)) <= 0:
+			status_message = "A mineradora precisa ficar sobre um depósito de minério ativo."
 			return
 	elif not deposit.is_empty() and int(deposit.get("remaining", 0)) > 0:
 		status_message = "Coloque a máquina em um espaço livre."
@@ -314,10 +365,14 @@ func _place_building(cell: Vector2i) -> void:
 		"kind": selected_building,
 		"direction": direction_index,
 		"cargo": "",
-		"ore_buffer": 0,
+		"ore_buffer": {},
 		"timer": 0.0,
 	}
-	status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
+	if selected_building == "advanced_drill":
+		goal_complete = true
+		status_message = "Mineradora avançada instalada: o circuito agora tem uma função."
+	else:
+		status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
 	queue_redraw()
 
 
@@ -356,6 +411,59 @@ func _toggle_cave_layer() -> void:
 	queue_redraw()
 
 
+func _craft_copper_wire() -> void:
+	if int(inventory.get("copper_plate", 0)) < 1:
+		status_message = "Falta uma placa condutora para fabricar fio de cobre."
+		return
+	inventory["copper_plate"] = int(inventory["copper_plate"]) - 1
+	inventory["copper_wire"] = int(inventory.get("copper_wire", 0)) + 2
+	status_message = "Uma placa virou dois fios de cobre."
+
+
+func _craft_circuit() -> void:
+	if int(inventory.get("copper_wire", 0)) < 2 or int(inventory.get("iron_plate", 0)) < 1:
+		status_message = "Circuito precisa de dois fios de cobre e uma placa de ferro."
+		return
+	inventory["copper_wire"] = int(inventory["copper_wire"]) - 2
+	inventory["iron_plate"] = int(inventory["iron_plate"]) - 1
+	inventory["circuit"] = int(inventory.get("circuit", 0)) + 1
+	status_message = "Circuito montado. Use 4 para instalar uma mineradora avançada."
+
+
+func _remove_building(cell: Vector2i) -> void:
+	if current_layer != "surface" or not buildings.has(cell):
+		return
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para desmontar."
+		return
+	var building: Dictionary = buildings[cell]
+	var kind := str(building.get("kind", ""))
+	var cost: Dictionary = BUILDING_COSTS.get(kind, {})
+	for item in cost:
+		var refund := int(floor(float(cost[item]) * 0.5))
+		inventory[item] = int(inventory.get(item, 0)) + refund
+	var cargo := str(building.get("cargo", ""))
+	if not cargo.is_empty():
+		inventory[cargo] = int(inventory.get(cargo, 0)) + 1
+	var ore_buffer: Variant = building.get("ore_buffer", {})
+	if ore_buffer is Dictionary:
+		for ore_kind in ore_buffer:
+			inventory[ore_kind] = int(inventory.get(ore_kind, 0)) + int(ore_buffer[ore_kind])
+	elif int(ore_buffer) > 0:
+		inventory["copper_ore"] = int(inventory.get("copper_ore", 0)) + int(ore_buffer)
+	buildings.erase(cell)
+	goal_complete = _has_advanced_drill()
+	status_message = "%s desmontada; metade dos materiais foi recuperada." % _building_name(kind)
+	queue_redraw()
+
+
+func _has_advanced_drill() -> bool:
+	for building in buildings.values():
+		if str(building.get("kind", "")) == "advanced_drill":
+			return true
+	return false
+
+
 func _advance_factory(delta: float) -> void:
 	var cells: Array = buildings.keys()
 	for cell_variant in cells:
@@ -364,17 +472,19 @@ func _advance_factory(delta: float) -> void:
 			continue
 		var building: Dictionary = buildings[cell]
 		var kind := str(building.get("kind", ""))
-		if kind == "drill":
+		if kind == "drill" or kind == "advanced_drill":
 			building["timer"] = float(building.get("timer", 0.0)) + delta
-			if float(building["timer"]) >= 1.7:
+			var drill_rate := 1.7 if kind == "drill" else 0.85
+			if float(building["timer"]) >= drill_rate:
 				var direction := DIRECTIONS[int(building.get("direction", 0))]
 				var belt_cell := cell + direction
 				var deposit: Dictionary = resources.get(cell, {})
-				if buildings.has(belt_cell) and str(buildings[belt_cell].get("kind", "")) == "belt" and str(buildings[belt_cell].get("cargo", "")).is_empty() and int(deposit.get("remaining", 0)) > 0:
+				var ore_kind := str(deposit.get("kind", ""))
+				if buildings.has(belt_cell) and str(buildings[belt_cell].get("kind", "")) == "belt" and str(buildings[belt_cell].get("cargo", "")).is_empty() and ORE_KINDS.has(ore_kind) and int(deposit.get("remaining", 0)) > 0:
 					deposit["remaining"] = int(deposit["remaining"]) - 1
 					resources[cell] = deposit
 					var belt: Dictionary = buildings[belt_cell]
-					belt["cargo"] = "copper_ore"
+					belt["cargo"] = ore_kind
 					belt["timer"] = 0.0
 					building["timer"] = 0.0
 			buildings[cell] = building
@@ -393,23 +503,75 @@ func _advance_factory(delta: float) -> void:
 						buildings[destination_cell] = destination
 						building["cargo"] = ""
 						building["timer"] = 0.0
-					elif str(destination.get("kind", "")) == "smelter" and cargo == "copper_ore":
-						destination["ore_buffer"] = int(destination.get("ore_buffer", 0)) + 1
-						buildings[destination_cell] = destination
-						building["cargo"] = ""
-						building["timer"] = 0.0
-			buildings[cell] = building
-		elif kind == "smelter" and int(building.get("ore_buffer", 0)) > 0:
-			building["timer"] = float(building.get("timer", 0.0)) + delta
-			if float(building["timer"]) >= 2.2:
+					elif str(destination.get("kind", "")) == "smelter" and ORE_KINDS.has(cargo):
+						var ore_buffer: Dictionary = destination.get("ore_buffer", {})
+						if _ore_buffer_count(ore_buffer) < 6:
+							ore_buffer[cargo] = int(ore_buffer.get(cargo, 0)) + 1
+							destination["ore_buffer"] = ore_buffer
+							buildings[destination_cell] = destination
+							building["cargo"] = ""
+							building["timer"] = 0.0
+				buildings[cell] = building
+		elif kind == "smelter":
+			var ore_buffer: Dictionary = building.get("ore_buffer", {})
+			var ore_kind := _first_buffered_ore(ore_buffer)
+			if not ore_kind.is_empty():
+				building["timer"] = float(building.get("timer", 0.0)) + delta
+				if float(building["timer"]) >= 2.2:
+					building["timer"] = 0.0
+					ore_buffer[ore_kind] = int(ore_buffer[ore_kind]) - 1
+					if int(ore_buffer[ore_kind]) <= 0:
+						ore_buffer.erase(ore_kind)
+					var plate_kind := str(ORE_TO_PLATE.get(ore_kind, ""))
+					if not plate_kind.is_empty():
+						inventory[plate_kind] = int(inventory.get(plate_kind, 0)) + 1
+			else:
 				building["timer"] = 0.0
-				building["ore_buffer"] = int(building["ore_buffer"]) - 1
-				inventory["copper_plate"] = int(inventory.get("copper_plate", 0)) + 1
-				if int(inventory["copper_plate"]) >= 3 and not goal_complete:
-					goal_complete = true
-					status_message = "Meta concluída: três placas de cobre. Próxima etapa: expandir a fábrica."
+			building["ore_buffer"] = ore_buffer
 			buildings[cell] = building
 
+
+func _ore_buffer_count(ore_buffer: Dictionary) -> int:
+	var total := 0
+	for ore_kind in ore_buffer:
+		total += int(ore_buffer[ore_kind])
+	return total
+
+
+func _first_buffered_ore(ore_buffer: Dictionary) -> String:
+	for ore_kind in ORE_KINDS:
+		if int(ore_buffer.get(ore_kind, 0)) > 0:
+			return ore_kind
+	return ""
+
+
+func _factory_status() -> String:
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		var building: Dictionary = buildings[cell]
+		if str(building.get("kind", "")) == "belt" and not str(building.get("cargo", "")).is_empty():
+			var next_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
+			if not buildings.has(next_cell):
+				return "Esteira bloqueada: falta máquina adiante."
+			if str(buildings[next_cell].get("kind", "")) == "smelter" and _ore_buffer_count(buildings[next_cell].get("ore_buffer", {})) >= 6:
+				return "Esteira parada: fila da fundidora cheia."
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		var building: Dictionary = buildings[cell]
+		var kind := str(building.get("kind", ""))
+		if kind == "drill" or kind == "advanced_drill":
+			var deposit: Dictionary = resources.get(cell, {})
+			if int(deposit.get("remaining", 0)) <= 0:
+				return "Mineradora parada: jazida esgotada."
+			var front := cell + DIRECTIONS[int(building.get("direction", 0))]
+			if not buildings.has(front) or str(buildings[front].get("kind", "")) != "belt":
+				return "Mineradora aguardando uma esteira na seta."
+			return "%s ligada." % _building_name(kind)
+		if kind == "smelter":
+			var count := _ore_buffer_count(building.get("ore_buffer", {}))
+			if count > 0:
+				return "Fundidora processando; fila: %d." % count
+	return "Fábrica ociosa: conecte uma mineradora, esteira e fundidora."
 
 func _save_game() -> void:
 	var resource_rows: Array = []
@@ -423,6 +585,7 @@ func _save_game() -> void:
 		var building: Dictionary = buildings[cell]
 		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"]})
 	var payload := {
+		"save_version": 2,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -465,15 +628,25 @@ func _load_game() -> void:
 			continue
 		var row: Dictionary = row_variant
 		var cell := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
-		buildings[cell] = {"kind": str(row.get("kind", "")), "direction": int(row.get("direction", 0)), "cargo": str(row.get("cargo", "")), "ore_buffer": int(row.get("ore_buffer", 0)), "timer": float(row.get("timer", 0.0))}
+		var saved_buffer: Variant = row.get("ore_buffer", {})
+		var ore_buffer: Dictionary = {}
+		if saved_buffer is Dictionary:
+			ore_buffer = saved_buffer.duplicate(true)
+		elif int(saved_buffer) > 0:
+			# Save 0.1 used a single integer for the copper-only smelter queue.
+			ore_buffer["copper_ore"] = int(saved_buffer)
+		buildings[cell] = {"kind": str(row.get("kind", "")), "direction": int(row.get("direction", 0)), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": float(row.get("timer", 0.0))}
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
-		inventory = loaded_inventory
+		inventory = loaded_inventory.duplicate(true)
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit"]:
+			if not inventory.has(item):
+				inventory[item] = 0
 	current_layer = "cave" if str(payload.get("layer", "surface")) == "cave" else "surface"
 	var saved_position: Variant = payload.get("player", [player.position.x, player.position.y])
 	if saved_position is Array and saved_position.size() >= 2:
 		player.position = Vector2(float(saved_position[0]), float(saved_position[1]))
-	goal_complete = int(inventory.get("copper_plate", 0)) >= 3
+	goal_complete = _has_advanced_drill()
 	status_message = "Save carregado. Seed %d restaurada." % world_seed
 	queue_redraw()
 
@@ -484,7 +657,7 @@ func _create_hud() -> void:
 	add_child(canvas)
 	var panel := Panel.new()
 	panel.position = Vector2(16.0, 16.0)
-	panel.size = Vector2(610.0, 204.0)
+	panel.size = Vector2(660.0, 260.0)
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.055, 0.075, 0.085, 0.92)
 	panel_style.border_color = Color("899b89")
@@ -494,10 +667,10 @@ func _create_hud() -> void:
 	canvas.add_child(panel)
 	hud_label = Label.new()
 	hud_label.position = Vector2(14.0, 10.0)
-	hud_label.size = Vector2(580.0, 184.0)
+	hud_label.size = Vector2(630.0, 240.0)
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_label.add_theme_color_override("font_color", Color("f2f0df"))
-	hud_label.add_theme_font_size_override("font_size", 15)
+	hud_label.add_theme_font_size_override("font_size", 14)
 	panel.add_child(hud_label)
 
 
@@ -507,10 +680,12 @@ func _refresh_hud() -> void:
 	var selected_text := "nenhuma"
 	if not selected_building.is_empty():
 		selected_text = "%s (%s)" % [_building_name(selected_building), _cost_text(BUILDING_COSTS[selected_building])]
-	var goal_text := "Produza 3 placas de cobre (%d/3)." % int(inventory.get("copper_plate", 0))
+	var goal_text := "Produza um circuito e instale a mineradora avançada."
 	if goal_complete:
-		goal_text = "Objetivo completo: você produziu 3 placas de cobre!"
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.1\nSeed %d · %s\nWASD andar · Mouse mirar · E colher · F caverna\n1 mineradora · 2 esteira · 3 fundidora · R girar · clique colocar\nF6 salvar · F7 carregar · Esc cancelar construção\nInventário: madeira %d · pedra %d · minério %d · placas %d\nConstrução: %s\n%s\n%s" % [world_seed, _layer_name(), int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("copper_ore", 0)), int(inventory.get("copper_plate", 0)), selected_text, goal_text, status_message]
+		goal_text = "Objetivo completo: a mineradora avançada está instalada."
+	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
+	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.2\nSeed %d · %s\nWASD andar · Mouse mirar · E colher · F caverna\n1 mineradora · 2 esteira · 3 fundidora · 4 avançada · R girar\nClique esquerdo construir · direito desmontar · Q fio · C circuito\nF6 salvar · F7 carregar · Esc cancelar construção\nMadeira %d · pedra %d · minério: %s\nProdução: %s\n%s\nConstrução: %s\n%s\n%s" % [world_seed, _layer_name(), int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, _factory_status(), goal_text, selected_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -529,6 +704,8 @@ func _building_name(kind: String) -> String:
 	match kind:
 		"drill":
 			return "Mineradora"
+		"advanced_drill":
+			return "Mineradora avançada"
 		"belt":
 			return "Esteira"
 		"smelter":
@@ -544,8 +721,18 @@ func _item_name(kind: String) -> String:
 			return "pedra"
 		"copper_ore":
 			return "minério de cobre"
+		"carbon_ore":
+			return "minério de carbono"
+		"iron_ore":
+			return "minério de ferro"
 		"copper_plate":
 			return "placa de cobre"
+		"iron_plate":
+			return "placa de ferro"
+		"copper_wire":
+			return "fio de cobre"
+		"circuit":
+			return "circuito"
 	return kind
 
 

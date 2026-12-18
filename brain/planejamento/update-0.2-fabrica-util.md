@@ -12,7 +12,8 @@ Minerar cobre, carbono ou ferro → usar mineradora e esteira → fundir em insu
 
 - Cobre e carbono são depósitos diferentes, mas pertencem à família funcional `condutivo`. A fundidora aceita qualquer um e produz a mesma placa de cobre/fio para a receita de circuito, conforme a equivalência de recursos pedida para planetas com recursos básicos diferentes.
 - Ferro pertence à família estrutural e produz placa de ferro separada.
-- Fio de cobre consome placa condutora; circuito consome fio e placa de ferro.
+- Uma placa condutora vira dois fios de cobre; dois fios e uma placa de ferro viram um circuito.
+- Uma mineradora avançada custa um circuito, duas placas de ferro e quatro pedras, e minera mais rápido que a mineradora inicial.
 - Receitas curtas e compreensíveis; sem cadeia química de dezenas de etapas.
 - O circuito precisa ter uma função imediata: permitir uma melhoria da mineradora ou uma estação de produção. Não criar item decorativo sem uso.
 
@@ -23,7 +24,7 @@ Minerar cobre, carbono ou ferro → usar mineradora e esteira → fundir em insu
 - Adicionar ferro e carbono ao mapa procedural e garantir acesso a uma demonstração das entradas alternativas.
 - Adicionar fabricação de fio e circuito por ações claramente visíveis na interface.
 - Exibir contagens de minério, placas, fio e circuito; indicar máquina sem minério ou com saída bloqueada quando isso ocorrer.
-- Permitir desmontar uma máquina com clique direito e devolver parte do custo.
+- Permitir desmontar uma máquina com clique direito e devolver metade do custo, arredondada para baixo. Carga em esteira e minério na fila da fundidora voltam ao inventário; materiais de entrada não somem nem são duplicados.
 - Salvar o estado dos novos itens e das máquinas; ao carregar um save 0.1, preservar placas de cobre antigas, construções, recursos e seed.
 - Nenhuma imagem ou áudio gerados externamente.
 
