@@ -407,7 +407,22 @@ Plano: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
 
 Plano: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
 
-- **Status:** plano `4dfb456` aprovado no Actions run #78; selos, HUD e testes locais implementados; aguardando push de código.
+- **Status:** estável; documentação `4dfb456` passou no Actions run #78 e código `fcce576` passou no run #79 com gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.33 — Biomas e recursos regionais
+
+**Objetivo:** transformar uma superfície procedural genérica em regiões reconhecíveis que dão motivos distintos para explorar e instalar linhas de mineração.
+
+- Gerar três biomas pela seed: `Floresta`, `Deserto` e `Terras altas`.
+- Garantir floresta e recursos iniciais junto ao ponto de entrada; outros setores variam em madeira, cobre/carbono, ferro e pedra.
+- Recolorir grama e rocha com paletas por bioma e mostrar o nome da região no HUD.
+- Manter a topologia atual do terreno, água, cavernas, vila e dungeon; sem itens, receitas ou assets novos.
+- Derivar o mapa de biomas da seed ao carregar e conservar os recursos modificados nos dados de save v26; sem migração.
+- Clima, habitabilidade, aquecimento de máquinas e fundações ficam para depois.
+
+Plano: [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
+
+- **Status:** documentação em preparação; nenhum código iniciado.
 
 ## Update 1.0 — Era planetária
 

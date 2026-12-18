@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 40 files · ~46,393 words
+- 41 files · ~47,500 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 653 nodes · 710 edges · 38 communities
+- 667 nodes · 726 edges · 39 communities
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7675846d`
+- Built from commit: `fcce576e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,10 +30,10 @@
 - Propostas e riscos do assistente
 - Update 0.6 — Expansão da vila e defesa
 - Update 0.4 — Vida selvagem e criaturas
-- README.md
+- Update 0.5 — Vila viva, ofícios e relações
 - Update 0.22 — Distribuidor de correias
 - Update 0.9 — Trabalho e autonomia dos moradores
-- Update 0.3 — Cavernas, combate e guardião
+- tarefas.md
 - Visão do jogo
 - Update 0.11 — Fazendeiro cooperativo
 - Update 0.12 — Mercado local
@@ -52,16 +52,17 @@
 - Update 0.27 — Cruzamento de esteiras
 - Update 0.32 — Indicador de receita da fundidora
 - Update 0.29 — Filtro de saída do depósito
+- Update 0.33 — Biomas e recursos regionais
 - Update 0.30 — Liga de aço
 - Update 0.31 — Seleção de receita da fundidora
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 37 edges
-2. `Propostas e riscos do assistente` - 19 edges
+1. `Roadmap de versões` - 38 edges
+2. `Propostas e riscos do assistente` - 20 edges
 3. `Quadro de tarefas` - 14 edges
-4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
-5. `Visão do jogo` - 11 edges
-6. `Caderno de sistemas` - 11 edges
+4. `Caderno de sistemas` - 11 edges
+5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+6. `Visão do jogo` - 11 edges
 7. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 8. `Build and deploy pipeline` - 10 edges
 9. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
@@ -80,7 +81,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 0 thin omitted)
+## Communities (39 total, 0 thin omitted)
 
 ### Community 0 - "Build and deploy pipeline"
 Cohesion: 0.06
@@ -120,7 +121,7 @@ Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.05
-Nodes (37): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+29 more)
+Nodes (38): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+30 more)
 
 ### Community 10 - "Update 0.28 — Saída automática do depósito"
 Cohesion: 0.17
@@ -128,7 +129,7 @@ Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fluxo da saíd
 
 ### Community 11 - "Propostas e riscos do assistente"
 Cohesion: 0.10
-Nodes (19): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Proposta para o Update 0.20 — Depósito de carga, Proposta para o Update 0.21 — Saída de circuitos pela esteira, Proposta para o Update 0.22 — Distribuidor de correias, Proposta para o Update 0.23 — Combinador de correias, Proposta para o Update 0.24 — Esteira rápida (+11 more)
+Nodes (20): Decisões provisórias até uma nova instrução, Escopo do primeiro protótipo, Pesquisa pendente, Proposta para o Update 0.20 — Depósito de carga, Proposta para o Update 0.21 — Saída de circuitos pela esteira, Proposta para o Update 0.22 — Distribuidor de correias, Proposta para o Update 0.23 — Combinador de correias, Proposta para o Update 0.24 — Esteira rápida (+12 more)
 
 ### Community 12 - "Update 0.6 — Expansão da vila e defesa"
 Cohesion: 0.11
@@ -138,9 +139,9 @@ Nodes (17): Construção do assentamento, Critérios de saída, Design e documen
 Cohesion: 0.12
 Nodes (17): Batalha automática em tempo real, Captura e catálogo, Critérios de saída, Design e documentação, Ecologia, Escopo da primeira fatia, Espécies e identidade, Fantasia e ciclo (+9 more)
 
-### Community 14 - "README.md"
-Cohesion: 0.07
-Nodes (27): Controles propostos, Critérios de saída, Depois da implementação, Escopo, Loop desta versão, Resultado entregue, Update 0.1 — Primeiro planeta jogável, Critérios de saída (+19 more)
+### Community 14 - "Update 0.5 — Vila viva, ofícios e relações"
+Cohesion: 0.12
+Nodes (15): Critérios de saída, Design e documentação, Escopo, Fantasia e ciclo, Fora deste pacote, Objetivo, Pedidos, reputação e escolhas, Persistência e compatibilidade (+7 more)
 
 ### Community 15 - "Update 0.22 — Distribuidor de correias"
 Cohesion: 0.13
@@ -150,13 +151,13 @@ Nodes (14): Construção e orientação, Critérios de saída, Documentação, E
 Cohesion: 0.12
 Nodes (16): Contrato e posto, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, Origem e escolhas, Persistência e migração (+8 more)
 
-### Community 17 - "Update 0.3 — Cavernas, combate e guardião"
-Cohesion: 0.18
-Nodes (11): Combate, Critérios de saída, Fora do escopo, Geração da caverna e dungeon, Interface e recursos, Loop do jogador, Objetivo, Persistência e compatibilidade (+3 more)
+### Community 17 - "tarefas.md"
+Cohesion: 0.10
+Nodes (18): Controles propostos, Critérios de saída, Depois da implementação, Escopo, Loop desta versão, Resultado entregue, Update 0.1 — Primeiro planeta jogável, Combate (+10 more)
 
 ### Community 18 - "Visão do jogo"
-Cohesion: 0.17
-Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+3 more)
+Cohesion: 0.11
+Nodes (16): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+8 more)
 
 ### Community 19 - "Update 0.11 — Fazendeiro cooperativo"
 Cohesion: 0.12
@@ -226,6 +227,10 @@ Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pac
 Cohesion: 0.17
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Origem e objetivo, Produção, Registro de execução, Regras de interação e casos-limite (+3 more)
 
+### Community 36 - "Update 0.33 — Biomas e recursos regionais"
+Cohesion: 0.17
+Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e escolha de escopo, Produção, Registro de execução (+3 more)
+
 ### Community 39 - "Update 0.30 — Liga de aço"
 Cohesion: 0.17
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Produção, Registro de execução, Regras da fundidora (+3 more)
@@ -236,13 +241,13 @@ Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pac
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 489 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 500 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `README.md`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
+- **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `tarefas.md`?**
+  _High betweenness centrality (0.116) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Build and deploy pipeline` be split into smaller, more focused modules?**

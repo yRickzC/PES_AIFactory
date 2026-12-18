@@ -16,6 +16,8 @@ Este documento detalha os sistemas descritos pelo usuário. A implementação de
 
 Começar com seed fixa e uma única região de superfície. Separar geração em funções determinísticas e tabelas de dados. Gerar em blocos ao expandir o mundo. Guardar a seed e as alterações do jogador, não uma cópia redundante de cada tile. Só adicionar múltiplos planetas depois que geração, salvamento e recarga de um planeta forem confiáveis.
 
+O Update 0.33 começa a entregar variedade dentro do primeiro planeta: biomas regionais derivados da seed mudam a distribuição de recursos existentes e a leitura visual do terreno. O ponto inicial mantém floresta e jazidas garantidas; a atualização não cria clima, novas receitas ou dados duplicados de save.
+
 ## 2. Depósitos e equivalência de minério
 
 Um depósito lógico pode possuir uma manifestação de superfície para máquina e uma continuação subterrânea para exploração. Ambas apontam para o mesmo `deposit_id` e compartilham quantidade/estado, para não duplicar minério. Máquinas coletam eficientemente recursos expostos; o jogador encontra veios e geodos no subsolo usando ferramentas.

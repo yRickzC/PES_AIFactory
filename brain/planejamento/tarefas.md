@@ -305,7 +305,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.29 — filtrar a saída automática do depósito por um tipo presente no estoque, mantendo o round-robin quando o filtro estiver desligado; estável no código `4497e03`, Actions run #73 verde. Plano `9112d9c`: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
 - [x] 0.30 — produzir uma chapa de aço com ferro e carbono e usá-la na perfuradora avançada; estável no código `b8dc5b8`, Actions run #75 verde. Plano `5441965`: [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
 - [x] 0.31 — selecionar explicitamente a receita da fundidora e manter o modo automático como padrão; estável no código `7675846`, Actions run #77 verde. Plano `a36d6a4`: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
-- [ ] 0.32 — identificar visualmente o modo em cada fundidora para facilitar a leitura de linhas paralelas; plano `4dfb456`/Actions #78 verde, implementação local aprovada, aguardando push de código. [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
+- [x] 0.32 — identificar visualmente o modo em cada fundidora para facilitar a leitura de linhas paralelas; estável no código `fcce576`, Actions run #79 verde. Plano `4dfb456`: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
+- [ ] 0.33 — introduzir floresta, deserto e terras altas com distribuições regionais dos recursos existentes; documentação em preparação. [`update-0.33-biomas-regionais.md`](update-0.33-biomas-regionais.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

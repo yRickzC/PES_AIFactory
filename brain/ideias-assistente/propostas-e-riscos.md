@@ -195,4 +195,15 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Reutilizar `smelter_recipe_mode` do save v26; não adicionar campos, receitas, tempos ou custos.
 - **Risco de interface:** rótulos podem ficar ilegíveis em zoom baixo ou cobrir o desenho. Limitar a área do selo ao topo do azulejo, testar o tamanho e preferir abreviações explícitas.
 - **Limite:** indicador visual e instrução de controle; sem mudar simulação, arte gerada, som ou balanceamento.
-- **Estado:** código implementado e aprovado localmente após documentação `4dfb456`/Actions #78; aguardando push e Actions do código.
+- **Estado:** estável; documentação `4dfb456`/Actions #78 e código `fcce576`/Actions #79 verdes.
+
+## Proposta para o Update 0.33 — Biomas e recursos regionais
+
+- **Origem:** a visão do usuário pede planetas com vários biomas, e a geração atual ainda só varia água, grama, rocha e jazidas por ruídos separados. Um mapa macro de biomas é a próxima base de conteúdo planetário.
+- Gerar `Floresta`, `Deserto` e `Terras altas` de forma determinística com a seed do mundo, deixando um corredor inicial de floresta com os recursos garantidos.
+- Alterar a chance de recursos existentes por região: madeira na floresta, cobre/carbono no deserto, ferro/pedra nas terras altas. Sem elementos, itens ou receitas novos.
+- Colorir os terrenos existentes conforme o bioma e mostrar o nome da região atual no HUD. Água, formas do terreno, cavernas, vilas e dungeon mantêm sua geração atual.
+- Recalcular biomas pela seed no load. Não persistir uma segunda cópia do mapa nem alterar o save v26; as jazidas e quantidades continuam nos registros de recurso já salvos.
+- **Risco:** mudanças em chances de spawn não podem ocupar o clareamento inicial ou remover depósitos garantidos. Aplicar as garantias depois de gerar o bioma e testar várias seeds.
+- **Limite:** primeira passagem de biomas no planeta atual; clima hostil, máquinas que exigem aquecimento/fundação e planetas não habitáveis ficam em versões posteriores.
+- **Estado:** proposta escolhida para o Update 0.33; código não iniciado.

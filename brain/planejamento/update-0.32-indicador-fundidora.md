@@ -58,5 +58,5 @@ O selo será explícito e legível: `AUTO`, `Cu`, `Fe` ou `AÇO`, com fundo escu
 - **Estabilidade anterior:** Update 0.31, documentação `a36d6a4`/run #76 e código `7675846`/run #77 verdes.
 - **Push documental:** `4dfb456` / Actions #78 verde.
 - **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), startup headless (`godot --headless --path . --quit`), `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `fcce576`.
+- **Actions do código:** run #79 verde; gameplay, exports Android/Web/Windows, uploads e Pages aprovados.
