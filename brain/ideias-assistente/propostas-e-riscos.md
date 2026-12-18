@@ -185,4 +185,14 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Persistir `smelter_recipe_mode` em save v26. Saves v25 ou anteriores recebem `automatic`; valores desconhecidos ou inválidos também normalizam para o padrão.
 - **Risco de interface:** `E` já configura outros equipamentos. Resolver pela distância para a máquina mais próxima e informar o modo após cada troca; evitar que uma tecla altere duas máquinas no mesmo uso.
 - **Limite:** quatro modos, uma máquina próxima, sem mudar tempos, receitas, itens ou custos. A receita automática segue sendo o comportamento inicial.
-- **Estado:** documentação do pacote em preparação; nenhum código iniciado.
+- **Estado:** estável; documentação `a36d6a4`/Actions #76 e código `7675846`/Actions #77 verdes.
+
+## Proposta para o Update 0.32 — Indicador de receita da fundidora
+
+- **Origem:** o Update 0.31 adicionou modos por máquina, mas o HUD global informa apenas uma fundidora. Em linhas paralelas, o jogador não consegue conferir rapidamente a configuração de cada máquina.
+- Desenhar um pequeno selo em cada fundidora com `AUTO`, `Cu`, `Fe` ou `AÇO`, usando texto curto, fundo escuro e cores distintas com contraste suficiente.
+- Manter a tecla `E` e a seleção da máquina mais próxima; acrescentar ao HUD a sequência de modos para que o selo seja compreensível.
+- Reutilizar `smelter_recipe_mode` do save v26; não adicionar campos, receitas, tempos ou custos.
+- **Risco de interface:** rótulos podem ficar ilegíveis em zoom baixo ou cobrir o desenho. Limitar a área do selo ao topo do azulejo, testar o tamanho e preferir abreviações explícitas.
+- **Limite:** indicador visual e instrução de controle; sem mudar simulação, arte gerada, som ou balanceamento.
+- **Estado:** plano documental preparado; código ainda não iniciado.

@@ -304,7 +304,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.28 — exportar automaticamente os itens guardados no depósito pela seta, com preferência circular sem perdas; estável no código `ebd1f08`, Actions run #71 verde. Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica-deposito.md).
 - [x] 0.29 — filtrar a saída automática do depósito por um tipo presente no estoque, mantendo o round-robin quando o filtro estiver desligado; estável no código `4497e03`, Actions run #73 verde. Plano `9112d9c`: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
 - [x] 0.30 — produzir uma chapa de aço com ferro e carbono e usá-la na perfuradora avançada; estável no código `b8dc5b8`, Actions run #75 verde. Plano `5441965`: [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
-- [ ] 0.31 — selecionar explicitamente a receita da fundidora e manter o modo automático como padrão; documentação em preparação. [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
+- [x] 0.31 — selecionar explicitamente a receita da fundidora e manter o modo automático como padrão; estável no código `7675846`, Actions run #77 verde. Plano `a36d6a4`: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
+- [ ] 0.32 — identificar visualmente o modo em cada fundidora para facilitar a leitura de linhas paralelas; aguardando Actions verde para iniciar código. [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

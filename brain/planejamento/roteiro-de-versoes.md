@@ -393,7 +393,21 @@ Plano: [`update-0.30-liga-de-aco.md`](update-0.30-liga-de-aco.md).
 
 Plano: [`update-0.31-receita-fundidora.md`](update-0.31-receita-fundidora.md).
 
-- **Status:** aguardando o primeiro push documental.
+- **Status:** estável; documentação `a36d6a4` passou no Actions run #76 e código `7675846` passou no run #77 com gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.32 — Indicador de receita da fundidora
+
+**Objetivo:** permitir que o jogador leia a configuração de cada fundidora e organize linhas paralelas com menos tentativa e erro.
+
+- Exibir em cada fundidora um selo pequeno com `AUTO`, `Cu`, `Fe` ou `AÇO`.
+- Usar texto e fundo de alto contraste em uma área compacta do azulejo; não cobrir a direção de saída nem o centro da máquina.
+- Explicar no HUD que `E` perto da fundidora percorre os quatro modos.
+- Reutilizar o modo e o save v26 existentes; sem alterar receitas, tempos, recursos, custos ou compatibilidade.
+- Sem imagens ou sons gerados.
+
+Plano: [`update-0.32-indicador-fundidora.md`](update-0.32-indicador-fundidora.md).
+
+- **Status:** documentação enviada antes do código; aguardando Actions verde.
 
 ## Update 1.0 — Era planetária
 

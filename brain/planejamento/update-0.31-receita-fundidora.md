@@ -58,7 +58,7 @@ Permitir ao jogador escolher o produto de cada fundidora para que uma entrada co
 - [x] Testar interação com outras máquinas próximas e garantir que só um alvo mude por `E`.
 - [x] Testar save v26, migração v25 e normalização de modo desconhecido.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Publicar o push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -74,5 +74,5 @@ Permitir ao jogador escolher o produto de cada fundidora para que uma entrada co
 - **Estabilidade anterior:** Update 0.30, documentação `5441965`/run #74 e código `b8dc5b8`/run #75 verdes.
 - **Push documental:** `a36d6a4` / Actions #76 verde.
 - **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), startup headless (`godot --headless --path . --quit`), `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `7675846`.
+- **Actions do código:** run #77 verde; gameplay, exports Android/Web/Windows, uploads e Pages aprovados.
