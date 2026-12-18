@@ -1,0 +1,94 @@
+name: Godot builds
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Export Android, Web and Linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Godot and export templates
+        uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.4.1
+          use-dotnet: false
+          include-templates: true
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+
+      - name: Export all targets
+        run: |
+          mkdir -p build/android build/web build/desktop
+          godot --headless --path . --export-debug "Android" build/android/PES_AIFactory.apk
+          godot --headless --path . --export-release "Web" build/web/index.html
+          godot --headless --path . --export-release "Linux" build/desktop/PES_AIFactory.x86_64
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PES_AIFactory-android
+          path: build/android/PES_AIFactory.apk
+          if-no-files-found: error
+
+      - name: Upload Web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PES_AIFactory-web
+          path: build/web/
+          if-no-files-found: error
+
+      - name: Upload Linux desktop build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PES_AIFactory-linux
+          path: build/desktop/
+          if-no-files-found: error
+
+      - name: Prepare GitHub Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web/
+
+  deploy-web:
+    name: Deploy Web to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Publish Web build
+        id: deployment
+        uses: actions/deploy-pages@v4
