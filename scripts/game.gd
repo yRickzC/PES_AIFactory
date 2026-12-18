@@ -69,6 +69,11 @@ const PUMPJACK_SECONDS: float = 3.0
 const FLUID_PIPE_SECONDS: float = 0.8
 const REFINERY_SECONDS: float = 6.0
 const REFINED_FUEL_VALUE: int = 3
+const POWER_GENERATOR_CAPACITY: int = 2
+const POWER_GENERATOR_CHARGE_CAPACITY: int = 6
+const POWER_GENERATOR_SECONDS_PER_CHARGE: float = 60.0
+const POWER_POLE_RANGE: int = 4
+const POWER_CONSUMER_RANGE: int = 2
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
@@ -79,6 +84,8 @@ const BUILDING_COSTS: Dictionary = {
 	"fluid_pipe": {"iron_plate": 1, "copper_plate": 1},
 	"oil_tank": {"iron_plate": 3, "stone": 2},
 	"refinery": {"iron_plate": 4, "circuit": 2},
+	"power_generator": {"iron_plate": 3, "circuit": 1},
+	"power_pole": {"copper_wire": 2, "wood": 1},
 }
 
 @onready var player: Node2D = $Player
@@ -113,6 +120,8 @@ var inventory: Dictionary = {
 var market_open: bool = false
 var market_side: String = "buy"
 var market_selection: int = 0
+var power_consumer_states: Dictionary = {}
+var power_grid_status: Dictionary = {"capacity": 0, "demand": 0, "powered": 0, "unpowered": 0, "unconnected": 0}
 var hud_label: Label
 var hud_panel: Panel
 var raid_alarm_player: AudioStreamPlayer
@@ -242,6 +251,10 @@ func _input(event: InputEvent) -> void:
 				_select_building("oil_tank")
 			KEY_F2:
 				_select_building("refinery")
+			KEY_F3:
+				_select_building("power_generator")
+			KEY_F4:
+				_select_building("power_pole")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -306,6 +319,8 @@ func _generate_world() -> void:
 	terrain.clear()
 	resources.clear()
 	buildings.clear()
+	power_consumer_states.clear()
+	power_grid_status = {"capacity": 0, "demand": 0, "powered": 0, "unpowered": 0, "unconnected": 0}
 	wild_creatures.clear()
 	creature_catalog.clear()
 	selected_companion_id = ""
@@ -1216,6 +1231,18 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("665f69"))
 			draw_rect(Rect2(center + Vector2(-8, -7), Vector2(16, 14)), Color("42454b"))
 			draw_circle(center, 4.0, Color("e5a15a"))
+		"power_generator":
+			draw_rect(outer, Color("496b62"))
+			draw_rect(Rect2(center + Vector2(-8, -8), Vector2(16, 16)), Color("344940"))
+			draw_circle(center, 5.0, Color("a8d2a1") if int(building.get("power_charge", 0)) > 0 else Color("777d79"))
+			var charge_fraction := clampf(float(building.get("power_charge", 0)) / float(POWER_GENERATOR_CHARGE_CAPACITY), 0.0, 1.0)
+			draw_rect(Rect2(tile_rect.position + Vector2(4, 25), Vector2(24, 3)), Color("333b39"))
+			if charge_fraction > 0.0:
+				draw_rect(Rect2(tile_rect.position + Vector2(4, 25), Vector2(24.0 * charge_fraction, 3)), Color("95c982"))
+		"power_pole":
+			draw_rect(outer, Color("485257"))
+			draw_line(center + Vector2(0, -10), center + Vector2(0, 10), Color("d1bd87"), 3.0)
+			draw_line(center + Vector2(-8, -5), center + Vector2(8, -5), Color("d1bd87"), 3.0)
 		"belt":
 			draw_rect(outer, Color("a17645"))
 			var arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
@@ -1240,6 +1267,10 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 				draw_circle(center + Vector2(5.0, -2.0), 4.0, Color("f4be58"))
 			else:
 				draw_circle(center, 3.0, Color("d2ba85"))
+	if kind == "pumpjack" or kind == "refinery":
+		var consumer_state := str(power_consumer_states.get(cell, "disconnected"))
+		var state_color := Color("87c879") if consumer_state == "powered" else Color("e3a65f") if consumer_state == "unpowered" else Color("858b8d")
+		draw_circle(center + Vector2(10, -10), 3.0, state_color)
 
 
 func _draw_player_goal() -> void:
@@ -1319,10 +1350,16 @@ func _place_building(cell: Vector2i) -> void:
 		"fluid_cargo": "",
 		"fluid_timer": 0.0,
 		"crude_oil": 0,
+		"power_charge": 0,
+		"power_timer": 0.0,
 	}
 	if selected_building == "advanced_drill":
 		goal_complete = true
 		status_message = "Mineradora avançada instalada: o circuito agora tem uma função."
+	elif selected_building == "power_generator":
+		status_message = "Gerador instalado. Use E perto dele para abastecer e F4 para conduzir energia."
+	elif selected_building == "power_pole":
+		status_message = "Poste instalado. Postes conectados ampliam o alcance da rede."
 	else:
 		status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
 	queue_redraw()
@@ -2076,6 +2113,12 @@ func _interact_surface_target() -> void:
 		var farm_distance := player.global_position.distance_to(_cell_center(farm_cell))
 		if farm_distance < best_distance:
 			action = "farm_plot"
+			best_distance = farm_distance
+	var generator_cell := _nearest_power_generator_cell(player.global_position, TILE_SIZE * 1.6)
+	if generator_cell.x >= 0:
+		var generator_distance := player.global_position.distance_to(_cell_center(generator_cell))
+		if generator_distance < best_distance:
+			action = "power_generator"
 	match action:
 		"vehicle":
 			_refuel_vehicle()
@@ -2083,8 +2126,58 @@ func _interact_surface_target() -> void:
 			_interact_villager()
 		"farm_plot":
 			_interact_farm_plot(farm_cell)
+		"power_generator":
+			_refuel_power_generator(generator_cell)
 		_:
 			_mine_at_mouse()
+
+
+func _nearest_power_generator_cell(position: Vector2, max_distance: float) -> Vector2i:
+	if current_layer != "surface":
+		return Vector2i(-1, -1)
+	var closest_cell := Vector2i(-1, -1)
+	var closest_distance := max_distance
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "power_generator":
+			continue
+		var distance := position.distance_to(_cell_center(cell))
+		if distance < closest_distance:
+			closest_cell = cell
+			closest_distance = distance
+	return closest_cell
+
+
+func _refuel_power_generator(cell: Vector2i) -> void:
+	if not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "power_generator":
+		return
+	var generator: Dictionary = buildings[cell]
+	var charge := clampi(int(generator.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY)
+	var free_charge := POWER_GENERATOR_CHARGE_CAPACITY - charge
+	if free_charge <= 0:
+		status_message = "O gerador está com a carga cheia."
+		return
+	var refined_fuel := int(inventory.get("refined_fuel", 0))
+	var carbon := int(inventory.get("carbon_ore", 0))
+	if refined_fuel > 0 and free_charge >= REFINED_FUEL_VALUE:
+		inventory["refined_fuel"] = refined_fuel - 1
+		charge += REFINED_FUEL_VALUE
+		status_message = "Combustível refinado abasteceu 3 unidades de carga."
+	elif carbon > 0:
+		inventory["carbon_ore"] = carbon - 1
+		charge += 1
+		status_message = "Carbono abasteceu 1 unidade de carga."
+	elif refined_fuel > 0:
+		inventory["refined_fuel"] = refined_fuel - 1
+		charge += mini(REFINED_FUEL_VALUE, free_charge)
+		status_message = "Combustível refinado completou a carga disponível."
+	else:
+		status_message = "Falta carbono ou combustível refinado no inventário."
+		return
+	generator["power_charge"] = clampi(charge, 0, POWER_GENERATOR_CHARGE_CAPACITY)
+	generator["power_timer"] = clampf(float(generator.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)
+	buildings[cell] = generator
+	queue_redraw()
 
 
 func _nearest_farm_plot(position: Vector2, max_distance: float) -> Vector2i:
@@ -3151,7 +3244,147 @@ func _has_advanced_drill() -> bool:
 	return false
 
 
+func _power_cell_before(a: Vector2i, b: Vector2i) -> bool:
+	return a.y < b.y or (a.y == b.y and a.x < b.x)
+
+
+func _is_power_consumer(kind: String) -> bool:
+	return kind == "pumpjack" or kind == "refinery"
+
+
+func _advance_power_grid(delta: float) -> Dictionary:
+	var conductor_cells: Array = []
+	var generator_cells: Array = []
+	var consumer_cells: Array = []
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		var kind := str(buildings[cell].get("kind", ""))
+		if kind == "power_generator" or kind == "power_pole":
+			conductor_cells.append(cell)
+			if kind == "power_generator":
+				generator_cells.append(cell)
+		elif _is_power_consumer(kind):
+			consumer_cells.append(cell)
+	conductor_cells.sort_custom(Callable(self, "_power_cell_before"))
+	generator_cells.sort_custom(Callable(self, "_power_cell_before"))
+	consumer_cells.sort_custom(Callable(self, "_power_cell_before"))
+
+	var unvisited: Dictionary = {}
+	for cell in conductor_cells:
+		unvisited[cell] = true
+	var networks: Array[Dictionary] = []
+	var conductor_network_ids: Dictionary = {}
+	for first_cell_variant in conductor_cells:
+		var first_cell: Vector2i = first_cell_variant
+		if not unvisited.has(first_cell):
+			continue
+		unvisited.erase(first_cell)
+		var pending: Array[Vector2i] = [first_cell]
+		var nodes: Array[Vector2i] = []
+		var network_generators: Array[Vector2i] = []
+		while not pending.is_empty():
+			var current: Vector2i = pending.pop_back()
+			nodes.append(current)
+			if str(buildings[current].get("kind", "")) == "power_generator":
+				network_generators.append(current)
+			for offset_y in range(-POWER_POLE_RANGE, POWER_POLE_RANGE + 1):
+				for offset_x in range(-POWER_POLE_RANGE, POWER_POLE_RANGE + 1):
+					if absi(offset_x) + absi(offset_y) > POWER_POLE_RANGE:
+						continue
+					var neighbor := current + Vector2i(offset_x, offset_y)
+					if unvisited.has(neighbor):
+						unvisited.erase(neighbor)
+						pending.append(neighbor)
+		nodes.sort_custom(Callable(self, "_power_cell_before"))
+		network_generators.sort_custom(Callable(self, "_power_cell_before"))
+		var network_index := networks.size()
+		for conductor_cell in nodes:
+			conductor_network_ids[conductor_cell] = network_index
+		networks.append({"nodes": nodes, "generators": network_generators, "consumers": []})
+
+	power_consumer_states.clear()
+	var connected_demand := 0
+	for consumer_cell in consumer_cells:
+		power_consumer_states[consumer_cell] = "disconnected"
+		var best_network := -1
+		var best_distance := POWER_CONSUMER_RANGE + 1
+		for offset_y in range(-POWER_CONSUMER_RANGE, POWER_CONSUMER_RANGE + 1):
+			for offset_x in range(-POWER_CONSUMER_RANGE, POWER_CONSUMER_RANGE + 1):
+				var distance := absi(offset_x) + absi(offset_y)
+				if distance > POWER_CONSUMER_RANGE:
+					continue
+				var conductor_cell: Vector2i = consumer_cell + Vector2i(offset_x, offset_y)
+				if not conductor_network_ids.has(conductor_cell):
+					continue
+				var network_index := int(conductor_network_ids[conductor_cell])
+				if distance < best_distance or (distance == best_distance and (best_network < 0 or network_index < best_network)):
+					best_network = network_index
+					best_distance = distance
+		if best_network >= 0:
+			var selected_network: Dictionary = networks[best_network]
+			var consumers: Array = selected_network["consumers"]
+			consumers.append(consumer_cell)
+			selected_network["consumers"] = consumers
+			networks[best_network] = selected_network
+			power_consumer_states[consumer_cell] = "unpowered"
+			connected_demand += 1
+
+	var powered_consumers: Dictionary = {}
+	var active_generators: Dictionary = {}
+	var active_capacity := 0
+	for network in networks:
+		var network_consumers: Array = network["consumers"]
+		network_consumers.sort_custom(Callable(self, "_power_cell_before"))
+		var consumer_index := 0
+		for generator_cell in network["generators"]:
+			var generator: Dictionary = buildings[generator_cell]
+			if int(generator.get("power_charge", 0)) <= 0:
+				continue
+			active_capacity += POWER_GENERATOR_CAPACITY
+			var available_slots := POWER_GENERATOR_CAPACITY
+			var supplied_consumer := false
+			while available_slots > 0 and consumer_index < network_consumers.size():
+				var consumer_cell: Vector2i = network_consumers[consumer_index]
+				power_consumer_states[consumer_cell] = "powered"
+				powered_consumers[consumer_cell] = true
+				consumer_index += 1
+				available_slots -= 1
+				supplied_consumer = true
+			if supplied_consumer:
+				active_generators[generator_cell] = true
+
+	for generator_cell in generator_cells:
+		var generator: Dictionary = buildings[generator_cell]
+		var charge := clampi(int(generator.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY)
+		var timer := clampf(float(generator.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)
+		if active_generators.has(generator_cell) and charge > 0:
+			timer += maxf(0.0, delta)
+			var charges_to_burn := mini(charge, floori(timer / POWER_GENERATOR_SECONDS_PER_CHARGE))
+			charge -= charges_to_burn
+			timer -= float(charges_to_burn) * POWER_GENERATOR_SECONDS_PER_CHARGE
+			if charge <= 0:
+				timer = 0.0
+		generator["power_charge"] = charge
+		generator["power_timer"] = timer
+		buildings[generator_cell] = generator
+
+	var powered_count := powered_consumers.size()
+	power_grid_status = {
+		"capacity": active_capacity,
+		"demand": connected_demand,
+		"powered": powered_count,
+		"unpowered": maxi(0, connected_demand - powered_count),
+		"unconnected": consumer_cells.size() - connected_demand,
+	}
+	return powered_consumers
+
+
+func _power_grid_hud_text() -> String:
+	return "\nEnergia %d/%d consumidores · capacidade %d · %d sem energia · %d fora da rede" % [int(power_grid_status.get("powered", 0)), int(power_grid_status.get("demand", 0)), int(power_grid_status.get("capacity", 0)), int(power_grid_status.get("unpowered", 0)), int(power_grid_status.get("unconnected", 0))]
+
+
 func _advance_factory(delta: float) -> void:
+	var powered_consumers := _advance_power_grid(delta)
 	var cells: Array = buildings.keys()
 	for cell_variant in cells:
 		var cell: Vector2i = cell_variant
@@ -3176,6 +3409,8 @@ func _advance_factory(delta: float) -> void:
 					building["timer"] = 0.0
 			buildings[cell] = building
 		elif kind == "pumpjack":
+			if not bool(powered_consumers.get(cell, false)):
+				continue
 			var deposit: Dictionary = resources.get(cell, {})
 			var output_cell := cell + DIRECTIONS[int(building.get("direction", 0))]
 			var output_ready := buildings.has(output_cell) and str(buildings[output_cell].get("kind", "")) == "fluid_pipe" and str(buildings[output_cell].get("fluid_cargo", "")).is_empty()
@@ -3216,6 +3451,8 @@ func _advance_factory(delta: float) -> void:
 							building["fluid_timer"] = 0.0
 			buildings[cell] = building
 		elif kind == "refinery":
+			if not bool(powered_consumers.get(cell, false)):
+				continue
 			var input_tank_cell := Vector2i(-1, -1)
 			for direction in DIRECTIONS:
 				var tank_cell := cell + direction
@@ -3642,7 +3879,7 @@ func _save_game() -> void:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"], "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "ore_buffer": building["ore_buffer"], "timer": building["timer"], "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -3660,7 +3897,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 12,
+		"save_version": 13,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -3801,6 +4038,8 @@ func _load_game() -> void:
 		var kind := str(row.get("kind", ""))
 		if saved_version < 12 and ["pumpjack", "fluid_pipe", "oil_tank", "refinery"].has(kind):
 			continue
+		if saved_version < 13 and ["power_generator", "power_pole"].has(kind):
+			continue
 		var crop_state := str(row.get("crop_state", "empty"))
 		if not ["empty", "growing", "ripe"].has(crop_state):
 			crop_state = "empty"
@@ -3815,6 +4054,8 @@ func _load_game() -> void:
 			fluid_cargo = ""
 		var fluid_timer := clampf(float(row.get("fluid_timer", 0.0)), 0.0, FLUID_PIPE_SECONDS - 0.001) if not fluid_cargo.is_empty() else 0.0
 		var tank_crude := clampi(int(row.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY) if kind == "oil_tank" else 0
+		var power_charge := clampi(int(row.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY) if kind == "power_generator" else 0
+		var power_timer := clampf(float(row.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001) if kind == "power_generator" else 0.0
 		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
 		if kind == "pumpjack":
 			building_timer = clampf(building_timer, 0.0, PUMPJACK_SECONDS - 0.001)
@@ -3822,7 +4063,7 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, REFINERY_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
@@ -3880,6 +4121,7 @@ func _load_game() -> void:
 	weapon_skill_cooldown = 0.0
 	goal_complete = _has_advanced_drill()
 	status_message = "Save carregado. Seed %d restaurada." % world_seed
+	_advance_power_grid(0.0)
 	queue_redraw()
 
 
@@ -4077,15 +4319,16 @@ func _refresh_hud() -> void:
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
+		action_controls += "\nF3 gerador · F4 poste · E abastecer gerador"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
-		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text()
-		hud_panel.size = Vector2(660.0, 690.0)
-		hud_label.size = Vector2(630.0, 670.0)
+		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text()
+		hud_panel.size = Vector2(660.0, 710.0)
+		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.13\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.14\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -4184,6 +4427,10 @@ func _building_name(kind: String) -> String:
 			return "Tanque de petróleo"
 		"refinery":
 			return "Refinaria"
+		"power_generator":
+			return "Gerador"
+		"power_pole":
+			return "Poste elétrico"
 	return kind
 
 

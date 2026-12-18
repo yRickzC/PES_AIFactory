@@ -5,6 +5,7 @@ const SAVE_PATH: String = "user://pes_aifactory_save.json"
 const TILE_SIZE: float = 32.0
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
+const CURRENT_SAVE_VERSION: int = 13
 
 
 func _initialize() -> void:
@@ -690,7 +691,7 @@ func _run_checks() -> void:
 	var restored_inventory: Dictionary = dungeon_probe.get("inventory")
 	var restored_battle: Dictionary = dungeon_probe.get("creature_battle")
 	var restored_companion: Dictionary = creature_catalog[0] if not creature_catalog.is_empty() else {}
-	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v12 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
+	if not _expect(int(dungeon_probe.get("world_seed")) == 12347 and creature_catalog.size() == 1 and str(restored_companion.get("id", "")) == selected_companion and int(restored_companion.get("bond_xp", 0)) == 4 and int(restored_companion.get("evolution_stage", 0)) == 1 and bool(restored_companion.get("bond_charm_equipped", false)) and bool(restored_companion.get("ability_unlocked", false)) and restored_wild_ids == saved_wild_ids, "A v13 save should retain creature identity, level progress, evolution, equipment and unique wildlife IDs."):
 		return
 	var dynamic_wildlife_restored := true
 	for saved_id_variant in saved_wild_ids:
@@ -702,14 +703,14 @@ func _run_checks() -> void:
 			break
 	if not _expect(dynamic_wildlife_restored, "A 0.4 save should retain wildlife movement state, health and positions."):
 		return
-	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v12 save should restore the active battle, tonic inventory and cooldown."):
+	if not _expect(bool(restored_battle.get("active", false)) and int(restored_inventory.get("bio_capsule", 0)) == 1 and int(restored_inventory.get("bond_tonic", 0)) == 1 and restored_battle.get("companion_position", Vector2.ZERO) == expected_companion_position and restored_battle.get("wild_position", Vector2.ZERO) == expected_wild_position and int(restored_battle.get("companion_hp", 0)) == expected_companion_hp and int(restored_battle.get("wild_hp", 0)) == expected_wild_hp and is_equal_approx(float(restored_battle.get("tonic_cooldown", 0.0)), 3.5), "A v13 save should restore the active battle, tonic inventory and cooldown."):
 		return
 	var current_save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(current_save_file != null, "Could not read the current v12 save for the migration check."):
+	if not _expect(current_save_file != null, "Could not read the current v13 save for the migration check."):
 		return
 	var legacy_v7: Variant = JSON.parse_string(current_save_file.get_as_text())
 	current_save_file.close()
-	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == 12, "The current creature save should use version 12."):
+	if not _expect(legacy_v7 is Dictionary and int(legacy_v7.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current creature save should use version 13."):
 		return
 	legacy_v7["save_version"] = 7
 	var legacy_inventory: Dictionary = legacy_v7.get("inventory", {}).duplicate(true)
@@ -946,13 +947,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_oil_industry(dungeon_probe):
 		return
+	if not _verify_power_grid(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, oil extraction and fluids, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: factory, oil and power networks, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -1118,7 +1121,7 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12, "The current save should use version 12."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current save should use version 13."):
 		return false
 	game.set("city_buildings", {})
 	game.set("raid_units", {})
@@ -1292,7 +1295,7 @@ func _verify_vehicle(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12 and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-12 save."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-13 save."):
 		return false
 	var saved_vehicle_row: Dictionary = saved_payload.get("vehicle_state", {})
 	var saved_position_row: Array = saved_vehicle_row.get("position", [])
@@ -1525,11 +1528,11 @@ func _verify_villager_employment(game: Node) -> bool:
 		return false
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the current v12 employment save."):
+	if not _expect(save_file != null, "Could not read the current v13 employment save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12, "Villager employment should be stored in save version 12."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Villager employment should be stored in save version 13."):
 		return false
 	var saved_companion_rows: Array = saved_payload.get("creature_catalog", [])
 	if not _expect(saved_companion_rows.size() == 1 and str(saved_companion_rows[0].get("id", "")) == "employment-companion", "The v9 fixture should persist its companion catalog row."):
@@ -1540,7 +1543,7 @@ func _verify_villager_employment(game: Node) -> bool:
 			saved_worker_row = row_variant
 			break
 	var saved_job: Array = saved_worker_row.get("job_building_cell", [])
-	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v12 save should record the worker's assigned smelter cell."):
+	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v13 save should record the worker's assigned smelter cell."):
 		return false
 	game.call("_load_game")
 	villagers = game.get("villagers")
@@ -1549,7 +1552,7 @@ func _verify_villager_employment(game: Node) -> bool:
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
 	var saved_machine_restored := (game.get("buildings") as Dictionary).has(smelter_cell)
 	var restored_companion_id := str(restored_companions[0].get("id", "")) if not restored_companions.is_empty() else ""
-	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v12 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
+	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v13 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
 		return false
 	var legacy_v8: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v8["save_version"] = 8
@@ -1780,11 +1783,11 @@ func _verify_farming(game: Node) -> bool:
 	game.set("vehicle_state", {"exists": true, "position": _cell_center(game.get("spawn_cell")), "fuel": 2, "fuel_timer": 12.0, "mounted": false})
 	game.call("_save_game")
 	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not _expect(save_file != null, "Could not read the current v12 farm save."):
+	if not _expect(save_file != null, "Could not read the current v13 farm save."):
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12, "Farming should preserve the current save at v12."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Farming should preserve the current save at v13."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
@@ -1792,7 +1795,7 @@ func _verify_farming(game: Node) -> bool:
 	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
 	var restored_companions: Array = game.get("creature_catalog")
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
-	if not _expect(str(saved_plot.get("crop_state", "")) == "growing" and is_equal_approx(float(saved_plot.get("crop_timer", 0.0)), 30.0) and int((game.get("inventory") as Dictionary).get("field_food", 0)) == 1 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and restored_companions.size() == 1 and str(restored_companions[0].get("id", "")) == "farm-migration-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "A v12 save should restore crop progress and retain existing village, factory, companion and vehicle data."):
+	if not _expect(str(saved_plot.get("crop_state", "")) == "growing" and is_equal_approx(float(saved_plot.get("crop_timer", 0.0)), 30.0) and int((game.get("inventory") as Dictionary).get("field_food", 0)) == 1 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and restored_companions.size() == 1 and str(restored_companions[0].get("id", "")) == "farm-migration-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "A v13 save should restore crop progress and retain existing village, factory, companion and vehicle data."):
 		return false
 	var legacy_v9: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v9["save_version"] = 9
@@ -1978,7 +1981,7 @@ func _verify_farmer_employment(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12, "Farmer employment should use save version 12."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Farmer employment should use save version 13."):
 		return false
 	var saved_farmer_row: Dictionary = {}
 	for row_variant in saved_payload.get("villagers", []):
@@ -1993,7 +1996,7 @@ func _verify_farmer_employment(game: Node) -> bool:
 	farmer = villagers[farmer_id]
 	buildings = game.get("buildings")
 	plot = buildings.get(farm_cell, {})
-	if not _expect(farmer.get("job_building_cell", Vector2i(-1, -1)) == farm_cell and str(plot.get("crop_state", "")) == "growing" and is_equal_approx(float(plot.get("crop_timer", 0.0)), 30.0), "Loading v12 should restore the farmer contract and the current crop's growth."):
+	if not _expect(farmer.get("job_building_cell", Vector2i(-1, -1)) == farm_cell and str(plot.get("crop_state", "")) == "growing" and is_equal_approx(float(plot.get("crop_timer", 0.0)), 30.0), "Loading v13 should restore the farmer contract and the current crop's growth."):
 		return false
 	player.position = farmer.get("position", Vector2.ZERO)
 	game.call("_input", hire_event)
@@ -2211,11 +2214,11 @@ func _verify_local_market(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12 and int(saved_payload.get("inventory", {}).get("credits", -1)) == 37, "The market balance should persist in save version 12."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_payload.get("inventory", {}).get("credits", -1)) == 37, "The market balance should persist in save version 13."):
 		return false
 	game.set("market_open", false)
 	game.call("_load_game")
-	if not _expect(int((game.get("inventory") as Dictionary).get("credits", -1)) == 37 and not bool(game.get("market_open")), "Loading v12 should restore credits but keep the market interface closed."):
+	if not _expect(int((game.get("inventory") as Dictionary).get("credits", -1)) == 37 and not bool(game.get("market_open")), "Loading v13 should restore credits but keep the market interface closed."):
 		return false
 	var legacy_v10: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v10["save_version"] = 10
@@ -2322,6 +2325,66 @@ func _verify_oil_industry(game: Node) -> bool:
 	var buildings: Dictionary = game.get("buildings")
 	if not _expect(str(buildings.get(pump_cell, {}).get("kind", "")) == "pumpjack" and str(buildings.get(pipe_cell, {}).get("kind", "")) == "fluid_pipe" and str(buildings.get(tank_cell, {}).get("kind", "")) == "oil_tank" and str(buildings.get(refinery_cell, {}).get("kind", "")) == "refinery", "The oil line should place one correctly selected building at each legal site."):
 		return false
+	var generator_cell := _find_generator_covering_consumers(game, pump_cell, refinery_cell)
+	if not _expect(generator_cell.x >= 0, "The oil test lane should leave one free tile within power range of both machines."):
+		return false
+	var pump: Dictionary = buildings[pump_cell]
+	var initial_refinery: Dictionary = buildings[refinery_cell]
+	pump["timer"] = 1.25
+	initial_refinery["timer"] = 2.5
+	buildings[pump_cell] = pump
+	buildings[refinery_cell] = initial_refinery
+	inventory = game.get("inventory")
+	inventory["crude_oil"] = 2
+	game.set("inventory", inventory)
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 1.0)
+	buildings = game.get("buildings")
+	resources = game.get("resources")
+	inventory = game.get("inventory")
+	if not _expect(int(resources[first_oil_cell].get("remaining", 0)) == oil_remaining and is_equal_approx(float(buildings[pump_cell].get("timer", -1.0)), 1.25) and is_equal_approx(float(buildings[refinery_cell].get("timer", -1.0)), 2.5) and int(inventory.get("crude_oil", -1)) == 2, "Pump and refinery should pause without power while preserving their timers and inputs."):
+		return false
+	game.set("selected_building", "power_generator")
+	player.position = _cell_center(generator_cell)
+	game.call("_place_building", generator_cell)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings.get(generator_cell, {}).get("kind", "")) == "power_generator", "A generator should be placeable in a free surface cell."):
+		return false
+	inventory = game.get("inventory")
+	inventory["carbon_ore"] = 1
+	inventory["refined_fuel"] = 2
+	game.set("inventory", inventory)
+	game.call("_interact_surface_target")
+	game.call("_interact_surface_target")
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(buildings[generator_cell].get("power_charge", -1)) == 6 and int(inventory.get("refined_fuel", -1)) == 0 and int(inventory.get("carbon_ore", -1)) == 1, "E should load two refined fuels into the six-unit generator buffer without consuming carbon."):
+		return false
+	var generator: Dictionary = buildings[generator_cell]
+	generator["power_charge"] = 5
+	buildings[generator_cell] = generator
+	inventory["refined_fuel"] = 1
+	game.set("inventory", inventory)
+	game.set("buildings", buildings)
+	game.call("_interact_surface_target")
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(buildings[generator_cell].get("power_charge", -1)) == 6 and int(inventory.get("carbon_ore", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 1, "Carbon should be preferred when only one generator charge remains."):
+		return false
+	generator = buildings[generator_cell]
+	generator["power_charge"] = 5
+	buildings[generator_cell] = generator
+	inventory["carbon_ore"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", buildings)
+	game.call("_interact_surface_target")
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(buildings[generator_cell].get("power_charge", -1)) == 6 and int(inventory.get("refined_fuel", -1)) == 0, "Refined fuel should finish the final generator slot when carbon is unavailable."):
+		return false
+	var powered_oil_consumers: Dictionary = game.call("_advance_power_grid", 0.0)
+	if not _expect(powered_oil_consumers.has(pump_cell) and powered_oil_consumers.has(refinery_cell), "One nearby generator should directly power the pump and refinery."):
+		return false
 	var directional_pipe: Dictionary = buildings[pipe_cell]
 	directional_pipe["direction"] = posmod(direction_index_value + 2, directions.size())
 	buildings[pipe_cell] = directional_pipe
@@ -2380,6 +2443,11 @@ func _verify_oil_industry(game: Node) -> bool:
 	inventory = game.get("inventory")
 	inventory["crude_oil"] = 2
 	game.set("inventory", inventory)
+	var generator_for_save: Dictionary = buildings[generator_cell]
+	generator_for_save["power_charge"] = 4
+	generator_for_save["power_timer"] = 47.5
+	buildings[generator_cell] = generator_for_save
+	game.set("buildings", buildings)
 	resources = game.get("resources")
 	var saved_oil_remaining := int(resources[first_oil_cell].get("remaining", 0))
 	game.call("_save_game")
@@ -2388,20 +2456,25 @@ func _verify_oil_industry(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 12 and int(saved_payload.get("inventory", {}).get("crude_oil", -1)) == 2 and int(saved_payload.get("inventory", {}).get("refined_fuel", -1)) >= 1, "A v12 save should persist both petroleum inventory items."):
+	var saved_generator_row: Dictionary = {}
+	for row_variant in saved_payload.get("buildings", []):
+		if row_variant is Dictionary and str(row_variant.get("kind", "")) == "power_generator":
+			saved_generator_row = row_variant
+			break
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_payload.get("inventory", {}).get("crude_oil", -1)) == 2 and int(saved_payload.get("inventory", {}).get("refined_fuel", -1)) >= 1 and int(saved_generator_row.get("power_charge", -1)) == 4 and is_equal_approx(float(saved_generator_row.get("power_timer", -1.0)), 47.5), "A v13 save should persist petroleum inventory and generator charge state."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	resources = game.get("resources")
-	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "crude_oil" and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.4) and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 3 and int(resources.get(first_oil_cell, {}).get("remaining", -1)) == saved_oil_remaining, "A v12 load should restore pipe cargo, its timer, tank contents and finite oil reserve."):
+	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "crude_oil" and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.4) and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 3 and int(resources.get(first_oil_cell, {}).get("remaining", -1)) == saved_oil_remaining and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 4 and is_equal_approx(float(buildings.get(generator_cell, {}).get("power_timer", -1.0)), 47.5), "A v13 load should restore fluid state, the oil reserve and generator charge."):
 		return false
-	var invalid_v12: Dictionary = (saved_payload as Dictionary).duplicate(true)
-	var invalid_inventory: Dictionary = invalid_v12.get("inventory", {}).duplicate(true)
+	var invalid_v13: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	var invalid_inventory: Dictionary = invalid_v13.get("inventory", {}).duplicate(true)
 	invalid_inventory["crude_oil"] = -4
 	invalid_inventory["refined_fuel"] = -1
-	invalid_v12["inventory"] = invalid_inventory
+	invalid_v13["inventory"] = invalid_inventory
 	var invalid_building_rows: Array = []
-	for row_variant in invalid_v12.get("buildings", []):
+	for row_variant in invalid_v13.get("buildings", []):
 		if not row_variant is Dictionary:
 			continue
 		var invalid_row: Dictionary = row_variant.duplicate(true)
@@ -2415,20 +2488,46 @@ func _verify_oil_industry(game: Node) -> bool:
 			invalid_row["crude_oil"] = 99
 		elif invalid_kind == "pumpjack" or invalid_kind == "refinery":
 			invalid_row["timer"] = 99.0
+		elif invalid_kind == "power_generator":
+			invalid_row["power_charge"] = 99
+			invalid_row["power_timer"] = 99.0
 		invalid_building_rows.append(invalid_row)
-	invalid_v12["buildings"] = invalid_building_rows
+	invalid_v13["buildings"] = invalid_building_rows
+	invalid_v13["save_version"] = CURRENT_SAVE_VERSION
 	var invalid_save_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not _expect(invalid_save_file != null, "Could not create the invalid fluid save fixture."):
 		return false
-	invalid_save_file.store_string(JSON.stringify(invalid_v12))
+	invalid_save_file.store_string(JSON.stringify(invalid_v13))
 	invalid_save_file.close()
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")
-	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "" and int(buildings.get(pipe_cell, {}).get("direction", -1)) == 3 and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.0) and float(buildings.get(pipe_cell, {}).get("timer", 99.0)) <= 0.0 and float(buildings.get(pump_cell, {}).get("timer", 99.0)) < 3.0 and float(buildings.get(refinery_cell, {}).get("timer", 99.0)) < 6.0 and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 8 and int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 0, "A v12 load should reject unknown fluid, clamp stored barrels, machine timers and direction, and prevent negative inventory."):
+	if not _expect(str(buildings.get(pipe_cell, {}).get("fluid_cargo", "")) == "" and int(buildings.get(pipe_cell, {}).get("direction", -1)) == 3 and is_equal_approx(float(buildings.get(pipe_cell, {}).get("fluid_timer", -1.0)), 0.0) and float(buildings.get(pipe_cell, {}).get("timer", 99.0)) <= 0.0 and float(buildings.get(pump_cell, {}).get("timer", 99.0)) < 3.0 and float(buildings.get(refinery_cell, {}).get("timer", 99.0)) < 6.0 and int(buildings.get(tank_cell, {}).get("crude_oil", -1)) == 8 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 6 and float(buildings.get(generator_cell, {}).get("power_timer", 99.0)) < 60.0 and int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 0, "A v13 load should clamp invalid fluid, charge, timers, direction and inventory values."):
+		return false
+	var legacy_v12: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	legacy_v12["save_version"] = 12
+	var legacy_v12_rows: Array = []
+	for row_variant in legacy_v12.get("buildings", []):
+		if not row_variant is Dictionary:
+			continue
+		var row: Dictionary = row_variant.duplicate(true)
+		if ["power_generator", "power_pole"].has(str(row.get("kind", ""))):
+			continue
+		row.erase("power_charge")
+		row.erase("power_timer")
+		legacy_v12_rows.append(row)
+	legacy_v12["buildings"] = legacy_v12_rows
+	var legacy_v12_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_v12_file != null, "Could not create the version-12 power migration fixture."):
+		return false
+	legacy_v12_file.store_string(JSON.stringify(legacy_v12))
+	legacy_v12_file.close()
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(str(buildings.get(pump_cell, {}).get("kind", "")) == "pumpjack" and str(buildings.get(refinery_cell, {}).get("kind", "")) == "refinery" and not buildings.has(generator_cell) and int((game.get("resources") as Dictionary).get(first_oil_cell, {}).get("remaining", 0)) == saved_oil_remaining, "A v12 migration should preserve the complete oil line without inventing power buildings."):
 		return false
 	var restore_save_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not _expect(restore_save_file != null, "Could not restore the valid v12 fluid fixture."):
+	if not _expect(restore_save_file != null, "Could not restore the valid v13 fluid fixture."):
 		return false
 	restore_save_file.store_string(JSON.stringify(saved_payload))
 	restore_save_file.close()
@@ -2491,9 +2590,9 @@ func _verify_oil_industry(game: Node) -> bool:
 		if not row_variant is Dictionary:
 			continue
 		var row: Dictionary = row_variant.duplicate(true)
-		if ["pumpjack", "fluid_pipe", "oil_tank", "refinery"].has(str(row.get("kind", ""))):
+		if ["pumpjack", "fluid_pipe", "oil_tank", "refinery", "power_generator", "power_pole"].has(str(row.get("kind", ""))):
 			continue
-		for field in ["fluid_cargo", "fluid_timer", "crude_oil"]:
+		for field in ["fluid_cargo", "fluid_timer", "crude_oil", "power_charge", "power_timer"]:
 			row.erase(field)
 		legacy_buildings.append(row)
 	legacy_v11["buildings"] = legacy_buildings
@@ -2505,7 +2604,7 @@ func _verify_oil_industry(game: Node) -> bool:
 	game.call("_load_game")
 	inventory = game.get("inventory")
 	resources = game.get("resources")
-	if not _expect(int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 0 and _first_crude_deposit_cell(game).x >= 0 and not (game.get("buildings") as Dictionary).has(pipe_cell), "A v11 migration should seed new oil deposits, zero the new items and omit future fluid buildings while retaining the old world."):
+	if not _expect(int(inventory.get("crude_oil", -1)) == 0 and int(inventory.get("refined_fuel", -1)) == 0 and _first_crude_deposit_cell(game).x >= 0 and not (game.get("buildings") as Dictionary).has(pipe_cell) and not (game.get("buildings") as Dictionary).has(generator_cell), "A v11 migration should seed oil deposits, zero the new items and omit future fluid and power buildings while retaining the old world."):
 		return false
 
 	game.call("_load_game")
@@ -2554,6 +2653,78 @@ func _crude_deposit_snapshot(game: Node) -> Dictionary:
 		if str(deposit.get("kind", "")) == "crude_oil":
 			snapshot[cell] = int(deposit.get("remaining", 0))
 	return snapshot
+
+
+func _find_generator_covering_consumers(game: Node, first_consumer: Vector2i, second_consumer: Vector2i) -> Vector2i:
+	var terrain: Dictionary = game.get("terrain")
+	var resources: Dictionary = game.get("resources")
+	var buildings: Dictionary = game.get("buildings")
+	var min_x := maxi(0, mini(first_consumer.x, second_consumer.x) - 2)
+	var max_x := mini(79, maxi(first_consumer.x, second_consumer.x) + 2)
+	var min_y := maxi(0, mini(first_consumer.y, second_consumer.y) - 2)
+	var max_y := mini(79, maxi(first_consumer.y, second_consumer.y) + 2)
+	for y in range(min_y, max_y + 1):
+		for x in range(min_x, max_x + 1):
+			var candidate := Vector2i(x, y)
+			var first_distance := absi(candidate.x - first_consumer.x) + absi(candidate.y - first_consumer.y)
+			var second_distance := absi(candidate.x - second_consumer.x) + absi(candidate.y - second_consumer.y)
+			if first_distance > 2 or second_distance > 2 or buildings.has(candidate) or int(terrain.get(candidate, 1)) == 1:
+				continue
+			if resources.has(candidate) and int(resources[candidate].get("remaining", 0)) > 0:
+				continue
+			return candidate
+	return Vector2i(-1, -1)
+
+
+func _verify_power_grid(game: Node) -> bool:
+	var generator_one := Vector2i(10, 10)
+	var first_pole := Vector2i(14, 10)
+	var second_pole := Vector2i(18, 10)
+	var second_generator := Vector2i(18, 8)
+	var first_consumer := Vector2i(19, 9)
+	var second_consumer := Vector2i(20, 10)
+	var third_consumer := Vector2i(18, 12)
+	var distant_consumer := Vector2i(25, 10)
+	var buildings: Dictionary = {
+		generator_one: {"kind": "power_generator", "power_charge": 6, "power_timer": 7.25},
+		first_pole: {"kind": "power_pole"},
+		second_pole: {"kind": "power_pole"},
+	}
+	game.set("buildings", buildings)
+	game.call("_advance_power_grid", 120.0)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[generator_one].get("power_charge", -1)) == 6 and is_equal_approx(float(buildings[generator_one].get("power_timer", -1.0)), 7.25), "A connected generator should retain all fuel and timer while no consumer draws power."):
+		return false
+	buildings[first_consumer] = {"kind": "pumpjack"}
+	buildings[second_consumer] = {"kind": "refinery"}
+	buildings[third_consumer] = {"kind": "pumpjack"}
+	buildings[distant_consumer] = {"kind": "refinery"}
+	game.set("buildings", buildings)
+	var powered: Dictionary = game.call("_advance_power_grid", 0.0)
+	var status: Dictionary = game.get("power_grid_status")
+	var states: Dictionary = game.get("power_consumer_states")
+	if not _expect(powered.size() == 2 and powered.has(first_consumer) and powered.has(second_consumer) and not powered.has(third_consumer) and int(status.get("capacity", -1)) == 2 and int(status.get("demand", -1)) == 3 and int(status.get("unpowered", -1)) == 1 and int(status.get("unconnected", -1)) == 1 and str(states.get(distant_consumer, "")) == "disconnected", "Four-tile poles should extend reach, consumers should stop at two tiles, and overload order should be stable."):
+		return false
+	buildings[second_generator] = {"kind": "power_generator", "power_charge": 6, "power_timer": 0.0}
+	game.set("buildings", buildings)
+	powered = game.call("_advance_power_grid", 60.0)
+	buildings = game.get("buildings")
+	status = game.get("power_grid_status")
+	if not _expect(powered.size() == 3 and int(status.get("capacity", -1)) == 4 and int(buildings[generator_one].get("power_charge", -1)) == 5 and int(buildings[second_generator].get("power_charge", -1)) == 5 and is_equal_approx(float(buildings[generator_one].get("power_timer", -1.0)), 7.25), "Connected generators should add capacity and burn one charge per active minute."):
+		return false
+	buildings.erase(first_pole)
+	game.set("buildings", buildings)
+	powered = game.call("_advance_power_grid", 0.0)
+	status = game.get("power_grid_status")
+	if not _expect(powered.size() == 2 and int(status.get("unpowered", -1)) == 1, "Removing a linking pole should split the grid and reduce supplied consumers."):
+		return false
+	buildings.erase(second_generator)
+	game.set("buildings", buildings)
+	powered = game.call("_advance_power_grid", 0.0)
+	status = game.get("power_grid_status")
+	if not _expect(powered.is_empty() and int(status.get("unpowered", -1)) == 3 and int(status.get("unconnected", -1)) == 1, "A conductor network without a charged generator should leave connected machines unpowered."):
+		return false
+	return true
 
 
 func _first_crude_deposit_cell(game: Node) -> Vector2i:

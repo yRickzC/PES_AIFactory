@@ -1,7 +1,7 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 22 files · ~24,829 words
+- 22 files · ~24,883 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6f711d31`
+- Built from commit: `fa3d29f3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -41,9 +41,9 @@
 ## God Nodes (most connected - your core abstractions)
 1. `Roadmap de versões` - 19 edges
 2. `Quadro de tarefas` - 14 edges
-3. `Caderno de sistemas` - 11 edges
-4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
-5. `Visão do jogo` - 11 edges
+3. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+4. `Visão do jogo` - 11 edges
+5. `Caderno de sistemas` - 11 edges
 6. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 7. `Build and deploy pipeline` - 10 edges
 8. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
