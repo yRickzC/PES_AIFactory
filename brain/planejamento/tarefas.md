@@ -151,15 +151,15 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Construir muralhas e torre de vigia com materiais existentes.
-- [ ] Ligar evento de invasão persistente à dungeon ativa próxima.
-- [ ] Permitir vencer/absorver ataque com defesa e preservar moradores/serviços.
-- [ ] Atualizar save para v6 e migrar saves 0.1–0.5.
+- [x] Construir muralhas e torre de vigia com materiais existentes.
+- [x] Ligar evento de invasão persistente à dungeon ativa próxima.
+- [x] Permitir vencer/absorver ataque com defesa e preservar moradores/serviços.
+- [x] Atualizar save para v6 e migrar saves 0.1–0.5.
 
 ### Verificação e entrega
 
-- [ ] Cobrir posicionamento, condições da dungeon, aviso, vitória/derrota e migrações.
-- [ ] Rodar importação, smoke e Graphify local.
+- [x] Cobrir posicionamento, condições da dungeon, aviso, vitória/derrota e migrações.
+- [x] Rodar importação, smoke e Graphify local.
 - [ ] Fazer o segundo push de código e confirmar Actions para Android/Web/Windows e Pages.
 
 ## Backlog depois de 0.6

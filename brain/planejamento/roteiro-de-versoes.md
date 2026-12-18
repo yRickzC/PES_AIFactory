@@ -74,7 +74,7 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Um ataque ligado a uma dungeon próxima tem aviso, origem, participantes, janela de resposta e resultado persistente.
 - Moradores procuram abrigo; o jogador e as defesas locais podem repelir o grupo ou reduzir o dano à cidade.
 - Preservar a rota cooperativa e as consequências sociais da intimidação. Sistema amplo de governo e trabalho forçado fica para um pacote próprio.
-- **Status:** documentado; pronto para implementação após o push deste plano.
+- **Status:** implementação v6 e smoke local concluídos; aguardando o segundo push e Actions para confirmar exports Android/Web/Windows e Pages.
 
 ## Update 0.7 — Veículos e logística de mundo
 

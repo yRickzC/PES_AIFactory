@@ -28,6 +28,16 @@ const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "s
 const VILLAGE_SOCIAL_OFFSETS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 const BLACKSMITH_REPUTATION_REQUIREMENT: int = 20
 const BLACKSMITH_RELATIONSHIP_REQUIREMENT: int = 15
+const CITY_BUILDING_COSTS: Dictionary = {
+	"wall": {"wood": 2, "stone": 3},
+	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
+}
+const VILLAGE_BUILD_RADIUS_TILES: int = 10
+const VILLAGE_RAID_RADIUS_TILES: int = 16
+const VILLAGE_RAID_WARNING_SECONDS: float = 12.0
+const VILLAGE_RAID_TOWER_WARNING_BONUS: float = 8.0
+const VILLAGE_RAIDER_HP: int = 4
+const VILLAGE_RAIDER_SPEED: float = 42.0
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
@@ -63,6 +73,7 @@ var inventory: Dictionary = {
 }
 var hud_label: Label
 var hud_panel: Panel
+var raid_alarm_player: AudioStreamPlayer
 var cave_carved_cells: Dictionary = {}
 var dungeon_floor_cells: Dictionary = {}
 var dungeon_wall_cells: Dictionary = {}
@@ -95,10 +106,17 @@ var village_name: String = ""
 var village_center: Vector2i = Vector2i.ZERO
 var village_layout_id: int = 0
 var village_buildings: Dictionary = {}
+var city_buildings: Dictionary = {}
 var village_paths: Dictionary = {}
 var villagers: Dictionary = {}
 var village_reputation: int = 0
 var world_clock: float = 0.0
+var world_day_count: int = 0
+var village_discovered: bool = false
+var city_integrity: int = 100
+var village_raid: Dictionary = {}
+var raid_units: Dictionary = {}
+var raid_tower_timer: float = 0.0
 var blacksmith_id: String = ""
 var blacksmith_upgrade_used: bool = false
 var melee_damage_bonus: int = 0
@@ -119,6 +137,7 @@ func _process(delta: float) -> void:
 	_advance_combat(delta)
 	_advance_wildlife(delta)
 	_advance_village(delta)
+	_advance_village_raid(delta)
 	_refresh_hud()
 	queue_redraw()
 
@@ -146,6 +165,10 @@ func _input(event: InputEvent) -> void:
 				_select_building("smelter")
 			KEY_4:
 				_select_building("advanced_drill")
+			KEY_5:
+				_select_building("wall")
+			KEY_6:
+				_select_building("watchtower")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -203,10 +226,17 @@ func _generate_world() -> void:
 	village_center = Vector2i.ZERO
 	village_layout_id = 0
 	village_buildings.clear()
+	city_buildings.clear()
 	village_paths.clear()
 	villagers.clear()
 	village_reputation = 0
 	world_clock = 0.0
+	world_day_count = 0
+	village_discovered = false
+	city_integrity = 100
+	village_raid.clear()
+	raid_units.clear()
+	raid_tower_timer = 0.0
 	blacksmith_id = ""
 	blacksmith_upgrade_used = false
 	melee_damage_bonus = 0
@@ -289,6 +319,18 @@ func _generate_world() -> void:
 	_generate_dungeon()
 	_generate_wildlife()
 	_generate_village()
+	_initialize_village_raid()
+
+
+func _initialize_village_raid() -> void:
+	village_raid = {
+		"id": "raid_%s_%s" % [village_id, dungeon_id],
+		"state": "locked",
+		"source_dungeon_id": dungeon_id,
+		"warning_timer": 0.0,
+		"warning_total": VILLAGE_RAID_WARNING_SECONDS,
+		"tower_timer": 0.0,
+	}
 
 
 func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
@@ -670,12 +712,17 @@ func _draw() -> void:
 		_draw_boss()
 	else:
 		_draw_village()
+		_draw_city_buildings()
 		_draw_wildlife()
+		_draw_raid_units()
 	_draw_player_goal()
 	if not selected_building.is_empty():
 		var hovered_cell := _world_to_cell(get_global_mouse_position())
 		var preview := Rect2(Vector2(hovered_cell) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))
-		draw_rect(preview, Color(0.9, 0.95, 0.75, 0.25))
+		var preview_color := Color(0.9, 0.95, 0.75, 0.25)
+		if CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
+			preview_color = Color(0.95, 0.3, 0.25, 0.35)
+		draw_rect(preview, preview_color)
 
 
 func _tile_color(cell: Vector2i) -> Color:
@@ -732,6 +779,44 @@ func _draw_village() -> void:
 	for villager_id in villagers:
 		var villager: Dictionary = villagers[villager_id]
 		_draw_villager(villager.get("position", Vector2.ZERO), villager)
+
+
+func _draw_city_buildings() -> void:
+	for cell_variant in city_buildings:
+		var cell: Vector2i = cell_variant
+		var kind := str(city_buildings[cell].get("kind", ""))
+		var center := _cell_center(cell)
+		if kind == "wall":
+			draw_rect(Rect2(center + Vector2(-14, -11), Vector2(28, 22)), Color("757a78"))
+			draw_rect(Rect2(center + Vector2(-14, -11), Vector2(28, 5)), Color("a7aaa0"))
+			draw_line(center + Vector2(-9, -9), center + Vector2(-9, 11), Color("565c5b"), 2.0)
+			draw_line(center + Vector2(0, -9), center + Vector2(0, 11), Color("565c5b"), 2.0)
+			draw_line(center + Vector2(9, -9), center + Vector2(9, 11), Color("565c5b"), 2.0)
+		elif kind == "watchtower":
+			draw_rect(Rect2(center + Vector2(-10, -3), Vector2(20, 22)), Color("936a4a"))
+			draw_rect(Rect2(center + Vector2(-13, -8), Vector2(26, 7)), Color("d0b074"))
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-14, -8), center + Vector2(0, -20), center + Vector2(14, -8)]), Color("754c43"))
+			draw_circle(center + Vector2(0, -10), 3.0, Color("f0d279"))
+	if str(village_raid.get("state", "locked")) == "warning":
+		draw_arc(_cell_center(village_center), 28.0, 0.0, TAU, 32, Color("e9ad57"), 2.0)
+		draw_line(_cell_center(village_center), _cell_center(dungeon_center), Color(0.91, 0.38, 0.29, 0.55), 2.0)
+
+
+func _draw_raid_units() -> void:
+	if str(village_raid.get("state", "locked")) != "active":
+		return
+	for unit_id in raid_units:
+		var unit: Dictionary = raid_units[unit_id]
+		var position: Vector2 = unit.get("position", Vector2.ZERO)
+		draw_colored_polygon(PackedVector2Array([
+			position + Vector2(0, -12), position + Vector2(10, -3), position + Vector2(7, 9),
+			position + Vector2(0, 12), position + Vector2(-8, 7), position + Vector2(-10, -4),
+		]), Color("9f5260"))
+		draw_circle(position + Vector2(-3, -2), 1.8, Color("ffd17b"))
+		draw_circle(position + Vector2(4, -2), 1.8, Color("ffd17b"))
+		var bar := Rect2(position + Vector2(-11, -20), Vector2(22, 4))
+		draw_rect(bar, Color("211f24"))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(unit.get("health", 0)) / float(VILLAGE_RAIDER_HP), bar.size.y)), Color("dc6b62"))
 
 
 func _draw_villager(position: Vector2, villager: Dictionary) -> void:
@@ -927,6 +1012,9 @@ func _select_building(kind: String) -> void:
 
 
 func _place_building(cell: Vector2i) -> void:
+	if CITY_BUILDING_COSTS.has(selected_building):
+		_place_city_building(cell)
+		return
 	if current_layer != "surface":
 		status_message = "Máquinas de superfície ainda não podem ser colocadas na caverna."
 		return
@@ -972,6 +1060,55 @@ func _place_building(cell: Vector2i) -> void:
 	else:
 		status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
 	queue_redraw()
+
+
+func _place_city_building(cell: Vector2i) -> void:
+	if current_layer != "surface":
+		status_message = "As defesas da vila só podem ser construídas na superfície."
+		return
+	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
+		status_message = "Essa posição fica fora do mundo."
+		return
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para construir."
+		return
+	if Vector2(cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES:
+		status_message = "Construa até %d tiles do centro da vila." % VILLAGE_BUILD_RADIUS_TILES
+		return
+	if city_buildings.has(cell) or village_buildings.has(cell) or buildings.has(cell):
+		status_message = "Esse espaço já está ocupado."
+		return
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+		status_message = "Não dá para construir na água."
+		return
+	if resources.has(cell) and int(resources[cell].get("remaining", 0)) > 0:
+		status_message = "Não cubra um recurso; construa em um espaço livre."
+		return
+	if selected_building == "watchtower" and _city_building_count("watchtower") > 0:
+		status_message = "Esta vila já tem uma torre de vigia."
+		return
+	var cost: Dictionary = CITY_BUILDING_COSTS[selected_building]
+	for item in cost:
+		if int(inventory.get(item, 0)) < int(cost[item]):
+			status_message = "Faltam materiais: %s." % _cost_text(cost)
+			return
+	for item in cost:
+		inventory[item] = int(inventory.get(item, 0)) - int(cost[item])
+	city_buildings[cell] = {"kind": selected_building}
+	status_message = "%s construída; defesa da vila agora é %d." % [_building_name(selected_building), _village_defense_rating()]
+	queue_redraw()
+
+
+func _city_building_count(kind: String) -> int:
+	var count := 0
+	for building in city_buildings.values():
+		if str(building.get("kind", "")) == kind:
+			count += 1
+	return count
+
+
+func _village_defense_rating() -> int:
+	return mini(5, _city_building_count("wall")) + _city_building_count("watchtower") * 2
 
 
 func _mine_at_mouse() -> void:
@@ -1087,6 +1224,8 @@ func _advance_boss(delta: float) -> void:
 
 func _player_attack() -> void:
 	if current_layer == "surface":
+		if _attack_nearest_raid_unit():
+			return
 		_attack_nearest_wild_creature()
 		return
 	if boss_defeated:
@@ -1225,10 +1364,20 @@ func _advance_companion_recovery(delta: float) -> void:
 func _advance_village(delta: float) -> void:
 	if villagers.is_empty():
 		return
-	world_clock = fposmod(world_clock + delta, VILLAGE_DAY_LENGTH)
+	var advanced_clock := world_clock + delta
+	world_day_count += floori(advanced_clock / VILLAGE_DAY_LENGTH)
+	world_clock = fposmod(advanced_clock, VILLAGE_DAY_LENGTH)
 	var phase := _village_phase_for_clock(world_clock)
 	for villager_id in villagers.keys():
 		var villager: Dictionary = villagers[villager_id]
+		if bool(villager.get("sheltering", false)):
+			var shelter: Vector2 = villager.get("home_position", villager.get("position", Vector2.ZERO))
+			var current_position: Vector2 = villager.get("position", shelter)
+			villager["target_position"] = shelter
+			villager["position"] = current_position.move_toward(shelter, 58.0 * delta)
+			villager["routine_state"] = "sheltering"
+			villagers[villager_id] = villager
+			continue
 		if str(villager.get("routine_phase", "")) != phase:
 			villager["routine_phase"] = phase
 			villager["target_position"] = _villager_phase_target(villager, phase)
@@ -1247,6 +1396,171 @@ func _advance_village(delta: float) -> void:
 				_:
 					villager["routine_state"] = "at_home"
 		villagers[villager_id] = villager
+
+
+func _village_raid_is_eligible() -> bool:
+	return not boss_defeated and not dungeon_id.is_empty() and _village_raid_distance_tiles() <= VILLAGE_RAID_RADIUS_TILES
+
+
+func _advance_village_raid(delta: float) -> void:
+	if current_layer == "surface" and not village_discovered and player.global_position.distance_to(_cell_center(village_center)) <= TILE_SIZE * VILLAGE_BUILD_RADIUS_TILES:
+		village_discovered = true
+	var state := str(village_raid.get("state", "locked"))
+	if state == "locked":
+		if village_discovered and world_day_count >= 1 and _village_raid_is_eligible():
+			_start_village_raid()
+		return
+	if state == "warning":
+		var warning_timer := maxf(0.0, float(village_raid.get("warning_timer", 0.0)) - delta)
+		village_raid["warning_timer"] = warning_timer
+		if warning_timer <= 0.0:
+			village_raid["state"] = "active"
+			_spawn_village_raiders()
+			status_message = "As criaturas da dungeon chegaram à vila; derrote-as antes que alcancem o centro."
+		queue_redraw()
+		return
+	if state != "active":
+		return
+	_advance_village_tower(delta)
+	var wall_count := mini(5, _city_building_count("wall"))
+	var movement_factor := maxf(0.55, 1.0 - float(wall_count) * 0.09)
+	for unit_id in raid_units.keys():
+		if not raid_units.has(unit_id):
+			continue
+		var unit: Dictionary = raid_units[unit_id]
+		var position: Vector2 = unit.get("position", _cell_center(dungeon_center))
+		var destination := _cell_center(village_center)
+		unit["position"] = position.move_toward(destination, VILLAGE_RAIDER_SPEED * movement_factor * delta)
+		raid_units[unit_id] = unit
+		if Vector2(unit["position"]).distance_to(destination) <= 22.0:
+			_resolve_village_raid("reached_town")
+			return
+	if raid_units.is_empty():
+		_resolve_village_raid("repelled")
+	queue_redraw()
+
+
+func _start_village_raid() -> void:
+	var tower_count := _city_building_count("watchtower")
+	village_raid["state"] = "warning"
+	village_raid["warning_total"] = VILLAGE_RAID_WARNING_SECONDS + float(tower_count) * VILLAGE_RAID_TOWER_WARNING_BONUS
+	village_raid["warning_timer"] = float(village_raid["warning_total"])
+	raid_units.clear()
+	raid_tower_timer = 1.0
+	_set_village_sheltering(true)
+	if raid_alarm_player != null and raid_alarm_player.stream != null:
+		raid_alarm_player.play()
+	status_message = "Alerta: rastros da dungeon %s apontam para a vila. Prepare a defesa." % dungeon_id
+	queue_redraw()
+
+
+func _spawn_village_raiders() -> void:
+	for unit_index in range(2):
+		var unit_id := "%s_raider_%d" % [str(village_raid.get("id", "raid")), unit_index]
+		var offset := Vector2(-1.0 if unit_index == 0 else 1.0, 0.0) * TILE_SIZE
+		raid_units[unit_id] = {
+			"id": unit_id,
+			"position": _cell_center(dungeon_center) + offset,
+			"health": VILLAGE_RAIDER_HP,
+			"max_health": VILLAGE_RAIDER_HP,
+		}
+
+
+func _advance_village_tower(delta: float) -> void:
+	if _city_building_count("watchtower") == 0:
+		return
+	raid_tower_timer = maxf(0.0, raid_tower_timer - delta)
+	if raid_tower_timer > 0.0:
+		return
+	raid_tower_timer = 4.0
+	var nearest_id := ""
+	var nearest_distance := TILE_SIZE * 8.0
+	for unit_id in raid_units:
+		var unit: Dictionary = raid_units[unit_id]
+		var distance := Vector2(unit.get("position", Vector2.ZERO)).distance_to(_cell_center(village_center))
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_id = str(unit_id)
+	if nearest_id.is_empty():
+		return
+	var target: Dictionary = raid_units[nearest_id]
+	target["health"] = int(target.get("health", 1)) - 1
+	if int(target["health"]) <= 0:
+		raid_units.erase(nearest_id)
+		if raid_units.is_empty():
+			_resolve_village_raid("repelled")
+	else:
+		raid_units[nearest_id] = target
+
+
+func _resolve_village_raid(result: String) -> void:
+	if not ["active", "warning"].has(str(village_raid.get("state", ""))):
+		return
+	if result == "reached_town":
+		var walls := mini(5, _city_building_count("wall"))
+		var towers := _city_building_count("watchtower")
+		var damage := maxi(5, 25 - walls * 3 - towers * 5)
+		city_integrity = maxi(1, city_integrity - damage)
+		village_reputation = clampi(village_reputation - 5, -100, 100)
+		status_message = "A invasão chegou ao centro: vila -%d de integridade e -5 de reputação. Ela resistiu." % damage
+	else:
+		village_reputation = clampi(village_reputation + 5, -100, 100)
+		status_message = "A invasão da dungeon foi repelida: +5 de reputação da vila."
+	village_raid["state"] = result
+	village_raid["warning_timer"] = 0.0
+	raid_units.clear()
+	_set_village_sheltering(false)
+	queue_redraw()
+
+
+func _set_village_sheltering(is_sheltering: bool) -> void:
+	for villager_id in villagers.keys():
+		var villager: Dictionary = villagers[villager_id]
+		villager["sheltering"] = is_sheltering
+		if is_sheltering:
+			villager["routine_state"] = "sheltering"
+		else:
+			villager["routine_phase"] = ""
+		villagers[villager_id] = villager
+
+
+func _attack_nearest_raid_unit() -> bool:
+	if str(village_raid.get("state", "locked")) != "active":
+		return false
+	var closest_id := ""
+	var closest_distance := 54.0
+	for unit_id in raid_units:
+		var unit: Dictionary = raid_units[unit_id]
+		var distance := player.global_position.distance_to(Vector2(unit.get("position", Vector2.ZERO)))
+		if distance < closest_distance:
+			closest_id = str(unit_id)
+			closest_distance = distance
+	if closest_id.is_empty():
+		return false
+	if creature_battle.get("active", false):
+		status_message = "Encerre a batalha de criaturas antes de atacar os invasores."
+		return true
+	if attack_cooldown > 0.0:
+		status_message = "O golpe ainda está se recuperando."
+		return true
+	var unit: Dictionary = raid_units[closest_id]
+	var to_target: Vector2 = Vector2(unit.get("position", Vector2.ZERO)) - player.global_position
+	if player.look_direction.normalized().dot(to_target.normalized()) < 0.35:
+		status_message = "Vire-se para acertar o invasor."
+		return true
+	attack_cooldown = 0.42
+	unit["health"] = maxi(0, int(unit.get("health", 1)) - 1 - melee_damage_bonus)
+	if int(unit["health"]) <= 0:
+		raid_units.erase(closest_id)
+		if raid_units.is_empty():
+			_resolve_village_raid("repelled")
+		else:
+			status_message = "Um invasor caiu; faltam %d." % raid_units.size()
+	else:
+		raid_units[closest_id] = unit
+		status_message = "Invasor atingido (%d/%d HP)." % [int(unit["health"]), VILLAGE_RAIDER_HP]
+	queue_redraw()
+	return true
 
 
 func _village_phase_for_clock(clock_value: float) -> String:
@@ -1772,6 +2086,9 @@ func _craft_circuit() -> void:
 
 
 func _remove_building(cell: Vector2i) -> void:
+	if city_buildings.has(cell):
+		_remove_city_building(cell)
+		return
 	if current_layer != "surface" or not buildings.has(cell):
 		return
 	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
@@ -1795,6 +2112,19 @@ func _remove_building(cell: Vector2i) -> void:
 	buildings.erase(cell)
 	goal_complete = _has_advanced_drill()
 	status_message = "%s desmontada; metade dos materiais foi recuperada." % _building_name(kind)
+	queue_redraw()
+
+
+func _remove_city_building(cell: Vector2i) -> void:
+	if current_layer != "surface" or player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para desmontar."
+		return
+	var kind := str(city_buildings[cell].get("kind", ""))
+	var cost: Dictionary = CITY_BUILDING_COSTS.get(kind, {})
+	for item in cost:
+		inventory[item] = int(inventory.get(item, 0)) + int(floor(float(cost[item]) * 0.5))
+	city_buildings.erase(cell)
+	status_message = "%s desmontada; metade dos materiais voltou ao inventário." % _building_name(kind)
 	queue_redraw()
 
 
@@ -2060,6 +2390,7 @@ func _serialize_villager(villager: Dictionary) -> Dictionary:
 		"target_position": _vector_to_array(villager.get("target_position", Vector2.ZERO)),
 		"routine_phase": str(villager.get("routine_phase", "home")),
 		"routine_state": str(villager.get("routine_state", "at_home")),
+		"sheltering": bool(villager.get("sheltering", false)),
 		"relationship": int(villager.get("relationship", 0)),
 		"request_state": str(villager.get("request_state", "available")),
 		"request_item": str(villager.get("request_item", "")),
@@ -2083,9 +2414,10 @@ func _deserialize_villager(row: Dictionary, generated: Dictionary) -> Dictionary
 		phase = "home"
 	villager["routine_phase"] = phase
 	var routine_state := str(row.get("routine_state", "at_home"))
-	if not ["walking", "working", "socializing", "at_home"].has(routine_state):
+	if not ["walking", "working", "socializing", "at_home", "sheltering"].has(routine_state):
 		routine_state = "at_home"
 	villager["routine_state"] = routine_state
+	villager["sheltering"] = bool(row.get("sheltering", false))
 	villager["relationship"] = clampi(int(row.get("relationship", 0)), -100, 100)
 	var request_state := str(row.get("request_state", "available"))
 	if not ["available", "accepted", "complete", "abandoned"].has(request_state):
@@ -2099,6 +2431,43 @@ func _deserialize_villager(row: Dictionary, generated: Dictionary) -> Dictionary
 	villager["threatened"] = bool(row.get("threatened", false))
 	villager["hostile"] = bool(row.get("hostile", int(villager["relationship"]) <= -20))
 	return villager
+
+
+func _serialize_raid_unit(unit: Dictionary) -> Dictionary:
+	return {
+		"id": str(unit.get("id", "")),
+		"position": _vector_to_array(unit.get("position", Vector2.ZERO)),
+		"health": int(unit.get("health", 0)),
+		"max_health": int(unit.get("max_health", VILLAGE_RAIDER_HP)),
+	}
+
+
+func _deserialize_raid_unit(row: Dictionary) -> Dictionary:
+	var unit_id := str(row.get("id", ""))
+	if unit_id.is_empty():
+		return {}
+	return {
+		"id": unit_id,
+		"position": _array_to_vector(row.get("position", []), _cell_center(dungeon_center)),
+		"health": clampi(int(row.get("health", VILLAGE_RAIDER_HP)), 0, VILLAGE_RAIDER_HP),
+		"max_health": VILLAGE_RAIDER_HP,
+	}
+
+
+func _deserialize_village_raid(value: Variant, generated: Dictionary) -> Dictionary:
+	if not value is Dictionary:
+		return generated.duplicate(true)
+	var row: Dictionary = value
+	var raid := generated.duplicate(true)
+	var state := str(row.get("state", "locked"))
+	if not ["locked", "warning", "active", "repelled", "reached_town"].has(state):
+		state = "locked"
+	raid["id"] = str(row.get("id", generated.get("id", "")))
+	raid["source_dungeon_id"] = str(row.get("source_dungeon_id", generated.get("source_dungeon_id", dungeon_id)))
+	raid["state"] = state
+	raid["warning_total"] = clampf(float(row.get("warning_total", VILLAGE_RAID_WARNING_SECONDS)), 0.0, VILLAGE_RAID_WARNING_SECONDS + VILLAGE_RAID_TOWER_WARNING_BONUS)
+	raid["warning_timer"] = clampf(float(row.get("warning_timer", 0.0)), 0.0, float(raid["warning_total"]))
+	return raid
 
 
 func _save_game() -> void:
@@ -2121,8 +2490,15 @@ func _save_game() -> void:
 	var villager_rows: Array = []
 	for villager_id in villagers:
 		villager_rows.append(_serialize_villager(villagers[villager_id]))
+	var city_building_rows: Array = []
+	for cell_variant in city_buildings:
+		var cell: Vector2i = cell_variant
+		city_building_rows.append({"x": cell.x, "y": cell.y, "kind": str(city_buildings[cell].get("kind", ""))})
+	var raid_unit_rows: Array = []
+	for unit_id in raid_units:
+		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 5,
+		"save_version": 6,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -2149,6 +2525,13 @@ func _save_game() -> void:
 		"villagers": villager_rows,
 		"blacksmith_upgrade_used": blacksmith_upgrade_used,
 		"melee_damage_bonus": melee_damage_bonus,
+		"city_buildings": city_building_rows,
+		"city_integrity": city_integrity,
+		"world_day_count": world_day_count,
+		"village_discovered": village_discovered,
+		"village_raid": village_raid.duplicate(true),
+		"raid_units": raid_unit_rows,
+		"raid_tower_timer": raid_tower_timer,
 	}
 	var file := FileAccess.open("user://pes_aifactory_save.json", FileAccess.WRITE)
 	if file == null:
@@ -2188,6 +2571,34 @@ func _load_game() -> void:
 				var villager_id := str(row.get("id", ""))
 				if villagers.has(villager_id):
 					villagers[villager_id] = _deserialize_villager(row, villagers[villager_id])
+	if int(payload.get("save_version", 0)) >= 6:
+		city_integrity = clampi(int(payload.get("city_integrity", 100)), 1, 100)
+		world_day_count = maxi(0, int(payload.get("world_day_count", 0)))
+		village_discovered = bool(payload.get("village_discovered", false))
+		village_raid = _deserialize_village_raid(payload.get("village_raid", {}), village_raid)
+		raid_tower_timer = clampf(float(payload.get("raid_tower_timer", 0.0)), 0.0, 10.0)
+		city_buildings.clear()
+		var saved_city_buildings: Variant = payload.get("city_buildings", [])
+		if saved_city_buildings is Array:
+			for row_variant in saved_city_buildings:
+				if not row_variant is Dictionary:
+					continue
+				var row: Dictionary = row_variant
+				var kind := str(row.get("kind", ""))
+				if not CITY_BUILDING_COSTS.has(kind):
+					continue
+				var cell := Vector2i(int(row.get("x", -1)), int(row.get("y", -1)))
+				if cell.x >= 0 and cell.y >= 0 and cell.x < WORLD_SIZE and cell.y < WORLD_SIZE:
+					city_buildings[cell] = {"kind": kind}
+		raid_units.clear()
+		var saved_raid_units: Variant = payload.get("raid_units", [])
+		if saved_raid_units is Array:
+			for row_variant in saved_raid_units:
+				if not row_variant is Dictionary:
+					continue
+				var unit := _deserialize_raid_unit(row_variant)
+				if not unit.is_empty() and int(unit.get("health", 0)) > 0:
+					raid_units[str(unit["id"])] = unit
 	resources.clear()
 	for row_variant in payload.get("resources", []):
 		if not row_variant is Dictionary:
@@ -2282,6 +2693,11 @@ func _create_hud() -> void:
 	hud_label.add_theme_color_override("font_color", Color("f2f0df"))
 	hud_label.add_theme_font_size_override("font_size", 14)
 	panel.add_child(hud_label)
+	raid_alarm_player = AudioStreamPlayer.new()
+	raid_alarm_player.name = "VillageRaidAlarm"
+	raid_alarm_player.stream = load("res://assets/audio/village_raid_alert.wav")
+	raid_alarm_player.volume_db = -13.0
+	add_child(raid_alarm_player)
 
 
 func _wildlife_hud_text() -> String:
@@ -2335,7 +2751,27 @@ func _village_hud_text() -> String:
 		var relation_state := "hostil" if bool(villager.get("hostile", false)) else "relação %d" % int(villager.get("relationship", 0))
 		nearby_text = "%s · %s · %s · %s" % [str(villager.get("name", "Morador")), _villager_role_name(str(villager.get("role", ""))), relation_state, request_text]
 	var service_text := "ferreiro: melhoria usada" if blacksmith_upgrade_used else "ferreiro: +1 dano por 2 placas Fe"
-	return "\n%s · %02d:00 · %s · reputação %d · %s\n%s · vila %s\nE conversar/entregar · K intimidar" % [village_name, hour, phase_name, village_reputation, service_text, nearby_text, locator_text]
+	var wall_count := _city_building_count("wall")
+	var tower_count := _city_building_count("watchtower")
+	var raid_state := str(village_raid.get("state", "locked"))
+	var raid_text := "Sem invasão ativa."
+	match raid_state:
+		"locked":
+			if not boss_defeated and _village_raid_distance_tiles() <= VILLAGE_RAID_RADIUS_TILES:
+				raid_text = "Dungeon %s pode atacar após o dia 1 e a descoberta da vila." % dungeon_id
+			elif boss_defeated:
+				raid_text = "Dungeon %s neutralizada; sem invasão." % dungeon_id
+			else:
+				raid_text = "Dungeon distante; esta vila não está ameaçada."
+		"warning":
+			raid_text = "ALERTA de %s ao %s · invasão em %.0f s!" % [dungeon_id, _raid_direction_text(), ceil(float(village_raid.get("warning_timer", 0.0)))]
+		"active":
+			raid_text = "Invasão ativa de %s · invasores %d · enfrente-os." % [dungeon_id, raid_units.size()]
+		"repelled":
+			raid_text = "Invasão de %s repelida." % dungeon_id
+		"reached_town":
+			raid_text = "Grupo de %s alcançou a vila; integridade reduzida." % dungeon_id
+	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\nE conversar/entregar · K intimidar" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text]
 
 
 func _refresh_hud() -> void:
@@ -2343,7 +2779,7 @@ func _refresh_hud() -> void:
 		return
 	var selected_text := "nenhuma"
 	if not selected_building.is_empty():
-		selected_text = "%s (%s)" % [_building_name(selected_building), _cost_text(BUILDING_COSTS[selected_building])]
+		selected_text = "%s (%s)" % [_building_name(selected_building), _cost_text(_building_cost(selected_building))]
 	var goal_text := "Produza um circuito e instale a mineradora avançada."
 	if goal_complete:
 		goal_text = "Objetivo completo: a mineradora avançada está instalada."
@@ -2363,13 +2799,14 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 320.0)
 	else:
 		movement_controls = "WASD mover · Mouse mirar · E colher · F caverna"
+		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		combat_text = _wildlife_hud_text() + _village_hud_text()
-		hud_panel.size = Vector2(660.0, 440.0)
-		hud_label.size = Vector2(630.0, 420.0)
+		hud_panel.size = Vector2(660.0, 490.0)
+		hud_label.size = Vector2(630.0, 470.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.5\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.6\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -2382,6 +2819,23 @@ func _cell_center(cell: Vector2i) -> Vector2:
 
 func _layer_name() -> String:
 	return "Superfície" if current_layer == "surface" else "Caverna"
+
+
+func _village_raid_distance_tiles() -> float:
+	return _cell_center(village_center).distance_to(_cell_center(dungeon_center)) / TILE_SIZE
+
+
+func _raid_direction_text() -> String:
+	var toward_dungeon := _cell_center(dungeon_center) - _cell_center(village_center)
+	if absf(toward_dungeon.x) > absf(toward_dungeon.y):
+		return "leste" if toward_dungeon.x > 0.0 else "oeste"
+	return "sul" if toward_dungeon.y > 0.0 else "norte"
+
+
+func _building_cost(kind: String) -> Dictionary:
+	if CITY_BUILDING_COSTS.has(kind):
+		return CITY_BUILDING_COSTS[kind]
+	return BUILDING_COSTS.get(kind, {})
 
 
 func _villager_role_name(role: String) -> String:
@@ -2399,6 +2853,10 @@ func _villager_role_name(role: String) -> String:
 
 func _building_name(kind: String) -> String:
 	match kind:
+		"wall":
+			return "Muralha"
+		"watchtower":
+			return "Torre de vigia"
 		"drill":
 			return "Mineradora"
 		"advanced_drill":
