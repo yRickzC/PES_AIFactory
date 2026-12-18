@@ -141,12 +141,14 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Um bloqueio em um eixo segura só aquele canal. O outro continua funcionando; a carga nunca muda de eixo nem é descartada.
 - **Limite crítico:** um cruzamento não substitui splitter ou combinador. Mantém apenas um item pendente por eixo para que o buffer não vire depósito disfarçado.
 - Persistir carga, direção e preferência de entrada dos dois canais em save v22.
+- **Resultado:** entregue no Update 0.27; código `fbc3f36`, Actions run #69 verde.
 
-## Proposta para o Update 0.27 — Cruzamento de esteiras
+## Proposta para o Update 0.28 — Saída automática do depósito
 
-- **Origem:** proposta do assistente para aliviar o principal custo de layout das redes atuais: duas linhas perpendiculares não podem atravessar o mesmo tile sem parar ou desviar a fábrica.
-- Adicionar um edifício simétrico de cruzamento, selecionado com `Shift+3`, com um canal horizontal e outro vertical independentes.
-- Cada canal segura uma carga e mantém a direção de entrada; os dois lados de cada eixo podem enviar itens, alternando se ambas as entradas estiverem carregadas.
-- Um bloqueio em um eixo segura só aquele canal. O outro continua funcionando; a carga nunca muda de eixo nem é descartada.
-- **Limite crítico:** um cruzamento não substitui splitter ou combinador. Mantém apenas um item pendente por eixo para que o buffer não vire depósito disfarçado.
-- Persistir carga, direção e preferência de entrada dos dois canais em save v22.
+- **Origem:** o depósito 0.20 já recebe e guarda itens de forma automática, mas só devolve o conteúdo inteiro ao jogador. Uma saída para esteira fecha uma lacuna concreta na automação e permite abastecer outra linha.
+- Usar a direção já ajustável com `R` como uma única porta de saída automática. Quando houver uma esteira vazia e alinhada na frente, enviar um item guardado.
+- Percorrer os tipos de item em ordem circular, avançando a preferência após cada entrega e pulando tipos sem estoque. Isso evita que uma pilha reposta continuamente monopolize a saída.
+- Sem esteira, com a saída desalinhada ou ocupada, manter o estoque e a preferência; o jogador ainda pode recolher tudo com `E`.
+- Persistir a preferência circular em save v23; saves v22 ou anteriores começam no primeiro tipo e preservam todo o estoque.
+- **Limite crítico:** sem filtro configurável nesta fatia; a ordem circular mantém produção justa e previsível sem acrescentar interface de seleção.
+- **Risco:** um depósito com uma esteira na seta começará a esvaziar sozinho depois da atualização. O comportamento fica opt-in pela conexão frontal e deve aparecer claramente no ícone e no status da fábrica.

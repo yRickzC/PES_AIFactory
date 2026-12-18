@@ -333,7 +333,22 @@ Plano: [`update-0.26-prioridade-do-combinador.md`](update-0.26-prioridade-do-com
 
 Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
 
-- **Status:** documentação `5ff24ae` aprovada no run #68; implementação, gameplay, smoke e Graphify passaram localmente; aguardando push de código e Actions.
+- **Estabilidade:** plano `5ff24ae` aprovado no run #68; código `fbc3f36` aprovado no run #69 com gameplay, exports Android/Web/Windows, uploads e Pages verdes.
+
+## Update 0.28 — Saída automática do depósito
+
+**Objetivo:** permitir que uma fábrica retire automaticamente materiais armazenados e os devolva à rede de esteiras.
+
+- O depósito continua recebendo itens por qualquer lado e o jogador ainda pode recolher todo o conteúdo com `E`.
+- A seta `R` indica a única saída automática: uma esteira alinhada e vazia na frente do depósito recebe um item armazenado.
+- A saída percorre os tipos em ordem circular e pula itens ausentes; o próximo tipo é salvo para evitar que itens menos frequentes fiquem presos atrás dos mais comuns.
+- Esteira ausente, desalinhada ou ocupada não altera o conteúdo nem a preferência do depósito.
+- Save v23 conserva a próxima preferência; v22 ou anterior começa pelo primeiro tipo e mantém os itens existentes.
+- Sem novos materiais, imagens ou áudio.
+
+Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica-deposito.md).
+
+- **Status:** documentação preparada para o primeiro push; produção ainda não começou.
 
 ## Update 1.0 — Era planetária
 

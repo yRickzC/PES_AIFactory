@@ -60,7 +60,7 @@ O cruzamento deve ser uma peça logística útil, sem virar depósito ou caminho
 - [x] Testar entradas dos dois lados e alternância independente nos dois eixos.
 - [x] Testar save v22, migração v21 com os buffers antigos preservados e desmontagem com ambas as cargas retidas.
 - [x] Rodar Graphify, gameplay, smoke e `git diff --check`.
-- [ ] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push do código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -69,12 +69,12 @@ O cruzamento deve ser uma peça logística útil, sem virar depósito ou caminho
 - [x] Cada buffer segura no máximo um item; a preferência alterna separadamente em cada eixo.
 - [x] Saída bloqueada paralisa só o eixo afetado; entrada inválida e congestionamento nunca descartam carga.
 - [x] Save v22 conserva cargas, direções e preferências; saves v21 ou anteriores abrem sem dados novos e preservam a fábrica existente.
-- [ ] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
+- [x] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.26, código `f1a88d6`, Actions run #67 verde.
 - **Push documental:** `5ff24ae`, Actions run #68 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 - **Verificação local:** Graphify atualizado; gameplay passou com canais simultâneos, bloqueios, alternância, save/migração e desmontagem; smoke headless e `git diff --check` passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `fbc3f36`, enviado para `master`.
+- **Actions do código:** run #69 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
