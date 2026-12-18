@@ -82,8 +82,8 @@ Criar uma primeira ferramenta de viagem que faça atravessar a superfície valer
 
 - [x] Cobrir construção, controle pelas teclas, abastecimento, consumo, posição/timer de save, estacionamento e migração v6.
 - [x] Rodar Graphify, revisar diff, importar e executar smoke local.
-- [ ] Fazer o segundo push de código em `master` e confirmar Actions verde.
+- [x] Fazer o segundo push de código em `master` e confirmar Actions verde.
 
 ## Resultado local
 
-`godot --headless --editor --path . --quit`, `godot --headless --path . --script tests/verify_game.gd` e `godot --headless --path . --quit-after 2` passaram localmente. O push documental `99bd1fb` passou integralmente no Actions run #26; o push de código e os exports deste pacote ainda aguardam validação do workflow.
+`godot --headless --editor --path . --quit`, `godot --headless --path . --script tests/verify_game.gd` e `godot --headless --path . --quit-after 2` passaram localmente. O push documental `99bd1fb` passou no Actions run #26. Entrega estável: código em `453f730`; Actions run #27 passou o smoke, exports Android/Web/Windows, uploads e publicação Pages.

@@ -86,18 +86,21 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Compradores, vendedores e recursos raros que tornam transporte útil.
 - Condições planetárias que mudam onde máquinas e fundações funcionam.
 
-**Status:** implementação v7 e smoke local concluídos; o push documental passou no Actions run #26. O push de código ainda aguarda exports Android/Web/Windows e Pages.
+**Status:** estável. O push documental passou no Actions run #26; o código `453f730` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #27.
 
 ## Update 0.8 — Companheiros e equipamento
 
 **Objetivo:** aprofundar a rota de criaturas sem tornar a fábrica obrigatória para quem prefere aventura.
 
-- Adicionar poucas famílias de tipo, níveis, uma evolução demonstrável e equipamento com efeitos claros.
-- Permitir poções e consumíveis que o jogador usa para apoiar seu companheiro durante batalhas em tempo real.
-- Começar com um conjunto curto de itens e limites de recarga/carga; cada item deve ter uma função e uma origem de progressão.
-- Preservar batalhas automáticas legíveis e recompensas equivalentes às demais rotas.
+- Dar três afinidades originais às famílias de criaturas existentes, com vantagem pequena e legível no combate.
+- Converter vitórias em níveis: o vínculo nível 2 desbloqueia a habilidade existente; o nível 3 demonstra uma evolução de uma etapa.
+- Adicionar um amuleto de vínculo equipável e um tônico de cura feito com recursos que já existem.
+- Permitir o uso do tônico durante batalhas em tempo real, sem pausa, com recarga e cura limitada à vida máxima.
+- Preservar batalhas automáticas, identidade da espécie e progressão de saves; a fábrica dá acesso ao amuleto, mas não bloqueia a rota de aventura.
 
-**Status:** planejado a partir da visão do usuário; ordem e escopo serão revisados depois de 0.6–0.7.
+Plano e tarefas: [`update-0.8-companheiros-equipamento.md`](update-0.8-companheiros-equipamento.md).
+
+**Status:** documentado; implementação começa depois do push deste plano.
 
 ## Update 0.9 — Trabalho, rotas e autonomia dos moradores
 

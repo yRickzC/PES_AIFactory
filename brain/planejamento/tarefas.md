@@ -184,11 +184,34 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 - [x] Cobrir construção, controle pelas teclas, abastecimento, consumo, posição/timer de save, estacionamento e migrações.
 - [x] Rodar Graphify, revisar diff, importar e executar smoke local.
-- [ ] Fazer o segundo push de código em `master` e confirmar Actions verde.
+- [x] Fazer o segundo push de código em `master` e confirmar Actions verde; `453f730`, run #27.
+
+## Update 0.8 — Companheiros, equipamento e consumíveis
+
+### Documentação
+
+- [x] Registrar a visão do usuário e separar as escolhas de escopo propostas pelo assistente.
+- [x] Publicar [`update-0.8-companheiros-equipamento.md`](update-0.8-companheiros-equipamento.md) em `master` antes de alterar código.
+- [x] Atualizar o roadmap e o Brain com a evidência estável do 0.7.
+
+### Produção
+
+- [ ] Adicionar três afinidades com um ciclo pequeno de vantagem, tipos visíveis no HUD e níveis derivados das vitórias.
+- [ ] Fazer vínculo nível 2 desbloquear habilidade e nível 3 aplicar uma evolução persistente, sem trocar a identidade da espécie.
+- [ ] Criar e equipar amuleto de vínculo com bônus de dano persistente.
+- [ ] Criar tônico de recuperação e permitir uso em batalha sem pausar, com cura limitada e recarga persistente.
+- [ ] Atualizar saves para v8, incluindo migração de v7 e preservação do veículo e das criaturas.
+
+### Verificação e entrega
+
+- [ ] Cobrir afinidades, níveis, evolução, equipamento, tônico, recarga e save durante batalha.
+- [ ] Cobrir migração v7 para v8 e compatibilidade com saves anteriores.
+- [ ] Rodar Graphify, importar o projeto, executar a suíte e fazer smoke local.
+- [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
 
 ## Backlog depois de 0.6
 
-- [ ] 0.7 — veículo terrestre e logística intermediária.
+- [x] 0.7 — veículo terrestre e logística intermediária.
 - [ ] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
 - [ ] 0.9 — trabalho de moradores, rota cooperativa/dominação e consequências de fuga/sabotagem.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.

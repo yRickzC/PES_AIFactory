@@ -25,6 +25,8 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 13. **Itens de apoio em batalhas de criaturas:** quando essa camada chegar, começar com um slot curto de consumíveis e poucos efeitos legíveis (por exemplo, cura ou bônus temporário). Em batalha em tempo real, limitar recarga e quantidade para a escolha do jogador importar sem virar spam de poção.
 14. **Defesa urbana em uma fatia:** associar a primeira invasão a uma dungeon ativa dentro de uma distância curta. Dar aviso e oportunidade de resposta; se a vila não tiver estrutura defensiva, permitir dano limitado, mas não destruir a base do jogador nem bloquear o save.
 15. **Veículo antes do trem:** introduzir um único veículo terrestre com papel claro de travessia e custo de combustível; guardar trem, carga automatizada e rede entre regiões para depois que o mapa criar uma necessidade real. Usar carbono do planeta inicial como combustível provisório cria uma escolha industrial, sem declarar que toda variante planetária terá o mesmo recurso.
+16. **Intervenção pequena em batalha de companheiros:** manter o combate automático em tempo real e começar com uma ação ofensiva persistente por equipamento e um tônico de cura com recarga. A batalha continua enquanto o jogador decide usar o tônico; não multiplicar atalhos nem pausar o perigo.
+17. **Tipos pequenos antes da taxonomia:** associar três afinidades às famílias de criaturas já existentes e usar um ciclo de vantagem com bônus de dano de apenas um ponto. Isso prova a leitura tática sem criar dezenas de espécies, estatísticas ou receitas antes de existir uma necessidade de balanceamento.
 
 ## Riscos que precisam de revisão por update
 
