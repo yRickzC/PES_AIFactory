@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 23 files · ~26,195 words
+- 23 files · ~26,981 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 396 nodes · 418 edges · 24 communities
+- 396 nodes · 419 edges · 24 communities
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9fded5c2`
+- Built from commit: `6d92b17f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,8 +45,8 @@
 1. `Roadmap de versões` - 20 edges
 2. `Quadro de tarefas` - 14 edges
 3. `Caderno de sistemas` - 11 edges
-4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
-5. `Visão do jogo` - 11 edges
+4. `Visão do jogo` - 11 edges
+5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
 6. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 7. `Build and deploy pipeline` - 10 edges
 8. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
@@ -129,7 +129,7 @@ Cohesion: 0.13
 Nodes (15): Critérios de saída, Design e documentação, Escopo, Fantasia e ciclo, Fora deste pacote, Objetivo, Pedidos, reputação e escolhas, Persistência e compatibilidade (+7 more)
 
 ### Community 15 - "tarefas.md"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual
 
 ### Community 16 - "Update 0.9 — Trabalho e autonomia dos moradores"

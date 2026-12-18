@@ -179,7 +179,7 @@ Plano: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
 
 Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-automatizado.md).
 
-- **Status:** planejado; publicação documental pendente.
+- **Status:** documentação publicada em `6d92b17` (Actions run #42 verde); implementação em andamento localmente.
 
 ## Update 1.0 — Era planetária
 
@@ -190,7 +190,7 @@ Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-autom
 - Um encerramento de ato na conquista ou preparação da primeira nave, sem revelar o espaço cedo demais.
 - Meta aspiracional de 8–10 horas de progressão; validar por teste de jogo, não por suposição.
 - Conteúdo e receitas têm uso; atualizações do save são tratadas.
-- PvP precisa ter formato decidido e uma fatia demonstrada antes de afirmar que a versão o entrega.
+- PvP é um pilar do jogo. Formato e custos precisam ser decididos e uma fatia demonstrada antes de afirmar que a versão o entrega.
 
 ## Update 1.x — Expansão e estabilidade planetária
 
@@ -204,11 +204,13 @@ Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-autom
 **Objetivo:** abrir a segunda escala do jogo e triplicar o espaço de descoberta.
 
 - Obter nave por construção, comércio, resgate ou recompensa.
-- Nave modular com lógica/decoração, motor/peso, combustível e tripulação.
+- Nave modular com lógica/decoração, motor/peso, combustível e tripulação que pode operar postos de trabalho.
+- Rota industrial de construção: instalação planetária lança os módulos da nave por foguete; rotas de aventura e comércio também podem dar acesso a uma nave.
 - Múltiplos planetas e luas, postos e comunidades procedurais.
 - Rotas de cargueiros justificadas por oferta/demanda e manifestos rastreáveis.
 - Comércio, venda de excedente, captura/abordagem e combate entre naves.
 - Dungeons espaciais, eventos e estruturas de mundo raras.
+- Buracos negros podem ligar escalas ou regiões distantes, com regras de combustível e risco a validar.
 - Expansão das fábricas para conectar planetas sem tornar a construção de fábrica obrigatória para quem prefere aventura.
 
 ## Updates 2.x+ — Universo vivo

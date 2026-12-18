@@ -49,7 +49,7 @@ Levar combustível refinado da refinaria ao gerador por esteiras, preservando a 
 
 - [x] Registrar o Update 0.14 estável (`fa3d29f`/run #40 e `9fded5c`/run #41).
 - [x] Fechar o caminho de saída, bloqueio sem perda, aceitação no gerador, ordem estável e compatibilidade v13.
-- [ ] Fazer o primeiro push desta versão apenas com documentação e confirmar Actions verde.
+- [x] Fazer o primeiro push desta versão apenas com documentação (`6d92b17`, Actions run #42 verde).
 
 ### Produção
 
@@ -81,7 +81,7 @@ Levar combustível refinado da refinaria ao gerador por esteiras, preservando a 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.14, documentação `fa3d29f` (Actions run #40) e código `9fded5c` (Actions run #41) verdes.
-- **Push documental:** pendente.
+- **Push documental:** `6d92b17` (Actions run #42 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
 - **Verificação local:** pendente.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

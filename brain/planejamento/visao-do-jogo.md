@@ -12,11 +12,12 @@ As referências dadas pelo usuário incluem a liberdade de exploração e constr
 ## Pilares
 
 1. **Liberdade de rota:** construir, explorar, lutar, comerciar, capturar criaturas e desenvolver cidades precisam ser rotas viáveis. Uma não pode bloquear a progressão básica das demais.
-2. **Automação com escolhas logísticas:** receitas compreensíveis; o desafio central da fábrica deve estar em organizar coleta, transporte, energia, espaço e subprodutos. Evitar cadeias artificiais de dezenas de etapas para itens básicos.
+2. **Indústria como prioridade inicial:** a automação é a primeira área a validar em profundidade. Receitas compreensíveis; o desafio central da fábrica deve estar em organizar coleta, transporte, energia, espaço e subprodutos. Evitar cadeias artificiais de dezenas de etapas para itens básicos.
 3. **Mundo vivo e procedural:** planetas, biomas, depósitos, dungeons, espécies, aldeias, rotas comerciais e eventos devem surgir de regras e sementes reproduzíveis, não de um mapa de campanha pré-montado.
 4. **Combate e progressão legíveis:** armas com habilidades, defesa consistente, inimigos com padrões aprendíveis, equipamentos e acessórios que mudam a forma de jogar.
 5. **Eventos com causa:** ataques, comércio e encontros devem ter origem e consequência compreensíveis. Um cargueiro deve transportar algo que alguém produziu e outro lugar realmente precisa.
-6. **Conteúdo incremental:** a visão completa é grande. Cada versão deve ser um pacote fechável, estável e jogável, com escopo menor que a visão total.
+6. **Competição entre jogadores:** PvP faz parte da visão do jogo, junto das rotas solo de construção e exploração. Formato, persistência e infraestrutura ainda precisam de decisão própria antes da implementação.
+7. **Conteúdo incremental:** a visão completa é grande. Cada versão deve ser um pacote fechável, estável e jogável, com escopo menor que a visão total.
 
 ## Fantasia e ciclo geral
 
@@ -64,7 +65,11 @@ Existem entidades ambientais e entidades de mundo. As ambientais incluem criatur
 
 As entidades de mundo incluem espécies inteligentes, habitantes de aldeias, comerciantes, tripulações e facções. Rotinas, profissões e relações podem ser geradas proceduralmente. Relações boas ou ruins podem abrir missões, comércio, ajuda, hostilidade e encontros posteriores.
 
+Cada espécie recebe uma identidade persistente e um nome montado por regras e partes combináveis, com muitas famílias de sons, prefixos e terminações. A meta é uma variedade alta entre partidas e mundos; o identificador por seed evita renomear uma criatura já encontrada. Não prometer unicidade matemática entre todos os jogadores.
+
 Combate de jogador é em tempo real: ataque, defesa/esquiva e habilidades. Cada família de arma deve ter uma habilidade própria. A defesa precisa crescer sem ficar invulnerável. Chefes usam padrões reconhecíveis com pequenas variações e podem adaptar-se levemente a hábitos repetidos do jogador, sem aprendizagem que torne o combate impossível ou injusto.
+
+O combate começa com um eixo principal de dano e defesa, sem uma matriz grande de resistências elementais. Acessórios podem mudar velocidade, altura do pulo ou permitir pulo duplo; cada bônus deve abrir uma opção de jogo e ter limite claro.
 
 O jogador pode capturar criaturas para formar um grupo. As batalhas entre criaturas são em tempo real e observáveis: cada uma se move e usa habilidades por conta própria, sem o jogador atacar diretamente naquele confronto. Criaturas têm tipos, níveis, evolução, equipamentos e acessórios que alteram suas opções. O jogador também pode usar poções e outros consumíveis para ajudar seu companheiro durante a luta. Espécies e nomes devem ser originais para o jogo.
 
@@ -74,17 +79,17 @@ Eventos aleatórios são um pilar. Exemplos dados: uma nave que ataca durante um
 
 A nave permanece em órbita e não pousa diretamente em planetas. Ela é construída por módulos e pode crescer conforme seu motor suporta o peso total. Uma camada lógica define sistemas, dano, máquinas e operação; uma camada visual contém decoração e aparência. Expandir a camada visual exige estrutura equivalente na camada funcional.
 
-O jogador pode obter naves por rotas diferentes: construí-las por uma cadeia industrial de lançamento, comprá-las, encontrá-las em uma vila ou recuperá-las como recompensa de dungeon. A construção industrial envia peças por foguete, inspirada por logística espacial de fábricas, mas o jogador de exploração não deve ser obrigado a montar uma mega fábrica para chegar ao espaço.
+O jogador pode obter naves por rotas diferentes: construí-las em uma cadeia industrial que lança módulos por foguete, comprá-las, encontrá-las em uma vila ou recuperá-las como recompensa de dungeon. A construção industrial envia peças por foguete, inspirada por logística espacial de fábricas, mas o jogador de exploração não deve ser obrigado a montar uma mega fábrica para chegar ao espaço.
 
-A nave precisa de motores, combustível, armas, computadores, espaço de carga e tripulação. Upgrades de computador podem mostrar destino, rota e estimativa de combustível. Há naves cargueiras, viagens entre planetas e galáxias, comércio, conflitos, possibilidade de conversar ou invadir naves e dungeons espaciais de grande escala. Planetas artificiais e estruturas tipo fortaleza são conteúdo raro e procedural.
+A nave precisa de motores, combustível, armas, computadores, espaço de carga e tripulação. Tripulantes recrutados nas vilas mantêm suas profissões e podem operar postos e pequenas linhas de produção a bordo; coerção é uma rota possível, com consequências sociais e risco de sabotagem. Upgrades de computador podem mostrar destino, rota e estimativa de combustível. Há naves cargueiras, viagens entre planetas e galáxias, comércio, conflitos, possibilidade de conversar ou invadir naves e dungeons espaciais de grande escala. Planetas artificiais e estruturas tipo fortaleza são conteúdo raro e procedural.
 
 Uma rota de carga é uma relação simulada: origem que produz, destino que consome, manifesto, motivo, caminho e registro de viagem. Ao abordar um cargueiro, o jogador pode descobrir o destino e rastrear a origem para achar a fábrica, mina ou cidade que justifica aquela carga. A mesma rede permite construir, atacar ou interromper cadeias próprias ou de NPCs.
 
-O mapa estratégico não revela regiões distantes sem observação: ampliar a visão global exige um satélite ativo ou uma nave, dando função de exploração e custo tecnológico a essa informação.
+O mapa estratégico não revela regiões distantes sem observação: ampliar a visão global exige um satélite ativo ou uma nave, dando função de exploração e custo tecnológico a essa informação. Buracos negros podem conectar escalas ou regiões distantes do universo, mas seu funcionamento e custo de viagem continuam como decisão de design; não devem tornar combustível e logística irrelevantes.
 
 ## PvP e cooperação
 
-PvP faz parte da visão geral, mas ainda não foram definidos número de jogadores, formato, persistência, servidor ou regra de invasão. Registrar como requisito de produto e decisão em aberto. O primeiro protótipo deve funcionar sem multiplayer; antes de fechar a arquitetura de simulação, preservar sementes estáveis e separar estado de jogo de apresentação para reduzir o custo de uma implementação multiplayer futura. Não prometer PvP online até que uma versão seja planejada e testada.
+PvP é um pilar de produto: jogadores poderão competir enquanto constroem, exploram ou protegem suas rotas. Ainda não foram definidos número de jogadores, formato, persistência, servidor ou regra de invasão. Registrar esses pontos como decisões em aberto. O primeiro protótipo continua local e solo; antes de implementar multiplayer, preservar sementes estáveis e separar estado de jogo de apresentação para reduzir o custo da simulação em rede. Não prometer PvP online até que uma versão seja planejada e testada.
 
 ## Arte, som e custo de produção
 

@@ -10,6 +10,7 @@ Este documento detalha os sistemas descritos pelo usuário. A implementação de
 - Permitir salas e componentes autorais para dungeons, com ordem, conexões e layout escolhidos proceduralmente.
 - Manter um identificador estável para cada mundo, depósito, espécie, cidade, nave e evento.
 - Gerar combinações numerosas, mas válidas: regras determinam compatibilidade entre habitat, clima, recurso, criatura e máquina.
+- Montar nomes de espécies com componentes combináveis e tabelas por família, ligados a uma seed persistente; buscar diversidade entre jogadores sem depender de uma lista manual curta nem prometer ausência absoluta de colisões.
 
 ### Proposta de implementação incremental
 
@@ -63,11 +64,12 @@ Atualizar IA distante em intervalos maiores e manter decisões táticas locais e
 
 NPCs gerados têm profissão, rotina, casa/local de trabalho, relações e necessidades compatíveis com a vila. Ações de jogador alteram reputação, comércio, ajuda, missões e risco de hostilidade. Uma cidade criada pelo jogador pode conter porto, ferreiro, moradias, produção e defesas. Grupos hostis ou dungeons podem atacá-la.
 
-A rota de dominação/trabalho forçado é opcional e deve ter custo sistêmico explícito: fuga, sabotagem, revolta, perda de comércio ou retaliação. A rota cooperativa oferece acesso gradual a serviços e recursos por reputação, missões e presença.
+A rota cooperativa oferece acesso gradual a serviços e recursos por reputação, missões e presença. Recrutar moradores permite que mantenham sua profissão em postos de trabalho da cidade ou da nave. A rota de dominação/trabalho forçado é opcional e deve ter custo sistêmico explícito: fuga, sabotagem, revolta, perda de comércio ou retaliação. Relações e atos hostis podem persistir entre locais; um NPC ou facção prejudicada pode reconhecer o jogador numa viagem posterior e iniciar uma resposta que tenha meios e motivo no mundo.
 
 ## 7. Combate e progressão
 
 - Ação em tempo real, com ataque, defesa/esquiva e habilidade.
+- Um eixo principal de dano e defesa para a primeira progressão; evitar múltiplos tipos de dano e uma tabela extensa de resistências antes de existir necessidade demonstrada.
 - Habilidade associada a cada arma ou família de armas.
 - Equipamentos e acessórios afetam velocidade, altura de salto, pulo duplo e outras estratégias.
 - Uma escala de defesa consistente limita explosões de poder.
@@ -84,7 +86,7 @@ Um evento deve registrar: causa, local, participantes, objetivo, janela de respo
 
 ## 9. Espaço e rede de carga
 
-Naves têm módulos funcionais e visuais separados, peso, capacidade de motor, combustível, armas, tripulação, computador e carga. O mapa espacial contém planetas, luas, postos, rotas, comunidades, cargueiros e encontros. Cada local tem condições e conteúdo próprios.
+Naves têm módulos funcionais e visuais separados, peso, capacidade de motor, combustível, armas, tripulação, computador e carga; permanecem em órbita e não pousam nos planetas. Tripulantes recrutados mantêm profissões e podem operar postos e pequenas linhas de produção. Módulos industriais podem ser lançados de uma instalação planetária por foguetes. Buracos negros são uma possível ligação entre escalas do mapa, sujeita a custos e regras que preservem a logística de combustível. O mapa espacial contém planetas, luas, postos, rotas, comunidades, cargueiros e encontros. Cada local tem condições e conteúdo próprios.
 
 Uma rede de carga conecta produtores e consumidores e produz manifesto e histórico. O computador da nave pode revelar origem e destino da carga. O jogador pode criar rotas, vender itens, interceptar naves e rastrear os elos anteriores para descobrir por que uma carga existia.
 
