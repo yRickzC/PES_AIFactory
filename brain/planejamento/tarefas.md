@@ -276,7 +276,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Testar vínculo com o canteiro, horário, alcance, acesso, semente insuficiente e colheita única.
 - [x] Testar dispensa, hostilidade, ameaça, abrigo e desmontagem para que nenhum contrato órfão permaneça.
 - [x] Confirmar save v10, migração anterior, teste de gameplay, smoke e Graphify.
-- [ ] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages.
+- [x] Fazer o segundo push de código em `master` e confirmar Actions verde para Android, Web, Windows e Pages (código `259dd23`, run #35).
 
 ## Backlog depois de 0.6
 
@@ -284,7 +284,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
 - [x] 0.9 — contratar um morador para operar uma máquina existente pela rota cooperativa.
 - [x] 0.10 — adicionar o primeiro ciclo de agricultura manual com comida útil; estável em `f1fa819`, Actions run #33.
-- [ ] 0.11 — contratar o fazendeiro da vila para manter um canteiro.
+- [x] 0.11 — contratar o fazendeiro da vila para manter um canteiro; estável em `259dd23`, Actions run #35.
+- [ ] 0.12 — abrir um mercado local com o comerciante existente; plano em [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
 - [ ] Updates posteriores — ampliar profissões e testar trabalho forçado, fuga e sabotagem como rota moral separada.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.

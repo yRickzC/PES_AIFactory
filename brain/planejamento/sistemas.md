@@ -19,6 +19,8 @@ Começar com seed fixa e uma única região de superfície. Separar geração em
 
 Um depósito lógico pode possuir uma manifestação de superfície para máquina e uma continuação subterrânea para exploração. Ambas apontam para o mesmo `deposit_id` e compartilham quantidade/estado, para não duplicar minério. Máquinas coletam eficientemente recursos expostos; o jogador encontra veios e geodos no subsolo usando ferramentas.
 
+**Estado implementado:** o mapa guarda a quantidade no mesmo depósito por coordenada global; na caverna, um veio em parede natural abre a célula correspondente e a mineração reduz a reserva compartilhada. O teste de gameplay já confirma que minerar o cobre no subsolo também reduz o depósito de superfície. Não criar uma segunda reserva subterrânea ao ampliar cavernas.
+
 Receitas futuras podem aceitar grupos de insumos com função semelhante. Exemplo: minérios locais de famílias diferentes podem fornecer material condutor suficiente para um fio básico; juntar dois insumos raros pode abrir uma liga superior. As alternativas precisam ser explicitadas na receita, não decididas de maneira invisível.
 
 ## 3. Produção e logística

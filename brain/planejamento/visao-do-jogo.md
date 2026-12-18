@@ -80,6 +80,8 @@ A nave precisa de motores, combustível, armas, computadores, espaço de carga e
 
 Uma rota de carga é uma relação simulada: origem que produz, destino que consome, manifesto, motivo, caminho e registro de viagem. Ao abordar um cargueiro, o jogador pode descobrir o destino e rastrear a origem para achar a fábrica, mina ou cidade que justifica aquela carga. A mesma rede permite construir, atacar ou interromper cadeias próprias ou de NPCs.
 
+O mapa estratégico não revela regiões distantes sem observação: ampliar a visão global exige um satélite ativo ou uma nave, dando função de exploração e custo tecnológico a essa informação.
+
 ## PvP e cooperação
 
 PvP faz parte da visão geral, mas ainda não foram definidos número de jogadores, formato, persistência, servidor ou regra de invasão. Registrar como requisito de produto e decisão em aberto. O primeiro protótipo deve funcionar sem multiplayer; antes de fechar a arquitetura de simulação, preservar sementes estáveis e separar estado de jogo de apresentação para reduzir o custo de uma implementação multiplayer futura. Não prometer PvP online até que uma versão seja planejada e testada.

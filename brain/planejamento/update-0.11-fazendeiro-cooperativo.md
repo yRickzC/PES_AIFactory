@@ -77,8 +77,8 @@ Fechar o primeiro ciclo de trabalho agrícola automatizado: concluir o pedido do
 
 ### Verificação e entrega
 
-- [ ] Fazer o segundo push do update em `master` e confirmar Actions verde para smoke, Android, Web, Windows, uploads e Pages.
-- [ ] Só iniciar o próximo pacote após o update ficar estável.
+- [x] Fazer o segundo push do update em `master` e confirmar Actions verde para smoke, Android, Web, Windows, uploads e Pages (código `259dd23`, run #35).
+- [x] Só iniciar o próximo pacote após o update ficar estável.
 
 ## Critérios de saída
 
@@ -93,5 +93,7 @@ Fechar o primeiro ciclo de trabalho agrícola automatizado: concluir o pedido do
 
 - **Estabilidade anterior:** Update 0.10, código `f1fa819`, Actions run #33 verde.
 - **Push documental:** `709c8fe` em `master`; Actions run #34 verde.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `259dd23` em `master`.
+- **Actions do código:** run #35 verde; smoke, Android, Web, Windows, uploads e Pages concluídos.
+- **Verificação local:** importação Godot, suíte de gameplay, smoke e Graphify passaram antes do push.
+- **Resultado:** Update 0.11 estável; o fazendeiro coopera em um canteiro acessível durante o expediente e preserva a compatibilidade com save v10.

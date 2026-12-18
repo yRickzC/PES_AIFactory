@@ -31,6 +31,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 19. **Um posto antes da economia de trabalho:** provar a rotina de uma pessoa em uma máquina existente e medir o efeito em produção antes de simular salários, vários cargos, coerção, fuga ou sabotagem.
 20. **Uma cultura antes da fazenda automática:** validar semente → crescimento → colheita com uma fruta que já cura o jogador. A lavoura fica manual neste primeiro ciclo; medir duração, utilidade e renovação antes de adicionar trabalhador, irrigação, estoque de muitos alimentos ou novas culturas.
 21. **Um fazendeiro antes da cadeia agrícola:** agora que o ciclo manual passou no jogo e nos exports, reutilizar o agricultor e o contrato social existentes para cuidar de um único canteiro. O NPC só deve plantar/colher durante o expediente e quando estiver fisicamente no posto; assim o trabalho fica legível e não produz em qualquer lugar ou horário.
+22. **Mercado local antes da economia espacial:** reutilizar o comerciante e seu pedido já existente, liberando uma banca simples quando a relação estiver estabelecida. Dar à comida e aos produtos industriais um uso econômico, com preços fixos e diferença entre compra e venda; começar só com itens já úteis e manter minério avançado fora da prateleira. Validar primeiro esse ciclo local antes de simular estoque procedural, rotas de cargueiros ou preços entre planetas.
 
 ## Riscos que precisam de revisão por update
 

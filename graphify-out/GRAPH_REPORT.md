@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 19 files · ~20,248 words
+- 20 files · ~21,503 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 329 nodes · 344 edges · 20 communities
+- 344 nodes · 360 edges · 21 communities
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f1fa819c`
+- Built from commit: `259dd23d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,13 +36,14 @@
 - Update 0.3 — Cavernas, combate e guardião
 - Visão do jogo
 - Update 0.11 — Fazendeiro cooperativo
+- Update 0.12 — Mercado local
 
 ## God Nodes (most connected - your core abstractions)
 1. `Roadmap de versões` - 16 edges
 2. `Quadro de tarefas` - 14 edges
-3. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+3. `Caderno de sistemas` - 11 edges
 4. `Visão do jogo` - 11 edges
-5. `Caderno de sistemas` - 11 edges
+5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
 6. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 7. `Build and deploy pipeline` - 10 edges
 8. `Update 0.11 — Fazendeiro cooperativo` - 9 edges
@@ -62,7 +63,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (20 total, 0 thin omitted)
+## Communities (21 total, 0 thin omitted)
 
 ### Community 0 - "deploy-web"
 Cohesion: 0.06
@@ -81,7 +82,7 @@ Cohesion: 0.12
 Nodes (16): Afinidades e progressão, Amuleto de vínculo, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, HUD, controles e save (+8 more)
 
 ### Community 4 - "Update 0.3 — Cavernas, combate e guardião"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual
 
 ### Community 5 - "Caderno de sistemas"
@@ -144,21 +145,25 @@ Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fanta
 Cohesion: 0.12
 Nodes (16): Contrato do fazendeiro, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, Objetivo, Origem e escolhas (+8 more)
 
+### Community 20 - "Update 0.12 — Mercado local"
+Cohesion: 0.14
+Nodes (14): Acesso e interface, Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Ofertas e equilíbrio, Origem e decisão (+6 more)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 240 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 251 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `Update 0.3 — Cavernas, combate e guardião`?**
-  _High betweenness centrality (0.194) - this node is a cross-community bridge._
+  _High betweenness centrality (0.190) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `deploy-web` be split into smaller, more focused modules?**
   _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
 - **Why does `Update 0.4 — Vida selvagem e criaturas` connect `Update 0.4 — Vida selvagem e criaturas` to `Update 0.3 — Cavernas, combate e guardião`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Export Toolchain` be split into smaller, more focused modules?**
