@@ -362,7 +362,7 @@ Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica
 
 Plano: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
 
-- **Status:** documentação preparada para o primeiro push; produção aguarda Actions verde.
+- **Status:** plano documental `9112d9c` aprovado no Actions run #72 após uma repetição por falha transitória de checkout; produção em andamento.
 
 ## Update 1.0 — Era planetária
 

@@ -229,6 +229,9 @@ func _input(event: InputEvent) -> void:
 					_interact_surface_target()
 				else:
 					_mine_at_mouse()
+			KEY_M:
+				if current_layer == "surface":
+					_cycle_storage_depot_output_filter()
 			KEY_V:
 				_toggle_vehicle()
 			KEY_K:
@@ -1351,6 +1354,9 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_line(center + depot_arrow * 4.0, depot_arrow_tip, Color("f0d49a"), 2.5)
 			draw_line(depot_arrow_tip, depot_arrow_tip - depot_arrow * 4.0 + depot_arrow_side * 3.0, Color("f0d49a"), 2.0)
 			draw_line(depot_arrow_tip, depot_arrow_tip - depot_arrow * 4.0 - depot_arrow_side * 3.0, Color("f0d49a"), 2.0)
+			if not str(building.get("storage_output_filter", "")).is_empty():
+				draw_circle(center + Vector2(7.0, -7.0), 3.0, Color("76d8c4"))
+				draw_circle(center + Vector2(7.0, -7.0), 3.0, Color("eff6d6"), false, 1.0)
 		"farm_plot":
 			draw_rect(outer, Color("71553b"))
 			draw_rect(Rect2(outer.position + Vector2(4.0, 4.0), outer.size - Vector2(8.0, 8.0)), Color("8d6947"))
@@ -1449,6 +1455,7 @@ func _place_building(cell: Vector2i) -> void:
 		"merger_next_input": 0,
 		"merger_input_priority": 0,
 		"storage_output_next_item": 0,
+		"storage_output_filter": "",
 		"cross_horizontal_cargo": "",
 		"cross_horizontal_direction": 0,
 		"cross_horizontal_next_input": 0,
@@ -2404,6 +2411,53 @@ func _collect_storage_depot(cell: Vector2i) -> void:
 	depot["stored_items"] = {}
 	buildings[cell] = depot
 	status_message = "Você recolheu %d itens do depósito." % total
+
+
+func _cycle_storage_depot_output_filter() -> void:
+	var cell := _nearest_storage_depot(player.global_position, TILE_SIZE * 1.6)
+	if cell.x < 0:
+		status_message = "Aproxime-se de um depósito para configurar o filtro."
+		return
+	var depot: Dictionary = buildings[cell]
+	var stored_items := _normalize_storage_buffer(depot.get("stored_items", {}))
+	var stocked_items: Array = []
+	for item_variant in STORAGE_ITEM_KINDS:
+		var item := str(item_variant)
+		if int(stored_items.get(item, 0)) > 0:
+			stocked_items.append(item)
+	var current_filter := str(depot.get("storage_output_filter", ""))
+	var next_filter := ""
+	if stocked_items.is_empty():
+		if current_filter.is_empty():
+			status_message = "Guarde um item no depósito antes de configurar o filtro."
+			return
+	elif current_filter.is_empty():
+		next_filter = str(stocked_items[0])
+	else:
+		var current_stock_index := stocked_items.find(current_filter)
+		if current_stock_index >= 0:
+			if current_stock_index + 1 < stocked_items.size():
+				next_filter = str(stocked_items[current_stock_index + 1])
+		else:
+			next_filter = _next_stored_filter_item(stored_items, current_filter)
+	depot["storage_output_filter"] = next_filter
+	buildings[cell] = depot
+	status_message = "Filtro do depósito removido; a saída voltou ao modo justo." if next_filter.is_empty() else "Filtro do depósito: %s." % _item_name(next_filter)
+	queue_redraw()
+
+
+func _next_stored_filter_item(stored_items: Dictionary, current_filter: String) -> String:
+	var item_total := STORAGE_ITEM_KINDS.size()
+	if item_total <= 0:
+		return ""
+	var current_index := STORAGE_ITEM_KINDS.find(current_filter)
+	var start_index := (current_index + 1) % item_total if current_index >= 0 else 0
+	for offset in range(item_total):
+		var item_index := (start_index + offset) % item_total
+		var item := str(STORAGE_ITEM_KINDS[item_index])
+		if int(stored_items.get(item, 0)) > 0:
+			return item
+	return ""
 
 
 func _refuel_power_generator(cell: Vector2i) -> void:
@@ -3956,7 +4010,7 @@ func _advance_factory(delta: float) -> void:
 			if buildings.has(depot_output_cell):
 				var depot_output_belt: Dictionary = buildings[depot_output_cell]
 				if _is_belt_kind(str(depot_output_belt.get("kind", ""))) and int(depot_output_belt.get("direction", -1)) == depot_output_direction and str(depot_output_belt.get("cargo", "")).is_empty():
-					var depot_output_choice := _next_storage_output_item(depot_items, int(building.get("storage_output_next_item", 0)))
+					var depot_output_choice := _storage_depot_output_choice(depot_items, int(building.get("storage_output_next_item", 0)), str(building.get("storage_output_filter", "")))
 					var depot_output_item := str(depot_output_choice.get("item", ""))
 					if not depot_output_item.is_empty():
 						depot_items[depot_output_item] = int(depot_items.get(depot_output_item, 0)) - 1
@@ -4226,6 +4280,15 @@ func _next_storage_output_item(stored_items: Dictionary, start_index: int) -> Di
 	return {}
 
 
+func _storage_depot_output_choice(stored_items: Dictionary, start_index: int, output_filter: String) -> Dictionary:
+	if output_filter.is_empty():
+		return _next_storage_output_item(stored_items, start_index)
+	var filter_index := STORAGE_ITEM_KINDS.find(output_filter)
+	if filter_index < 0 or int(stored_items.get(output_filter, 0)) <= 0:
+		return {}
+	return {"item": output_filter, "next_index": (filter_index + 1) % STORAGE_ITEM_KINDS.size()}
+
+
 func _factory_status() -> String:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
@@ -4307,6 +4370,9 @@ func _factory_status() -> String:
 			continue
 		var depot_items := _normalize_storage_buffer(building.get("stored_items", {}))
 		var depot_count := _storage_buffer_count(depot_items)
+		var output_filter := str(building.get("storage_output_filter", ""))
+		if not output_filter.is_empty() and int(depot_items.get(output_filter, 0)) <= 0:
+			return "Depósito filtrando %s; aguardando estoque." % _item_name(output_filter)
 		if depot_count <= 0:
 			continue
 		var output_direction := posmod(int(building.get("direction", 0)), DIRECTIONS.size())
@@ -4316,7 +4382,7 @@ func _factory_status() -> String:
 		var output_belt: Dictionary = buildings[output_cell]
 		if int(output_belt.get("direction", -1)) != output_direction:
 			return "Depósito bloqueado: alinhe a esteira com a seta."
-		var output_choice := _next_storage_output_item(depot_items, int(building.get("storage_output_next_item", 0)))
+		var output_choice := _storage_depot_output_choice(depot_items, int(building.get("storage_output_next_item", 0)), output_filter)
 		var output_item := str(output_choice.get("item", ""))
 		if output_item.is_empty():
 			continue
@@ -4760,8 +4826,11 @@ func _save_game() -> void:
 			cross_vertical_cargo = ""
 		var stored_items := _normalize_storage_buffer(building.get("stored_items", {})) if kind == "storage_depot" else {}
 		var storage_output_next_item := clampi(int(building.get("storage_output_next_item", 0)), 0, STORAGE_ITEM_KINDS.size() - 1) if kind == "storage_depot" else 0
+		var storage_output_filter := str(building.get("storage_output_filter", "")) if kind == "storage_depot" else ""
+		if not STORAGE_ITEM_KINDS.has(storage_output_filter):
+			storage_output_filter = ""
 		var building_timer := clampf(float(building.get("timer", 0.0)), 0.0, CIRCUIT_ASSEMBLER_SECONDS) if kind == "circuit_assembler" and _circuit_recipe_ready(input_buffer) else 0.0 if kind == "circuit_assembler" else float(building.get("timer", 0.0))
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": building["ore_buffer"], "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -4779,7 +4848,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 23,
+		"save_version": 24,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -4959,6 +5028,9 @@ func _load_game() -> void:
 			cross_vertical_cargo = ""
 		var stored_items := _normalize_storage_buffer(row.get("stored_items", {})) if saved_version >= 16 and kind == "storage_depot" else {}
 		var storage_output_next_item := clampi(int(row.get("storage_output_next_item", 0)), 0, STORAGE_ITEM_KINDS.size() - 1) if saved_version >= 23 and kind == "storage_depot" else 0
+		var storage_output_filter := str(row.get("storage_output_filter", "")) if saved_version >= 24 and kind == "storage_depot" else ""
+		if not STORAGE_ITEM_KINDS.has(storage_output_filter):
+			storage_output_filter = ""
 		var building_timer := maxf(0.0, float(row.get("timer", 0.0)))
 		if kind == "smelter":
 			building_timer = clampf(building_timer, 0.0, 2.2)
@@ -4974,7 +5046,7 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": ore_buffer, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
@@ -5235,7 +5307,7 @@ func _refresh_hud() -> void:
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
 		action_controls += "\nF3 gerador · F4 poste · E abastecer gerador"
-		action_controls += "\nDepósito: seta + esteira exporta · E recolhe tudo"
+		action_controls += "\nDepósito: seta + esteira exporta · M filtra · E recolhe tudo"
 		action_controls += "\nF5 perfuradora elétrica (requer rede)"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
@@ -5245,7 +5317,7 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 690.0)
 	var raw_items := "Cu %d · C %d · Fe %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.27\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.29\nSeed %d · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:

@@ -163,4 +163,4 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Persistir `storage_output_filter` em save v24. Saves v23 ou anteriores começam sem filtro e preservam estoque, direção e preferência circular.
 - **Limite crítico:** escolher entre os tipos que já existem no depósito; sem receitas, itens novos, prioridades adicionais ou menus de filtro.
 - **Risco:** filtro ativo pode parecer uma saída parada se o tipo estiver sem estoque. O estado da fábrica e o indicador do depósito devem mostrar o item selecionado e que ele está aguardando.
-- **Documentação:** em preparação; primeiro push e Actions ainda pendentes.
+- **Documentação:** `9112d9c`, Actions run #72 verde após repetição do job devido a uma falha transitória de rede no checkout; produção em andamento.

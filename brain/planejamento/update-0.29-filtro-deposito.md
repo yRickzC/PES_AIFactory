@@ -37,7 +37,7 @@ O Update 0.28 deu ao depósito uma saída automática justa, mas uma correia lig
 
 - [x] Registrar a proposta e o limite de filtro para tipos já armazenados.
 - [x] Fechar controle, roteamento, estados sem estoque, save e migração.
-- [ ] Fazer o primeiro push documental e confirmar Actions verde.
+- [x] Fazer o primeiro push documental `9112d9c` e confirmar Actions run #72 verde.
 
 ### Produção
 
@@ -68,7 +68,7 @@ O Update 0.28 deu ao depósito uma saída automática justa, mas uma correia lig
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.28, documentação `581d2e0`/Actions run #70 e código `ebd1f08`/Actions run #71 verdes.
-- **Push documental:** pendente.
+- **Push documental:** `9112d9c`, Actions run #72 verde após repetir a execução; a primeira tentativa falhou por conexão de rede do runner durante o checkout.
 - **Verificação local:** pendente.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.
