@@ -348,7 +348,21 @@ Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-estei
 
 Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica-deposito.md).
 
-- **Status:** plano documental `581d2e0` aprovado no Actions run #70; implementação, gameplay, smoke, Graphify e `git diff --check` passaram localmente; push de código e Actions pendentes.
+- **Status:** Update 0.28 estável; plano `581d2e0` (run #70) e código `ebd1f08` (run #71) passaram em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.29 — Filtro de saída do depósito
+
+**Objetivo:** direcionar a saída automática do depósito para um tipo guardado, sem alterar a coleta manual nem a alternância justa quando não há filtro.
+
+- `M` perto do depósito percorre os tipos distintos presentes no estoque, seguindo `STORAGE_ITEM_KINDS`, e então volta para `Sem filtro`.
+- Com filtro ativo, só o item escolhido sai; outros itens ficam guardados. Se o tipo acabar, o filtro continua configurado e aguarda reposição.
+- Sem filtro, conservar o round-robin do Update 0.28. `E` continua recolhendo todo o conteúdo.
+- Save v24 persiste o filtro; v23 ou anterior carrega sem filtro e mantém estoque, direção e preferência circular.
+- Sem novos itens, receitas, imagens ou sons.
+
+Plano: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
+
+- **Status:** documentação preparada para o primeiro push; produção aguarda Actions verde.
 
 ## Update 1.0 — Era planetária
 

@@ -152,4 +152,15 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 - Persistir a preferência circular em save v23; saves v22 ou anteriores começam no primeiro tipo e preservam todo o estoque.
 - **Limite crítico:** sem filtro configurável nesta fatia; a ordem circular mantém produção justa e previsível sem acrescentar interface de seleção.
 - **Risco:** um depósito com uma esteira na seta começará a esvaziar sozinho depois da atualização. O comportamento fica opt-in pela conexão frontal e deve aparecer claramente no ícone e no status da fábrica.
-- **Documentação:** `581d2e0`, Actions run #70 verde. Implementação e verificações locais passaram; o push de código e o Actions continuam pendentes.
+- **Documentação:** `581d2e0`, Actions run #70 verde; código `ebd1f08`, Actions run #71 verde. Update 0.28 estável.
+
+## Proposta para o Update 0.29 — Filtro de saída do depósito
+
+- **Origem:** a saída automática do Update 0.28 é justa, mas um depósito conectado a uma linha ainda mistura todos os itens guardados. A proposta complementa a roteação por item do distribuidor com uma seleção simples na fonte.
+- `M` perto do depósito percorre, na ordem existente de `STORAGE_ITEM_KINDS`, os tipos distintos que já estão guardados; depois retorna a `Sem filtro`. A carga não é consumida ao configurar.
+- Com filtro ativo, só o tipo escolhido sai. Outros itens ficam no depósito. Se o tipo escolhido acabar, a configuração permanece aguardando estoque e não deixa escapar outro tipo.
+- Sem filtro, manter exatamente o round-robin justo do Update 0.28. `E` continua recolhendo tudo; entrada, capacidade e desmontagem permanecem iguais.
+- Persistir `storage_output_filter` em save v24. Saves v23 ou anteriores começam sem filtro e preservam estoque, direção e preferência circular.
+- **Limite crítico:** escolher entre os tipos que já existem no depósito; sem receitas, itens novos, prioridades adicionais ou menus de filtro.
+- **Risco:** filtro ativo pode parecer uma saída parada se o tipo estiver sem estoque. O estado da fábrica e o indicador do depósito devem mostrar o item selecionado e que ele está aguardando.
+- **Documentação:** em preparação; primeiro push e Actions ainda pendentes.

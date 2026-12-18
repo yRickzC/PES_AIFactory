@@ -67,12 +67,13 @@ A porta é opt-in pela conexão frontal: um depósito sem uma esteira de saída 
 - [x] A escolha circular visita os tipos com estoque e dá passagem a itens menos frequentes.
 - [x] Entrada por qualquer lado, coleta com `E`, capacidade e desmontagem continuam funcionando.
 - [x] Save v23 conserva a próxima preferência; saves v22 ou anteriores preservam o estado antigo do depósito e começam pelo primeiro tipo.
-- [ ] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
+- [x] Os pushes documental e de código terminam verdes no Actions, incluindo exports e Pages.
 
 ## Registro de execução
 
 - **Estabilidade anterior:** Update 0.27, código `fbc3f36`, Actions run #69 verde.
 - **Push documental:** `581d2e0`, Actions run #70 verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 - **Verificação local:** gameplay e smoke Godot passaram; `graphify update .` e `git diff --check` passaram.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `ebd1f08` em `master`.
+- **Actions do código:** run #71 verde; gameplay, exports Android/Web/Windows, uploads e Pages.
+- **Estado:** Update 0.28 estável.
