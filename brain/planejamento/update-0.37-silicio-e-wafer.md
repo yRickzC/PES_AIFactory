@@ -47,7 +47,7 @@ Adicionar a primeira etapa da progressão de elementos químicos: extrair silíc
 - [x] Confirmar fundição direta e automática, custo atualizado da perfuradora avançada e funcionamento de máquinas existentes.
 - [x] Confirmar save v29 e migração v28 preservando mudanças do jogador e adicionando somente depósitos novos em células livres.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Fazer push do código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages: commit `cdec09e`, run #89.
 
 ## Critérios de saída
 
@@ -61,8 +61,8 @@ Adicionar a primeira etapa da progressão de elementos químicos: extrair silíc
 
 - **Push documental:** commit `764526a` em `master`; Actions run #88 verde antes da implementação.
 - **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** commit `cdec09e` em `master`.
+- **Actions do código:** run #89 verde, com smoke, exports Android/Web/Windows, uploads e Pages.
 
 - **Estabilidade anterior:** Update 0.36, plano `481f1c0`/Actions #86 e código `d63ffd1`/Actions #87 verdes.
 - **Push documental:** pendente.
