@@ -127,23 +127,24 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Gerar um vilarejo seedado com quatro NPCs, identidades únicas, profissões, casas e postos de trabalho.
-- [ ] Simular rotinas determinísticas em um ciclo diário curto.
-- [ ] Implementar pedidos de recursos, reputação coletiva, relação individual e intimidação com consequências.
-- [ ] Desbloquear uma troca útil do ferreiro sem criar recurso sem função.
-- [ ] Persistir relógio, vila, rotina, pedidos, relações, serviço e migração dos saves 0.1–0.4.
+- [x] Gerar um vilarejo seedado com quatro NPCs, identidades únicas, profissões, casas e postos de trabalho.
+- [x] Simular rotinas determinísticas em um ciclo diário curto.
+- [x] Implementar pedidos de recursos, reputação coletiva, relação individual e intimidação com consequências.
+- [x] Desbloquear uma troca útil do ferreiro sem criar recurso sem função.
+- [x] Persistir relógio, vila, rotina, pedidos, relações, serviço e migração dos saves 0.1–0.4.
 
 ### Verificação e entrega
 
-- [ ] Cobrir geração, rotinas, pedidos, escolhas, reputação, serviço e migração no smoke test.
-- [ ] Rodar importação e smoke test localmente.
-- [ ] Atualizar Graphify e conferir o diff.
+- [x] Cobrir geração, rotinas, pedidos, escolhas, reputação, serviço e migração no smoke test.
+- [x] Rodar importação e smoke test localmente com Godot 4.7.2.
+- [x] Atualizar Graphify e conferir o diff.
 - [ ] Fazer o segundo push de código em `master` e esperar Actions verde para Android/Web/Windows e Pages.
 
 ## Backlog depois de 0.5
 
 - [ ] 0.6 — expansão da vila, cidade, defesa, ataques e custo sistêmico da dominação.
 - [ ] 0.7 — veículo terrestre e logística intermediária.
+- [ ] 0.8 — progressão de criaturas com tipos, níveis, evolução, acessórios e consumíveis utilizáveis pelo jogador durante as batalhas em tempo real.
 - [ ] 1.0 — experiência planetária com ato pré-espaço completo.
 - [ ] 2.0 — naves, outros planetas, economia e eventos espaciais.
 - [ ] Minijogos, encontros dinâmicos e eventos com causa, local, participantes, janela de resposta e consequência.

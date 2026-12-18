@@ -21,7 +21,7 @@ Quando chegar um novo áudio ou prompt:
 
 Cada atualização percorre: idealização → documentação e tarefas → push da documentação em `master` → implementação a partir dos `.md` → verificações e deploy → correções até a atualização ficar estável → push do código em `master` → próxima atualização. Esta sequência foi pedida pelo usuário para manter a documentação recuperável antes de cada etapa de código. O escopo desta sessão é trabalhar continuamente até o limite autorizado de cinco horas ou até o usuário interromper.
 
-Não iniciar uma atualização sem revisar o Brain. Não misturar propostas do assistente com requisitos atribuídos ao usuário. Evitar geração de imagem e áudio e manter os custos de ferramentas baixos; usar formas e recursos simples enquanto isso for suficiente.
+Não iniciar uma atualização sem revisar o Brain. Não misturar propostas do assistente com requisitos atribuídos ao usuário. O usuário aprovou som, mas pediu poucos recursos de áudio; priorizar efeitos curtos reutilizáveis e não gerar grandes lotes de imagem/áudio. Manter o custo das ferramentas baixo e usar formas e recursos simples enquanto forem suficientes.
 
 ## Estado atual
 
@@ -31,5 +31,6 @@ Não iniciar uma atualização sem revisar o Brain. Não misturar propostas do a
 - O Update 0.2 também está estável: equivalência cobre/carbono, ferro, circuito, mineradora avançada, desmontagem e migração de saves; Actions run #17 passou no smoke test, exports Android/Web/Windows, uploads e Pages. Evidências: [`planejamento/update-0.2-fabrica-util.md`](planejamento/update-0.2-fabrica-util.md).
 - O Update 0.3 está estável: dungeon seedada, combate direcional, esquiva, guardião com padrões adaptativos leves, recompensa persistente e migração de saves. Actions run #19 passou no smoke test, exports Android/Web/Windows, uploads e deploy Pages; código em `3b94e653997b5ae96da9a017424e8b2c35fd161b`.
 - O Update 0.4 está estável: fauna seedada, comportamento de presa/predador, captura e catálogo, batalha automática em tempo real, vínculo e migração de save. Actions run #21 passou em smoke test, exports Android/Web/Windows, uploads e Pages; código em `ebd98338d5a8625a7522887ac5c41d5c78dc7281`. Evidências: [`planejamento/update-0.4-vida-selvagem.md`](planejamento/update-0.4-vida-selvagem.md).
+- A visão recente também explicita que o jogador deve poder usar poções e consumíveis para apoiar suas criaturas durante as batalhas em tempo real; acessórios, níveis e evolução entram em um pacote posterior, depois da vila e dos veículos.
 - A visão completa está em [`planejamento/visao-do-jogo.md`](planejamento/visao-do-jogo.md); a primeira fatia jogável está em [`planejamento/update-0.1-primeiro-planeta.md`](planejamento/update-0.1-primeiro-planeta.md), e a fábrica atual em [`planejamento/update-0.2-fabrica-util.md`](planejamento/update-0.2-fabrica-util.md).
-- Próximo pacote: [`planejamento/update-0.5-vila-viva.md`](planejamento/update-0.5-vila-viva.md), documentado antes do código.
+- O Update 0.5 está em implementação local após o primeiro push documental `93dd708`. Vila determinística, quatro rotinas, pedidos, reputação, intimidação, melhoria do ferreiro e save v5 já passam no smoke test local; Graphify foi atualizado. Falta publicar o push de código e confirmar Actions. Plano: [`planejamento/update-0.5-vila-viva.md`](planejamento/update-0.5-vila-viva.md).

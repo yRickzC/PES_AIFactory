@@ -66,7 +66,7 @@ As entidades de mundo incluem espécies inteligentes, habitantes de aldeias, com
 
 Combate de jogador é em tempo real: ataque, defesa/esquiva e habilidades. Cada família de arma deve ter uma habilidade própria. A defesa precisa crescer sem ficar invulnerável. Chefes usam padrões reconhecíveis com pequenas variações e podem adaptar-se levemente a hábitos repetidos do jogador, sem aprendizagem que torne o combate impossível ou injusto.
 
-O jogador pode capturar criaturas para formar um grupo. As batalhas entre criaturas são em tempo real e observáveis: cada uma se move e usa habilidades por conta própria, sem o jogador atacar diretamente naquele confronto. Criaturas têm tipos, níveis, evolução, equipamentos e itens de apoio. Espécies e nomes devem ser originais para o jogo.
+O jogador pode capturar criaturas para formar um grupo. As batalhas entre criaturas são em tempo real e observáveis: cada uma se move e usa habilidades por conta própria, sem o jogador atacar diretamente naquele confronto. Criaturas têm tipos, níveis, evolução, equipamentos e acessórios que alteram suas opções. O jogador também pode usar poções e outros consumíveis para ajudar seu companheiro durante a luta. Espécies e nomes devem ser originais para o jogo.
 
 Eventos aleatórios são um pilar. Exemplos dados: uma nave que ataca durante uma viagem; uma nave cargueira em rota; encontro com animais; dungeon encontrada ao acaso; rinha de criaturas; bar com minijogos; jogo de estratégia em um posto; evento de matemática que concede um bônus ou abre uma missão. Um evento deve emergir de uma causa, ter uma oportunidade de resposta e deixar consequência.
 
@@ -83,3 +83,7 @@ Uma rota de carga é uma relação simulada: origem que produz, destino que cons
 ## PvP e cooperação
 
 PvP faz parte da visão geral, mas ainda não foram definidos número de jogadores, formato, persistência, servidor ou regra de invasão. Registrar como requisito de produto e decisão em aberto. O primeiro protótipo deve funcionar sem multiplayer; antes de fechar a arquitetura de simulação, preservar sementes estáveis e separar estado de jogo de apresentação para reduzir o custo de uma implementação multiplayer futura. Não prometer PvP online até que uma versão seja planejada e testada.
+
+## Arte, som e custo de produção
+
+O jogo deve ter som, mas o usuário pediu para manter a quantidade baixa porque áudio e imagem gerados custam mais. Priorizar poucos efeitos curtos e reutilizáveis para ações importantes; usar formas, paletas e animações simples até que arte dedicada tenha impacto claro. Não transformar cada item, criatura ou evento em um recurso de áudio/imagem separado.

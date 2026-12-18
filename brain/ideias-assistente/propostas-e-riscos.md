@@ -20,8 +20,9 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 8. **Rede de cargueiros:** manter um grafo produtor → carregamento → rota → consumidor. O manifesto e o histórico são derivados desse grafo, de modo que investigar uma carga leva a locais existentes.
 9. **Simulação por distância:** simular detalhes perto do jogador; resumir necessidades, trabalho e tráfego de entidades distantes em ticks menos frequentes. Recalcular visual e combate local quando o jogador chega.
 10. **PvP:** primeiro provar combate e resultados determinísticos em uma máquina; depois testar um duelo pequeno com autoridade do servidor. Base livre persistente e invasões exigem regras de desconexão, proteção contra griefing e custo de servidor, então não devem surgir sem modo definido.
-11. **Visual e som econômicos:** usar inicialmente formas geométricas, tilemaps simples e paleta curta. Dar prioridade a animações funcionais e efeitos de leitura. Não chamar geração externa de imagem/áudio para o primeiro protótipo.
+11. **Visual e som econômicos:** usar inicialmente formas geométricas, tilemaps simples e paleta curta. Dar prioridade a animações funcionais e efeitos de leitura. O usuário aprovou som em pequena quantidade; reaproveitar alguns efeitos curtos e evitar geração externa em lote de áudio ou imagem.
 12. **Título:** manter nome de trabalho `PES_AIFactory` até uma rodada de nomes original, depois de provar o protótipo.
+13. **Itens de apoio em batalhas de criaturas:** quando essa camada chegar, começar com um slot curto de consumíveis e poucos efeitos legíveis (por exemplo, cura ou bônus temporário). Em batalha em tempo real, limitar recarga e quantidade para a escolha do jogador importar sem virar spam de poção.
 
 ## Riscos que precisam de revisão por update
 

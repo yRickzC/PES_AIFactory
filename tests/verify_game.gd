@@ -634,11 +634,168 @@ func _run_checks() -> void:
 	var migrated_inventory: Dictionary = dungeon_probe.get("inventory")
 	if not _expect(migrated_catalog.is_empty() and migrated_wildlife.size() == 7 and int(migrated_inventory.get("bio_capsule", -1)) == 0, "A 0.3 save should migrate to a seeded ecosystem with an empty collection."):
 		return
+
+	dungeon_probe.set("world_seed", 45123)
+	dungeon_probe.call("_generate_world")
+	var first_village_id := str(dungeon_probe.get("village_id"))
+	var first_village_name := str(dungeon_probe.get("village_name"))
+	var first_layout_id := int(dungeon_probe.get("village_layout_id"))
+	var village_probe: Dictionary = dungeon_probe.get("villagers")
+	var first_villager_names: Dictionary = {}
+	for villager_id in village_probe:
+		first_villager_names[villager_id] = str(village_probe[villager_id].get("name", ""))
+	if not _expect(village_probe.size() == 4, "Each generated village should have four residents."):
+		return
+	dungeon_probe.call("_generate_world")
+	village_probe = dungeon_probe.get("villagers")
+	var village_is_deterministic := str(dungeon_probe.get("village_id")) == first_village_id and str(dungeon_probe.get("village_name")) == first_village_name and int(dungeon_probe.get("village_layout_id")) == first_layout_id
+	for villager_id in village_probe:
+		if str(village_probe[villager_id].get("name", "")) != str(first_villager_names.get(villager_id, "")):
+			village_is_deterministic = false
+	if not _expect(village_is_deterministic, "Village identity, layout and resident names should be stable for a seed."):
+		return
+	if not _expect(str(dungeon_probe.call("_village_phase_for_clock", 0.0)) == "home" and str(dungeon_probe.call("_village_phase_for_clock", 60.0)) == "work" and str(dungeon_probe.call("_village_phase_for_clock", 190.0)) == "gathering" and str(dungeon_probe.call("_village_phase_for_clock", 230.0)) == "home", "The compressed village day should have distinct home, work and gathering phases."):
+		return
+	dungeon_probe.set("world_clock", 0.0)
+	dungeon_probe.call("_advance_village", 60.0)
+	village_probe = dungeon_probe.get("villagers")
+	var routine_farmer_id := ""
+	for villager_id in village_probe:
+		if str(village_probe[villager_id].get("role", "")) == "farmer":
+			routine_farmer_id = str(villager_id)
+	var routine_farmer: Dictionary = village_probe[routine_farmer_id]
+	if not _expect(str(routine_farmer.get("routine_phase", "")) == "work" and routine_farmer.get("target_position", Vector2.ZERO) == routine_farmer.get("work_position", Vector2.ONE), "Residents should leave home for their assigned workplace during the work phase."):
+		return
+	dungeon_probe.call("_advance_village", 132.0)
+	village_probe = dungeon_probe.get("villagers")
+	routine_farmer = village_probe[routine_farmer_id]
+	if not _expect(str(routine_farmer.get("routine_phase", "")) == "gathering" and routine_farmer.get("target_position", Vector2.ZERO) == routine_farmer.get("social_position", Vector2.ONE), "Residents should go to their own village meeting spots during gathering time."):
+		return
+	dungeon_probe.call("_advance_village", 42.0)
+	village_probe = dungeon_probe.get("villagers")
+	routine_farmer = village_probe[routine_farmer_id]
+	if not _expect(str(routine_farmer.get("routine_phase", "")) == "home" and routine_farmer.get("target_position", Vector2.ZERO) == routine_farmer.get("home_position", Vector2.ONE), "Residents should return to their homes at the end of the daily routine."):
+		return
+	var farmer_id := ""
+	var blacksmith_id := ""
+	var scout_id := ""
+	for villager_id in village_probe:
+		var villager: Dictionary = village_probe[villager_id]
+		match str(villager.get("role", "")):
+			"farmer":
+				farmer_id = str(villager_id)
+			"blacksmith":
+				blacksmith_id = str(villager_id)
+			"scout":
+				scout_id = str(villager_id)
+	if not _expect(not farmer_id.is_empty() and not blacksmith_id.is_empty() and not scout_id.is_empty(), "The seeded village should include a farmer, blacksmith and scout."):
+		return
+	var village_player: Node2D = dungeon_probe.get_node("Player")
+	var farmer: Dictionary = village_probe[farmer_id]
+	village_player.position = farmer.get("position", Vector2.ZERO)
+	dungeon_probe.set("inventory", {"wood": 4, "stone": 4, "copper_ore": 0, "carbon_ore": 0, "iron_ore": 0, "copper_plate": 0, "iron_plate": 4, "copper_wire": 0, "circuit": 0, "bio_capsule": 0})
+	dungeon_probe.call("_interact_villager")
+	if not _expect(str((dungeon_probe.get("villagers") as Dictionary)[farmer_id].get("request_state", "")) == "accepted", "Talking to a farmer should accept its seeded request."):
+		return
+	dungeon_probe.call("_interact_villager")
+	var village_inventory: Dictionary = dungeon_probe.get("inventory")
+	village_probe = dungeon_probe.get("villagers")
+	farmer = village_probe[farmer_id]
+	if not _expect(str(farmer.get("request_state", "")) == "complete" and int(farmer.get("relationship", 0)) == 20 and int(dungeon_probe.get("village_reputation")) == 10 and int(village_inventory.get("wood", 0)) == 1 and int(village_inventory.get("bio_capsule", 0)) == 1, "Completing a resident request should consume the requested items once and grant relationship, reputation and a useful reward."):
+		return
+	dungeon_probe.call("_interact_villager")
+	if not _expect(int((dungeon_probe.get("inventory") as Dictionary).get("bio_capsule", 0)) == 1, "Repeating a completed request must not duplicate its reward."):
+		return
+	var blacksmith: Dictionary = village_probe[blacksmith_id]
+	village_player.position = blacksmith.get("position", Vector2.ZERO)
+	dungeon_probe.call("_interact_villager")
+	dungeon_probe.call("_interact_villager")
+	village_probe = dungeon_probe.get("villagers")
+	blacksmith = village_probe[blacksmith_id]
+	if not _expect(str(blacksmith.get("request_state", "")) == "complete" and int(dungeon_probe.get("village_reputation")) == 20 and int((dungeon_probe.get("inventory") as Dictionary).get("iron_plate", 0)) == 2, "The blacksmith request should establish the service reputation and relationship thresholds."):
+		return
+	dungeon_probe.set("village_reputation", 19)
+	dungeon_probe.call("_interact_villager")
+	if not _expect(not bool(dungeon_probe.get("blacksmith_upgrade_used")) and int((dungeon_probe.get("inventory") as Dictionary).get("iron_plate", 0)) == 2, "The blacksmith must deny its upgrade below the village reputation threshold without consuming materials."):
+		return
+	dungeon_probe.set("village_reputation", 20)
+	blacksmith["relationship"] = 14
+	village_probe[blacksmith_id] = blacksmith
+	dungeon_probe.set("villagers", village_probe)
+	dungeon_probe.call("_interact_villager")
+	if not _expect(not bool(dungeon_probe.get("blacksmith_upgrade_used")) and int((dungeon_probe.get("inventory") as Dictionary).get("iron_plate", 0)) == 2, "The blacksmith must also deny the upgrade below the personal relationship threshold."):
+		return
+	blacksmith["relationship"] = 20
+	village_probe[blacksmith_id] = blacksmith
+	dungeon_probe.set("villagers", village_probe)
+	dungeon_probe.call("_interact_villager")
+	if not _expect(bool(dungeon_probe.get("blacksmith_upgrade_used")) and int(dungeon_probe.get("melee_damage_bonus")) == 1 and int((dungeon_probe.get("inventory") as Dictionary).get("iron_plate", 0)) == 0, "The blacksmith should trade two iron plates for one persistent melee damage upgrade."):
+		return
+	var scout: Dictionary = village_probe[scout_id]
+	village_player.position = scout.get("position", Vector2.ZERO)
+	dungeon_probe.call("_intimidate_nearest_villager")
+	village_probe = dungeon_probe.get("villagers")
+	scout = village_probe[scout_id]
+	if not _expect(int(scout.get("relationship", 0)) == -20 and bool(scout.get("hostile", false)) and str(scout.get("request_state", "")) == "abandoned" and int(dungeon_probe.get("village_reputation")) == 15, "Intimidation should permanently damage the relationship, abandon the request and lower village reputation."):
+		return
+	dungeon_probe.set("world_clock", 123.25)
+	var saved_blacksmith: Dictionary = village_probe[blacksmith_id]
+	saved_blacksmith["position"] = saved_blacksmith.get("work_position", Vector2.ZERO)
+	village_probe[blacksmith_id] = saved_blacksmith
+	dungeon_probe.set("villagers", village_probe)
+	dungeon_probe.call("_save_game")
+	dungeon_probe.set("world_seed", 88888)
+	dungeon_probe.set("world_clock", 0.0)
+	dungeon_probe.set("village_reputation", -80)
+	dungeon_probe.set("villagers", {})
+	dungeon_probe.set("blacksmith_upgrade_used", false)
+	dungeon_probe.set("melee_damage_bonus", 0)
+	dungeon_probe.call("_load_game")
+	village_probe = dungeon_probe.get("villagers")
+	blacksmith = village_probe[blacksmith_id]
+	scout = village_probe[scout_id]
+	if not _expect(int(dungeon_probe.get("world_seed")) == 45123 and is_equal_approx(float(dungeon_probe.get("world_clock")), 123.25) and int(dungeon_probe.get("village_reputation")) == 15 and str(blacksmith.get("request_state", "")) == "complete" and Vector2(blacksmith.get("position", Vector2.ZERO)) == Vector2(blacksmith.get("work_position", Vector2.ZERO)) and bool(scout.get("hostile", false)) and bool(dungeon_probe.get("blacksmith_upgrade_used")) and int(dungeon_probe.get("melee_damage_bonus")) == 1, "A version-5 save should restore the day clock, village, NPC relationships/requests and blacksmith upgrade."):
+		return
+	var version_4_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(version_4_file != null, "Could not read the version-5 village save for migration testing."):
+		return
+	var version_4_payload: Variant = JSON.parse_string(version_4_file.get_as_text())
+	version_4_file.close()
+	if not _expect(version_4_payload is Dictionary, "The version-5 save should remain valid JSON."):
+		return
+	version_4_payload["save_version"] = 4
+	for village_field in ["village_id", "village_name", "village_center", "village_layout_id", "village_reputation", "world_clock", "villagers", "blacksmith_upgrade_used", "melee_damage_bonus"]:
+		version_4_payload.erase(village_field)
+	var old_village_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(old_village_file != null, "Could not write the version-4 save fixture."):
+		return
+	old_village_file.store_string(JSON.stringify(version_4_payload))
+	old_village_file.close()
+	dungeon_probe.call("_load_game")
+	village_probe = dungeon_probe.get("villagers")
+	if not _expect(village_probe.size() == 4 and int(dungeon_probe.get("village_reputation")) == 0 and is_equal_approx(float(dungeon_probe.get("world_clock")), 0.0) and int(dungeon_probe.get("melee_damage_bonus")) == 0 and not bool(dungeon_probe.get("blacksmith_upgrade_used")), "A version-4 save should keep its world and receive a neutral, deterministic village."):
+		return
+	var bonus_creature: Dictionary = (dungeon_probe.get("wild_creatures") as Dictionary).values()[0]
+	bonus_creature["position"] = village_player.position + Vector2(48.0, 0.0)
+	bonus_creature["health"] = 3
+	bonus_creature["max_health"] = 3
+	bonus_creature["state"] = "roaming"
+	var bonus_wildlife: Dictionary = dungeon_probe.get("wild_creatures")
+	bonus_wildlife[str(bonus_creature.get("id", ""))] = bonus_creature
+	dungeon_probe.set("wild_creatures", bonus_wildlife)
+	village_player.look_direction = Vector2.RIGHT
+	dungeon_probe.set("attack_cooldown", 0.0)
+	dungeon_probe.set("melee_damage_bonus", 1)
+	dungeon_probe.call("_attack_nearest_wild_creature")
+	bonus_wildlife = dungeon_probe.get("wild_creatures")
+	bonus_creature = bonus_wildlife[str(bonus_creature.get("id", ""))]
+	if not _expect(int(bonus_creature.get("health", 0)) == 1, "The blacksmith upgrade should make the player's creature attack deal one additional damage."):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	dungeon_probe.queue_free()
 
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	print("Gameplay check passed: factory, cave combat, seeded wildlife, capture, automatic creature battles, bond skill and save migrations.")
+	print("Gameplay check passed: factory, cave combat, wildlife, creature battles, village routines, requests, reputation, smith service and save migrations.")
 	quit(0)
 
 

@@ -68,7 +68,7 @@ A rota de dominação/trabalho forçado é opcional e deve ter custo sistêmico 
 - Uma escala de defesa consistente limita explosões de poder.
 - Chefes têm conjuntos de ataques legíveis, variação controlada e oportunidades de punição.
 - Adaptação a hábitos do jogador é leve e configurável; nunca anula uma estratégia válida.
-- Combates entre criaturas são automáticos e visíveis, com habilidades, tipos, nível, equipamentos e itens consumíveis.
+- Combates entre criaturas são em tempo real e visíveis, com habilidades, tipos, nível, equipamentos, acessórios e poções/itens consumíveis que o jogador pode usar para apoiar seu companheiro durante o confronto.
 - Exploração, chefes, indústria e comércio entregam recompensas equivalentes em poder para não forçar uma única rota.
 
 ## 8. Dungeons e eventos

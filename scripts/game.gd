@@ -21,6 +21,13 @@ const CREATURE_NAME_MIDDLES: Array[String] = ["na", "ri", "vo", "ka", "lu", "mi"
 const CREATURE_NAME_SUFFIXES: Array[String] = ["ri", "mon", "tek", "va", "shi", "no", "lum", "ra"]
 const CREATURE_BATTLE_RADIUS: float = 8.0 * TILE_SIZE
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
+const VILLAGE_DAY_LENGTH: float = 240.0
+const VILLAGE_NPC_ROLES: Array[String] = ["farmer", "blacksmith", "trader", "scout"]
+const VILLAGER_NAME_PREFIXES: Array[String] = ["Aru", "Bel", "Cai", "Daro", "Ena", "Feli", "Gora", "Ivo", "Luma", "Miri"]
+const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "savi", "melo", "rune", "tali", "voren", "kesh"]
+const VILLAGE_SOCIAL_OFFSETS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
+const BLACKSMITH_REPUTATION_REQUIREMENT: int = 20
+const BLACKSMITH_RELATIONSHIP_REQUIREMENT: int = 15
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
@@ -83,6 +90,18 @@ var wild_creatures: Dictionary = {}
 var creature_catalog: Array[Dictionary] = []
 var selected_companion_id: String = ""
 var creature_battle: Dictionary = {}
+var village_id: String = ""
+var village_name: String = ""
+var village_center: Vector2i = Vector2i.ZERO
+var village_layout_id: int = 0
+var village_buildings: Dictionary = {}
+var village_paths: Dictionary = {}
+var villagers: Dictionary = {}
+var village_reputation: int = 0
+var world_clock: float = 0.0
+var blacksmith_id: String = ""
+var blacksmith_upgrade_used: bool = false
+var melee_damage_bonus: int = 0
 
 
 func _ready() -> void:
@@ -99,6 +118,7 @@ func _process(delta: float) -> void:
 	_advance_factory(delta)
 	_advance_combat(delta)
 	_advance_wildlife(delta)
+	_advance_village(delta)
 	_refresh_hud()
 	queue_redraw()
 
@@ -107,7 +127,12 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_E:
-				_mine_at_mouse()
+				if current_layer == "surface" and not _nearest_villager(player.global_position, TILE_SIZE * 1.6).is_empty():
+					_interact_villager()
+				else:
+					_mine_at_mouse()
+			KEY_K:
+				_intimidate_nearest_villager()
 			KEY_F:
 				_toggle_cave_layer()
 			KEY_R:
@@ -173,6 +198,18 @@ func _generate_world() -> void:
 	creature_catalog.clear()
 	selected_companion_id = ""
 	creature_battle.clear()
+	village_id = ""
+	village_name = ""
+	village_center = Vector2i.ZERO
+	village_layout_id = 0
+	village_buildings.clear()
+	village_paths.clear()
+	villagers.clear()
+	village_reputation = 0
+	world_clock = 0.0
+	blacksmith_id = ""
+	blacksmith_upgrade_used = false
+	melee_damage_bonus = 0
 
 	terrain_noise = FastNoiseLite.new()
 	terrain_noise.seed = world_seed
@@ -251,6 +288,7 @@ func _generate_world() -> void:
 	resources.erase(cave_entrance)
 	_generate_dungeon()
 	_generate_wildlife()
+	_generate_village()
 
 
 func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:
@@ -454,6 +492,117 @@ func _generated_creature_name(species_seed: int) -> String:
 	return (prefix + CREATURE_NAME_MIDDLES[middle_index] + CREATURE_NAME_SUFFIXES[suffix_index]).capitalize()
 
 
+func _generate_village() -> void:
+	village_buildings.clear()
+	village_paths.clear()
+	villagers.clear()
+	village_layout_id = posmod(world_seed, 4)
+	village_center = _find_village_center()
+	village_id = "village_%d_%d_%d" % [world_seed, village_center.x, village_center.y]
+	village_name = "Vila %s" % _generated_villager_name(world_seed + 9071)
+	var home_offsets: Array[Vector2i] = [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]
+	var work_offsets: Array[Vector2i] = [Vector2i(-2, 0), Vector2i(0, -2), Vector2i(2, 0), Vector2i(0, 2)]
+	for cell_y in range(-3, 4):
+		for cell_x in range(-3, 4):
+			var cell := village_center + Vector2i(cell_x, cell_y)
+			terrain[cell] = TERRAIN_GRASS
+			resources.erase(cell)
+	for offset in range(-3, 4):
+		village_paths[village_center + Vector2i(offset, 0)] = true
+		village_paths[village_center + Vector2i(0, offset)] = true
+	village_buildings[village_center] = {"kind": "meeting"}
+	var requests: Dictionary = {
+		"farmer": {"item": "wood", "quantity": 3},
+		"blacksmith": {"item": "iron_plate", "quantity": 2},
+		"trader": {"item": "copper_plate", "quantity": 2},
+		"scout": {"item": "stone", "quantity": 3},
+	}
+	for npc_index in range(VILLAGE_NPC_ROLES.size()):
+		var role := VILLAGE_NPC_ROLES[npc_index]
+		var home_cell := village_center + _rotate_village_offset(home_offsets[npc_index], village_layout_id)
+		var work_cell := village_center + _rotate_village_offset(work_offsets[npc_index], village_layout_id)
+		var social_cell := village_center + _rotate_village_offset(VILLAGE_SOCIAL_OFFSETS[npc_index], village_layout_id)
+		var villager_id := "%s_npc_%d" % [village_id, npc_index]
+		var species_seed := world_seed * 73 + (npc_index + 1) * 2017
+		var request: Dictionary = requests[role]
+		var home_position := _cell_center(home_cell)
+		var work_position := _cell_center(work_cell)
+		village_buildings[home_cell] = {"kind": "home", "npc_id": villager_id}
+		village_buildings[work_cell] = {"kind": role, "npc_id": villager_id}
+		villagers[villager_id] = {
+			"id": villager_id,
+			"name": _generated_villager_name(species_seed),
+			"species_id": "resident_%s" % ("mosskin" if npc_index % 2 == 0 else "stonekin"),
+			"role": role,
+			"home_position": home_position,
+			"work_position": work_position,
+			"social_position": _cell_center(social_cell),
+			"position": home_position,
+			"target_position": home_position,
+			"routine_phase": "home",
+			"routine_state": "at_home",
+			"relationship": 0,
+			"request_state": "available",
+			"request_item": str(request["item"]),
+			"request_quantity": int(request["quantity"]),
+			"threatened": false,
+		}
+		if role == "blacksmith":
+			blacksmith_id = villager_id
+
+
+func _find_village_center() -> Vector2i:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed * 6151 + 3049
+	if rng.seed == 0:
+		rng.seed = 1
+	for _attempt in range(256):
+		var candidate := spawn_cell + Vector2i(rng.randi_range(-25, 25), rng.randi_range(-25, 25))
+		if _is_valid_village_site(candidate):
+			return candidate
+	for y in range(8, WORLD_SIZE - 8, 2):
+		for x in range(8, WORLD_SIZE - 8, 2):
+			var candidate := Vector2i(x, y)
+			if _is_valid_village_site(candidate):
+				return candidate
+	return spawn_cell + Vector2i(16, 0)
+
+
+func _is_valid_village_site(center: Vector2i) -> bool:
+	if center.x < 5 or center.y < 5 or center.x >= WORLD_SIZE - 5 or center.y >= WORLD_SIZE - 5:
+		return false
+	var world_position := _cell_center(center)
+	if world_position.distance_to(_cell_center(spawn_cell)) < TILE_SIZE * 13.0:
+		return false
+	if world_position.distance_to(_cell_center(cave_entrance)) < TILE_SIZE * 9.0:
+		return false
+	for cell_y in range(-3, 4):
+		for cell_x in range(-3, 4):
+			var cell := center + Vector2i(cell_x, cell_y)
+			if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+				return false
+			if resources.has(cell) and ORE_KINDS.has(str(resources[cell].get("kind", ""))):
+				return false
+	for creature_id in wild_creatures:
+		var creature: Dictionary = wild_creatures[creature_id]
+		if world_position.distance_to(Vector2(creature.get("position", Vector2.ZERO))) < TILE_SIZE * 5.0:
+			return false
+	return true
+
+
+func _rotate_village_offset(offset: Vector2i, rotations: int) -> Vector2i:
+	var rotated := offset
+	for _turn in range(rotations):
+		rotated = Vector2i(-rotated.y, rotated.x)
+	return rotated
+
+
+func _generated_villager_name(name_seed: int) -> String:
+	var first := VILLAGER_NAME_PREFIXES[posmod(name_seed, VILLAGER_NAME_PREFIXES.size())]
+	var second_index := posmod(floori(float(name_seed) / 13.0), VILLAGER_NAME_SUFFIXES.size())
+	return "%s %s" % [first, VILLAGER_NAME_SUFFIXES[second_index].capitalize()]
+
+
 func is_walkable(world_position: Vector2) -> bool:
 	var cell := _world_to_cell(world_position)
 	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
@@ -520,6 +669,7 @@ func _draw() -> void:
 	if current_layer == "cave":
 		_draw_boss()
 	else:
+		_draw_village()
 		_draw_wildlife()
 	_draw_player_goal()
 	if not selected_building.is_empty():
@@ -530,6 +680,8 @@ func _draw() -> void:
 
 func _tile_color(cell: Vector2i) -> Color:
 	if current_layer == "surface":
+		if village_paths.has(cell):
+			return Color("9b805e") if (cell.x + cell.y) % 2 == 0 else Color("8c7355")
 		match int(terrain.get(cell, TERRAIN_WATER)):
 			TERRAIN_GRASS:
 				return Color("527c52") if (cell.x + cell.y) % 2 == 0 else Color("4d754d")
@@ -548,6 +700,59 @@ func _tile_color(cell: Vector2i) -> Color:
 	if _is_cave_wall(cell):
 		return Color("252b32") if (cell.x + cell.y) % 2 == 0 else Color("20262d")
 	return Color("504d4b") if (cell.x + cell.y) % 2 == 0 else Color("494745")
+
+
+func _draw_village() -> void:
+	for cell_variant in village_buildings.keys():
+		var cell: Vector2i = cell_variant
+		var building: Dictionary = village_buildings[cell]
+		var center := _cell_center(cell)
+		var kind := str(building.get("kind", "home"))
+		if kind == "home":
+			draw_rect(Rect2(center + Vector2(-11, -5), Vector2(22, 16)), Color("b48b61"))
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-14, -5), center + Vector2(0, -17), center + Vector2(14, -5)]), Color("764e42"))
+			draw_rect(Rect2(center + Vector2(-3, 2), Vector2(6, 9)), Color("49393a"))
+		elif kind == "meeting":
+			draw_circle(center, 10.0, Color("604d42"))
+			draw_circle(center, 5.0, Color("e08b4e"))
+			draw_circle(center, 2.0, Color("ffd07b"))
+		else:
+			var work_color := Color("82986b")
+			match kind:
+				"blacksmith":
+					work_color = Color("716770")
+				"trader":
+					work_color = Color("b38d55")
+				"scout":
+					work_color = Color("657f92")
+			draw_rect(Rect2(center + Vector2(-11, -7), Vector2(22, 14)), work_color)
+			draw_line(center + Vector2(-7, -2), center + Vector2(7, -2), Color("eee0ba"), 2.0)
+		if kind == "blacksmith":
+			draw_circle(center + Vector2(0, -12), 3.0, Color("e58f55"))
+	for villager_id in villagers:
+		var villager: Dictionary = villagers[villager_id]
+		_draw_villager(villager.get("position", Vector2.ZERO), villager)
+
+
+func _draw_villager(position: Vector2, villager: Dictionary) -> void:
+	var color := Color("78a56f")
+	match str(villager.get("role", "")):
+		"blacksmith":
+			color = Color("b56f59")
+		"trader":
+			color = Color("d3ad64")
+		"scout":
+			color = Color("6b9db1")
+	if bool(villager.get("hostile", false)):
+		color = Color("bd5d58")
+	draw_circle(position + Vector2(0, -5), 5.0, Color("e3c69d"))
+	draw_rect(Rect2(position + Vector2(-5, 0), Vector2(10, 11)), color)
+	draw_line(position + Vector2(-5, 3), position + Vector2(-9, 7), color.lightened(0.15), 2.0)
+	draw_line(position + Vector2(5, 3), position + Vector2(9, 7), color.lightened(0.15), 2.0)
+	if int(villager.get("relationship", 0)) >= 20:
+		draw_circle(position + Vector2(0, -15), 2.0, Color("9ee49b"))
+	elif bool(villager.get("hostile", false)):
+		draw_circle(position + Vector2(0, -15), 2.0, Color("ed726c"))
 
 
 func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
@@ -919,7 +1124,8 @@ func _attack_nearest_wild_creature() -> void:
 		status_message = "%s está exausta; tente capturá-la com G." % str(creature.get("name", "A criatura"))
 		return
 	attack_cooldown = 0.42
-	creature["health"] = maxi(0, int(creature.get("health", 1)) - 1)
+	var damage := 1 + melee_damage_bonus
+	creature["health"] = maxi(0, int(creature.get("health", 1)) - damage)
 	creature["state"] = "fleeing" if str(creature.get("template", "")) != "stalker" else "hunting"
 	creature["target_position"] = creature.get("position", Vector2.ZERO) + (to_target.normalized() * -TILE_SIZE * 4.0)
 	if int(creature["health"]) <= 0:
@@ -927,7 +1133,7 @@ func _attack_nearest_wild_creature() -> void:
 		creature["recovery_timer"] = 30.0
 		status_message = "%s caiu exausta. Use G antes que se recupere." % str(creature.get("name", "A criatura"))
 	else:
-		status_message = "Golpe acertou %s (%d/%d)." % [str(creature.get("name", "criatura")), int(creature["health"]), int(creature.get("max_health", 1))]
+		status_message = "Golpe acertou %s com %d de dano (%d/%d)." % [str(creature.get("name", "criatura")), damage, int(creature["health"]), int(creature.get("max_health", 1))]
 	wild_creatures[target_id] = creature
 	queue_redraw()
 
@@ -1014,6 +1220,134 @@ func _advance_companion_recovery(delta: float) -> void:
 		else:
 			companion["recovery_timer"] = 0.0
 		creature_catalog[companion_index] = companion
+
+
+func _advance_village(delta: float) -> void:
+	if villagers.is_empty():
+		return
+	world_clock = fposmod(world_clock + delta, VILLAGE_DAY_LENGTH)
+	var phase := _village_phase_for_clock(world_clock)
+	for villager_id in villagers.keys():
+		var villager: Dictionary = villagers[villager_id]
+		if str(villager.get("routine_phase", "")) != phase:
+			villager["routine_phase"] = phase
+			villager["target_position"] = _villager_phase_target(villager, phase)
+			villager["routine_state"] = "walking"
+		var position: Vector2 = villager.get("position", Vector2.ZERO)
+		var target: Vector2 = villager.get("target_position", position)
+		if position.distance_to(target) > 5.0:
+			villager["position"] = _move_creature_position(position, target, 58.0, delta)
+			villager["routine_state"] = "walking"
+		else:
+			match phase:
+				"work":
+					villager["routine_state"] = "working"
+				"gathering":
+					villager["routine_state"] = "socializing"
+				_:
+					villager["routine_state"] = "at_home"
+		villagers[villager_id] = villager
+
+
+func _village_phase_for_clock(clock_value: float) -> String:
+	var day_progress := fposmod(clock_value, VILLAGE_DAY_LENGTH) / VILLAGE_DAY_LENGTH
+	if day_progress < 0.20 or day_progress >= 0.90:
+		return "home"
+	if day_progress < 0.75:
+		return "work"
+	return "gathering"
+
+
+func _villager_phase_target(villager: Dictionary, phase: String) -> Vector2:
+	match phase:
+		"work":
+			return villager.get("work_position", villager.get("home_position", Vector2.ZERO))
+		"gathering":
+			return villager.get("social_position", _cell_center(village_center))
+		_:
+			return villager.get("home_position", Vector2.ZERO)
+
+
+func _nearest_villager(position: Vector2, max_distance: float) -> String:
+	if current_layer != "surface":
+		return ""
+	var closest_id := ""
+	var closest_distance := max_distance
+	for villager_id in villagers:
+		var villager: Dictionary = villagers[villager_id]
+		var distance := position.distance_to(Vector2(villager.get("position", Vector2.ZERO)))
+		if distance < closest_distance:
+			closest_distance = distance
+			closest_id = str(villager_id)
+	return closest_id
+
+
+func _interact_villager() -> void:
+	var villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6)
+	if villager_id.is_empty():
+		status_message = "Chegue perto de um morador para conversar."
+		return
+	var villager: Dictionary = villagers[villager_id]
+	var relationship := int(villager.get("relationship", 0))
+	if bool(villager.get("hostile", false)):
+		status_message = "%s não confia em você; a intimidação fechou esta relação." % str(villager.get("name", "O morador"))
+		return
+	if villager_id == blacksmith_id and str(villager.get("request_state", "")) == "complete" and not blacksmith_upgrade_used:
+		if village_reputation < BLACKSMITH_REPUTATION_REQUIREMENT or relationship < BLACKSMITH_RELATIONSHIP_REQUIREMENT:
+			status_message = "O ferreiro exige reputação %d e relação %d; agora você tem %d e %d." % [BLACKSMITH_REPUTATION_REQUIREMENT, BLACKSMITH_RELATIONSHIP_REQUIREMENT, village_reputation, relationship]
+			return
+		if int(inventory.get("iron_plate", 0)) < 2:
+			status_message = "O ferreiro melhora sua lâmina por 2 placas de ferro."
+			return
+		inventory["iron_plate"] = int(inventory.get("iron_plate", 0)) - 2
+		melee_damage_bonus += 1
+		blacksmith_upgrade_used = true
+		status_message = "Lâmina afiada: ataques contra criaturas agora causam +1 de dano."
+		return
+	var request_state := str(villager.get("request_state", "available"))
+	match request_state:
+		"available":
+			villager["request_state"] = "accepted"
+			status_message = "%s pede %d %s. Traga e pressione E outra vez." % [str(villager.get("name", "O morador")), int(villager.get("request_quantity", 1)), _item_name(str(villager.get("request_item", "")))]
+		"accepted":
+			var item := str(villager.get("request_item", ""))
+			var quantity := int(villager.get("request_quantity", 1))
+			if int(inventory.get(item, 0)) < quantity:
+				status_message = "%s ainda precisa de %d %s; você tem %d." % [str(villager.get("name", "O morador")), quantity, _item_name(item), int(inventory.get(item, 0))]
+				return
+			inventory[item] = int(inventory.get(item, 0)) - quantity
+			inventory["bio_capsule"] = int(inventory.get("bio_capsule", 0)) + 1
+			villager["request_state"] = "complete"
+			villager["relationship"] = clampi(relationship + 20, -100, 100)
+			village_reputation = clampi(village_reputation + 10, -100, 100)
+			status_message = "%s agradece: +20 de relação, +10 de reputação e um bio-selo." % str(villager.get("name", "O morador"))
+		"complete":
+			status_message = "%s já agradeceu pelo pedido. Reputação da vila: %d." % [str(villager.get("name", "O morador")), village_reputation]
+		"abandoned":
+			status_message = "%s não quer retomar o pedido depois da intimidação." % str(villager.get("name", "O morador"))
+		_:
+			status_message = "%s não tem um pedido aberto." % str(villager.get("name", "O morador"))
+	villagers[villager_id] = villager
+
+
+func _intimidate_nearest_villager() -> void:
+	var villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6)
+	if villager_id.is_empty():
+		status_message = "Não há morador perto para intimidar."
+		return
+	var villager: Dictionary = villagers[villager_id]
+	if bool(villager.get("threatened", false)):
+		status_message = "%s já sabe que você é uma ameaça e não cede mais." % str(villager.get("name", "O morador"))
+		return
+	villager["threatened"] = true
+	villager["relationship"] = clampi(int(villager.get("relationship", 0)) - 20, -100, 100)
+	if ["available", "accepted"].has(str(villager.get("request_state", ""))):
+		villager["request_state"] = "abandoned"
+	if int(villager["relationship"]) <= -20:
+		villager["hostile"] = true
+	village_reputation = clampi(village_reputation - 5, -100, 100)
+	villagers[villager_id] = villager
+	status_message = "Você intimidou %s: relação -20, reputação da vila -5; o pedido foi perdido." % str(villager.get("name", "O morador"))
 
 
 func _decide_creature_behavior(creature_id: String, creature: Dictionary) -> void:
@@ -1712,6 +2046,61 @@ func _array_to_vector(value: Variant, fallback: Vector2) -> Vector2:
 		return Vector2(float(value[0]), float(value[1]))
 	return fallback
 
+
+func _serialize_villager(villager: Dictionary) -> Dictionary:
+	return {
+		"id": str(villager.get("id", "")),
+		"name": str(villager.get("name", "")),
+		"species_id": str(villager.get("species_id", "")),
+		"role": str(villager.get("role", "farmer")),
+		"home_position": _vector_to_array(villager.get("home_position", Vector2.ZERO)),
+		"work_position": _vector_to_array(villager.get("work_position", Vector2.ZERO)),
+		"social_position": _vector_to_array(villager.get("social_position", Vector2.ZERO)),
+		"position": _vector_to_array(villager.get("position", Vector2.ZERO)),
+		"target_position": _vector_to_array(villager.get("target_position", Vector2.ZERO)),
+		"routine_phase": str(villager.get("routine_phase", "home")),
+		"routine_state": str(villager.get("routine_state", "at_home")),
+		"relationship": int(villager.get("relationship", 0)),
+		"request_state": str(villager.get("request_state", "available")),
+		"request_item": str(villager.get("request_item", "")),
+		"request_quantity": int(villager.get("request_quantity", 1)),
+		"threatened": bool(villager.get("threatened", false)),
+		"hostile": bool(villager.get("hostile", false)),
+	}
+
+
+func _deserialize_villager(row: Dictionary, generated: Dictionary) -> Dictionary:
+	var villager := generated.duplicate(true)
+	villager["name"] = str(row.get("name", generated.get("name", "Morador")))
+	villager["species_id"] = str(row.get("species_id", generated.get("species_id", "resident_unknown")))
+	villager["home_position"] = _array_to_vector(row.get("home_position", []), generated.get("home_position", Vector2.ZERO))
+	villager["work_position"] = _array_to_vector(row.get("work_position", []), generated.get("work_position", Vector2.ZERO))
+	villager["social_position"] = _array_to_vector(row.get("social_position", []), generated.get("social_position", Vector2.ZERO))
+	villager["position"] = _array_to_vector(row.get("position", []), generated.get("position", Vector2.ZERO))
+	villager["target_position"] = _array_to_vector(row.get("target_position", []), generated.get("target_position", Vector2.ZERO))
+	var phase := str(row.get("routine_phase", "home"))
+	if not ["home", "work", "gathering"].has(phase):
+		phase = "home"
+	villager["routine_phase"] = phase
+	var routine_state := str(row.get("routine_state", "at_home"))
+	if not ["walking", "working", "socializing", "at_home"].has(routine_state):
+		routine_state = "at_home"
+	villager["routine_state"] = routine_state
+	villager["relationship"] = clampi(int(row.get("relationship", 0)), -100, 100)
+	var request_state := str(row.get("request_state", "available"))
+	if not ["available", "accepted", "complete", "abandoned"].has(request_state):
+		request_state = "available"
+	villager["request_state"] = request_state
+	var request_item := str(row.get("request_item", generated.get("request_item", "wood")))
+	if not ["wood", "stone", "iron_plate", "copper_plate"].has(request_item):
+		request_item = str(generated.get("request_item", "wood"))
+	villager["request_item"] = request_item
+	villager["request_quantity"] = clampi(int(row.get("request_quantity", generated.get("request_quantity", 1))), 1, 10)
+	villager["threatened"] = bool(row.get("threatened", false))
+	villager["hostile"] = bool(row.get("hostile", int(villager["relationship"]) <= -20))
+	return villager
+
+
 func _save_game() -> void:
 	var resource_rows: Array = []
 	for cell_variant in resources.keys():
@@ -1729,8 +2118,11 @@ func _save_game() -> void:
 	var companion_rows: Array = []
 	for creature in creature_catalog:
 		companion_rows.append(_serialize_companion(creature))
+	var villager_rows: Array = []
+	for villager_id in villagers:
+		villager_rows.append(_serialize_villager(villagers[villager_id]))
 	var payload := {
-		"save_version": 4,
+		"save_version": 5,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -1748,6 +2140,15 @@ func _save_game() -> void:
 		"creature_catalog": companion_rows,
 		"selected_companion_id": selected_companion_id,
 		"creature_battle": _serialize_creature_battle(),
+		"village_id": village_id,
+		"village_name": village_name,
+		"village_center": [village_center.x, village_center.y],
+		"village_layout_id": village_layout_id,
+		"village_reputation": village_reputation,
+		"world_clock": world_clock,
+		"villagers": villager_rows,
+		"blacksmith_upgrade_used": blacksmith_upgrade_used,
+		"melee_damage_bonus": melee_damage_bonus,
 	}
 	var file := FileAccess.open("user://pes_aifactory_save.json", FileAccess.WRITE)
 	if file == null:
@@ -1771,6 +2172,22 @@ func _load_game() -> void:
 		return
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
+	if int(payload.get("save_version", 0)) >= 5:
+		world_clock = fposmod(float(payload.get("world_clock", 0.0)), VILLAGE_DAY_LENGTH)
+		village_reputation = clampi(int(payload.get("village_reputation", 0)), -100, 100)
+		blacksmith_upgrade_used = bool(payload.get("blacksmith_upgrade_used", false))
+		melee_damage_bonus = clampi(int(payload.get("melee_damage_bonus", 0)), 0, 1)
+		if blacksmith_upgrade_used:
+			melee_damage_bonus = maxi(1, melee_damage_bonus)
+		var saved_villagers: Variant = payload.get("villagers", [])
+		if saved_villagers is Array:
+			for row_variant in saved_villagers:
+				if not row_variant is Dictionary:
+					continue
+				var row: Dictionary = row_variant
+				var villager_id := str(row.get("id", ""))
+				if villagers.has(villager_id):
+					villagers[villager_id] = _deserialize_villager(row, villagers[villager_id])
 	resources.clear()
 	for row_variant in payload.get("resources", []):
 		if not row_variant is Dictionary:
@@ -1886,6 +2303,41 @@ func _wildlife_hud_text() -> String:
 	return "\nFauna %d · catálogo %d · bio-selos %d\nCompanheiro: %s\nCriatura próxima: %s" % [wild_creatures.size(), creature_catalog.size(), int(inventory.get("bio_capsule", 0)), companion_text, nearby_text]
 
 
+func _village_hud_text() -> String:
+	var phase := _village_phase_for_clock(world_clock)
+	var phase_name := "em casa"
+	match phase:
+		"work":
+			phase_name = "trabalho"
+		"gathering":
+			phase_name = "encontro"
+	var hour := floori(fposmod(world_clock, VILLAGE_DAY_LENGTH) / VILLAGE_DAY_LENGTH * 24.0)
+	var village_delta := _cell_center(village_center) - player.global_position
+	var distance_tiles := roundi(village_delta.length() / TILE_SIZE)
+	var locator_text := "ao seu redor"
+	if distance_tiles > 4:
+		if absf(village_delta.x) > absf(village_delta.y):
+			locator_text = "a %d tiles a %s" % [distance_tiles, "leste" if village_delta.x > 0.0 else "oeste"]
+		else:
+			locator_text = "a %d tiles ao %s" % [distance_tiles, "sul" if village_delta.y > 0.0 else "norte"]
+	var nearby_id := _nearest_villager(player.global_position, TILE_SIZE * 2.1)
+	var nearby_text := "Nenhum morador próximo"
+	if not nearby_id.is_empty():
+		var villager: Dictionary = villagers[nearby_id]
+		var request_text := "pedido concluído"
+		match str(villager.get("request_state", "available")):
+			"available":
+				request_text = "E para conhecer o pedido"
+			"accepted":
+				request_text = "precisa de %d %s" % [int(villager.get("request_quantity", 1)), _item_name(str(villager.get("request_item", "")))]
+			"abandoned":
+				request_text = "pedido perdido"
+		var relation_state := "hostil" if bool(villager.get("hostile", false)) else "relação %d" % int(villager.get("relationship", 0))
+		nearby_text = "%s · %s · %s · %s" % [str(villager.get("name", "Morador")), _villager_role_name(str(villager.get("role", ""))), relation_state, request_text]
+	var service_text := "ferreiro: melhoria usada" if blacksmith_upgrade_used else "ferreiro: +1 dano por 2 placas Fe"
+	return "\n%s · %02d:00 · %s · reputação %d · %s\n%s · vila %s\nE conversar/entregar · K intimidar" % [village_name, hour, phase_name, village_reputation, service_text, nearby_text, locator_text]
+
+
 func _refresh_hud() -> void:
 	if hud_label == null:
 		return
@@ -1911,13 +2363,13 @@ func _refresh_hud() -> void:
 		hud_label.size = Vector2(630.0, 320.0)
 	else:
 		movement_controls = "WASD mover · Mouse mirar · E colher · F caverna"
-		action_controls += "\nT bio-selo · G capturar · B batalha automática · Tab trocar companheiro · Espaço/clique atacar"
-		combat_text = _wildlife_hud_text()
-		hud_panel.size = Vector2(660.0, 390.0)
-		hud_label.size = Vector2(630.0, 370.0)
+		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
+		combat_text = _wildlife_hud_text() + _village_hud_text()
+		hud_panel.size = Vector2(660.0, 440.0)
+		hud_label.size = Vector2(630.0, 420.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.4\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.5\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -1930,6 +2382,19 @@ func _cell_center(cell: Vector2i) -> Vector2:
 
 func _layer_name() -> String:
 	return "Superfície" if current_layer == "surface" else "Caverna"
+
+
+func _villager_role_name(role: String) -> String:
+	match role:
+		"farmer":
+			return "agricultora"
+		"blacksmith":
+			return "ferreiro"
+		"trader":
+			return "comerciante"
+		"scout":
+			return "explorador"
+	return "morador"
 
 
 func _building_name(kind: String) -> String:

@@ -25,7 +25,7 @@ Dar ao planeta uma comunidade pequena, seedada e útil. A primeira vila comprova
 ### Relógio e rotinas
 
 - Acrescentar um relógio comprimido de quatro minutos por dia e mostrar a fase no HUD.
-- Cada NPC mantém três etapas: início do dia em casa, trabalho durante o dia e convivência/retorno para casa no fim do dia.
+- Cada NPC mantém três etapas: início do dia em casa, trabalho durante o dia e convivência/retorno para casa no fim do dia. No encontro, cada pessoa vai para uma posição própria ao redor do ponto central para não empilhar quatro sprites no mesmo tile.
 - A rotina usa destinos seedados e caminhada simples; não introduzir pathfinding extenso, economia de necessidades ou simulação de aldeões distantes.
 - Atualizar decisões em intervalos curtos, não em lógica complexa a cada quadro.
 
@@ -82,15 +82,15 @@ As ideias de cidade, defesa e dominação permanecem no sistema/roadmap e serão
 
 ### Produção
 
-- [ ] Gerar layout e quatro NPCs determinísticos com IDs e nomes seedados.
-- [ ] Implementar relógio comprimido, movimento entre destinos e estados de rotina.
-- [ ] Implementar pedidos sem recompensa repetível, reputação, relação e intimidação.
-- [ ] Implementar melhoria única do ferreiro e dano útil em combate de criaturas.
-- [ ] Persistir estado em save v5 e migrar saves 0.1–0.4.
+- [x] Gerar layout e quatro NPCs determinísticos com IDs e nomes seedados.
+- [x] Implementar relógio comprimido, movimento entre destinos e estados de rotina.
+- [x] Implementar pedidos sem recompensa repetível, reputação, relação e intimidação.
+- [x] Implementar melhoria única do ferreiro e dano útil em combate de criaturas.
+- [x] Persistir estado em save v5 e migrar saves 0.1–0.4.
 
 ### Verificação e entrega
 
-- [ ] Adicionar testes de geração, rotina, escolhas, recompensa, serviço e migração.
-- [ ] Rodar importação e smoke test local.
-- [ ] Atualizar Graphify e conferir o diff.
+- [x] Adicionar testes de geração, rotina, escolhas, recompensa, serviço e migração.
+- [x] Rodar importação e smoke test local com Godot 4.7.2.
+- [x] Atualizar Graphify e conferir o diff.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.

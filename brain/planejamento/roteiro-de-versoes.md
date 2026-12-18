@@ -64,7 +64,7 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Rotina curta em um relógio comprimido; os moradores caminham entre casa, trabalho e ponto de encontro.
 - Pedidos de recursos e uma troca profissional que usa itens existentes.
 - Reputação coletiva e relação individual; ajudar abre o serviço do ferreiro, intimidar fecha confiança e serviço.
-- **Status:** documentado; produção ainda não iniciada.
+- **Status:** em implementação local; o smoke test de gameplay já cobre a vila e passou. O segundo push aguarda a conferência final e o Actions.
 
 ## Update 0.6 — Cidades, defesa e conflito
 
@@ -85,6 +85,17 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Condições planetárias que mudam onde máquinas e fundações funcionam.
 
 **Status:** planejado.
+
+## Update 0.8 — Companheiros e equipamento
+
+**Objetivo:** aprofundar a rota de criaturas sem tornar a fábrica obrigatória para quem prefere aventura.
+
+- Adicionar poucas famílias de tipo, níveis, uma evolução demonstrável e equipamento com efeitos claros.
+- Permitir poções e consumíveis que o jogador usa para apoiar seu companheiro durante batalhas em tempo real.
+- Começar com um conjunto curto de itens e limites de recarga/carga; cada item deve ter uma função e uma origem de progressão.
+- Preservar batalhas automáticas legíveis e recompensas equivalentes às demais rotas.
+
+**Status:** planejado a partir da visão do usuário; ordem e escopo serão revisados depois de 0.6–0.7.
 
 ## Update 1.0 — Era planetária
 
