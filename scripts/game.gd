@@ -48,6 +48,11 @@ const WILDLIFE_HABITAT_WEIGHTS: Dictionary = {
 }
 const VILLAGER_NAME_PREFIXES: Array[String] = ["Aru", "Bel", "Cai", "Daro", "Ena", "Feli", "Gora", "Ivo", "Luma", "Miri"]
 const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "savi", "melo", "rune", "tali", "voren", "kesh"]
+const INTELLIGENT_SPECIES_PREFIXES: Array[String] = ["ka", "ve", "lo", "zi", "ra", "mu", "tha", "shi", "dre", "no", "ela", "qui"]
+const INTELLIGENT_SPECIES_MIDDLES: Array[String] = ["na", "ri", "vo", "ka", "lu", "mi", "sha", "do", "ze", "ta", "qua", "bro"]
+const INTELLIGENT_SPECIES_SUFFIXES: Array[String] = ["ri", "mon", "tek", "va", "shi", "no", "lum", "ra", "eth", "ka", "veth", "zen"]
+const INTELLIGENT_SPECIES_PALETTES: Array[Color] = [Color("e3c69d"), Color("c88f68"), Color("8aab8a"), Color("77aeb4"), Color("a58cc4"), Color("d4ba72"), Color("ad7681"), Color("7e98c3")]
+const INTELLIGENT_SPECIES_FORMS: Array[String] = ["long_ears", "horns", "crest", "frills"]
 const VILLAGE_SOCIAL_OFFSETS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 const BLACKSMITH_REPUTATION_REQUIREMENT: int = 20
 const BLACKSMITH_RELATIONSHIP_REQUIREMENT: int = 15
@@ -885,6 +890,7 @@ func _generate_village() -> void:
 		var social_cell := village_center + _rotate_village_offset(VILLAGE_SOCIAL_OFFSETS[npc_index], village_layout_id)
 		var villager_id := "%s_npc_%d" % [village_id, npc_index]
 		var species_seed := world_seed * 73 + (npc_index + 1) * 2017
+		var species := _generated_intelligent_species(species_seed)
 		var request: Dictionary = requests[role]
 		var home_position := _cell_center(home_cell)
 		var work_position := _cell_center(work_cell)
@@ -893,7 +899,12 @@ func _generate_village() -> void:
 		villagers[villager_id] = {
 			"id": villager_id,
 			"name": _generated_villager_name(species_seed),
-			"species_id": "resident_%s" % ("mosskin" if npc_index % 2 == 0 else "stonekin"),
+			"species_id": species["species_id"],
+			"species_seed": species["species_seed"],
+			"species_name": species["species_name"],
+			"species_palette": species["species_palette"],
+			"species_color": species["species_color"],
+			"species_form": species["species_form"],
 			"role": role,
 			"home_position": home_position,
 			"work_position": work_position,
@@ -963,6 +974,24 @@ func _generated_villager_name(name_seed: int) -> String:
 	var first := VILLAGER_NAME_PREFIXES[posmod(name_seed, VILLAGER_NAME_PREFIXES.size())]
 	var second_index := posmod(floori(float(name_seed) / 13.0), VILLAGER_NAME_SUFFIXES.size())
 	return "%s %s" % [first, VILLAGER_NAME_SUFFIXES[second_index].capitalize()]
+
+
+func _generated_intelligent_species(species_seed: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = species_seed if species_seed != 0 else 1
+	var first := INTELLIGENT_SPECIES_PREFIXES[rng.randi_range(0, INTELLIGENT_SPECIES_PREFIXES.size() - 1)]
+	var middle := INTELLIGENT_SPECIES_MIDDLES[rng.randi_range(0, INTELLIGENT_SPECIES_MIDDLES.size() - 1)]
+	var last := INTELLIGENT_SPECIES_SUFFIXES[rng.randi_range(0, INTELLIGENT_SPECIES_SUFFIXES.size() - 1)]
+	var palette_index := rng.randi_range(0, INTELLIGENT_SPECIES_PALETTES.size() - 1)
+	var form_index := rng.randi_range(0, INTELLIGENT_SPECIES_FORMS.size() - 1)
+	return {
+		"species_id": "intelligent_%d" % species_seed,
+		"species_seed": species_seed,
+		"species_name": "%s%s%s" % [first.capitalize(), middle, last],
+		"species_palette": palette_index,
+		"species_color": INTELLIGENT_SPECIES_PALETTES[palette_index],
+		"species_form": INTELLIGENT_SPECIES_FORMS[form_index],
+	}
 
 
 func is_walkable(world_position: Vector2) -> bool:
@@ -1184,7 +1213,22 @@ func _draw_villager(position: Vector2, villager: Dictionary) -> void:
 			color = Color("6b9db1")
 	if bool(villager.get("hostile", false)):
 		color = Color("bd5d58")
-	draw_circle(position + Vector2(0, -5), 5.0, Color("e3c69d"))
+	var skin_color: Color = villager.get("species_color", Color("e3c69d"))
+	var species_shadow := skin_color.darkened(0.28)
+	match str(villager.get("species_form", "")):
+		"long_ears":
+			draw_line(position + Vector2(-3, -8), position + Vector2(-7, -14), species_shadow, 2.5)
+			draw_line(position + Vector2(3, -8), position + Vector2(7, -14), species_shadow, 2.5)
+		"horns":
+			draw_line(position + Vector2(-3, -9), position + Vector2(-6, -13), species_shadow, 2.5)
+			draw_line(position + Vector2(3, -9), position + Vector2(6, -13), species_shadow, 2.5)
+		"crest":
+			draw_circle(position + Vector2(-2, -10), 2.0, species_shadow)
+			draw_circle(position + Vector2(2, -10), 2.0, species_shadow)
+		"frills":
+			draw_circle(position + Vector2(-5, -6), 2.0, species_shadow)
+			draw_circle(position + Vector2(5, -6), 2.0, species_shadow)
+	draw_circle(position + Vector2(0, -5), 5.0, skin_color)
 	draw_rect(Rect2(position + Vector2(-5, 0), Vector2(10, 11)), color)
 	draw_line(position + Vector2(-5, 3), position + Vector2(-9, 7), color.lightened(0.15), 2.0)
 	draw_line(position + Vector2(5, 3), position + Vector2(9, 7), color.lightened(0.15), 2.0)
@@ -5278,6 +5322,10 @@ func _serialize_villager(villager: Dictionary) -> Dictionary:
 		"id": str(villager.get("id", "")),
 		"name": str(villager.get("name", "")),
 		"species_id": str(villager.get("species_id", "")),
+		"species_seed": int(villager.get("species_seed", 0)),
+		"species_name": str(villager.get("species_name", "")),
+		"species_palette": clampi(int(villager.get("species_palette", 0)), 0, INTELLIGENT_SPECIES_PALETTES.size() - 1),
+		"species_form": str(villager.get("species_form", "long_ears")),
 		"role": str(villager.get("role", "farmer")),
 		"home_position": _vector_to_array(villager.get("home_position", Vector2.ZERO)),
 		"work_position": _vector_to_array(villager.get("work_position", Vector2.ZERO)),
@@ -5297,10 +5345,27 @@ func _serialize_villager(villager: Dictionary) -> Dictionary:
 	}
 
 
-func _deserialize_villager(row: Dictionary, generated: Dictionary) -> Dictionary:
+func _deserialize_villager(row: Dictionary, generated: Dictionary, saved_version: int = 28) -> Dictionary:
 	var villager := generated.duplicate(true)
 	villager["name"] = str(row.get("name", generated.get("name", "Morador")))
-	villager["species_id"] = str(row.get("species_id", generated.get("species_id", "resident_unknown")))
+	if saved_version >= 28:
+		var species_seed := int(row.get("species_seed", generated.get("species_seed", 1)))
+		var species := _generated_intelligent_species(species_seed)
+		var palette_index := clampi(int(row.get("species_palette", species.get("species_palette", 0))), 0, INTELLIGENT_SPECIES_PALETTES.size() - 1)
+		var species_form := str(row.get("species_form", species.get("species_form", "long_ears")))
+		if not INTELLIGENT_SPECIES_FORMS.has(species_form):
+			species_form = str(species.get("species_form", "long_ears"))
+		species["species_id"] = str(row.get("species_id", species.get("species_id", "")))
+		if str(species["species_id"]).is_empty():
+			species["species_id"] = str(species.get("species_id", ""))
+		species["species_name"] = str(row.get("species_name", species.get("species_name", "Espécie desconhecida")))
+		if str(species["species_name"]).is_empty():
+			species["species_name"] = str(species.get("species_name", "Espécie desconhecida"))
+		species["species_seed"] = species_seed
+		species["species_palette"] = palette_index
+		species["species_color"] = INTELLIGENT_SPECIES_PALETTES[palette_index]
+		species["species_form"] = species_form
+		villager.merge(species, true)
 	villager["home_position"] = _array_to_vector(row.get("home_position", []), generated.get("home_position", Vector2.ZERO))
 	villager["work_position"] = _array_to_vector(row.get("work_position", []), generated.get("work_position", Vector2.ZERO))
 	villager["social_position"] = _array_to_vector(row.get("social_position", []), generated.get("social_position", Vector2.ZERO))
@@ -5547,7 +5612,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 27,
+		"save_version": 28,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -5629,7 +5694,7 @@ func _load_game() -> void:
 				var row: Dictionary = row_variant
 				var villager_id := str(row.get("id", ""))
 				if villagers.has(villager_id):
-					villagers[villager_id] = _deserialize_villager(row, villagers[villager_id])
+					villagers[villager_id] = _deserialize_villager(row, villagers[villager_id], saved_version)
 	if saved_version >= 6:
 		city_integrity = clampi(int(payload.get("city_integrity", 100)), 1, 100)
 		world_day_count = maxi(0, int(payload.get("world_day_count", 0)))
@@ -5897,7 +5962,7 @@ func _village_hud_text() -> String:
 			"abandoned":
 				request_text = "pedido perdido"
 		var relation_state := "hostil" if bool(villager.get("hostile", false)) else "relação %d" % int(villager.get("relationship", 0))
-		nearby_text = "%s · %s · %s · %s" % [str(villager.get("name", "Morador")), _villager_role_name(str(villager.get("role", ""))), relation_state, request_text]
+		nearby_text = "%s (%s) · %s · %s · %s" % [str(villager.get("name", "Morador")), str(villager.get("species_name", "Espécie desconhecida")), _villager_role_name(str(villager.get("role", ""))), relation_state, request_text]
 	var service_text := "ferreiro: melhoria usada" if blacksmith_upgrade_used else "ferreiro: +1 dano por 2 placas Fe"
 	var blacksmith_job_text := "Ferreiro sem contrato · P contratar"
 	var blacksmith: Dictionary = villagers.get(blacksmith_id, {})

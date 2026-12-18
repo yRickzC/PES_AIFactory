@@ -6,7 +6,7 @@ const TILE_SIZE: float = 32.0
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 27
+const CURRENT_SAVE_VERSION: int = 28
 
 
 func _initialize() -> void:
@@ -862,8 +862,22 @@ func _run_checks() -> void:
 	var first_layout_id := int(dungeon_probe.get("village_layout_id"))
 	var village_probe: Dictionary = dungeon_probe.get("villagers")
 	var first_villager_names: Dictionary = {}
+	var first_species_by_role: Dictionary = {}
+	var unique_species_ids: Dictionary = {}
 	for villager_id in village_probe:
-		first_villager_names[villager_id] = str(village_probe[villager_id].get("name", ""))
+		var villager: Dictionary = village_probe[villager_id]
+		first_villager_names[villager_id] = str(villager.get("name", ""))
+		var species_id := str(villager.get("species_id", ""))
+		var species_name := str(villager.get("species_name", ""))
+		var species_palette := int(villager.get("species_palette", -1))
+		var species_form := str(villager.get("species_form", ""))
+		var species_snapshot := [int(villager.get("species_seed", 0)), species_id, species_name, species_palette, species_form]
+		first_species_by_role[str(villager.get("role", ""))] = species_snapshot
+		if not _expect(not species_id.is_empty() and not species_id.begins_with("resident_") and not species_name.is_empty() and int(villager.get("species_seed", 0)) != 0 and species_palette >= 0 and species_palette < 8 and ["long_ears", "horns", "crest", "frills"].has(species_form) and villager.get("species_color", Color()) is Color, "Each intelligent resident should receive a generated species ID, name, palette and form."):
+			return
+		if not _expect(not unique_species_ids.has(species_id), "Each resident in a village should have a distinct catalog identity."):
+			return
+		unique_species_ids[species_id] = true
 	if not _expect(village_probe.size() == 4, "Each generated village should have four residents."):
 		return
 	dungeon_probe.call("_generate_world")
@@ -872,8 +886,36 @@ func _run_checks() -> void:
 	for villager_id in village_probe:
 		if str(village_probe[villager_id].get("name", "")) != str(first_villager_names.get(villager_id, "")):
 			village_is_deterministic = false
+		var villager: Dictionary = village_probe[villager_id]
+		var role := str(villager.get("role", ""))
+		var species_snapshot := [int(villager.get("species_seed", 0)), str(villager.get("species_id", "")), str(villager.get("species_name", "")), int(villager.get("species_palette", -1)), str(villager.get("species_form", ""))]
+		if species_snapshot != first_species_by_role.get(role, []):
+			village_is_deterministic = false
 	if not _expect(village_is_deterministic, "Village identity, layout and resident names should be stable for a seed."):
 		return
+	var hud_villager_id := str(village_probe.keys()[0])
+	var hud_villager: Dictionary = village_probe[hud_villager_id]
+	var species_hud_player: Node2D = dungeon_probe.get_node("Player")
+	species_hud_player.global_position = hud_villager.get("position", Vector2.ZERO)
+	dungeon_probe.call("_refresh_hud")
+	var village_hud: Label = dungeon_probe.get("hud_label")
+	var hud_role_name := str(dungeon_probe.call("_villager_role_name", str(hud_villager.get("role", ""))))
+	if not _expect(village_hud != null and village_hud.text.contains(str(hud_villager.get("species_name", ""))) and village_hud.text.contains(hud_role_name), "The nearby villager HUD should show the generated species name and profession."):
+		return
+	dungeon_probe.set("world_seed", 45124)
+	dungeon_probe.call("_generate_world")
+	village_probe = dungeon_probe.get("villagers")
+	var new_seed_species_differ := true
+	for villager in village_probe.values():
+		var role := str(villager.get("role", ""))
+		var species_snapshot: Array = first_species_by_role.get(role, [])
+		if species_snapshot.size() >= 2 and str(villager.get("species_id", "")) == str(species_snapshot[1]):
+			new_seed_species_differ = false
+	if not _expect(new_seed_species_differ, "Changing the world seed should produce new intelligent species identities."):
+		return
+	dungeon_probe.set("world_seed", 45123)
+	dungeon_probe.call("_generate_world")
+	village_probe = dungeon_probe.get("villagers")
 	if not _expect(str(dungeon_probe.call("_village_phase_for_clock", 0.0)) == "home" and str(dungeon_probe.call("_village_phase_for_clock", 60.0)) == "work" and str(dungeon_probe.call("_village_phase_for_clock", 190.0)) == "gathering" and str(dungeon_probe.call("_village_phase_for_clock", 230.0)) == "home", "The compressed village day should have distinct home, work and gathering phases."):
 		return
 	dungeon_probe.set("world_clock", 0.0)
@@ -1662,6 +1704,9 @@ func _verify_villager_employment(game: Node) -> bool:
 	var saved_job: Array = saved_worker_row.get("job_building_cell", [])
 	if not _expect(saved_job.size() == 2 and int(saved_job[0]) == smelter_cell.x and int(saved_job[1]) == smelter_cell.y, "The v26 save should record the worker's assigned smelter cell."):
 		return false
+	var saved_species_identity := [int(saved_worker_row.get("species_seed", 0)), str(saved_worker_row.get("species_id", "")), str(saved_worker_row.get("species_name", "")), int(saved_worker_row.get("species_palette", -1)), str(saved_worker_row.get("species_form", "")), blacksmith.get("species_color", Color())]
+	if not _expect(saved_species_identity[0] != 0 and not str(saved_species_identity[1]).is_empty() and not str(saved_species_identity[2]).is_empty() and saved_species_identity[3] >= 0 and not str(saved_species_identity[4]).is_empty(), "A v28 save should persist all generated species identity fields."):
+		return false
 	game.call("_load_game")
 	villagers = game.get("villagers")
 	blacksmith = villagers[blacksmith_id]
@@ -1669,7 +1714,26 @@ func _verify_villager_employment(game: Node) -> bool:
 	var restored_vehicle: Dictionary = game.get("vehicle_state")
 	var saved_machine_restored := (game.get("buildings") as Dictionary).has(smelter_cell)
 	var restored_companion_id := str(restored_companions[0].get("id", "")) if not restored_companions.is_empty() else ""
-	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2, "Loading a v26 save should restore the contract, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
+	var restored_species_identity := [int(blacksmith.get("species_seed", 0)), str(blacksmith.get("species_id", "")), str(blacksmith.get("species_name", "")), int(blacksmith.get("species_palette", -1)), str(blacksmith.get("species_form", "")), blacksmith.get("species_color", Color())]
+	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell and saved_machine_restored and restored_companions.size() == 1 and restored_companion_id == "employment-companion" and int(restored_vehicle.get("fuel", 0)) == 2 and restored_species_identity == saved_species_identity, "Loading a v28 save should restore the contract, species identity, machine, companion and vehicle; got %s / %s / %s / %s." % [str(blacksmith.get("job_building_cell", Vector2i(-1, -1))), str(saved_machine_restored), restored_companion_id, str(restored_vehicle)]):
+		return false
+	var legacy_v27: Dictionary = (saved_payload as Dictionary).duplicate(true)
+	legacy_v27["save_version"] = 27
+	for row_variant in legacy_v27.get("villagers", []):
+		if row_variant is Dictionary:
+			row_variant["species_id"] = "resident_mosskin" if str(row_variant.get("role", "")) == "farmer" or str(row_variant.get("role", "")) == "trader" else "resident_stonekin"
+			for species_field in ["species_seed", "species_name", "species_palette", "species_form"]:
+				row_variant.erase(species_field)
+	var legacy_v27_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_v27_file != null, "Could not write the v27 intelligent species migration fixture."):
+		return false
+	legacy_v27_file.store_string(JSON.stringify(legacy_v27))
+	legacy_v27_file.close()
+	game.call("_load_game")
+	villagers = game.get("villagers")
+	blacksmith = villagers[blacksmith_id]
+	var migrated_species_identity := [int(blacksmith.get("species_seed", 0)), str(blacksmith.get("species_id", "")), str(blacksmith.get("species_name", "")), int(blacksmith.get("species_palette", -1)), str(blacksmith.get("species_form", "")), blacksmith.get("species_color", Color())]
+	if not _expect(migrated_species_identity == saved_species_identity and str(blacksmith.get("name", "")) == str(saved_worker_row.get("name", "")) and int(blacksmith.get("relationship", -1)) == int(saved_worker_row.get("relationship", -2)) and str(blacksmith.get("request_state", "")) == str(saved_worker_row.get("request_state", "")) and str(blacksmith.get("routine_phase", "")) == str(saved_worker_row.get("routine_phase", "")) and str(blacksmith.get("routine_state", "")) == str(saved_worker_row.get("routine_state", "")) and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell, "Migrating v27 should replace fixed species IDs while preserving the personal identity, relationship, request, routine and work contract."):
 		return false
 	var legacy_v8: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_v8["save_version"] = 8

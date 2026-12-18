@@ -33,21 +33,21 @@ Dar aos moradores da vila identidades de espécie procedurais e visíveis, prepa
 ### Documentação
 
 - [x] Registrar 0.35 estável no Brain: código `d6f4ca2`, Actions run #85 verde.
-- [ ] Publicar este plano em `master` e esperar Actions verde antes de implementar.
+- [x] Publicar este plano em `master` e esperar Actions verde antes de implementar: commit `481f1c0`, run #86 verde.
 
 ### Produção
 
-- [ ] Gerar ID, nome, seed, paleta e forma de espécie com combinações determinísticas.
-- [ ] Exibir variação geométrica da espécie sem ocultar a profissão ou a personalidade individual do morador.
-- [ ] Mostrar o nome da espécie no HUD de proximidade.
-- [ ] Salvar e carregar identidades em v28; migrar v27 mantendo os dados individuais existentes.
+- [x] Gerar ID, nome, seed, paleta e forma de espécie com combinações determinísticas.
+- [x] Exibir variação geométrica da espécie sem ocultar a profissão ou a personalidade individual do morador.
+- [x] Mostrar o nome da espécie no HUD de proximidade.
+- [x] Salvar e carregar identidades em v28; migrar v27 mantendo os dados individuais existentes.
 
 ### Verificação e entrega
 
-- [ ] Confirmar que a mesma seed repete espécie, nome e aparência; seeds distintas geram identidades diferentes na população de teste.
-- [ ] Confirmar que as quatro profissões e rotinas da vila permanecem intactas e que o HUD mostra espécie e profissão.
-- [ ] Confirmar save v28, round-trip de campos de espécie e migração v27 sem perder nomes pessoais, relação, pedido, rotina ou contrato.
-- [ ] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
+- [x] Confirmar que a mesma seed repete espécie, nome e aparência; seeds distintas geram identidades diferentes na população de teste.
+- [x] Confirmar que as quatro profissões e rotinas da vila permanecem intactas e que o HUD mostra espécie e profissão.
+- [x] Confirmar save v28, round-trip de campos de espécie e migração v27 sem perder nomes pessoais, relação, pedido, rotina ou contrato.
+- [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
 - [ ] Fazer push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
@@ -59,6 +59,11 @@ Dar aos moradores da vila identidades de espécie procedurais e visíveis, prepa
 - O push documental e o push de código terminam verdes no Actions.
 
 ## Registro de execução
+
+- **Push de documentação:** commit `481f1c0` em `master`; Actions run #86 verde antes da implementação.
+- **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
+- **Push de código:** pendente.
+- **Actions do código:** pendente.
 
 - **Estabilidade anterior:** Update 0.35, documentação `39001ce`/Actions #84 e código `d6f4ca2`/Actions #85 verdes.
 - **Push documental:** pendente.
