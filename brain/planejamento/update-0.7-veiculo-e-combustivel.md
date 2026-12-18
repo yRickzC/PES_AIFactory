@@ -72,18 +72,18 @@ Criar uma primeira ferramenta de viagem que faça atravessar a superfície valer
 
 ### Produção
 
-- [ ] Implementar construção e estado persistente de um único rastreador.
-- [ ] Integrar direção ao movimento do jogador e impedir uso dentro de cavernas.
-- [ ] Abastecer com carbono e consumir apenas durante deslocamento.
-- [ ] Mostrar estado/combustível no HUD usando desenho geométrico simples.
-- [ ] Atualizar saves para v7 e migrar saves 0.1–0.6.
+- [x] Implementar construção e estado persistente de um único rastreador.
+- [x] Integrar direção ao movimento do jogador e impedir uso dentro de cavernas.
+- [x] Abastecer com carbono e consumir apenas durante deslocamento.
+- [x] Mostrar estado/combustível no HUD usando desenho geométrico simples.
+- [x] Atualizar saves para v7 e migrar saves 0.1–0.6.
 
 ### Verificação e entrega
 
-- [ ] Cobrir construção, direção, abastecimento, combustível, save/load e migrações.
-- [ ] Rodar Graphify, revisar diff, importar e executar smoke local.
+- [x] Cobrir construção, controle pelas teclas, abastecimento, consumo, posição/timer de save, estacionamento e migração v6.
+- [x] Rodar Graphify, revisar diff, importar e executar smoke local.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde.
 
 ## Resultado local
 
-Pendente; será preenchido depois da implementação, teste local e workflow.
+`godot --headless --editor --path . --quit`, `godot --headless --path . --script tests/verify_game.gd` e `godot --headless --path . --quit-after 2` passaram localmente. O push documental `99bd1fb` passou integralmente no Actions run #26; o push de código e os exports deste pacote ainda aguardam validação do workflow.

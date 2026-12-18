@@ -32,12 +32,16 @@ const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
 }
+const VEHICLE_COSTS: Dictionary = {"rover": {"iron_plate": 6, "circuit": 2, "wood": 4}}
 const VILLAGE_BUILD_RADIUS_TILES: int = 10
 const VILLAGE_RAID_RADIUS_TILES: int = 16
 const VILLAGE_RAID_WARNING_SECONDS: float = 12.0
 const VILLAGE_RAID_TOWER_WARNING_BONUS: float = 8.0
 const VILLAGE_RAIDER_HP: int = 4
 const VILLAGE_RAIDER_SPEED: float = 42.0
+const VEHICLE_FUEL_CAPACITY: int = 4
+const VEHICLE_FUEL_SECONDS: float = 45.0
+const VEHICLE_SPEED_MULTIPLIER: float = 1.6
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 2, "stone": 4},
@@ -117,6 +121,7 @@ var city_integrity: int = 100
 var village_raid: Dictionary = {}
 var raid_units: Dictionary = {}
 var raid_tower_timer: float = 0.0
+var vehicle_state: Dictionary = {}
 var blacksmith_id: String = ""
 var blacksmith_upgrade_used: bool = false
 var melee_damage_bonus: int = 0
@@ -144,12 +149,24 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if _vehicle_is_mounted() and not [KEY_V, KEY_E, KEY_F, KEY_ESCAPE, KEY_F6, KEY_F7].has(event.keycode):
+			_toggle_vehicle()
+			status_message = "Desça do rastreador para usar esta ação."
+			return
 		match event.keycode:
 			KEY_E:
-				if current_layer == "surface" and not _nearest_villager(player.global_position, TILE_SIZE * 1.6).is_empty():
+				var nearby_villager_id := _nearest_villager(player.global_position, TILE_SIZE * 1.6) if current_layer == "surface" else ""
+				var vehicle_position: Vector2 = vehicle_state.get("position", Vector2.ZERO)
+				var villager_position: Vector2 = villagers.get(nearby_villager_id, {}).get("position", Vector2.ZERO)
+				var is_closer_to_vehicle := nearby_villager_id.is_empty() or player.global_position.distance_to(vehicle_position) <= player.global_position.distance_to(villager_position)
+				if current_layer == "surface" and _is_near_vehicle() and is_closer_to_vehicle:
+					_refuel_vehicle()
+				elif current_layer == "surface" and not nearby_villager_id.is_empty():
 					_interact_villager()
 				else:
 					_mine_at_mouse()
+			KEY_V:
+				_toggle_vehicle()
 			KEY_K:
 				_intimidate_nearest_villager()
 			KEY_F:
@@ -169,6 +186,8 @@ func _input(event: InputEvent) -> void:
 				_select_building("wall")
 			KEY_6:
 				_select_building("watchtower")
+			KEY_7:
+				_select_building("rover")
 			KEY_Q:
 					_craft_copper_wire()
 			KEY_C:
@@ -201,6 +220,10 @@ func _input(event: InputEvent) -> void:
 				_load_game()
 
 	if event is InputEventMouseButton and event.pressed:
+		if _vehicle_is_mounted():
+			_toggle_vehicle()
+			status_message = "Desça do rastreador para atacar ou construir."
+			return
 		var target_cell := _world_to_cell(get_global_mouse_position())
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if current_layer == "cave":
@@ -237,6 +260,7 @@ func _generate_world() -> void:
 	village_raid.clear()
 	raid_units.clear()
 	raid_tower_timer = 0.0
+	vehicle_state = _default_vehicle_state()
 	blacksmith_id = ""
 	blacksmith_upgrade_used = false
 	melee_damage_bonus = 0
@@ -713,6 +737,7 @@ func _draw() -> void:
 	else:
 		_draw_village()
 		_draw_city_buildings()
+		_draw_vehicle()
 		_draw_wildlife()
 		_draw_raid_units()
 	_draw_player_goal()
@@ -720,7 +745,9 @@ func _draw() -> void:
 		var hovered_cell := _world_to_cell(get_global_mouse_position())
 		var preview := Rect2(Vector2(hovered_cell) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))
 		var preview_color := Color(0.9, 0.95, 0.75, 0.25)
-		if CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
+		if selected_building == "rover" and not _can_place_rover(hovered_cell):
+			preview_color = Color(0.95, 0.3, 0.25, 0.35)
+		elif CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		draw_rect(preview, preview_color)
 
@@ -800,6 +827,19 @@ func _draw_city_buildings() -> void:
 	if str(village_raid.get("state", "locked")) == "warning":
 		draw_arc(_cell_center(village_center), 28.0, 0.0, TAU, 32, Color("e9ad57"), 2.0)
 		draw_line(_cell_center(village_center), _cell_center(dungeon_center), Color(0.91, 0.38, 0.29, 0.55), 2.0)
+
+
+func _draw_vehicle() -> void:
+	if not bool(vehicle_state.get("exists", false)):
+		return
+	var vehicle_position: Vector2 = player.global_position if _vehicle_is_mounted() else vehicle_state.get("position", Vector2.ZERO)
+	for wheel_offset in [Vector2(-10.0, -9.0), Vector2(10.0, -9.0), Vector2(-10.0, 9.0), Vector2(10.0, 9.0)]:
+		draw_circle(vehicle_position + wheel_offset, 4.0, Color("252a2e"))
+	draw_rect(Rect2(vehicle_position + Vector2(-14.0, -8.0), Vector2(28.0, 16.0)), Color("537b86"))
+	draw_rect(Rect2(vehicle_position + Vector2(-5.0, -6.0), Vector2(11.0, 12.0)), Color("a6c6bc"))
+	draw_line(vehicle_position + Vector2(12.0, 0.0), vehicle_position + Vector2(18.0, 0.0), Color("f1ce78"), 3.0)
+	if _vehicle_is_mounted():
+		draw_circle(vehicle_position + Vector2(0.0, 0.0), 3.0, Color("f1ce78"))
 
 
 func _draw_raid_units() -> void:
@@ -1008,10 +1048,16 @@ func _draw_player_goal() -> void:
 
 func _select_building(kind: String) -> void:
 	selected_building = kind
-	status_message = "%s selecionada; R gira e clique coloca." % _building_name(kind)
+	if kind == "rover":
+		status_message = "Rastreador selecionado; clique em uma célula livre da superfície."
+	else:
+		status_message = "%s selecionada; R gira e clique coloca." % _building_name(kind)
 
 
 func _place_building(cell: Vector2i) -> void:
+	if selected_building == "rover":
+		_place_rover(cell)
+		return
 	if CITY_BUILDING_COSTS.has(selected_building):
 		_place_city_building(cell)
 		return
@@ -1059,6 +1105,176 @@ func _place_building(cell: Vector2i) -> void:
 		status_message = "Mineradora avançada instalada: o circuito agora tem uma função."
 	else:
 		status_message = "%s colocada. Conecte uma esteira na direção da seta." % _building_name(selected_building)
+	queue_redraw()
+
+
+func _default_vehicle_state() -> Dictionary:
+	return {
+		"exists": false,
+		"position": _cell_center(spawn_cell),
+		"fuel": 0,
+		"fuel_timer": 0.0,
+		"mounted": false,
+	}
+
+
+func _can_place_rover(cell: Vector2i) -> bool:
+	if current_layer != "surface" or bool(vehicle_state.get("exists", false)):
+		return false
+	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
+		return false
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		return false
+	if buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+		return false
+	if int(resources.get(cell, {}).get("remaining", 0)) > 0:
+		return false
+	return true
+
+
+func _place_rover(cell: Vector2i) -> void:
+	if current_layer != "surface":
+		status_message = "O rastreador só pode ser montado na superfície."
+		return
+	if bool(vehicle_state.get("exists", false)):
+		status_message = "Já existe um rastreador neste mundo."
+		return
+	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
+		status_message = "Essa posição fica fora do mundo."
+		return
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para montar o rastreador."
+		return
+	if buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+		status_message = "O rastreador precisa de uma célula livre."
+		return
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+		status_message = "O rastreador não pode ficar na água."
+		return
+	if int(resources.get(cell, {}).get("remaining", 0)) > 0:
+		status_message = "Mova o rastreador para fora dos depósitos de recurso."
+		return
+	var cost: Dictionary = VEHICLE_COSTS["rover"]
+	for item in cost:
+		if int(inventory.get(item, 0)) < int(cost[item]):
+			status_message = "Faltam materiais: %s." % _cost_text(cost)
+			return
+	for item in cost:
+		inventory[item] = int(inventory.get(item, 0)) - int(cost[item])
+	vehicle_state = {
+		"exists": true,
+		"position": _cell_center(cell),
+		"fuel": 0,
+		"fuel_timer": 0.0,
+		"mounted": false,
+	}
+	status_message = "Rastreador montado. Abasteça com carbono e pressione V para dirigir."
+	queue_redraw()
+
+
+func _vehicle_is_mounted() -> bool:
+	return bool(vehicle_state.get("exists", false)) and bool(vehicle_state.get("mounted", false))
+
+
+func _is_near_vehicle() -> bool:
+	if current_layer != "surface" or not bool(vehicle_state.get("exists", false)):
+		return false
+	var vehicle_position: Vector2 = vehicle_state.get("position", Vector2.ZERO)
+	return player.global_position.distance_to(vehicle_position) <= TILE_SIZE * 1.5
+
+
+func _toggle_vehicle() -> void:
+	if current_layer != "surface":
+		status_message = "O rastreador só pode ser usado na superfície."
+		return
+	if creature_battle.get("active", false):
+		status_message = "Encerre a batalha de criaturas antes de dirigir."
+		return
+	if not bool(vehicle_state.get("exists", false)):
+		status_message = "Monte um rastreador antes de dirigir."
+		return
+	if _vehicle_is_mounted():
+		vehicle_state["mounted"] = false
+		vehicle_state["position"] = player.global_position
+		status_message = "Rastreador estacionado."
+		queue_redraw()
+		return
+	if not _is_near_vehicle():
+		status_message = "Chegue até 1,5 tiles do rastreador para montar."
+		return
+	if int(vehicle_state.get("fuel", 0)) <= 0:
+		status_message = "Abasteça o rastreador com carbono antes de dirigir."
+		return
+	vehicle_state["mounted"] = true
+	vehicle_state["position"] = player.global_position
+	selected_building = ""
+	status_message = "Rastreador ligado: velocidade +60%."
+	queue_redraw()
+
+
+func _refuel_vehicle() -> void:
+	if not bool(vehicle_state.get("exists", false)):
+		return
+	if not _is_near_vehicle():
+		status_message = "Chegue perto do rastreador para abastecer."
+		return
+	if int(vehicle_state.get("fuel", 0)) >= VEHICLE_FUEL_CAPACITY:
+		status_message = "O tanque do rastreador já está cheio."
+		return
+	if int(inventory.get("carbon_ore", 0)) <= 0:
+		status_message = "Falta carbono para abastecer o rastreador."
+		return
+	inventory["carbon_ore"] = int(inventory.get("carbon_ore", 0)) - 1
+	vehicle_state["fuel"] = int(vehicle_state.get("fuel", 0)) + 1
+	status_message = "Rastreador abastecido: %d/%d de carbono." % [int(vehicle_state["fuel"]), VEHICLE_FUEL_CAPACITY]
+	queue_redraw()
+
+
+func _vehicle_movement_multiplier() -> float:
+	if current_layer == "surface" and _vehicle_is_mounted() and int(vehicle_state.get("fuel", 0)) > 0:
+		return VEHICLE_SPEED_MULTIPLIER
+	return 1.0
+
+
+func _advance_vehicle_fuel(delta: float, moved: bool) -> void:
+	if not _vehicle_is_mounted():
+		return
+	vehicle_state["position"] = player.global_position
+	if current_layer != "surface" or int(vehicle_state.get("fuel", 0)) <= 0:
+		vehicle_state["mounted"] = false
+		vehicle_state["fuel_timer"] = 0.0
+		return
+	if not moved:
+		return
+	var fuel_timer := float(vehicle_state.get("fuel_timer", 0.0)) + delta
+	var fuel := int(vehicle_state.get("fuel", 0))
+	while fuel_timer >= VEHICLE_FUEL_SECONDS and fuel > 0:
+		fuel_timer -= VEHICLE_FUEL_SECONDS
+		fuel -= 1
+	vehicle_state["fuel"] = fuel
+	vehicle_state["fuel_timer"] = fuel_timer if fuel > 0 else 0.0
+	if fuel <= 0:
+		vehicle_state["mounted"] = false
+		status_message = "O carbono acabou; o rastreador parou e você seguiu a pé."
+		queue_redraw()
+
+
+func _remove_rover(cell: Vector2i) -> void:
+	if current_layer != "surface" or _vehicle_is_mounted():
+		status_message = "Estacione o rastreador antes de desmontá-lo."
+		return
+	var vehicle_position: Vector2 = vehicle_state.get("position", Vector2.ZERO)
+	if _world_to_cell(vehicle_position) != cell:
+		return
+	if player.global_position.distance_to(vehicle_position) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para desmontar o rastreador."
+		return
+	for item in VEHICLE_COSTS["rover"]:
+		inventory[item] = int(inventory.get(item, 0)) + int(floor(float(VEHICLE_COSTS["rover"][item]) * 0.5))
+	vehicle_state = _default_vehicle_state()
+	status_message = "Rastreador desmontado; metade dos materiais foi recuperada."
 	queue_redraw()
 
 
@@ -1144,6 +1360,9 @@ func _toggle_cave_layer() -> void:
 	if player.global_position.distance_to(_cell_center(cave_entrance)) > TILE_SIZE * 1.7:
 		status_message = "A entrada da caverna está marcada pelo círculo dourado."
 		return
+	if _vehicle_is_mounted():
+		vehicle_state["mounted"] = false
+		vehicle_state["position"] = player.global_position
 	current_layer = "cave" if current_layer == "surface" else "surface"
 	status_message = "Camada: %s. Jazidas mantêm a mesma posição; a sala do guardião fica além do túnel." % _layer_name()
 	queue_redraw()
@@ -2086,6 +2305,9 @@ func _craft_circuit() -> void:
 
 
 func _remove_building(cell: Vector2i) -> void:
+	if bool(vehicle_state.get("exists", false)) and _world_to_cell(Vector2(vehicle_state.get("position", Vector2.ZERO))) == cell:
+		_remove_rover(cell)
+		return
 	if city_buildings.has(cell):
 		_remove_city_building(cell)
 		return
@@ -2470,6 +2692,35 @@ func _deserialize_village_raid(value: Variant, generated: Dictionary) -> Diction
 	return raid
 
 
+func _serialize_vehicle_state() -> Dictionary:
+	var vehicle_position: Vector2 = player.global_position if _vehicle_is_mounted() else vehicle_state.get("position", _cell_center(spawn_cell))
+	return {
+		"exists": bool(vehicle_state.get("exists", false)),
+		"position": _vector_to_array(vehicle_position),
+		"fuel": clampi(int(vehicle_state.get("fuel", 0)), 0, VEHICLE_FUEL_CAPACITY),
+		"fuel_timer": clampf(float(vehicle_state.get("fuel_timer", 0.0)), 0.0, VEHICLE_FUEL_SECONDS - 0.001),
+		"mounted": _vehicle_is_mounted(),
+	}
+
+
+func _deserialize_vehicle_state(value: Variant) -> Dictionary:
+	if not value is Dictionary or not bool(value.get("exists", false)):
+		return _default_vehicle_state()
+	var row: Dictionary = value
+	var fallback_position: Vector2 = _cell_center(spawn_cell)
+	var vehicle_position := _array_to_vector(row.get("position", []), fallback_position)
+	vehicle_position.x = clampf(vehicle_position.x, TILE_SIZE, float(WORLD_SIZE - 1) * TILE_SIZE)
+	vehicle_position.y = clampf(vehicle_position.y, TILE_SIZE, float(WORLD_SIZE - 1) * TILE_SIZE)
+	var fuel := clampi(int(row.get("fuel", 0)), 0, VEHICLE_FUEL_CAPACITY)
+	return {
+		"exists": true,
+		"position": vehicle_position,
+		"fuel": fuel,
+		"fuel_timer": clampf(float(row.get("fuel_timer", 0.0)), 0.0, VEHICLE_FUEL_SECONDS - 0.001) if fuel > 0 else 0.0,
+		"mounted": bool(row.get("mounted", false)) and fuel > 0,
+	}
+
+
 func _save_game() -> void:
 	var resource_rows: Array = []
 	for cell_variant in resources.keys():
@@ -2498,7 +2749,7 @@ func _save_game() -> void:
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
 	var payload := {
-		"save_version": 6,
+		"save_version": 7,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -2532,6 +2783,7 @@ func _save_game() -> void:
 		"village_raid": village_raid.duplicate(true),
 		"raid_units": raid_unit_rows,
 		"raid_tower_timer": raid_tower_timer,
+		"vehicle_state": _serialize_vehicle_state(),
 	}
 	var file := FileAccess.open("user://pes_aifactory_save.json", FileAccess.WRITE)
 	if file == null:
@@ -2599,6 +2851,8 @@ func _load_game() -> void:
 				var unit := _deserialize_raid_unit(row_variant)
 				if not unit.is_empty() and int(unit.get("health", 0)) > 0:
 					raid_units[str(unit["id"])] = unit
+	if int(payload.get("save_version", 0)) >= 7:
+		vehicle_state = _deserialize_vehicle_state(payload.get("vehicle_state", {}))
 	resources.clear()
 	for row_variant in payload.get("resources", []):
 		if not row_variant is Dictionary:
@@ -2649,6 +2903,11 @@ func _load_game() -> void:
 	var saved_position: Variant = payload.get("player", [player.position.x, player.position.y])
 	if saved_position is Array and saved_position.size() >= 2:
 		player.position = Vector2(float(saved_position[0]), float(saved_position[1]))
+	if _vehicle_is_mounted():
+		if current_layer == "surface":
+			vehicle_state["position"] = player.global_position
+		else:
+			vehicle_state["mounted"] = false
 	player_hp = clampi(int(payload.get("player_hp", PLAYER_MAX_HP)), 1, PLAYER_MAX_HP)
 	boss_hp = clampi(int(payload.get("boss_hp", BOSS_MAX_HP)), 0, BOSS_MAX_HP)
 	boss_defeated = bool(payload.get("boss_defeated", boss_hp <= 0))
@@ -2774,6 +3033,15 @@ func _village_hud_text() -> String:
 	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\nE conversar/entregar · K intimidar" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text]
 
 
+func _vehicle_hud_text() -> String:
+	if not bool(vehicle_state.get("exists", false)):
+		return "\nRastreador: ausente · construir com 7"
+	var state_text := "montado" if _vehicle_is_mounted() else "estacionado"
+	var fuel := int(vehicle_state.get("fuel", 0))
+	var fuel_text := "tanque vazio · caminhe até o rastreador e abasteça" if fuel <= 0 else "%d/%d carbono · próximo consumo em %.0f s" % [fuel, VEHICLE_FUEL_CAPACITY, maxf(0.0, VEHICLE_FUEL_SECONDS - float(vehicle_state.get("fuel_timer", 0.0)))]
+	return "\nRastreador %s · %s" % [state_text, fuel_text]
+
+
 func _refresh_hud() -> void:
 	if hud_label == null:
 		return
@@ -2800,13 +3068,14 @@ func _refresh_hud() -> void:
 	else:
 		movement_controls = "WASD mover · Mouse mirar · E colher · F caverna"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
+		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
-		combat_text = _wildlife_hud_text() + _village_hud_text()
-		hud_panel.size = Vector2(660.0, 490.0)
-		hud_label.size = Vector2(630.0, 470.0)
+		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text()
+		hud_panel.size = Vector2(660.0, 520.0)
+		hud_label.size = Vector2(630.0, 500.0)
 	var raw_items := "Cu %d · C %d · Fe %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · fio %d · circuito %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0))]
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.6\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.7\nSeed %d · %s\n%s\n%s%s\nF6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), selected_text, goal_text, status_message]
 
 
 func _world_to_cell(world_position: Vector2) -> Vector2i:
@@ -2835,6 +3104,8 @@ func _raid_direction_text() -> String:
 func _building_cost(kind: String) -> Dictionary:
 	if CITY_BUILDING_COSTS.has(kind):
 		return CITY_BUILDING_COSTS[kind]
+	if VEHICLE_COSTS.has(kind):
+		return VEHICLE_COSTS[kind]
 	return BUILDING_COSTS.get(kind, {})
 
 
@@ -2857,6 +3128,8 @@ func _building_name(kind: String) -> String:
 			return "Muralha"
 		"watchtower":
 			return "Torre de vigia"
+		"rover":
+			return "Rastreador"
 		"drill":
 			return "Mineradora"
 		"advanced_drill":

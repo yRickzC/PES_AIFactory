@@ -174,16 +174,16 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 
 ### Produção
 
-- [ ] Implementar construção e estado persistente de um único rastreador.
-- [ ] Integrar direção ao movimento e impedir uso dentro de cavernas.
-- [ ] Abastecer com carbono e consumir somente durante deslocamento.
-- [ ] Mostrar estado/combustível no HUD com formas primitivas.
-- [ ] Atualizar save para v7 e migrar saves 0.1–0.6.
+- [x] Implementar construção e estado persistente de um único rastreador.
+- [x] Integrar direção ao movimento e impedir uso dentro de cavernas.
+- [x] Abastecer com carbono e consumir somente durante deslocamento.
+- [x] Mostrar estado/combustível no HUD com formas primitivas.
+- [x] Atualizar save para v7 e migrar saves 0.1–0.6.
 
 ### Verificação e entrega
 
-- [ ] Cobrir construção, direção, abastecimento, consumo, save/load e migrações.
-- [ ] Rodar Graphify, revisar diff, importar e executar smoke local.
+- [x] Cobrir construção, controle pelas teclas, abastecimento, consumo, posição/timer de save, estacionamento e migrações.
+- [x] Rodar Graphify, revisar diff, importar e executar smoke local.
 - [ ] Fazer o segundo push de código em `master` e confirmar Actions verde.
 
 ## Backlog depois de 0.6

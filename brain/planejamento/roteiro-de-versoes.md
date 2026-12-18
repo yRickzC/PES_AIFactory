@@ -86,7 +86,7 @@ O roadmap transforma uma visão de muitos anos em pacotes com saída verificáve
 - Compradores, vendedores e recursos raros que tornam transporte útil.
 - Condições planetárias que mudam onde máquinas e fundações funcionam.
 
-**Status:** documentado; implementação começa depois do push deste plano.
+**Status:** implementação v7 e smoke local concluídos; o push documental passou no Actions run #26. O push de código ainda aguarda exports Android/Web/Windows e Pages.
 
 ## Update 0.8 — Companheiros e equipamento
 

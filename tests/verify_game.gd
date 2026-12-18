@@ -793,13 +793,15 @@ func _run_checks() -> void:
 		return
 	if not _verify_city_defense(dungeon_probe):
 		return
+	if not _verify_vehicle(dungeon_probe):
+		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(game.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(dungeon_probe.get("raid_alarm_player") as AudioStreamPlayer).stop()
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: factory, cave combat, wildlife, creature battles, village defense and raids, routines, requests, reputation, smith service and save migrations.")
+	print("Gameplay check passed: factory, cave combat, wildlife, creatures, village defense, rastreador fuel/save, routines and migrations.")
 	quit(0)
 
 
@@ -965,7 +967,7 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 6, "The city defense save should use version 6."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 7, "The current save should use version 7."):
 		return false
 	game.set("city_buildings", {})
 	game.set("raid_units", {})
@@ -994,7 +996,7 @@ func _verify_city_defense(game: Node) -> bool:
 		return false
 	var v6_payload: Dictionary = saved_payload
 	v6_payload["save_version"] = 5
-	for new_field in ["city_buildings", "city_integrity", "world_day_count", "village_discovered", "village_raid", "raid_units", "raid_tower_timer"]:
+	for new_field in ["city_buildings", "city_integrity", "world_day_count", "village_discovered", "village_raid", "raid_units", "raid_tower_timer", "vehicle_state"]:
 		v6_payload.erase(new_field)
 	var legacy_villagers: Array = v6_payload.get("villagers", [])
 	for row_variant in legacy_villagers:
@@ -1043,6 +1045,180 @@ func _find_city_test_cell(game: Node) -> Vector2i:
 			if Vector2(cell).distance_to(Vector2(center)) > 7.0 or cell.x < 1 or cell.y < 1 or cell.x >= 79 or cell.y >= 79:
 				continue
 			if city_buildings.has(cell) or village_buildings.has(cell) or buildings.has(cell):
+				continue
+			terrain[cell] = 0
+			resources.erase(cell)
+			return cell
+	return Vector2i(-1, -1)
+
+
+func _verify_vehicle(game: Node) -> bool:
+	game.set("world_seed", 37851)
+	game.call("_generate_world")
+	game.set("current_layer", "surface")
+	var player: Node2D = game.get_node("Player")
+	var spawn_cell: Vector2i = game.get("spawn_cell")
+	player.position = _cell_center(spawn_cell)
+	var cell := _find_vehicle_test_cell(game)
+	if not _expect(cell.x >= 0, "Could not find an open surface cell for the rastreador."):
+		return false
+	var inventory: Dictionary = game.get("inventory")
+	inventory["wood"] = 20
+	inventory["iron_plate"] = 12
+	inventory["circuit"] = 6
+	inventory["carbon_ore"] = 6
+	game.set("selected_building", "rover")
+	var terrain: Dictionary = game.get("terrain")
+	var resources: Dictionary = game.get("resources")
+	var water_cell := cell + Vector2i(1, 0)
+	terrain[water_cell] = 1
+	resources.erase(water_cell)
+	player.position = _cell_center(cell)
+	game.call("_place_building", water_cell)
+	if not _expect(not bool((game.get("vehicle_state") as Dictionary).get("exists", false)) and int(inventory.get("iron_plate", 0)) == 12 and int(inventory.get("circuit", 0)) == 6, "Placing a rastreador in water should be rejected without charging its materials."):
+		return false
+	terrain[water_cell] = 0
+	game.set("current_layer", "cave")
+	game.call("_place_building", cell)
+	if not _expect(not bool((game.get("vehicle_state") as Dictionary).get("exists", false)), "The rastreador must not be placed in a cave."):
+		return false
+	game.set("current_layer", "surface")
+	var select_rover_event := InputEventKey.new()
+	select_rover_event.keycode = KEY_7
+	select_rover_event.pressed = true
+	game.call("_input", select_rover_event)
+	if not _expect(str(game.get("selected_building")) == "rover", "The 7 key should select rastreador construction."):
+		return false
+	game.call("_place_building", cell)
+	var vehicle_state: Dictionary = game.get("vehicle_state")
+	if not _expect(bool(vehicle_state.get("exists", false)) and Vector2(vehicle_state.get("position", Vector2.ZERO)) == _cell_center(cell) and int(inventory.get("iron_plate", 0)) == 6 and int(inventory.get("circuit", 0)) == 4 and int(inventory.get("wood", 0)) == 16, "The rastreador should be placed once and consume 6 iron plates, 2 circuits and 4 wood."):
+		return false
+	var second_cell := _find_vehicle_test_cell(game)
+	var iron_before_duplicate := int(inventory.get("iron_plate", 0))
+	game.call("_place_building", second_cell)
+	if not _expect(int(inventory.get("iron_plate", 0)) == iron_before_duplicate and Vector2(game.get("vehicle_state").get("position", Vector2.ZERO)) == _cell_center(cell), "A world must not build a second rastreador or spend another cost."):
+		return false
+	game.call("_toggle_vehicle")
+	if not _expect(not bool((game.get("vehicle_state") as Dictionary).get("mounted", false)), "The rastreador must not drive before it has fuel."):
+		return false
+	game.set("cave_entrance", cell)
+	player.position = _cell_center(cell) + Vector2(100.0, 0.0)
+	game.call("_refuel_vehicle")
+	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", -1)) == 0 and int(inventory.get("carbon_ore", 0)) == 6, "Refueling from a distance should not consume carbon."):
+		return false
+	player.position = _cell_center(cell)
+	var refuel_event := InputEventKey.new()
+	refuel_event.keycode = KEY_E
+	refuel_event.pressed = true
+	game.call("_input", refuel_event)
+	for _unit in range(3):
+		game.call("_refuel_vehicle")
+	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", 0)) == 4 and int(inventory.get("carbon_ore", 0)) == 2, "The tank should accept four carbon units and consume exactly one per refuel."):
+		return false
+	game.call("_refuel_vehicle")
+	if not _expect(int(inventory.get("carbon_ore", 0)) == 2, "Refueling a full tank must not spend additional carbon."):
+		return false
+	var mount_event := InputEventKey.new()
+	mount_event.keycode = KEY_V
+	mount_event.pressed = true
+	game.call("_input", mount_event)
+	if not _expect(bool((game.get("vehicle_state") as Dictionary).get("mounted", false)) and is_equal_approx(float(game.call("_vehicle_movement_multiplier")), 1.6), "Mounting with fuel should enable the rastreador speed bonus."):
+		return false
+	game.call("_advance_vehicle_fuel", 60.0, false)
+	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", 0)) == 4 and is_equal_approx(float((game.get("vehicle_state") as Dictionary).get("fuel_timer", 0.0)), 0.0), "Waiting without moving should not consume fuel."):
+		return false
+	game.call("_advance_vehicle_fuel", 44.9, true)
+	game.call("_advance_vehicle_fuel", 0.2, true)
+	vehicle_state = game.get("vehicle_state")
+	if not _expect(int(vehicle_state.get("fuel", 0)) == 3 and is_equal_approx(float(vehicle_state.get("fuel_timer", 0.0)), 0.1), "Moving for 45 seconds should consume one carbon and preserve the remaining timer."):
+		return false
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the version-7 rastreador save."):
+		return false
+	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 7 and bool(saved_payload.get("vehicle_state", {}).get("mounted", false)), "The mounted rastreador should be recorded in a version-7 save."):
+		return false
+	var saved_vehicle_row: Dictionary = saved_payload.get("vehicle_state", {})
+	var saved_position_row: Array = saved_vehicle_row.get("position", [])
+	if not _expect(saved_position_row.size() >= 2, "The rastreador save should contain its world position."):
+		return false
+	var expected_vehicle_position := Vector2(float(saved_position_row[0]), float(saved_position_row[1]))
+	game.set("vehicle_state", {"exists": false})
+	game.set("current_layer", "cave")
+	game.call("_load_game")
+	vehicle_state = game.get("vehicle_state")
+	if not _expect(bool(vehicle_state.get("exists", false)) and bool(vehicle_state.get("mounted", false)) and Vector2(vehicle_state.get("position", Vector2.ZERO)) == expected_vehicle_position and player.position == expected_vehicle_position and int(vehicle_state.get("fuel", 0)) == 3 and is_equal_approx(float(vehicle_state.get("fuel_timer", 0.0)), 0.1) and int((game.get("inventory") as Dictionary).get("carbon_ore", 0)) == 2, "A version-7 save should restore the vehicle position, fuel, partial timer, mount and inventory."):
+		return false
+	game.call("_advance_vehicle_fuel", 44.8, true)
+	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", 0)) == 3, "The saved partial timer should resume before consuming the next fuel unit."):
+		return false
+	game.call("_advance_vehicle_fuel", 0.2, true)
+	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", 0)) == 2, "The resumed timer should consume exactly one additional unit at 45 seconds."):
+		return false
+	var cave_entrance: Vector2i = game.call("_world_to_cell", player.position)
+	game.set("cave_entrance", cave_entrance)
+	game.call("_toggle_cave_layer")
+	if not _expect(str(game.get("current_layer")) == "cave" and not bool((game.get("vehicle_state") as Dictionary).get("mounted", true)), "Entering a cave should park the rastreador before changing layers."):
+		return false
+	game.call("_toggle_cave_layer")
+	game.set("current_layer", "surface")
+	vehicle_state = game.get("vehicle_state")
+	vehicle_state["mounted"] = true
+	vehicle_state["fuel"] = 1
+	vehicle_state["fuel_timer"] = 44.9
+	game.set("vehicle_state", vehicle_state)
+	game.call("_advance_vehicle_fuel", 0.2, true)
+	if not _expect(int((game.get("vehicle_state") as Dictionary).get("fuel", -1)) == 0 and not bool((game.get("vehicle_state") as Dictionary).get("mounted", true)) and is_equal_approx(float(game.call("_vehicle_movement_multiplier")), 1.0), "An empty tank should park the rastreador and restore walking speed."):
+		return false
+	var saved_v7: Dictionary = saved_payload
+	var legacy_v6: Dictionary = saved_v7.duplicate(true)
+	legacy_v6["save_version"] = 6
+	legacy_v6.erase("vehicle_state")
+	var old_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(old_file != null, "Could not create the version-6 migration fixture."):
+		return false
+	old_file.store_string(JSON.stringify(legacy_v6))
+	old_file.close()
+	game.call("_load_game")
+	vehicle_state = game.get("vehicle_state")
+	if not _expect(not bool(vehicle_state.get("exists", false)) and int((game.get("inventory") as Dictionary).get("carbon_ore", 0)) == 2 and str(game.get("current_layer")) == "surface", "Version-6 saves should migrate without a vehicle and preserve player inventory/layer."):
+		return false
+	cell = _find_vehicle_test_cell(game)
+	if not _expect(cell.x >= 0, "Could not find a cell to rebuild the rastreador after migration."):
+		return false
+	game.set("selected_building", "rover")
+	game.call("_place_building", cell)
+	vehicle_state = game.get("vehicle_state")
+	if not _expect(bool(vehicle_state.get("exists", false)), "The player should be able to build a rastreador after migrating an older save."):
+		return false
+	var placed_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	var placed_cell: Vector2i = game.call("_world_to_cell", Vector2(vehicle_state.get("position", Vector2.ZERO)))
+	player.position = Vector2(vehicle_state.get("position", Vector2.ZERO))
+	game.call("_remove_building", placed_cell)
+	var after_refund: Dictionary = game.get("inventory")
+	if not _expect(not bool((game.get("vehicle_state") as Dictionary).get("exists", false)) and int(after_refund.get("wood", 0)) == int(placed_inventory.get("wood", 0)) + 2 and int(after_refund.get("iron_plate", 0)) == int(placed_inventory.get("iron_plate", 0)) + 3 and int(after_refund.get("circuit", 0)) == int(placed_inventory.get("circuit", 0)) + 1, "Right-click should remove a parked rastreador and return half its construction materials."):
+		return false
+	return true
+
+
+func _find_vehicle_test_cell(game: Node) -> Vector2i:
+	var center: Vector2i = game.get("spawn_cell")
+	var city_buildings: Dictionary = game.get("city_buildings")
+	var village_buildings: Dictionary = game.get("village_buildings")
+	var buildings: Dictionary = game.get("buildings")
+	var vehicle_state: Dictionary = game.get("vehicle_state")
+	var terrain: Dictionary = game.get("terrain")
+	var resources: Dictionary = game.get("resources")
+	for y in range(-6, 7):
+		for x in range(-6, 7):
+			var cell := center + Vector2i(x, y)
+			if cell.x < 1 or cell.y < 1 or cell.x >= 79 or cell.y >= 79:
+				continue
+			if city_buildings.has(cell) or village_buildings.has(cell) or buildings.has(cell):
+				continue
+			if bool(vehicle_state.get("exists", false)) and Vector2i(game.call("_world_to_cell", vehicle_state.get("position", Vector2.ZERO))) == cell:
 				continue
 			terrain[cell] = 0
 			resources.erase(cell)

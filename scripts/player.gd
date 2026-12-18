@@ -34,15 +34,18 @@ func _process(delta: float) -> void:
 	if aim_direction.length_squared() > 4.0:
 		look_direction = aim_direction.normalized()
 
-	var speed_multiplier := 2.4 if dodge_remaining > 0.0 else 1.0
-	var movement := direction * MOVE_SPEED * speed_multiplier * delta
 	var game := get_parent()
+	var speed_multiplier := 2.4 if dodge_remaining > 0.0 else 1.0
+	speed_multiplier *= float(game.call("_vehicle_movement_multiplier"))
+	var movement := direction * MOVE_SPEED * speed_multiplier * delta
+	var starting_position := global_position
 	var next_x := global_position + Vector2(movement.x, 0.0)
 	if bool(game.call("is_walkable", next_x)):
 		position.x += movement.x
 	var next_y := global_position + Vector2(0.0, movement.y)
 	if bool(game.call("is_walkable", next_y)):
 		position.y += movement.y
+	game.call("_advance_vehicle_fuel", delta, starting_position.distance_to(global_position) > 0.1)
 
 	queue_redraw()
 
