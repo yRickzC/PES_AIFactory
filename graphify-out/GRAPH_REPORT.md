@@ -1,22 +1,22 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 43 files · ~50,935 words
+- 44 files · ~51,931 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 697 nodes · 760 edges · 45 communities (44 shown, 1 thin omitted)
+- 709 nodes · 773 edges · 51 communities (50 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `39001cee`
+- Built from commit: `d6f4ca22`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Build and deploy pipeline
+- godot-build.yml
 - Update 0.7 — Veículo terrestre e combustível
 - Export Toolchain
 - roteiro-de-versoes.md
@@ -60,6 +60,12 @@
 - Update 0.2 — Circuito e materiais equivalentes
 - Update 0.1 — Primeiro planeta jogável
 - Brain do PES_AIFactory
+- Update 0.36 — Espécies inteligentes geradas por seed
+- deploy-web
+- on
+- steps
+- Build and deploy pipeline
+- Android debug APK
 
 ## God Nodes (most connected - your core abstractions)
 1. `Roadmap de versões` - 40 edges
@@ -86,19 +92,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (45 total, 1 thin omitted)
+## Communities (51 total, 1 thin omitted)
 
-### Community 0 - "Build and deploy pipeline"
-Cohesion: 0.06
-Nodes (38): name, runs-on, environment, if, name, needs, runs-on, name (+30 more)
+### Community 0 - "godot-build.yml"
+Cohesion: 0.20
+Nodes (9): name, runs-on, jobs, build, name, permissions, contents, id-token (+1 more)
 
 ### Community 1 - "Update 0.7 — Veículo terrestre e combustível"
 Cohesion: 0.12
 Nodes (16): Combustível e leitura, Construção e direção, Critérios de saída, Design e documentação, Escopo, Fora deste pacote, Objetivo, Origem e escolhas de escopo (+8 more)
 
 ### Community 2 - "Export Toolchain"
-Cohesion: 0.13
-Nodes (16): steps, steps, id, if, name, run, uses, with (+8 more)
+Cohesion: 0.22
+Nodes (9): with, distribution, if-no-files-found, include-templates, java-version, name, path, use-dotnet (+1 more)
 
 ### Community 3 - "roteiro-de-versoes.md"
 Cohesion: 0.12
@@ -264,25 +270,49 @@ Nodes (7): Controles propostos, Critérios de saída, Depois da implementação,
 Cohesion: 0.33
 Nodes (6): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual, Marco de versão 1.0
 
+### Community 45 - "Update 0.36 — Espécies inteligentes geradas por seed"
+Cohesion: 0.18
+Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e decisão de escopo, Produção, Registro de execução (+3 more)
+
+### Community 46 - "deploy-web"
+Cohesion: 0.20
+Nodes (10): environment, if, name, needs, runs-on, name, url, deploy-web (+2 more)
+
+### Community 47 - "on"
+Cohesion: 0.29
+Nodes (8): on, pull_request, push, workflow_dispatch, branches, branches, Manual workflow dispatch, master branch
+
+### Community 48 - "steps"
+Cohesion: 0.33
+Nodes (7): steps, steps, id, if, name, run, uses
+
+### Community 49 - "Build and deploy pipeline"
+Cohesion: 0.40
+Nodes (6): GitHub Actions artifacts, Build and deploy pipeline, Godot 4.4.1, PES_AIFactory, Pull request, Windows x86_64 export
+
+### Community 50 - "Android debug APK"
+Cohesion: 0.40
+Nodes (5): Android ARM64, Android debug APK, Android debug signing, Android SDK, JDK 17
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 523 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 532 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `README.md`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
+  _High betweenness centrality (0.110) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Build and deploy pipeline` be split into smaller, more focused modules?**
-  _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
-- **Why does `Roadmap de versões` connect `Roadmap de versões` to `README.md`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Should `Export Toolchain` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Why does `Roadmap de versões` connect `Roadmap de versões` to `README.md`?**
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._
 - **Should `roteiro-de-versoes.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+- **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `Caderno de sistemas` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._

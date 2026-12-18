@@ -54,7 +54,7 @@ O inventário do jogador é global, então um trem que só carregasse o jogador 
 - [x] Confirmar movimentação visual e reconstrução de rota/carga/progresso/fuel ao salvar e carregar.
 - [x] Confirmar saves v26 e funcionamento inalterado do rastreador e da logística atual.
 - [x] Rodar gameplay, smoke headless, `graphify update .` e `git diff --check` localmente.
-- [ ] Fazer push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
+- [x] Fazer push de código e confirmar Actions verde para gameplay, exports Android/Web/Windows, uploads e Pages.
 
 ## Critérios de saída
 
@@ -71,5 +71,6 @@ O inventário do jogador é global, então um trem que só carregasse o jogador 
 - **Estabilidade anterior:** Update 0.34, documentação `b1282d7`/Actions #82 e código `52e6786`/Actions #83 verdes.
 - **Push documental:** commit `39001ce`, Actions run #84 verde antes de implementar.
 - **Verificação local:** gameplay (`godot --headless --path . --script tests/verify_game.gd`), smoke (`godot --headless --path . --quit-after 2`), `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** commit `d6f4ca2` em `master`.
+- **Actions do código:** run #85 verde em gameplay, exports Android/Web/Windows, uploads e deploy Pages.
+- **Estabilidade:** Update 0.35 concluído; o próximo ciclo pode começar pela documentação.
