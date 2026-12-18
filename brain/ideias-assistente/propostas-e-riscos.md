@@ -41,6 +41,7 @@ Essa redução é de sequência, não de visão. O projeto continua orientado à
 29. **Dar espaço ao PvP sem deixá-lo dominar a primeira fatia:** manter em aberto se o formato será duelo, invasão ou mundo compartilhado. Primeiro provar combate, saves e geração determinística; escolher uma fatia pequena antes de desenhar rede persistente, proteção de bases e regras anti-abuso.
 30. **Dar uma finalidade industrial à energia com uma perfuradora elétrica:** testar um consumidor claro na mineração, deixando a máquina mecânica ativa como alternativa sem energia. Limitar o update a uma máquina, um recurso mineral e a esteira existente para validar a rede antes de energizar toda a fábrica.
 31. **Fechar uma transformação física de placa em componente:** permitir saída da fundidora para a esteira e usar uma estiradora que consome uma placa de cobre para gerar os dois fios que o jogo já usa. Isso reduz crafting manual repetitivo sem criar outro item ou uma cadeia longa; postes e circuitos dão uso imediato ao fio produzido.
+32. **Continuar o fio pela logística física:** permitir que a estiradora solte cada fio em uma esteira de saída, mantendo uma fila persistente quando a correia está cheia. Isso prepara a montagem automática de circuitos em um update futuro, sem empilhar toda essa complexidade na primeira transformação.
 
 ## Riscos que precisam de revisão por update
 

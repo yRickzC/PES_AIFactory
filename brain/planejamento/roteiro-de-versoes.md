@@ -201,7 +201,18 @@ Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
 
 Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
 
-- **Status:** implementação local e gameplay verificados. Plano documental `906ab9d` (Actions run #48 verde); smoke headless local passou em Godot 4.7.2. Implementação e testes aguardam push.
+- **Status:** estável. Plano `906ab9d` (Actions run #48) e código `a2fa089` (run #49) passaram em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.18 — Saída de fios pela esteira
+
+- Permitir que a estiradora envie os dois fios produzidos a uma esteira vazia na direção de saída; entregar um fio por vaga, respeitando o ritmo da correia.
+- Sem correia à frente, manter os dois fios no inventário, como no 0.17.
+- Persistir em save v14 a quantidade de fios aguardando saída; uma correia ocupada pausa a expedição e não perde material.
+- Impedir nova entrada de placa enquanto a estiradora ainda tiver fios pendentes, e migrar saves v13 com fila nova vazia.
+
+Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
+
+- **Status:** planejado; primeiro push documental pendente.
 
 ## Update 1.0 — Era planetária
 

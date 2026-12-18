@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-18)
 
 ## Corpus Check
-- 25 files · ~29,232 words
+- 26 files · ~30,328 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 428 nodes · 455 edges · 27 communities (26 shown, 1 thin omitted)
+- 444 nodes · 473 edges · 28 communities (27 shown, 1 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `288edf0d`
+- Built from commit: `a2fa0899`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -42,9 +42,10 @@
 - Update 0.16 — Mineração elétrica de superfície
 - Brain do PES_AIFactory
 - Update 0.17 — Estiradora de fio de cobre
+- Update 0.18 — Saída de fios pela esteira
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 22 edges
+1. `Roadmap de versões` - 23 edges
 2. `Quadro de tarefas` - 14 edges
 3. `Caderno de sistemas` - 11 edges
 4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
@@ -68,7 +69,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (27 total, 1 thin omitted)
+## Communities (28 total, 1 thin omitted)
 
 ### Community 0 - "deploy-web"
 Cohesion: 0.06
@@ -108,7 +109,7 @@ Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.09
-Nodes (22): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+14 more)
+Nodes (23): Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica, Update 0.15 — Combustível em esteira e gerador automático, Update 0.16 — Mineração elétrica de superfície (+15 more)
 
 ### Community 10 - "Update 0.10 — Cultivo e comida de campo"
 Cohesion: 0.14
@@ -174,22 +175,26 @@ Nodes (5): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar 
 Cohesion: 0.14
 Nodes (14): Critérios de saída, Dados, interface e compatibilidade, Documentação, Escopo fechado, Estiradora de fio, Fora do escopo, Objetivo, Origem e decisão (+6 more)
 
+### Community 27 - "Update 0.18 — Saída de fios pela esteira"
+Cohesion: 0.14
+Nodes (14): Critérios de saída, Documentação, Escopo fechado, Fora do escopo, Interface, Objetivo, Origem e decisão, Produção (+6 more)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing`, `Android SDK`, `JDK 17` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 315 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 327 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `tarefas.md`?**
-  _High betweenness centrality (0.166) - this node is a cross-community bridge._
+  _High betweenness centrality (0.162) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Android ARM64`, `Android debug signing` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `deploy-web` be split into smaller, more focused modules?**
   _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `tarefas.md`?**
-  _High betweenness centrality (0.077) - this node is a cross-community bridge._
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Export Toolchain` be split into smaller, more focused modules?**

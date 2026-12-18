@@ -67,7 +67,7 @@ Montar a primeira rota física completa para transformar minério em fio útil: 
 - [x] Testar conversão de placa de cobre em dois fios, carga ocupada e placa incompatível.
 - [x] Testar save/load v13 com fundidora pausada, carga na esteira e placa dentro da estiradora.
 - [x] Rodar Graphify, gameplay e smoke local em Godot 4.7.2.
-- [ ] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages.
+- [x] Fazer o segundo push de código e confirmar Actions verde para gameplay, Android, Web, Windows, uploads e Pages (`a2fa089`, run #49).
 
 ## Critérios de saída
 
@@ -83,5 +83,5 @@ Montar a primeira rota física completa para transformar minério em fio útil: 
 - **Estabilidade anterior:** Update 0.16, plano `95f96c9` (Actions run #45), feature `69c3de1` (run #46) e correção de estado `288edf0` (run #47) verdes.
 - **Push documental:** `906ab9d` (Actions run #48 verde para gameplay, exports Android/Web/Windows, uploads e Pages).
 - **Verificação local:** `graphify update .`, gameplay (`tests/verify_game.gd`) e smoke headless passaram em Godot 4.7.2.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** `a2fa089`.
+- **Actions do código:** run #49 verde; gameplay, exports Android/Web/Windows, uploads e Pages passaram.
