@@ -660,7 +660,7 @@ Plano: [`update-0.70-reforma-visual-e-jogabilidade.md`](update-0.70-reforma-visu
 
 Plano: [`update-0.71-eventos-organicos.md`](update-0.71-eventos-organicos.md).
 
-- **Estado:** documentação publicada antes do código; implementação pendente.
+- **Estado:** documentação publicada antes do código; implementação local e suíte completa concluídas; corrigida a corrida de importação observada no Actions #147; exports e Pages aguardam o push de código.
 - **Escopo:** conectar eventos legíveis a caçadas reais, raids de dungeon e cargueiros que já percorrem rotas/manifiestos válidos. Registrar causa, local, participantes, objetivo, janela de resposta, risco/recompensa e resultado, com save/load e painel de eventos.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

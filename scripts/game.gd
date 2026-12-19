@@ -29,6 +29,7 @@ func _process(delta: float) -> void:
 	_advance_wildlife(delta)
 	_advance_village(delta)
 	_advance_village_raid(delta)
+	_advance_world_events(delta)
 	_update_orbital_camera()
 	_refresh_hud()
 	queue_redraw()
@@ -176,6 +177,8 @@ func _input(event: InputEvent) -> void:
 				_craft_bio_capsule()
 			KEY_J:
 				_craft_bond_charm()
+			KEY_L:
+				game_ui.call("toggle_events")
 			KEY_U:
 				_toggle_bond_charm()
 			KEY_Y:

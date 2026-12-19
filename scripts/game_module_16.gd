@@ -76,6 +76,7 @@ func _save_game() -> void:
 		"ship_design": call("_serialize_ship_design"),
 		"ship_navigation": call("_serialize_ship_navigation"),
 		"ship_cargo_inspection_log": call("_serialize_ship_cargo_log"),
+		"world_events": call("_serialize_world_events"),
 		"orbital_outpost": call("_serialize_orbital_outpost"),
 		"seed": world_seed,
 		"layer": current_layer,

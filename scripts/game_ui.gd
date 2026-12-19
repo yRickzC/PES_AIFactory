@@ -9,9 +9,9 @@ const InventoryPanelScript = preload("res://scripts/inventory_panel.gd")
 const ItemHotbarScript = preload("res://scripts/item_hotbar.gd")
 const NpcDialogueScript = preload("res://scripts/npc_dialogue_panel.gd")
 const MarketPanelScript = preload("res://scripts/market_panel.gd")
+const WorldEventsPanelScript = preload("res://scripts/world_events_panel.gd")
 const VirtualStickScript = preload("res://scripts/virtual_stick.gd")
 const PLAYER_HP_MAX := 6
-
 
 var _game: Node
 var _root: Control
@@ -24,6 +24,7 @@ var _status_panel: PanelContainer
 var _inventory_panel: Control
 var _npc_panel: Control
 var _market_panel: Control
+var _events_panel: Control
 var _help_panel: PanelContainer
 var _stick: Control
 var _hotbar_scroll: ScrollContainer
@@ -32,9 +33,9 @@ var _quickbar: HBoxContainer
 var _action_pad: GridContainer
 var _inventory_button: Button
 var _help_button: Button
+var _events_button: Button
 var _build_buttons: Dictionary = {}
 var _last_selected_building := ""
-
 
 func setup(game: Node, enable_touch: bool) -> void:
 	_game = game
@@ -52,7 +53,6 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_build_help()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-
 
 func refresh(game: Node) -> void:
 	_game = game
@@ -83,21 +83,25 @@ func refresh(game: Node) -> void:
 	if _market_panel != null:
 		_market_panel.visible = bool(game.get("market_open"))
 		if _market_panel.visible:
+			_events_panel.visible = false
 			_market_panel.call("refresh", game)
+	if _events_panel != null and _events_panel.visible:
+		_events_panel.call("refresh", game)
 	_refresh_inventory_button()
+	_refresh_event_button()
 	_refresh_build_buttons()
-
 
 func contains_screen_point(point: Vector2) -> bool:
 	return _contains_point(_root, point)
 
-
 func is_modal_open() -> bool:
-	return _inventory_open or _help_open or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible)
+	return _inventory_open or _help_open or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
 
 func close_modal() -> void:
 	if _market_panel != null and _market_panel.visible:
 		_game.call("_close_village_market", "Banca fechada.")
+	elif _events_panel != null and _events_panel.visible:
+		_events_panel.visible = false
 	elif _inventory_open:
 		toggle_inventory()
 	elif _help_open:
@@ -117,10 +121,10 @@ func _contains_point(node: Node, point: Vector2) -> bool:
 			return true
 	return false
 
-
 func toggle_inventory() -> void:
 	_inventory_open = not _inventory_open
 	_help_open = false
+	_events_panel.visible = false
 	if _npc_panel != null:
 		_npc_panel.visible = false
 	_inventory_panel.visible = _inventory_open
@@ -132,10 +136,10 @@ func toggle_inventory() -> void:
 	HelpUI.update_button(_help_button, _help_open)
 	refresh(_game)
 
-
 func toggle_help() -> void:
 	_help_open = not _help_open
 	_inventory_open = false
+	_events_panel.visible = false
 	if _npc_panel != null:
 		_npc_panel.visible = false
 	_inventory_panel.visible = false
@@ -146,18 +150,17 @@ func toggle_help() -> void:
 	HelpUI.update_button(_help_button, _help_open)
 	refresh(_game)
 
-
 func open_npc_dialogue(villager: Dictionary) -> void:
 	_inventory_open = false
 	_help_open = false
 	_inventory_panel.visible = false
 	_help_panel.visible = false
 	_npc_panel.visible = true
+	_events_panel.visible = false
 	_npc_panel.call("open", villager)
 	_on_move_direction(Vector2.ZERO)
 	_root.move_child(_npc_panel, _root.get_child_count() - 1)
 	refresh(_game)
-
 
 func _build_top_status() -> void:
 	_status_panel = PanelContainer.new()
@@ -182,10 +185,11 @@ func _build_top_status() -> void:
 	_inventory_button = _button("Mochila")
 	_inventory_button.pressed.connect(toggle_inventory)
 	_root.add_child(_inventory_button)
-	_help_button = _button("Ajuda")
-	_help_button.pressed.connect(toggle_help)
-	_root.add_child(_help_button)
-
+	_events_button = _button("Eventos")
+	_events_button.add_theme_font_size_override("font_size", 11 if _touch_enabled else 14)
+	_events_button.tooltip_text = "Diário de eventos (L)"
+	_events_button.pressed.connect(toggle_events)
+	_root.add_child(_events_button)
 
 func _build_inventory() -> void:
 	_inventory_panel = InventoryPanelScript.new()
@@ -202,7 +206,25 @@ func _build_inventory() -> void:
 	_market_panel.call("setup", _game, _touch_enabled)
 	_market_panel.visible = false
 	_root.add_child(_market_panel)
+	_events_panel = WorldEventsPanelScript.new()
+	_events_panel.call("setup", _game, _touch_enabled)
+	_events_panel.close_requested.connect(func(): _events_panel.visible = false)
+	_events_panel.visible = false
+	_root.add_child(_events_panel)
 
+func toggle_events() -> void:
+	var open := not _events_panel.visible
+	_inventory_open = false
+	_help_open = false
+	_inventory_panel.visible = false
+	_help_panel.visible = false
+	_npc_panel.visible = false
+	_events_panel.visible = open
+	_on_move_direction(Vector2.ZERO)
+	if open:
+		_events_panel.call("refresh", _game)
+		_root.move_child(_events_panel, _root.get_child_count() - 1)
+	refresh(_game)
 
 func _build_quickbar() -> void:
 	_hotbar_scroll = ScrollContainer.new()
@@ -225,19 +247,16 @@ func _build_quickbar() -> void:
 	_add_build_button("9 · Bomba", "pumpjack")
 	_add_build_button("Shift+F2 · Resfriador", "cooler")
 
-
 func _build_item_hotbar() -> void:
 	_item_hotbar = ItemHotbarScript.new()
 	_item_hotbar.call("setup", _game, _touch_enabled)
 	_root.add_child(_item_hotbar)
-
 
 func _on_npc_action(action: String) -> void:
 	_npc_panel.visible = false
 	if action != "npc_close":
 		action_requested.emit(action)
 	refresh(_game)
-
 
 func _build_touch_controls() -> void:
 	_stick = VirtualStickScript.new()
@@ -256,14 +275,12 @@ func _build_touch_controls() -> void:
 	_add_action_button(_action_pad, "Caverna", "cave", Vector2(74.0, 38.0))
 	_add_action_button(_action_pad, "Comida", "eat", Vector2(74.0, 38.0))
 
-
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
 	var button := _button(label)
 	button.custom_minimum_size = button_size
 	button.pressed.connect(func(): action_requested.emit(action))
 	parent.add_child(button)
 	return button
-
 
 func _add_build_button(label: String, kind: String) -> void:
 	var button := _button(label)
@@ -275,7 +292,6 @@ func _add_build_button(label: String, kind: String) -> void:
 	button.add_theme_font_size_override("font_size", 11)
 	_build_buttons[kind] = button
 	_quickbar.add_child(button)
-
 
 func _button(label: String) -> Button:
 	var button := Button.new()
@@ -289,19 +305,18 @@ func _button(label: String) -> Button:
 	button.add_theme_stylebox_override("pressed", PanelStyle.make(Color("806943"), Color("eed18d")))
 	return button
 
-
 func _build_help() -> void:
 	var help := HelpUI.create(_root, Callable(self, "toggle_help"))
 	_help_button = help["button"]
+	if _touch_enabled:
+		_help_button.text = "?"
 	_help_panel = help["panel"]
-
 
 func _on_inventory_panel_action(action: String) -> void:
 	if action == "close_inventory":
 		toggle_inventory()
 	else:
 		action_requested.emit(action)
-
 
 func _refresh_inventory_button() -> void:
 	if _inventory_button == null:
@@ -310,8 +325,14 @@ func _refresh_inventory_button() -> void:
 	var inventory: Dictionary = _game.get("inventory")
 	for amount in inventory.values():
 		total += maxi(0, int(amount))
-	_inventory_button.text = "Fechar" if _inventory_open else "Mochila %d" % total
+	_inventory_button.text = "Fechar" if _inventory_open else ("Bolsa %d" if _touch_enabled else "Mochila %d") % total
 
+func _refresh_event_button() -> void:
+	var active := 0
+	for event in _game.call("_get_world_event_history"):
+		if str(event.get("state", "")) == "active":
+			active += 1
+	_events_button.text = "Eventos %d" % active if active > 0 else "Eventos"
 
 func _refresh_build_buttons() -> void:
 	var selected := str(_game.get("selected_building"))
@@ -325,7 +346,6 @@ func _refresh_build_buttons() -> void:
 		var border := Color("ffe08f") if selected_kind else Color("9cae83")
 		button.add_theme_stylebox_override("normal", PanelStyle.make(bg, border))
 
-
 func _context_hint(game: Node) -> String:
 	var selected := str(game.get("selected_building"))
 	if not selected.is_empty():
@@ -334,11 +354,9 @@ func _context_hint(game: Node) -> String:
 		return "Ações à direita" if _touch_enabled else "Atacar, esquivar ou usar habilidade"
 	return "Toque para colher" if _touch_enabled else "Clique em recurso para colher"
 
-
 func _on_move_direction(direction: Vector2) -> void:
 	if _game != null:
 		(_game.get_node("Player") as Node).call("set_touch_direction", direction)
-
 
 func _layout() -> void:
 	if _root == null:
@@ -351,6 +369,8 @@ func _layout() -> void:
 	_inventory_button.size = layout["inventory"].size
 	_help_button.position = layout["help"].position
 	_help_button.size = layout["help"].size
+	_events_button.position = layout["events"].position
+	_events_button.size = layout["events"].size
 	_hotbar_scroll.position = layout["buildbar"].position
 	_hotbar_scroll.size = layout["buildbar"].size
 	_item_hotbar.position = layout["hotbar"].position
@@ -366,5 +386,7 @@ func _layout() -> void:
 	_npc_panel.size = layout["npc_panel"].size
 	_market_panel.position = layout["market_panel"].position
 	_market_panel.size = layout["market_panel"].size
+	_events_panel.position = layout["events_panel"].position
+	_events_panel.size = layout["events_panel"].size
 	_help_panel.position = layout["help_panel"].position
 	_help_panel.size = layout["help_panel"].size

@@ -5,14 +5,16 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var width := maxf(1.0, viewport_size.x)
 	var height := maxf(1.0, viewport_size.y)
 	var margin := 10.0
-	var gap := 6.0
-	var inventory_width := 116.0 if touch_enabled else 132.0
-	var help_width := 46.0 if touch_enabled else 72.0
-	var status_width := minf(460.0, maxf(92.0, width - margin * 2.0 - inventory_width - help_width - gap * 2.0))
+	var gap := 4.0 if touch_enabled else 6.0
+	var inventory_width := 86.0 if touch_enabled else 132.0
+	var help_width := 36.0 if touch_enabled else 72.0
+	var events_width := 64.0 if touch_enabled else 82.0
+	var events := Rect2(Vector2(width - margin - help_width - gap - events_width, margin), Vector2(events_width, 42.0))
+	var inventory := Rect2(Vector2(events.position.x - gap - inventory_width, margin), Vector2(inventory_width, 42.0))
+	var status_width := minf(460.0, maxf(92.0, inventory.position.x - margin - gap))
 	var status_height := 54.0
 	var widget_height := 42.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
-	var inventory := Rect2(Vector2(width - margin - help_width - gap - inventory_width, margin), Vector2(inventory_width, widget_height))
 	var help := Rect2(Vector2(width - margin - help_width, margin), Vector2(help_width, widget_height))
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
@@ -40,10 +42,14 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var help_panel_width := minf(400.0, width - margin * 2.0)
 	var help_panel_height := minf(232.0, height - margin * 2.0)
 	var help_panel := Rect2(Vector2((width - help_panel_width) * 0.5, (height - help_panel_height) * 0.5), Vector2(help_panel_width, help_panel_height))
+	var events_width_panel := minf(640.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
+	var events_height_panel := minf(560.0, height - margin * 2.0)
+	var events_panel := Rect2(Vector2((width - events_width_panel) * 0.5, (height - events_height_panel) * 0.5), Vector2(events_width_panel, events_height_panel))
 	return {
 		"status": status,
 		"inventory": inventory,
 		"help": help,
+		"events": events,
 		"buildbar": buildbar,
 		"hotbar": hotbar,
 		"stick": stick,
@@ -52,4 +58,5 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 		"npc_panel": npc_panel,
 		"market_panel": market_panel,
 		"help_panel": help_panel,
+		"events_panel": events_panel,
 	}

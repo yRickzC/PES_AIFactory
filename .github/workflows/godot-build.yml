@@ -64,7 +64,7 @@ jobs:
           EOF
 
       - name: Import project resources
-        run: godot --headless --editor --path . --quit
+        run: godot --headless --path . --import
 
       - name: Run gameplay smoke test
         run: godot --headless --path . --script tests/verify_game.gd

@@ -38,12 +38,21 @@ Mostrar ao jogador eventos de mundo que sejam explicáveis e acionáveis: quem e
 
 ## Tarefas
 
-- [ ] Definir o formato persistente de evento e a migração compatível com saves atuais.
-- [ ] Conectar perseguições de fauna, raids de dungeon e avistamentos de cargueiro ao registro.
-- [ ] Criar resumo de evento e janela com causa, local, participantes, objetivo, prazo, risco, recompensa e resultado.
-- [ ] Cobrir eventos ativos, resolvidos, salvamento/reload e frequência em testes determinísticos.
-- [ ] Executar importação Godot, suíte completa e pipeline Android/Web/Windows/Pages.
+- [x] Definir o formato persistente de evento e a migração compatível com saves atuais.
+- [x] Conectar perseguições de fauna, raids de dungeon e avistamentos/inspeções de cargueiro ao registro.
+- [x] Criar resumo na HUD e diário de eventos com causa, local, participantes, objetivo, prazo, risco, recompensa e resultado.
+- [x] Cobrir eventos ativos, resolvidos, salvamento/reload e frequência em testes determinísticos.
+- [x] Executar importação Godot e suíte completa localmente; pipeline Android/Web/Windows/Pages segue pendente.
 - [ ] Inspecionar a interface no desktop e em viewport mobile; registrar limitações reais da sessão.
+
+## Implementação local
+
+- `game_module_35.gd` transforma caçadas em andamento, raids reais e cargueiros presentes na órbita atual em registros com fontes, participantes e resultados; não cria criaturas, navios, itens ou recompensas.
+- O diário abre pelo botão **Eventos** (atalho `L` no desktop), mostra registros recentes e estado ativo; o número de encontros ativos aparece no botão da HUD. A janela oferece a inspeção do manifesto apenas enquanto o cargueiro real está na mesma órbita e reutiliza o registro de carga já existente.
+- O save v43 mantém compatibilidade: `world_events` é um campo opcional, limitado a 24 ocorrências. Saves antigos começam com o histórico vazio.
+- `tests/verify_module_42.gd` cobre ausência de eventos inventados, início/resolução de caça e raid, inspeção e fim de observação do cargueiro, serialização, janela do diário e encaixe dos controles em 320×640.
+- Importação headless e suíte completa passaram em Godot 4.7.2. A tentativa de abrir a janela falhou porque esta sessão não tem servidor X11 nem Wayland; a inspeção visual desktop/mobile permanece sem evidência.
+- O workflow documental #147 expôs uma corrida: `--editor --quit` encerrou a varredura de imports antes do smoke test, deixando o áudio da raid sem artefato importado. O passo foi trocado para `--import`, que espera os recursos terminarem de importar; os exports Android/Web/Windows e Pages aguardam o próximo push.
 
 ## Critérios de saída
 
