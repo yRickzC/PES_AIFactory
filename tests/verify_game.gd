@@ -8,7 +8,7 @@ const BIOME_FROZEN: String = "frozen"
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 35
+const CURRENT_SAVE_VERSION: int = 36
 
 
 func _initialize() -> void:
@@ -1183,6 +1183,8 @@ func _run_checks() -> void:
 		return
 	if not _verify_environmental_heaters(dungeon_probe):
 		return
+	if not _verify_orbital_survey(dungeon_probe):
+		return
 	if not _verify_silicon_save_migration(dungeon_probe):
 		return
 	if not _verify_aluminum_save_migration(dungeon_probe):
@@ -1195,7 +1197,7 @@ func _run_checks() -> void:
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: frozen and volcanic biomes, environmental heaters, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
+	print("Gameplay check passed: orbital survey launch, full-planet view, frozen and volcanic biomes, environmental heaters, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
 	quit(0)
 
 
@@ -4047,11 +4049,11 @@ func _verify_nickel_wire_and_circuit(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
 				saved_mill_row = row_variant
 				break
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "Save v35 should preserve nickel-wire inventory and queued wire type."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "The current save should preserve nickel-wire inventory and queued wire type."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading v35 should restore the nickel-wire queue and inventory."):
+	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading the current save should restore the nickel-wire queue and inventory."):
 		return false
 
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
@@ -6255,7 +6257,7 @@ func _verify_nichrome_alloy(game: Node) -> bool:
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v35."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in the current save."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 31
@@ -6409,10 +6411,10 @@ func _verify_bronze_locomotive(game: Node) -> bool:
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and int(current_payload.get("inventory", {}).get("bronze_bar", -1)) == 3 and str(current_payload.get("buildings", [])[0].get("smelter_recipe_mode", "")) == "steel_plate", "Save v35 should preserve bronze stock and existing smelter mode."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(current_payload.get("inventory", {}).get("bronze_bar", -1)) == 3 and str(current_payload.get("buildings", [])[0].get("smelter_recipe_mode", "")) == "steel_plate", "The current save should preserve bronze stock and existing smelter mode."):
 		return false
 	game.call("_load_game")
-	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 3 and str((game.get("buildings") as Dictionary)[save_cell].get("smelter_recipe_mode", "")) == "steel_plate", "Loading v35 should restore bronze stock and the smelter mode."):
+	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 3 and str((game.get("buildings") as Dictionary)[save_cell].get("smelter_recipe_mode", "")) == "steel_plate", "Loading the current save should restore bronze stock and the smelter mode."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 33
@@ -6524,10 +6526,10 @@ func _verify_lava_foundations(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == lava_cell.x and int(row_variant.get("y", -1)) == lava_cell.y:
 				saved_foundation_found = true
 				break
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and saved_foundation_found, "Save v35 should include the refractory foundation cell."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and saved_foundation_found, "The current save should include the refractory foundation cell."):
 		return false
 	game.call("_load_game")
-	if not _expect((game.get("lava_foundations") as Dictionary).has(lava_cell) and str((game.get("buildings") as Dictionary).get(lava_cell, {}).get("kind", "")) == "drill" and int((game.get("resources") as Dictionary).get(lava_cell, {}).get("remaining", 0)) == 5, "Loading v35 should restore the foundation, machine and resource beneath lava."):
+	if not _expect((game.get("lava_foundations") as Dictionary).has(lava_cell) and str((game.get("buildings") as Dictionary).get(lava_cell, {}).get("kind", "")) == "drill" and int((game.get("resources") as Dictionary).get(lava_cell, {}).get("remaining", 0)) == 5, "Loading the current save should restore the foundation, machine and resource beneath lava."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 34
@@ -6681,7 +6683,7 @@ func _verify_environmental_heaters(game: Node) -> bool:
 		if row_variant is Dictionary and int(row_variant.get("x", -1)) == heater_cell.x and int(row_variant.get("y", -1)) == heater_cell.y and str(row_variant.get("kind", "")) == "heater":
 			saved_heater = true
 			break
-	if not _expect(saved_heater, "Save v35 should serialize an installed heater as a normal building."):
+	if not _expect(saved_heater, "The current save should serialize an installed heater as a normal building."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
@@ -6696,6 +6698,111 @@ func _verify_environmental_heaters(game: Node) -> bool:
 	game.set("inventory", original_inventory)
 	game.set("current_layer", original_layer)
 	player.position = original_position
+	return true
+
+
+func _verify_orbital_survey(game: Node) -> bool:
+	var player: Node2D = game.get("player") as Node2D
+	var camera: Camera2D = game.get("camera") as Camera2D
+	var original_seed := int(game.get("world_seed"))
+	var original_position := player.position
+	var original_layer := str(game.get("current_layer"))
+	var original_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	var original_survey := bool(game.get("orbital_survey_unlocked"))
+	var original_zoom: Vector2 = game.get("normal_camera_zoom")
+	game.set("world_seed", 24682)
+	game.call("_generate_world")
+	game.set("current_layer", "surface")
+	game.set("orbital_survey_unlocked", false)
+	game.set("orbital_map_active", false)
+	var spawn_cell: Vector2i = game.get("spawn_cell")
+	var launch_pad_cell := spawn_cell + Vector2i(3, 2)
+	player.position = _cell_center(launch_pad_cell)
+	camera.position = Vector2.ZERO
+	camera.zoom = original_zoom
+	var inventory: Dictionary = original_inventory.duplicate(true)
+	inventory["steel_plate"] = 6
+	inventory["circuit"] = 3
+	inventory["aluminum_plate"] = 2
+	game.set("inventory", inventory)
+	var pad_key := InputEventKey.new()
+	pad_key.pressed = true
+	pad_key.keycode = KEY_F5
+	pad_key.shift_pressed = true
+	game.call("_input", pad_key)
+	if not _expect(str(game.get("selected_building")) == "orbital_launch_pad" and game.call("_building_cost", "orbital_launch_pad") == {"steel_plate": 6, "circuit": 3, "aluminum_plate": 2}, "Shift+F5 should select the orbital launch pad with its industrial construction cost."):
+		return false
+	game.call("_place_building", launch_pad_cell)
+	var buildings: Dictionary = game.get("buildings")
+	if not _expect(str(buildings.get(launch_pad_cell, {}).get("kind", "")) == "orbital_launch_pad" and int((game.get("inventory") as Dictionary).get("steel_plate", -1)) == 0 and int((game.get("inventory") as Dictionary).get("circuit", -1)) == 0 and int((game.get("inventory") as Dictionary).get("aluminum_plate", -1)) == 0, "Placing the launch pad should consume steel, circuits and aluminum."):
+		return false
+	var map_key := InputEventKey.new()
+	map_key.pressed = true
+	map_key.keycode = KEY_Z
+	game.call("_input", map_key)
+	if not _expect(not bool(game.get("orbital_map_active")) and camera.zoom == original_zoom and str(game.get("status_message")).contains("satélite"), "Z should remain locked until the orbital survey satellite launches."):
+		return false
+	var launch_cost: Dictionary = game.get("ORBITAL_SATELLITE_COST")
+	inventory = game.get("inventory")
+	for item in launch_cost:
+		inventory[item] = int(launch_cost[item])
+	inventory["circuit"] = int(launch_cost["circuit"]) - 1
+	game.set("inventory", inventory)
+	var incomplete_inventory: Dictionary = inventory.duplicate(true)
+	var interact_key := InputEventKey.new()
+	interact_key.pressed = true
+	interact_key.keycode = KEY_E
+	game.call("_input", interact_key)
+	if not _expect(not bool(game.get("orbital_survey_unlocked")) and (game.get("inventory") as Dictionary) == incomplete_inventory and str(game.get("status_message")).contains("Faltam materiais"), "An incomplete satellite launch should preserve all items and explain the missing components."):
+		return false
+	inventory["circuit"] = int(launch_cost["circuit"])
+	game.set("inventory", inventory)
+	game.call("_input", interact_key)
+	inventory = game.get("inventory")
+	var launch_items_consumed := true
+	for item in launch_cost:
+		launch_items_consumed = launch_items_consumed and int(inventory.get(item, -1)) == 0
+	if not _expect(bool(game.get("orbital_survey_unlocked")) and str(game.get("status_message")).contains("pressione Z") and launch_items_consumed, "A complete satellite launch should unlock the planetary view and consume its launch components once."):
+		return false
+	game.call("_input", map_key)
+	var world_pixels := float(game.get("WORLD_SIZE")) * float(game.get("TILE_SIZE"))
+	if not _expect(bool(game.get("orbital_map_active")) and camera.zoom.x < original_zoom.x and is_equal_approx(camera.global_position.x, world_pixels * 0.5) and is_equal_approx(camera.global_position.y, world_pixels * 0.5), "The unlocked orbital view should zoom out and center the whole planet."):
+		return false
+	game.call("_input", map_key)
+	if not _expect(not bool(game.get("orbital_map_active")) and camera.zoom == original_zoom, "Z should return to the normal player camera."):
+		return false
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the orbital survey save."):
+		return false
+	var payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(payload.get("orbital_survey_unlocked", false)), "Save v36 should persist the orbital satellite unlock."):
+		return false
+	game.call("_load_game")
+	if not _expect(bool(game.get("orbital_survey_unlocked")) and not bool(game.get("orbital_map_active")), "Loading v36 should restore the satellite unlock and close the overview camera."):
+		return false
+	var legacy_payload: Dictionary = (payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 35
+	legacy_payload.erase("orbital_survey_unlocked")
+	save_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(save_file != null, "Could not write the v35 orbital migration fixture."):
+		return false
+	save_file.store_string(JSON.stringify(legacy_payload))
+	save_file.close()
+	game.call("_load_game")
+	if not _expect(not bool(game.get("orbital_survey_unlocked")) and str((game.get("buildings") as Dictionary).get(launch_pad_cell, {}).get("kind", "")) == "orbital_launch_pad", "Loading v35 should preserve the launch pad and keep orbital view locked until a satellite is launched."):
+		return false
+	game.set("world_seed", original_seed)
+	game.call("_generate_world")
+	game.set("inventory", original_inventory)
+	game.set("current_layer", original_layer)
+	game.set("orbital_survey_unlocked", original_survey)
+	game.set("orbital_map_active", false)
+	player.position = original_position
+	camera.position = Vector2.ZERO
+	camera.zoom = original_zoom
+	camera.position_smoothing_enabled = true
 	return true
 
 

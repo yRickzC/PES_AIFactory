@@ -28,23 +28,23 @@ O usuário definiu que a progressão espacial deve começar com a indústria de 
 
 - [x] Registrar a primeira etapa de lançamento e os limites deste pacote.
 - [x] Registrar o Update 0.45 estável e manter o plano 0.46 separado do código.
-- [ ] Publicar o plano em `master` e esperar Actions verde.
+- [x] Publicar o plano em `master` (`30d3753`) e esperar Actions #106 verde.
 
 ### Produção
 
-- [ ] Adicionar base de lançamento, custo, desenho, seleção e interação.
-- [ ] Validar os materiais e consumir uma única vez no lançamento.
-- [ ] Liberar a visão planetária por Z somente após o satélite.
-- [ ] Salvar o desbloqueio orbital em v36 e migrar v35 sem perda.
-- [ ] Atualizar Graphify e revisar o diff.
+- [x] Adicionar base de lançamento, custo, desenho, seleção e interação.
+- [x] Validar os materiais e consumir uma única vez no lançamento.
+- [x] Liberar a visão planetária por Z somente após o satélite.
+- [x] Salvar o desbloqueio orbital em v36 e migrar v35 sem perda.
+- [x] Atualizar Graphify e revisar o diff.
 
 ### Verificação e entrega
 
-- [ ] Verificar custo e colocação da base, requisitos incompletos e lançamento completo.
-- [ ] Verificar bloqueio/desbloqueio de Z, visão inteira e retorno à câmera normal.
-- [ ] Verificar save/load v36 e migração v35 para satélite ainda bloqueado.
-- [ ] Rodar gameplay smoke e inicialização headless.
-- [ ] Confirmar exports Android/Web/Windows e Pages no GitHub Actions.
+- [x] Verificar custo e colocação da base, requisitos incompletos e lançamento completo.
+- [x] Verificar bloqueio/desbloqueio de Z, visão inteira e retorno à câmera normal.
+- [x] Verificar save/load v36 e migração v35 para satélite ainda bloqueado.
+- [x] Rodar gameplay smoke e inicialização headless.
+- [ ] Confirmar exports Android/Web/Windows e Pages do código no GitHub Actions.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde.
 
 ## Critérios de saída
@@ -58,7 +58,7 @@ O usuário definiu que a progressão espacial deve começar com a indústria de 
 ## Registro de execução
 
 - **Estado anterior:** Update 0.45 estável; plano `c5270de`/Actions #104 e código `50d3f87`/Actions #105.
-- **Push documental:** pendente.
-- **Actions documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `30d3753`.
+- **Actions documental:** #106 verde, incluindo smoke baseline, exports Android/Web/Windows e Pages.
+- **Verificação local:** gameplay smoke e inicialização headless passaram para o código 0.46.
 - **Push de código e Actions:** pendentes.

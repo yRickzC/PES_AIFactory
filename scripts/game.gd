@@ -136,11 +136,19 @@ const POWER_GENERATOR_SECONDS_PER_CHARGE: float = 60.0
 const POWER_POLE_RANGE: int = 4
 const POWER_CONSUMER_RANGE: int = 2
 const HEATER_RANGE: int = 4
+const ORBITAL_SATELLITE_COST: Dictionary = {
+	"steel_plate": 2,
+	"circuit": 4,
+	"aluminum_plate": 3,
+	"silicon_wafer": 2,
+	"refined_fuel": 3,
+}
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "nichrome_bar": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"heater": {"steel_plate": 2, "circuit": 1},
+	"orbital_launch_pad": {"steel_plate": 6, "circuit": 3, "aluminum_plate": 2},
 	"lava_foundation": {"steel_plate": 2, "nichrome_bar": 1},
 	"belt": {"wood": 1, "stone": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1, "aluminum_plate": 1},
@@ -163,6 +171,9 @@ const BUILDING_COSTS: Dictionary = {
 
 @onready var player: Node2D = $Player
 @onready var camera: Camera2D = $Player/Camera2D
+var normal_camera_zoom: Vector2 = Vector2.ONE
+var orbital_survey_unlocked: bool = false
+var orbital_map_active: bool = false
 
 var world_seed: int = DEFAULT_SEED
 var spawn_cell: Vector2i = Vector2i(40, 40)
@@ -268,6 +279,7 @@ func _ready() -> void:
 	_initialize_element_catalog()
 	_generate_world()
 	player.position = _cell_center(spawn_cell)
+	normal_camera_zoom = camera.zoom
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	_create_hud()
@@ -389,6 +401,7 @@ func _element_catalog_discovery_count() -> int:
 
 func _process(delta: float) -> void:
 	if market_open or element_catalog_open:
+		_update_orbital_camera()
 		_refresh_hud()
 		queue_redraw()
 		return
@@ -397,8 +410,39 @@ func _process(delta: float) -> void:
 	_advance_wildlife(delta)
 	_advance_village(delta)
 	_advance_village_raid(delta)
+	_update_orbital_camera()
 	_refresh_hud()
 	queue_redraw()
+
+
+func _toggle_orbital_map() -> void:
+	if current_layer != "surface":
+		status_message = "A visão orbital só está disponível na superfície."
+		return
+	if not orbital_survey_unlocked:
+		status_message = "Lance um satélite de levantamento para liberar a visão do planeta."
+		return
+	orbital_map_active = not orbital_map_active
+	if orbital_map_active:
+		var world_pixels := float(WORLD_SIZE) * TILE_SIZE
+		var viewport_size := get_viewport_rect().size
+		var map_zoom := minf(viewport_size.x / world_pixels, viewport_size.y / world_pixels)
+		camera.position_smoothing_enabled = false
+		camera.zoom = Vector2.ONE * map_zoom
+		camera.global_position = Vector2(world_pixels * 0.5, world_pixels * 0.5)
+		status_message = "Visão orbital ativada; Z volta à câmera do jogador."
+	else:
+		camera.zoom = normal_camera_zoom
+		camera.position = Vector2.ZERO
+		camera.position_smoothing_enabled = true
+		status_message = "Visão orbital fechada."
+	queue_redraw()
+
+
+func _update_orbital_camera() -> void:
+	if orbital_map_active:
+		var world_pixels := float(WORLD_SIZE) * TILE_SIZE
+		camera.global_position = Vector2(world_pixels * 0.5, world_pixels * 0.5)
 
 
 func _input(event: InputEvent) -> void:
@@ -432,6 +476,8 @@ func _input(event: InputEvent) -> void:
 				_toggle_village_market()
 			KEY_I:
 				_toggle_element_catalog()
+			KEY_Z:
+				_toggle_orbital_map()
 			KEY_P:
 				_toggle_villager_work_contract()
 			KEY_F:
@@ -468,7 +514,7 @@ func _input(event: InputEvent) -> void:
 			KEY_F4:
 				_select_building("power_pole")
 			KEY_F5:
-				_select_building("electric_drill")
+				_select_building("orbital_launch_pad" if event.shift_pressed else "electric_drill")
 			KEY_F8:
 				_select_building("wire_mill")
 			KEY_F9:
@@ -1465,8 +1511,8 @@ func _draw() -> void:
 		return
 	var viewport_size: Vector2 = get_viewport_rect().size / camera.zoom
 	var half_view := viewport_size * 0.5
-	var min_cell := _world_to_cell(player.global_position - half_view) - Vector2i(1, 1)
-	var max_cell := _world_to_cell(player.global_position + half_view) + Vector2i(1, 1)
+	var min_cell := _world_to_cell(camera.global_position - half_view) - Vector2i(1, 1)
+	var max_cell := _world_to_cell(camera.global_position + half_view) + Vector2i(1, 1)
 	min_cell.x = clampi(min_cell.x, 0, WORLD_SIZE - 1)
 	min_cell.y = clampi(min_cell.y, 0, WORLD_SIZE - 1)
 	max_cell.x = clampi(max_cell.x, 0, WORLD_SIZE - 1)
@@ -1971,6 +2017,11 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("485257"))
 			draw_line(center + Vector2(0, -10), center + Vector2(0, 10), Color("d1bd87"), 3.0)
 			draw_line(center + Vector2(-8, -5), center + Vector2(8, -5), Color("d1bd87"), 3.0)
+		"orbital_launch_pad":
+			draw_rect(outer, Color("56616b"))
+			draw_rect(Rect2(center + Vector2(-9.0, -7.0), Vector2(18.0, 14.0)), Color("333e46"))
+			draw_line(center + Vector2(-11.0, 9.0), center + Vector2(11.0, 9.0), Color("d6b06a"), 2.0)
+			draw_circle(center, 4.0, Color("80c6bb") if orbital_survey_unlocked else Color("82919a"))
 		"heater":
 			draw_rect(outer, Color("53636a"))
 			draw_circle(center, 7.0, Color("b44e32"))
@@ -2424,6 +2475,8 @@ func _select_building(kind: String) -> void:
 		status_message = "Fundação refratária selecionada; só pode ser montada sobre lava."
 	elif kind == "heater":
 		status_message = "Aquecedor selecionado; conecte à rede para aquecer até 4 células em alcance ortogonal."
+	elif kind == "orbital_launch_pad":
+		status_message = "Base orbital selecionada; instale em terreno livre para lançar o satélite."
 	else:
 		status_message = "%s selecionada; R gira e clique coloca." % _building_name(kind)
 
@@ -3390,6 +3443,12 @@ func _interact_surface_target() -> void:
 		if generator_distance < best_distance:
 			action = "power_generator"
 			best_distance = generator_distance
+	var launch_pad_cell := _nearest_orbital_launch_pad(player.global_position, TILE_SIZE * 1.6)
+	if launch_pad_cell.x >= 0:
+		var launch_pad_distance := player.global_position.distance_to(_cell_center(launch_pad_cell))
+		if launch_pad_distance < best_distance:
+			action = "orbital_launch_pad"
+			best_distance = launch_pad_distance
 	if bool(rail_train.get("exists", false)):
 		var train_distance := player.global_position.distance_to(_rail_train_world_position())
 		if train_distance < TILE_SIZE * 1.6 and train_distance < best_distance:
@@ -3428,6 +3487,8 @@ func _interact_surface_target() -> void:
 			_interact_farm_plot(farm_cell)
 		"power_generator":
 			_refuel_power_generator(generator_cell)
+		"orbital_launch_pad":
+			_launch_survey_satellite(launch_pad_cell)
 		"rail_train":
 			_refuel_rail_train()
 		"storage_depot":
@@ -3450,6 +3511,22 @@ func _nearest_power_generator_cell(position: Vector2, max_distance: float) -> Ve
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
 		if str(buildings[cell].get("kind", "")) != "power_generator":
+			continue
+		var distance := position.distance_to(_cell_center(cell))
+		if distance < closest_distance:
+			closest_cell = cell
+			closest_distance = distance
+	return closest_cell
+
+
+func _nearest_orbital_launch_pad(position: Vector2, max_distance: float) -> Vector2i:
+	if current_layer != "surface":
+		return Vector2i(-1, -1)
+	var closest_cell := Vector2i(-1, -1)
+	var closest_distance := max_distance
+	for cell_variant in buildings.keys():
+		var cell: Vector2i = cell_variant
+		if str(buildings[cell].get("kind", "")) != "orbital_launch_pad":
 			continue
 		var distance := position.distance_to(_cell_center(cell))
 		if distance < closest_distance:
@@ -3672,6 +3749,28 @@ func _refuel_power_generator(cell: Vector2i) -> void:
 	generator["power_charge"] = clampi(charge, 0, POWER_GENERATOR_CHARGE_CAPACITY)
 	generator["power_timer"] = clampf(float(generator.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)
 	buildings[cell] = generator
+	queue_redraw()
+
+
+func _launch_survey_satellite(cell: Vector2i) -> void:
+	if current_layer != "surface" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "orbital_launch_pad":
+		return
+	if orbital_survey_unlocked:
+		status_message = "O satélite de levantamento já está em órbita. Pressione Z para consultar o planeta."
+		return
+	var missing: Dictionary = {}
+	for item in ORBITAL_SATELLITE_COST:
+		var required := int(ORBITAL_SATELLITE_COST[item])
+		var available := int(inventory.get(item, 0))
+		if available < required:
+			missing[item] = required - available
+	if not missing.is_empty():
+		status_message = "Faltam materiais para o satélite: %s." % _cost_text(missing)
+		return
+	for item in ORBITAL_SATELLITE_COST:
+		inventory[item] = int(inventory.get(item, 0)) - int(ORBITAL_SATELLITE_COST[item])
+	orbital_survey_unlocked = true
+	status_message = "Satélite lançado; pressione Z para ver o planeta inteiro."
 	queue_redraw()
 
 
@@ -6390,7 +6489,8 @@ func _save_game() -> void:
 		if discovered_elements.has(item_id):
 			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 35,
+		"save_version": 36,
+		"orbital_survey_unlocked": orbital_survey_unlocked,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -6452,6 +6552,11 @@ func _load_game() -> void:
 		status_message = "O arquivo de save não é válido."
 		return
 	var saved_version := int(payload.get("save_version", 0))
+	orbital_survey_unlocked = saved_version >= 36 and bool(payload.get("orbital_survey_unlocked", false))
+	orbital_map_active = false
+	camera.zoom = normal_camera_zoom
+	camera.position = Vector2.ZERO
+	camera.position_smoothing_enabled = true
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
 	if saved_version >= 35:
@@ -6941,10 +7046,10 @@ func _refresh_hud() -> void:
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
-		action_controls += "\nF3 gerador · F4 poste · Shift+4 aquecedor · E abastecer gerador"
+		action_controls += "\nF3 gerador · F4 poste · Shift+4 aquecedor · Shift+F5 base orbital · E abastecer"
 		action_controls += "\nDepósito: seta + esteira exporta · M filtra · E recolhe tudo"
 		action_controls += "\nTrem: Shift+5 trilho · Shift+6 locomotiva · E abastece perto"
-		action_controls += "\nF5 perfuradora elétrica (requer rede) · Shift+0 fundação refratária"
+		action_controls += "\nF5 perfuradora elétrica · Shift+0 fundação refratária · Z mapa após satélite"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado · I catálogo periódico"
@@ -6954,7 +7059,7 @@ func _refresh_hud() -> void:
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "bronze %d · placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("bronze_bar", 0)), int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.45\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.46\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -7043,6 +7148,8 @@ func _building_name(kind: String) -> String:
 			return "Perfuradora elétrica"
 		"heater":
 			return "Aquecedor"
+		"orbital_launch_pad":
+			return "Base orbital"
 		"lava_foundation":
 			return "Fundação refratária"
 		"belt":

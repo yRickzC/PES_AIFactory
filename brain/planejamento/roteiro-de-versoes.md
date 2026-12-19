@@ -527,7 +527,7 @@ Plano: [`update-0.45-frio-e-aquecedores.md`](update-0.45-frio-e-aquecedores.md).
 
 Plano: [`update-0.46-satelite-orbital.md`](update-0.46-satelite-orbital.md).
 
-- **Estado:** documentar, publicar em `master` e esperar Actions verde antes de alterar código.
+- **Estado:** plano `30d3753`/Actions #106 verde; implementação e verificações locais passaram; exports e Pages do código aguardam o segundo push.
 - **Escopo:** base de lançamento industrial; satélite de levantamento libera a visão do planeta inteiro.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
