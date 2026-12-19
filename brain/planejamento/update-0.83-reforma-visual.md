@@ -65,3 +65,8 @@ Fazer um passe visual coerente que deixe imediatamente reconhecíveis o jogador,
 - Mochila e janelas são organizadas por slots e ações, aceitam mouse/toque e não caem de volta para uma lista.
 - Mundo novo começa sem correia gratuita; a primeira correia é produzida pela cadeia de coleta/craft.
 - Testes, exports para Android/Web/Windows, publicação Pages e Graphify passam; arquivos editados ficam abaixo de 400 linhas.
+
+## Registro de implementação
+
+- Código `ee443ec` foi enviado para `master`. A suíte `tests/verify_game.gd` passou localmente; Actions `50540487960` passou smoke test, exports Android/Web/Windows e deploy Pages, que respondeu HTTP 200.
+- Uma folha renderizada diretamente das texturas foi inspecionada. O painel do jogo não teve inspeção manual: o controle do desktop falhou no ambiente e não há display local. Os testes automatizados cobrem a janela em grade, 9 colunas, os ícones, o início vazio e o craft da esteira.

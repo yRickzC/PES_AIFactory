@@ -1,18 +1,18 @@
 # Graph Report - workspace  (2026-12-19)
 
 ## Corpus Check
-- 91 files · ~93,603 words
+- 91 files · ~93,755 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 277 file(s) not represented in the graph (top: .gd 134, .uid 134, .import 5)
-- WARNING: 277 of 374 files seen (74%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 281 file(s) not represented in the graph (top: .gd 136, .uid 136, .import 5)
+- WARNING: 281 of 378 files seen (74%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1261 nodes · 1419 edges · 85 communities
+- 1262 nodes · 1420 edges · 85 communities
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0e40f233`
+- Built from commit: `ee443ec2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -107,22 +107,22 @@
 1. `Roadmap de versões` - 77 edges
 2. `Propostas e riscos do assistente` - 22 edges
 3. `Quadro de tarefas` - 14 edges
-4. `Caderno de sistemas` - 11 edges
-5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
-6. `Update 0.54 — Inventário, painel de desenvolvedor e biomas V2` - 11 edges
-7. `Update 0.70 — Reforma visual, interfaces e começo do zero` - 11 edges
-8. `Visão do jogo` - 11 edges
+4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+5. `Visão do jogo` - 11 edges
+6. `Caderno de sistemas` - 11 edges
+7. `Update 0.54 — Inventário, painel de desenvolvedor e biomas V2` - 11 edges
+8. `Update 0.70 — Reforma visual, interfaces e começo do zero` - 11 edges
 9. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 10. `Build and deploy pipeline` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `master branch` --references--> `push`  [INFERRED]
+- `GitHub Pages` --references--> `deploy-web`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
 - `master branch` --references--> `pull_request`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
-- `Manual workflow dispatch` --references--> `workflow_dispatch`  [INFERRED]
+- `master branch` --references--> `push`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
-- `GitHub Pages` --references--> `deploy-web`  [INFERRED]
+- `Manual workflow dispatch` --references--> `workflow_dispatch`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
 
 ## Import Cycles
@@ -435,8 +435,8 @@ Cohesion: 0.20
 Nodes (9): Critérios de saída, Escopo fechado, Fora deste pacote, Implementação local, Objetivo, Origem, Regras de implementação, Tarefas (+1 more)
 
 ### Community 76 - "Update 0.83 — Reforma visual: personagens, mundo e interface"
-Cohesion: 0.17
-Nodes (11): Coleta e início, Critérios de saída, Escopo, Itens e inventário, Jogador, NPCs e criaturas, Limites, Mundo e cenários, Objetivo (+3 more)
+Cohesion: 0.15
+Nodes (12): Coleta e início, Critérios de saída, Escopo, Itens e inventário, Jogador, NPCs e criaturas, Limites, Mundo e cenários, Objetivo (+4 more)
 
 ### Community 77 - "Update 0.57 — Alerta térmico na HUD"
 Cohesion: 0.22
@@ -472,19 +472,19 @@ Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Orige
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 950 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 951 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.109) - this node is a cross-community bridge._
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.079) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `tarefas.md` be split into smaller, more focused modules?**
   _Cohesion score 0.05263157894736842 - nodes in this community are weakly interconnected._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**

@@ -744,14 +744,14 @@ Plano: [`update-0.82-ecologia-superficies.md`](update-0.82-ecologia-superficies.
 
 Plano: [`update-0.83-reforma-visual.md`](update-0.83-reforma-visual.md).
 
-- **Estado:** próximo update, priorizado após o feedback visual do jogador.
-- **Escopo:** refazer a leitura de mundo, personagens, criaturas, máquinas, itens e interfaces; manter mochila em grade arrastável; melhorar animação da ferramenta e resposta de impactos; começar mundo novo sem correias gratuitas.
+- **Estado:** estável em `master`, código `ee443ec`, Actions `50540487960` verde para gameplay, Android/Web/Windows e Pages.
+- **Escopo entregue:** aumentar jogador, NPCs e criaturas; reforçar variação e paleta de terreno, ícones de itens, janelas e animações de impacto; manter mochila em grade arrastável e exigir craft da primeira correia. A revisão da janela completa ficou pendente por indisponibilidade da sessão gráfica.
 
 ## Update 0.84 — Cavernas orbitais e veios sincronizados
 
 Plano: [`update-0.84-cavernas-orbitais.md`](update-0.84-cavernas-orbitais.md).
 
-- **Estado:** planejado para depois da estabilidade do Update 0.83.
+- **Estado:** próximo pacote, priorizado após a estabilidade do Update 0.83.
 - **Escopo:** gerar uma caverna compacta por corpo, ligar salas e túneis à superfície, sincronizar a quantidade de veios minerais nas duas camadas, adicionar controles de subida/descida e salvar em v51.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
