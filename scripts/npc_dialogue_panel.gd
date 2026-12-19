@@ -11,6 +11,7 @@ var _dialogue_label: Label
 var _portrait: TextureRect
 var _talk_button: Button
 var _market_button: Button
+var _work_button: Button
 var _touch_enabled := false
 
 
@@ -60,21 +61,27 @@ func setup(touch_enabled: bool) -> void:
 	_talk_button.pressed.connect(func(): action_requested.emit("npc_talk"))
 	_market_button = _button("Abrir banca")
 	_market_button.pressed.connect(func(): action_requested.emit("npc_market"))
+	_work_button = _button("Contratar")
+	_work_button.pressed.connect(func(): action_requested.emit("npc_work"))
 	var close := _button("Voltar")
 	close.pressed.connect(func(): action_requested.emit("npc_close"))
-	for button in [_talk_button, _market_button, close]:
+	for button in [_talk_button, _market_button, _work_button, close]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.add_child(button)
 
 
-func open(villager: Dictionary) -> void:
+func open(villager: Dictionary, work_status: String = "") -> void:
 	_name_label.text = str(villager.get("name", "Morador"))
 	var role := str(villager.get("role", "farmer"))
 	var species := str(villager.get("species_name", "Espécie nativa"))
 	_role_label.text = "%s · %s · relação %d" % [species, _role_name(role), int(villager.get("relationship", 0))]
 	_portrait.texture = PixelActorArt.villager_texture(villager, posmod(floori(float(Time.get_ticks_msec()) / 220.0), 2))
 	_market_button.visible = role == "trader"
-	_dialogue_label.text = _dialogue_for(villager)
+	_work_button.visible = ["blacksmith", "farmer"].has(role)
+	var job_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
+	_work_button.text = "Dispensar" if job_cell.x >= 0 and job_cell.y >= 0 else "Contratar"
+	_work_button.tooltip_text = work_status
+	_dialogue_label.text = _dialogue_for(villager) + ("\n\n" + work_status if _work_button.visible and not work_status.is_empty() else "")
 	_talk_button.text = "Conversar / pedido"
 
 
@@ -97,6 +104,7 @@ func _dialogue_for(villager: Dictionary) -> String:
 
 func _role_name(role: String) -> String:
 	match role:
+		"farmer": return "Fazendeiro"
 		"blacksmith": return "Ferreiro"
 		"trader": return "Comerciante"
 		"scout": return "Batedor"

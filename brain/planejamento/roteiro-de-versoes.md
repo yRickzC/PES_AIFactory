@@ -681,7 +681,7 @@ Plano: [`update-0.73-cidade-em-expansao.md`](update-0.73-cidade-em-expansao.md).
 
 Plano: [`update-0.74-contratos-painel-npc.md`](update-0.74-contratos-painel-npc.md).
 
-- **Estado:** documentação publicada antes do código; implementação pendente.
+- **Estado:** implementação pronta; importação Godot e suíte completa passaram localmente. Exports Android/Web/Windows e Pages aguardam o Actions do push de código; controle gráfico indisponível nesta sessão.
 - **Escopo:** expor contratar/dispensar fazendeiros e ferreiros dentro da janela do morador, mostrar pré-requisitos e local de trabalho, e fazer o mesmo controle funcionar por mouse, toque e atalho existente.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

@@ -43,11 +43,11 @@ Permitir ver e administrar um contrato de trabalho a partir da janela do morador
 ## Tarefas
 
 - [x] Publicar este plano em `master` antes do código do Update 0.74.
-- [ ] Acrescentar um botão de contrato dinâmico à janela para fazendeiro e ferreiro.
-- [ ] Mostrar posto, estado do contrato e requisitos de contratação junto ao diálogo.
-- [ ] Encaminhar o botão de desktop e mobile ao fluxo já usado por `P`.
-- [ ] Verificar contratação e demissão, ausência de posto, hostilidade, requisitos sociais e demais profissões.
-- [ ] Rodar importação, suíte completa, exports Android/Web/Windows e Pages; tentar inspeção gráfica e registrar a limitação se o desktop seguir indisponível.
+- [x] Acrescentar um botão de contrato dinâmico à janela para fazendeiro e ferreiro.
+- [x] Mostrar posto, estado do contrato e requisitos de contratação junto ao diálogo.
+- [x] Encaminhar o botão de desktop e mobile ao fluxo já usado por `P`.
+- [x] Verificar contratação e demissão, ausência de posto, hostilidade, requisitos sociais e demais profissões.
+- [ ] Aguardar exports Android/Web/Windows e Pages no Actions; importação e suíte completa passaram localmente. A sessão gráfica continua indisponível para inspeção visual.
 
 ## Critérios de saída
 
