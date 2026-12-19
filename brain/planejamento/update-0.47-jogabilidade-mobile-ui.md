@@ -58,7 +58,7 @@ O usuário enviou uma captura do protótipo como diagnóstico da HUD atual. Aind
 - [x] Confirmar que cada arquivo `.gd` de código/teste reestruturado fica com até 400 linhas.
 - [x] Rodar importação Godot, gameplay smoke e inicialização headless.
 - [x] Atualizar Graphify após alterações de código; o grafo rastreado não precisou de mudanças.
-- [ ] Fazer o push de código em `master` e confirmar gameplay, exports Android/Web/Windows e Pages verdes.
+- [x] Fazer o push de código em `master` e confirmar gameplay, exports Android/Web/Windows e Pages verdes (código `bac960d`, Actions #110).
 
 ## Critérios de saída
 
@@ -75,3 +75,8 @@ O usuário enviou uma captura do protótipo como diagnóstico da HUD atual. Aind
 - [Godotneers G.U.I.D.E. — Virtual Joysticks](https://github.com/godotneers/G.U.I.D.E/blob/f498b9dbc98911b5992c3de49955adcc469f842a/docs/_docs/usage/06_virtual_joysticks.md): joystick e botões como UI sobreposta em `CanvasLayer`, posicionados com anchors para diferentes telas.
 - [Pixel Hearth — pixel art characters and objects](https://github.com/TheInkSpots/pixel-hearth-godot/blob/f61250912b8d903d282757d8eb9f778efe85a13f/doc/pixel_art_characters_objects.md): ícones 16×16 e pivô no centro inferior para ordenar objetos de alturas diferentes pelo Y do chão.
 - [Brackenridge Farm — 2D world production plan](https://github.com/MilanRabrenovic/brackenridge-farm/blob/4b8e69fab31bca66a72e03a54ca1960ec8256171/docs/2D_WORLD_PRODUCTION_PLAN.md): copa sem colisão e footprint de colisão pequeno no tronco; o jogador passa sob a folhagem.
+
+## Registro de execução
+
+- Documentação publicada em `68a32ca`; Actions #109 passou.
+- Implementação publicada em `bac960d`; Actions #110 passou em gameplay, exports Android/Web/Windows, uploads e deploy do GitHub Pages.

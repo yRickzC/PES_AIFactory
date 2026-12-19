@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Transformar a visão orbital liberada em 0.46 em uma primeira nave construída pelo jogador. O pacote estabelece montagem modular, cálculo legível de massa e propulsão, combustível finito e permanência em órbita, usando os materiais industriais que já existem.
+Transformar a visão orbital liberada em 0.46 em uma primeira nave construída pelo jogador. O pacote estabelece montagem modular, cálculo legível de massa e propulsão, combustível finito e permanência em órbita, usando os materiais industriais que já existem. Toda ação da oficina também deve funcionar pela interface touch adicionada em 0.47.
 
 ## Origem e escolhas de escopo
 
@@ -13,15 +13,18 @@ Esta primeira fatia entrega montagem, uma camada visual simples e o lançamento 
 ## Escopo fechado
 
 - Interagir com a base orbital abre uma oficina somente depois de o satélite estar lançado.
-- Montar a nave em uma grade simétrica e ampliável de peças conectadas ortogonalmente. O computador é o núcleo; cascos, motores e tanques podem ser adicionados em mais de uma posição.
-- O deck de lógica apresenta cada peça e suas propriedades. Um segundo deck armazena acabamento visual por célula e não altera massa, empuxo ou capacidade.
+- Montar a nave em uma grade expansível com o computador como origem central. A forma pode ser assimétrica; cada peça precisa estar ligada ortogonalmente ao casco restante.
+- A oficina é um painel responsivo para mouse e touch. Toque em uma peça da lista e depois em uma célula vazia para instalar; use ações visíveis para desmontar, abastecer, lançar, trocar deck e voltar ao jogo. Teclas e cliques do desktop chamam as mesmas ações.
+- Alternar explicitamente entre o deck de lógica e o deck visual. A lista do deck lógico mostra peça, custo e massa/empuxo/capacidade; o deck visual edita acabamento por célula e não altera nenhum valor de voo.
+- O gradeamento exibe um espaço livre junto às extremidades ocupadas, cresce quando peças chegam à borda e rola nos dois eixos para continuar usável em telas menores.
 - Usar apenas itens que já têm cadeia e uso no jogo:
   - casco: 1 chapa de aço, massa 1;
   - computador: 2 circuitos e 1 wafer de silício, único, massa 3;
   - motor: 3 chapas de aço, 1 barra de nicromo e 1 barra de bronze, massa 5 e empuxo 12;
   - tanque: 1 chapa de aço e 2 placas de alumínio, massa 3 e capacidade para 4 unidades de combustível refinado.
 - A interface mostra massa total, empuxo disponível, capacidade e combustível carregado. Um projeto de voo exige computador, pelo menos um casco, motor e tanque, e empuxo igual ou maior que a massa total.
-- `F` carrega combustível refinado do inventário até a capacidade disponível. Lançar consome uma unidade; combustível e capacidade restantes persistem.
+- Cada peça nova deve ser ligada ao projeto; o computador é único. Recusar custos, peças desconectadas e remoções que deixem qualquer módulo isolado sem mudar recursos ou save.
+- Botão **Abastecer** transfere combustível refinado do inventário até o limite dos tanques; `F` faz a mesma ação no desktop. **Lançar** consome uma unidade; combustível e capacidade restantes persistem.
 - Um lançamento válido marca a nave como orbital. A visão Z pode mostrar sua órbita em torno do planeta; a nave não entra em tiles de superfície.
 - Save v37 mantém módulos, acabamentos, combustível e situação orbital. Saves v36 ou anteriores mantêm o desbloqueio de satélite e iniciam sem projeto de nave.
 - Não adicionar imagens ou áudio gerados. Desenhar os módulos com formas e cores locais.
@@ -31,20 +34,22 @@ Esta primeira fatia entrega montagem, uma camada visual simples e o lançamento 
 ### Documentação
 
 - [x] Registrar a relação com o satélite, montagem modular, fórmula de voo, consumo de combustível, órbita e migração.
-- [ ] Fazer o primeiro push documental do update 0.48 em `master` e esperar Actions verde.
+- [ ] Registrar 0.47 como estável e publicar o primeiro push documental de 0.48 em `master`.
 
 ### Produção
 
-- [ ] Criar a grade da oficina orbital e bloquear construção antes do satélite.
-- [ ] Implementar peças conectadas, núcleo único, custos, massa, empuxo e capacidade de tanque.
-- [ ] Separar a camada funcional da camada visual por célula e preservar os acabamentos.
-- [ ] Abastecer pelos recursos do inventário, validar limites e exigir um projeto viável antes do lançamento.
+- [ ] Criar a oficina touch responsiva, a lista de módulos, a grade expansível e a alternância entre deck lógico e visual.
+- [ ] Bloquear a oficina antes do satélite; implementar peças conectadas, computador único, custos e remoção sem órfãos.
+- [ ] Calcular massa, empuxo e capacidade pelos módulos e mostrar por que um projeto ainda não pode voar.
+- [ ] Abastecer pelos recursos do inventário e lançar apenas com casco, computador, motor, tanque, combustível e empuxo suficiente.
 - [ ] Desenhar a nave em órbita e impedir sua colocação ou pouso em terreno.
-- [ ] Salvar/carregar o projeto e migrar v36 para v37 preservando todo o progresso anterior.
+- [ ] Salvar/carregar projeto, deck visual, combustível e estado orbital; migrar v36 para v37 preservando todo o progresso anterior.
 
 ### Verificação e entrega
 
-- [ ] Cobrir bloqueio sem satélite, custos, conexão, núcleo duplicado, limites, massa/empuxo, combustível, lançamento, órbita e save/migração.
+- [ ] Simular controle touch da oficina, instalação/desmontagem e troca de deck; cobrir bloqueio sem satélite, conexão, núcleo duplicado, custo, limites, massa/empuxo e combustível.
+- [ ] Cobrir lançamento, permanência orbital sem pouso, atualização da UI, save/load e migração v36→v37.
+- [ ] Confirmar que todos os arquivos `.gd` novos ou alterados continuam com até 400 linhas.
 - [ ] Rodar importação Godot, smoke de gameplay e inicialização headless.
 - [ ] Rodar `graphify update .` após alterar código e incluir as saídas rastreadas.
 - [ ] Fazer o segundo push do código em `master` e confirmar gameplay, exports Android/Web/Windows e Pages verdes.

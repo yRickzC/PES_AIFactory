@@ -534,15 +534,15 @@ Plano: [`update-0.46-satelite-orbital.md`](update-0.46-satelite-orbital.md).
 
 Plano: [`update-0.47-jogabilidade-mobile-ui.md`](update-0.47-jogabilidade-mobile-ui.md).
 
-- **Estado:** prioridade revisada pelo usuário; controles, HUD, inventário, arte e divisão dos arquivos vêm antes do código.
+- **Estado:** estável. Documentação `68a32ca`/Actions #109 e código `bac960d`/Actions #110 verdes em gameplay, exports Android/Web/Windows e GitHub Pages.
 - **Escopo:** joystick e ações de toque, HUD de jogo com inventário e hotbar, painel de debug opcional, terreno em pixel art 16×16 e árvores com copa maior que a colisão do tronco; código e testes divididos em arquivos de até 400 linhas.
 
 ## Update 0.48 — Nave modular e propulsão orbital
 
 Plano: [`update-0.48-nave-modular.md`](update-0.48-nave-modular.md).
 
-- **Estado:** escopo adiado por prioridade de usabilidade; ainda não iniciado.
-- **Escopo:** montar uma nave em uma grade de módulos conectados; acompanhar massa, empuxo e combustível; lançar apenas projetos viáveis e manter a nave em órbita sem pouso.
+- **Estado:** próxima atualização após 0.47; plano revisado para manter toda a oficina e suas ações jogáveis por touch.
+- **Escopo:** montar uma nave em uma grade expansível de módulos conectados; alternar deck lógico/visual; acompanhar massa, empuxo e combustível; lançar apenas projetos viáveis e manter a nave em órbita sem pouso.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
