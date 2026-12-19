@@ -263,7 +263,7 @@ func _place_building(cell: Vector2i) -> void:
 		goal_complete = true
 		status_message = "Mineradora avançada instalada: circuito e aço agora impulsionam a mineração."
 	elif selected_building == "power_generator":
-		status_message = "Gerador instalado. Use E perto dele para abastecer e F4 para conduzir energia."
+		status_message = "Gerador instalado. Use E perto dele para abastecer; urânio dá 6 cargas. F4 conduz energia."
 	elif selected_building == "power_pole":
 		status_message = "Poste instalado. Postes conectados ampliam o alcance da rede."
 	elif selected_building == "wire_mill":

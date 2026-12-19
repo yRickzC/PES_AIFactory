@@ -43,5 +43,6 @@ Permitir que o jogador processe minério de urânio e use o lingote resultante p
 ## Registro de execução
 
 - **Estado inicial:** Update 0.60 estável; plano `cefd901`/Actions #137 e código `baa7c9f`/Actions #138 verdes.
-- **Push documental:** publicar este plano antes da implementação.
-- **Implementação, verificação local, push de código e Actions:** pendentes.
+- **Push documental:** `bf65738`; Actions #139 passou em gameplay, exports Android/Web/Windows e Pages.
+- **Verificação local:** passou em `godot --headless --editor --path . --quit` e na suíte completa `godot --headless --path . --script tests/verify_game.gd`.
+- **Push de código e Actions:** aguardando publicação do segundo push deste pacote.

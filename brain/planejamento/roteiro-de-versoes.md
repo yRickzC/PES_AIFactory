@@ -632,7 +632,7 @@ Plano: [`update-0.60-defesa-distritos.md`](update-0.60-defesa-distritos.md).
 
 Plano: [`update-0.61-uranio-combustivel.md`](update-0.61-uranio-combustivel.md).
 
-- **Estado:** planejado; documentar antes de implementar.
+- **Estado:** implementado e verificado localmente; aguardando push de código e Actions. Plano `bf65738`, Actions #139 verde.
 - **Escopo:** lingote de urânio refinado na fundidora fornece seis cargas ao gerador existente; uso manual e por correia respeita a capacidade e mantém carbono/combustível refinado como alternativas.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

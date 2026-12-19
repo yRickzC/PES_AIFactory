@@ -316,6 +316,7 @@ func _refuel_power_generator(cell: Vector2i) -> void:
 		return
 	var refined_fuel := int(inventory.get("refined_fuel", 0))
 	var carbon := int(inventory.get("carbon_ore", 0))
+	var uranium := int(inventory.get(URANIUM_INGOT_ID, 0))
 	if refined_fuel > 0 and free_charge >= REFINED_FUEL_VALUE:
 		inventory["refined_fuel"] = refined_fuel - 1
 		charge += REFINED_FUEL_VALUE
@@ -328,8 +329,15 @@ func _refuel_power_generator(cell: Vector2i) -> void:
 		inventory["refined_fuel"] = refined_fuel - 1
 		charge += mini(REFINED_FUEL_VALUE, free_charge)
 		status_message = "Combustível refinado completou a carga disponível."
+	elif uranium > 0 and free_charge >= URANIUM_FUEL_VALUE:
+		inventory[URANIUM_INGOT_ID] = uranium - 1
+		charge += URANIUM_FUEL_VALUE
+		status_message = "Urânio abasteceu 6 unidades de carga."
+	elif uranium > 0:
+		status_message = "O lingote de urânio exige 6 cargas livres; use combustível comum antes."
+		return
 	else:
-		status_message = "Falta carbono ou combustível refinado no inventário."
+		status_message = "Falta carbono, combustível refinado ou urânio no inventário."
 		return
 	generator["power_charge"] = clampi(charge, 0, POWER_GENERATOR_CHARGE_CAPACITY)
 	generator["power_timer"] = clampf(float(generator.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)
