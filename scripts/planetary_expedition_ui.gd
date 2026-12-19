@@ -11,6 +11,7 @@ var _details: Label
 var _fauna_status: Label
 var _layer_button: Button
 var _attack_button: Button
+var _dungeon_button: Button
 var _capture_button: Button
 var _battle_button: Button
 var _return_button: Button
@@ -43,6 +44,8 @@ func setup(game: Node) -> void:
 	column.add_child(_layer_button)
 	_attack_button = _action_button("Atacar criatura", "_player_attack")
 	column.add_child(_attack_button)
+	_dungeon_button = _action_button("Checar ruína", "_interact_expedition_dungeon")
+	column.add_child(_dungeon_button)
 	_capture_button = _action_button("Usar bio-selo", "_capture_nearest_creature")
 	column.add_child(_capture_button)
 	_battle_button = _action_button("Companheiro lutar", "_start_creature_battle")
@@ -102,7 +105,11 @@ func refresh(body_id: String = "") -> void:
 	_layer_button.text = str(_game.call("_expedition_layer_button_text"))
 	_layer_button.disabled = not bool(_game.call("_can_toggle_expedition_layer"))
 	var fauna_actions_enabled := bool(_game.call("_expedition_can_use_fauna"))
-	_attack_button.disabled = not fauna_actions_enabled
+	_attack_button.text = str(_game.call("_expedition_attack_button_text"))
+	_attack_button.disabled = not bool(_game.call("_expedition_can_attack"))
+	_dungeon_button.visible = bool(_game.call("_expedition_has_dungeon_ui"))
+	_dungeon_button.text = str(_game.call("_expedition_dungeon_button_text"))
+	_dungeon_button.disabled = not bool(_game.call("_can_interact_expedition_dungeon"))
 	_capture_button.disabled = not fauna_actions_enabled
 	_battle_button.disabled = not fauna_actions_enabled
 	_return_button.disabled = int(_game.get("ship_fuel")) < 1

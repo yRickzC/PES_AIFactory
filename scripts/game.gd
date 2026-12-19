@@ -1,4 +1,4 @@
-extends "res://scripts/game_module_43.gd"
+extends "res://scripts/game_module_45.gd"
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -113,6 +113,8 @@ func _input(event: InputEvent) -> void:
 			KEY_E:
 				if current_layer == "surface":
 					_interact_surface_target_with_dialogue()
+				elif current_layer == "expedition" and planetary_expedition_layer == "cavern":
+					_interact_expedition_dungeon()
 				else:
 					_mine_at_mouse()
 			KEY_M:
@@ -200,10 +202,10 @@ func _input(event: InputEvent) -> void:
 			KEY_SPACE:
 				_player_attack()
 			KEY_X:
-				if current_layer == "cave":
+				if current_layer == "cave" or _in_expedition_cavern():
 					_use_weapon_skill()
 			KEY_SHIFT:
-				if current_layer == "cave":
+				if current_layer == "cave" or _in_expedition_cavern():
 					if player.try_dodge():
 						status_message = "Esquiva pronta."
 					else:

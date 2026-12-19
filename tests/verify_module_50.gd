@@ -56,7 +56,7 @@ func _verify_core_20() -> bool:
 	for module_variant in save_payload.get("ship_design", {}).get("modules", []):
 		if str(module_variant.get("kind", "")) == "orbital_scanner":
 			saved_scanner = true
-	var save_ok := int(save_payload.get("save_version", 0)) == 51 and save_rows.has("moon_orbit") and save_ok_has_no_unknown(save_rows) and saved_scanner
+	var save_ok := int(save_payload.get("save_version", 0)) == 52 and save_rows.has("moon_orbit") and save_ok_has_no_unknown(save_rows) and saved_scanner
 	(game.get("surveyed_body_ids") as Dictionary).clear()
 	game.call("_load_game")
 	var loaded_bodies: Dictionary = game.get("surveyed_body_ids")
@@ -81,7 +81,7 @@ func _verify_core_20() -> bool:
 	game.queue_free()
 	var status_guards := not bool(missing_scanner.get("ready", true)) and str(missing_scanner.get("message", "")).contains("scanner") and not bool(wrong_orbit.get("ready", true)) and not bool(no_spare_fuel.get("ready", true)) and bool(ready_status.get("ready", false))
 	var fuel_and_idempotency := scan_completed and recorded_after_scan and not repeat_scan and fuel_after_scan == return_reserve and fuel_after_repeat == fuel_after_scan
-	return _expect(reports_deterministic and profiles_distinct and catalog_matches and status_guards and fuel_and_idempotency and saved_report == moon_report and route_report_visible and invalid_id_omitted and save_ok and load_v48_ok and load_v47_ok, "Orbital surveys should reveal deterministic body profiles and catalog signatures, use one fuel beyond the safe return reserve, show reports on the route UI, persist in v51 and leave v47 saves unchanged.")
+	return _expect(reports_deterministic and profiles_distinct and catalog_matches and status_guards and fuel_and_idempotency and saved_report == moon_report and route_report_visible and invalid_id_omitted and save_ok and load_v48_ok and load_v47_ok, "Orbital surveys should reveal deterministic body profiles and catalog signatures, use one fuel beyond the safe return reserve, show reports on the route UI, persist in v52 and leave v47 saves unchanged.")
 
 
 func _survey_test_modules(with_scanner: bool) -> Dictionary:

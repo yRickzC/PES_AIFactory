@@ -4,6 +4,7 @@ const MAX_SEED: int = 2147483647
 const FLOOR: int = 0
 const WATER: int = 1
 const WALL: int = 2
+const GUARDIAN_VAULT_RADIUS: int = 4
 
 static var _entrance_texture: Texture2D
 
@@ -23,6 +24,7 @@ func generate(world_seed: int, body_id: String, surface: Dictionary, world_size:
 	for index in range(centers.size() - 1):
 		_carve_corridor(terrain, centers[index], centers[index + 1], rng, size)
 	var surface_entrance := _find_surface_entrance(surface, rng, size)
+	var vault := _build_guardian_vault(terrain, centers, size, rng, body_id)
 	var biome_map: Dictionary = {}
 	for cell in terrain:
 		biome_map[cell] = "highlands"
@@ -30,7 +32,7 @@ func generate(world_seed: int, body_id: String, surface: Dictionary, world_size:
 		"body_id": body_id, "seed": seed_value, "size": size,
 		"terrain": terrain, "biomes": biome_map, "rooms": centers,
 		"spawn": centers[0], "surface_entrance": surface_entrance,
-		"resources": {},
+		"resources": {}, "vault": vault,
 	}
 
 
@@ -85,6 +87,70 @@ func _carve_corridor_cell(terrain: Dictionary, cell: Vector2i, size: int) -> voi
 		var candidate: Vector2i = cell + offset
 		if candidate.x >= 2 and candidate.y >= 2 and candidate.x < size - 2 and candidate.y < size - 2:
 			terrain[candidate] = FLOOR
+
+
+func _build_guardian_vault(terrain: Dictionary, centers: Array[Vector2i], size: int, rng: RandomNumberGenerator, body_id: String) -> Dictionary:
+	var candidates: Array[Dictionary] = []
+	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	for room_index in range(1, centers.size()):
+		var source: Vector2i = centers[room_index]
+		for direction in directions:
+			var anchor_step := 5
+			if int(terrain.get(source + direction * anchor_step, WALL)) != FLOOR:
+				continue
+			while anchor_step < 8 and int(terrain.get(source + direction * (anchor_step + 1), WALL)) == FLOOR:
+				anchor_step += 1
+			for distance_variant in range(12, 34, 2):
+				var distance: int = int(distance_variant)
+				var center: Vector2i = source + direction * distance
+				if center.x < GUARDIAN_VAULT_RADIUS + 4 or center.y < GUARDIAN_VAULT_RADIUS + 4 or center.x >= size - GUARDIAN_VAULT_RADIUS - 4 or center.y >= size - GUARDIAN_VAULT_RADIUS - 4:
+					continue
+				var clear := true
+				for y in range(center.y - GUARDIAN_VAULT_RADIUS, center.y + GUARDIAN_VAULT_RADIUS + 1):
+					for x in range(center.x - GUARDIAN_VAULT_RADIUS, center.x + GUARDIAN_VAULT_RADIUS + 1):
+						var offset := Vector2i(x, y) - center
+						if float(offset.x * offset.x) + float(offset.y * offset.y) * 0.84 > float(GUARDIAN_VAULT_RADIUS * GUARDIAN_VAULT_RADIUS):
+							continue
+						if int(terrain.get(Vector2i(x, y), WALL)) != WALL:
+							clear = false
+							break
+					if not clear:
+						break
+				if not clear:
+					continue
+				var path_clear := true
+				for step in range(anchor_step + 1, distance - GUARDIAN_VAULT_RADIUS):
+					if int(terrain.get(source + direction * step, WALL)) != WALL:
+						path_clear = false
+						break
+				if path_clear:
+					candidates.append({"source": source, "direction": direction, "center": center, "anchor_step": anchor_step})
+	if candidates.is_empty():
+		return {}
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_center: Vector2i = a["center"]
+		var b_center: Vector2i = b["center"]
+		return a_center.y < b_center.y if a_center.y != b_center.y else a_center.x < b_center.x
+	)
+	var candidate: Dictionary = candidates[rng.randi_range(0, candidates.size() - 1)]
+	var source: Vector2i = candidate["source"]
+	var direction: Vector2i = candidate["direction"]
+	var center: Vector2i = candidate["center"]
+	var anchor_step := int(candidate["anchor_step"])
+	_carve_room(terrain, center, GUARDIAN_VAULT_RADIUS, size)
+	var gate := center - direction * GUARDIAN_VAULT_RADIUS
+	var corridor := source + direction * anchor_step
+	while corridor != gate:
+		corridor += direction
+		terrain[corridor] = FLOOR
+	return {
+		"id": "orbital_vault_%s" % body_id,
+		"center": center,
+		"gate_cell": gate,
+		"guardian_cell": source,
+		"cache_cell": center,
+		"radius": GUARDIAN_VAULT_RADIUS,
+	}
 
 
 func _find_surface_entrance(surface: Dictionary, rng: RandomNumberGenerator, size: int) -> Vector2i:

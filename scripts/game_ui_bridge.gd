@@ -10,6 +10,8 @@ func _on_mobile_action(action: String) -> void:
 		"interact":
 			if current_layer == "surface":
 				_interact_surface_target_with_dialogue()
+			elif current_layer == "expedition" and str(get("planetary_expedition_layer")) == "cavern":
+				call("_interact_expedition_dungeon")
 			else:
 				_mine_nearest_cave_resource()
 		"attack":
@@ -20,7 +22,7 @@ func _on_mobile_action(action: String) -> void:
 			else:
 				status_message = "Esquiva recarregando."
 		"skill":
-			if current_layer == "cave":
+			if current_layer == "cave" or (current_layer == "expedition" and str(get("planetary_expedition_layer")) == "cavern"):
 				_use_weapon_skill()
 			else:
 				status_message = "A habilidade da arma fica disponível na caverna."
