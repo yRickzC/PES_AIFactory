@@ -1,17 +1,17 @@
 # Graph Report - workspace  (2026-12-19)
 
 ## Corpus Check
-- 56 files · ~61,880 words
+- 57 files · ~62,978 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .gd 3, .uid 3, (none) 1)
 
 ## Summary
-- 847 nodes · 934 edges · 57 communities
+- 862 nodes · 950 edges · 58 communities
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dc5c74f8`
+- Built from commit: `bff605d0`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,7 +34,7 @@
 - Update 0.22 — Distribuidor de correias
 - Update 0.9 — Trabalho e autonomia dos moradores
 - Update 0.40 — Catálogo periódico de recursos
-- Update 0.47 — Nave modular e propulsão orbital
+- Update 0.47 — Jogabilidade mobile e leitura visual
 - Update 0.11 — Fazendeiro cooperativo
 - Update 0.12 — Mercado local
 - Update 0.13 — Petróleo e combustível refinado
@@ -73,13 +73,14 @@
 - Update 0.43 — Bronze para locomotivas
 - Update 0.29 — Filtro de saída do depósito
 - Update 0.46 — Satélite orbital e visão do planeta
+- Update 0.48 — Nave modular e propulsão orbital
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 46 edges
+1. `Roadmap de versões` - 47 edges
 2. `Propostas e riscos do assistente` - 22 edges
 3. `Quadro de tarefas` - 14 edges
-4. `Visão do jogo` - 11 edges
-5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+5. `Visão do jogo` - 11 edges
 6. `Caderno de sistemas` - 11 edges
 7. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 8. `Build and deploy pipeline` - 10 edges
@@ -99,7 +100,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (57 total, 0 thin omitted)
+## Communities (58 total, 0 thin omitted)
 
 ### Community 0 - "godot-build.yml"
 Cohesion: 0.20
@@ -139,7 +140,7 @@ Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.04
-Nodes (46): Escopo do usuário que precisa estar estável antes da 1.0, Regra de versão dada pelo usuário, Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica (+38 more)
+Nodes (47): Escopo do usuário que precisa estar estável antes da 1.0, Regra de versão dada pelo usuário, Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica (+39 more)
 
 ### Community 10 - "Update 0.28 — Saída automática do depósito"
 Cohesion: 0.17
@@ -158,7 +159,7 @@ Cohesion: 0.12
 Nodes (17): Batalha automática em tempo real, Captura e catálogo, Critérios de saída, Design e documentação, Ecologia, Escopo da primeira fatia, Espécies e identidade, Fantasia e ciclo (+9 more)
 
 ### Community 14 - "Update 0.5 — Vila viva, ofícios e relações"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (15): Critérios de saída, Design e documentação, Escopo, Fantasia e ciclo, Fora deste pacote, Objetivo, Pedidos, reputação e escolhas, Persistência e compatibilidade (+7 more)
 
 ### Community 15 - "Update 0.22 — Distribuidor de correias"
@@ -173,9 +174,9 @@ Nodes (16): Contrato e posto, Critérios de saída, Documentação, Escopo fecha
 Cohesion: 0.17
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e decisões de escopo, Produção, Registro de execução (+3 more)
 
-### Community 18 - "Update 0.47 — Nave modular e propulsão orbital"
-Cohesion: 0.18
-Nodes (10): Critérios de saída, Documentação, Escopo fechado, Objetivo, Origem e escolhas de escopo, Produção, Registro de execução, Tarefas (+2 more)
+### Community 18 - "Update 0.47 — Jogabilidade mobile e leitura visual"
+Cohesion: 0.14
+Nodes (13): Controles e interface de jogo, Critérios de saída, Documentação, Escopo fechado, Estrutura, Leitura visual, Objetivo, Origem e escolhas de escopo (+5 more)
 
 ### Community 19 - "Update 0.11 — Fazendeiro cooperativo"
 Cohesion: 0.12
@@ -329,21 +330,25 @@ Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pac
 Cohesion: 0.17
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e escolhas de escopo, Produção, Registro de execução (+3 more)
 
+### Community 57 - "Update 0.48 — Nave modular e propulsão orbital"
+Cohesion: 0.18
+Nodes (10): Critérios de saída, Documentação, Escopo fechado, Objetivo, Origem e escolhas de escopo, Produção, Registro de execução, Tarefas (+2 more)
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 637 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 648 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Update 0.1 — Primeiro planeta jogável` to `tarefas.md`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+  _High betweenness centrality (0.092) - this node is a cross-community bridge._
 - **Should `roteiro-de-versoes.md` be split into smaller, more focused modules?**
   _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**

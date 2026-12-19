@@ -530,11 +530,18 @@ Plano: [`update-0.46-satelite-orbital.md`](update-0.46-satelite-orbital.md).
 - **Estado:** estável; plano `30d3753`/Actions #106 e código `dc5c74f`/Actions #107 verdes, gameplay, exports Android/Web/Windows e Pages passaram.
 - **Escopo:** base de lançamento industrial; satélite de levantamento libera a visão do planeta inteiro.
 
-## Update 0.47 — Nave modular e propulsão orbital
+## Update 0.47 — Jogabilidade mobile e leitura visual
 
-Plano: [`update-0.47-nave-modular.md`](update-0.47-nave-modular.md).
+Plano: [`update-0.47-jogabilidade-mobile-ui.md`](update-0.47-jogabilidade-mobile-ui.md).
 
-- **Estado:** planejamento local; o primeiro push documental e seu workflow vêm antes do código.
+- **Estado:** prioridade revisada pelo usuário; controles, HUD, inventário, arte e divisão dos arquivos vêm antes do código.
+- **Escopo:** joystick e ações de toque, HUD de jogo com inventário e hotbar, painel de debug opcional, terreno em pixel art 16×16 e árvores com copa maior que a colisão do tronco; código e testes divididos em arquivos de até 400 linhas.
+
+## Update 0.48 — Nave modular e propulsão orbital
+
+Plano: [`update-0.48-nave-modular.md`](update-0.48-nave-modular.md).
+
+- **Estado:** escopo adiado por prioridade de usabilidade; ainda não iniciado.
 - **Escopo:** montar uma nave em uma grade de módulos conectados; acompanhar massa, empuxo e combustível; lançar apenas projetos viáveis e manter a nave em órbita sem pouso.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

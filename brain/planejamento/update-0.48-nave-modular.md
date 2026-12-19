@@ -1,4 +1,4 @@
-# Update 0.47 — Nave modular e propulsão orbital
+# Update 0.48 — Nave modular e propulsão orbital
 
 ## Objetivo
 
@@ -31,7 +31,7 @@ Esta primeira fatia entrega montagem, uma camada visual simples e o lançamento 
 ### Documentação
 
 - [x] Registrar a relação com o satélite, montagem modular, fórmula de voo, consumo de combustível, órbita e migração.
-- [ ] Fazer o primeiro push documental do update 0.47 em `master` e esperar Actions verde.
+- [ ] Fazer o primeiro push documental do update 0.48 em `master` e esperar Actions verde.
 
 ### Produção
 
