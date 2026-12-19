@@ -520,8 +520,15 @@ Plano: [`update-0.44-bioma-vulcanico-fundacao.md`](update-0.44-bioma-vulcanico-f
 
 Plano: [`update-0.45-frio-e-aquecedores.md`](update-0.45-frio-e-aquecedores.md).
 
-- **Estado:** plano `c5270de`/Actions #104 verde; implementação e verificações locais passaram; exports e Pages do código aguardam o segundo push.
+- **Estado:** estável; plano `c5270de`/Actions #104 e código `50d3f87`/Actions #105 verdes, gameplay, exports Android/Web/Windows e Pages passaram.
 - **Escopo:** região congelada procedural; aquecedores usam a rede elétrica existente e mantêm máquinas e logística ativas dentro do seu alcance.
+
+## Update 0.46 — Satélite orbital e visão do planeta
+
+Plano: [`update-0.46-satelite-orbital.md`](update-0.46-satelite-orbital.md).
+
+- **Estado:** documentar, publicar em `master` e esperar Actions verde antes de alterar código.
+- **Escopo:** base de lançamento industrial; satélite de levantamento libera a visão do planeta inteiro.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
