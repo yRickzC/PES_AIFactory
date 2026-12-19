@@ -611,8 +611,15 @@ Plano: [`update-0.57-alerta-termico-hud.md`](update-0.57-alerta-termico-hud.md).
 
 Plano: [`update-0.58-ferreiro-abastece-fundidora.md`](update-0.58-ferreiro-abastece-fundidora.md).
 
-- **Estado:** implementação local e gameplay concluídos; aguardando o push de código e Actions.
+- **Estado:** estável. Código `cab28c7`; Actions #134 passou em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** um ferreiro cooperativo contratado e em expediente abastece a fundidora vinculada com minérios exigidos pela receita, retirados de um depósito ortogonalmente adjacente. O abastecimento respeita a receita selecionada, o espaço do buffer e os itens já suficientes; não altera a velocidade de +50% existente nem o save v43. Status da máquina e confirmação de contratação explicam a necessidade do depósito.
+
+## Update 0.59 — Marco urbano
+
+Plano: [`update-0.59-marco-urbano.md`](update-0.59-marco-urbano.md).
+
+- **Estado:** planejado; documentação publicada em `master` antes da implementação.
+- **Escopo:** construir um marco em terreno seguro fora dos distritos existentes para liberar um novo raio de construção; muralhas e torres existentes passam a aceitar esse raio. A construção fica registrada no mapa de edifícios da cidade e reutiliza o save v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
