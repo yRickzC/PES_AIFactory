@@ -351,7 +351,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.81 — retroajustar naves antigas na doca inicial e explorar três superfícies procedurais via cápsula, minerar assinaturas e salvar esgotamento/retorno em v49, sem pousar a nave principal. Estável em `01d25cc`, Actions run `50533209623` passou gameplay, Android/Web/Windows e Pages. Plano: [`update-0.81-expedicao-de-superficie.md`](update-0.81-expedicao-de-superficie.md).
 - [x] 0.82 — gerar fauna determinística por corpo, reutilizar IA/captura/batalha em tempo real, expor ações na UI da cápsula e salvar habitats por corpo em v50. Estável em `3712384`, Actions run `50536431619` passou gameplay, Android/Web/Windows e Pages. Plano: [`update-0.82-ecologia-superficies.md`](update-0.82-ecologia-superficies.md).
 - [x] 0.83 — revisar sprites do jogador, NPCs, fauna, terreno, itens e painéis; preservar a grade de mochila, animações e início vazio com craft da primeira esteira. Suíte completa passou localmente e Actions `50540487960` passou gameplay, exports Android/Web/Windows e Pages. Código `ee443ec`. A inspeção da janela completa segue pendente pela indisponibilidade da sessão gráfica. Plano: [`update-0.83-reforma-visual.md`](update-0.83-reforma-visual.md).
-- [ ] 0.84 — conectar as três superfícies orbitais a cavernas procedurais, veios compartilhados, controles acessíveis e save v51. Plano: [`update-0.84-cavernas-orbitais.md`](update-0.84-cavernas-orbitais.md).
+- [x] 0.84 — conectar as três superfícies orbitais a cavernas procedurais, veios compartilhados, controles acessíveis e save v51. Estável em `master`: commit `e2253db`; Actions `50541809115` passou gameplay, Android, Web, Windows e Pages. Plano: [`update-0.84-cavernas-orbitais.md`](update-0.84-cavernas-orbitais.md).
+- [ ] 0.85 — adicionar ruína opcional e guardião às cavernas orbitais; liberar depósito útil do corpo e persistir cofre/guardião em save v52. Plano: [`update-0.85-ruina-guardiao-orbital.md`](update-0.85-ruina-guardiao-orbital.md).
 - [ ] Antes de 1.0 — concluir cidades, relações, profissões, trabalho na fábrica e rotas morais de coerção, fuga e sabotagem.
 - [ ] Antes de 1.0 — ampliar o mundo procedural para planetas e luas habitáveis/inóspitos, biomas e camadas sincronizadas com veios equivalentes de superfície e caverna.
 - [ ] Antes de 1.0 — incluir clima térmico por planeta; máquinas incompatíveis devem parar até serem protegidas ou aquecidas por uma rede de aquecedores.
@@ -362,3 +363,11 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — completar eventos dinâmicos com causa, local, participantes, resposta e consequência; incluir minijogos e encontros que guiem exploração.
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
+
+## Gaps verificados após o 0.84
+
+- [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
+- [ ] Ruína e guardião nas cavernas orbitais: próximo, 0.85.
+- [ ] Minijogo em entreposto ligado a evento, rumor e recompensa útil: previsto no 0.86.
+- [ ] PvP jogável: não há multiplayer ou transporte de rede no código atual; definir uma primeira forma testável sem depender de serviço pago.
+- [ ] Revisar rotas morais de cidades, relações de NPC, variedade de dungeons/chefes e estabilidade visual desktop/mobile antes de fechar 1.0.

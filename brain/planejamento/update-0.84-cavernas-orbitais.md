@@ -43,3 +43,10 @@ Conectar a superfície visitada pela cápsula a uma camada subterrânea procedur
 ## Fora deste pacote
 
 Bases remotas, colocação de máquinas na caverna, fauna subterrânea, chefes, dungeons persistentes e cavernas infinitas. Este update estabelece uma única caverna de extração por corpo, pronta para receber combate e salas especiais depois.
+
+## Execução e evidência
+
+- Estável em `master` no commit `e2253db`; save v51 preserva camada, posição e reserva compartilhada dos veios.
+- A suíte `godot --headless --path . --script res://tests/verify_game.gd` passou localmente, incluindo geração determinística, conectividade, mineração sincronizada e migração de save.
+- Actions run `50541809115` passou gameplay smoke, exports Android/Web/Windows, upload dos artefatos e publicação no Pages.
+- A inspeção interativa da janela completa segue pendente: o controle de desktop Cloud recusou iniciar nesta sessão.
