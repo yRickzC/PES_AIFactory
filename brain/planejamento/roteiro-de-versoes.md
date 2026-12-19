@@ -663,11 +663,18 @@ Plano: [`update-0.71-eventos-organicos.md`](update-0.71-eventos-organicos.md).
 - **Estado:** estável em `master`: código `a4dfcff`; Actions #148 verde para smoke test, exports Android/Web/Windows, uploads e Pages. A corrida de importação do #147 foi corrigida com `--import`; a suíte completa passou localmente. Revisão manual da janela gráfica sem evidência por falta de desktop nesta sessão.
 - **Escopo:** conectar eventos legíveis a caçadas reais, raids de dungeon e cargueiros que já percorrem rotas/manifiestos válidos. Registrar causa, local, participantes, objetivo, janela de resposta, risco/recompensa e resultado, com save/load e painel de eventos.
 
-## Update 0.72 — Cidade em expansão e novos moradores
+## Update 0.72 — Reforço de arte e interface
 
-Plano: [`update-0.72-cidade-em-expansao.md`](update-0.72-cidade-em-expansao.md).
+Plano: [`update-0.72-art-e-interface.md`](update-0.72-art-e-interface.md).
 
 - **Estado:** documentação publicada antes do código; implementação pendente.
+- **Escopo:** revisar o mundo, personagens, criaturas, itens e feedback de ação com as referências visuais do usuário; transformar a mochila numa grade claramente arrastável e reforçar a fabricação inicial, a leitura das janelas e a apresentação de NPCs.
+
+## Update 0.73 — Cidade em expansão e novos moradores
+
+Plano: [`update-0.73-cidade-em-expansao.md`](update-0.73-cidade-em-expansao.md).
+
+- **Estado:** planejado; começa depois da estabilidade do Update 0.72.
 - **Escopo:** tornar moradias construídas no distrito urbano uma capacidade real; depois de um dia, casas vagas podem receber moradores procedurais com identidade, profissão, rotina e pedido existentes. Registrar a chegada como evento ligado à casa e ao morador.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

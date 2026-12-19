@@ -1,10 +1,10 @@
-# Update 0.72 — Cidade em expansão e novos moradores
+# Update 0.73 — Cidade em expansão e novos moradores
 
 ## Origem
 
 O Update 0.6 permitiu fundar distritos urbanos e defender a vila; muralhas e torres já têm custos e efeitos. A cidade do jogador ainda não oferece moradia nem atrai moradores. A visão do jogo pede assentamentos que cresçam com construções funcionais, NPCs procedurais, profissões, rotinas e relações.
 
-O Update 0.71 forneceu um diário que só registra acontecimentos com causa e participantes reais. Este pacote usa esse sistema para comunicar chegadas que dependem de casas vagas, em vez de criar moradores aleatórios sem um lugar para viver.
+O Update 0.71 forneceu um diário que só registra acontecimentos com causa e participantes reais. Depois da revisão de arte e interface do Update 0.72, este pacote usa esse sistema para comunicar chegadas que dependem de casas vagas, em vez de criar moradores aleatórios sem um lugar para viver.
 
 ## Objetivo
 
@@ -47,7 +47,7 @@ Construir moradias no distrito do assentamento para ampliar sua capacidade. Depo
 
 ## Tarefas
 
-- [ ] Publicar este plano em `master` antes do código.
+- [ ] Publicar este plano em `master` antes do código do Update 0.73.
 - [ ] Adicionar a casa residencial ao custo, construção, hotbar e validação do distrito.
 - [ ] Implementar capacidade, ocupação, chegada no dia certo e limite diário/global.
 - [ ] Criar moradores procedurais integrados às rotinas, pedidos, diálogo, relações e contratos existentes.
