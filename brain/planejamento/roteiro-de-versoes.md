@@ -562,8 +562,15 @@ Plano: [`update-0.50-interface-mobile-legivel.md`](update-0.50-interface-mobile-
 
 Plano: [`update-0.51-rede-de-cargueiros.md`](update-0.51-rede-de-cargueiros.md).
 
-- **Estado:** planejamento documental; primeiro pacote de logística espacial orgânica após a melhoria da jogabilidade mobile.
-- **Escopo:** criar uma rota local seedada de carga ligada a uma cadeia produtora e a uma demanda real, mostrar a nave cargueira somente quando ela estiver na rota e permitir ler manifesto, histórico, origem e destino. Combate/saque e rede entre galáxias continuam em atualizações seguintes.
+- **Estado:** estável em `master` (`1e50b04`, Actions #120 verde); plano inicial `75d0b15` e ajuste de identidade `a254263`.
+- **Escopo:** rota local seedada de placas de ferro ligadas a uma origem produtora e à demanda do estaleiro, posição e manifesto legíveis no mapa, histórico salvo v39, além de ícone pixel art e nome visível `AIFactory` nos builds Android e Windows. Combate/saque e rede entre galáxias continuam em atualizações seguintes.
+
+## Update 0.52 — Entreposto orbital e comércio local
+
+Plano: [`update-0.52-entreposto-orbital.md`](update-0.52-entreposto-orbital.md).
+
+- **Estado:** plano documental; segundo pacote da logística espacial local.
+- **Escopo:** tornar o destino do cargueiro um entreposto utilizável: vender placas de ferro ao estaleiro com limite diário, comprar combustível refinado de estoque finito, abastecer tanques enquanto a nave está em órbita e salvar o estado do mercado em v40.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
