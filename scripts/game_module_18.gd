@@ -29,6 +29,11 @@ func _village_hud_text() -> String:
 				request_text = "precisa de %d %s" % [int(villager.get("request_quantity", 1)), _item_name(str(villager.get("request_item", "")))]
 			"abandoned":
 				request_text = "pedido perdido"
+		if str(villager.get("role", "")) == "scout" and str(villager.get("request_state", "")) == "complete":
+			match scout_rumor_state:
+				"available": request_text = "E para ouvir rumor da dungeon"
+				"accepted": request_text = "pista da dungeon ativa"
+				"complete": request_text = "rumor concluído"
 		var relation_state := "hostil" if bool(villager.get("hostile", false)) else "relação %d" % int(villager.get("relationship", 0))
 		nearby_text = "%s (%s) · %s · %s · %s" % [str(villager.get("name", "Morador")), str(villager.get("species_name", "Espécie desconhecida")), _villager_role_name(str(villager.get("role", ""))), relation_state, request_text]
 	var service_text := "ferreiro: melhoria usada" if blacksmith_upgrade_used else "ferreiro: +1 dano por 2 placas Fe"
@@ -163,7 +168,7 @@ func _refresh_hud() -> void:
 	var processed_items := "bronze %d · placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("bronze_bar", 0)), int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var player_cell := _world_to_cell(player.global_position)
 	var biome_text := "Bioma: %s · T %.2f · U %.2f · célula %d,%d" % [_biome_name_at_cell(player_cell), float(biome_temperature_by_cell.get(player_cell, 0.5)), float(biome_moisture_by_cell.get(player_cell, 0.5)), player_cell.x, player_cell.y]
-	hud_label.text = "AIFactory | Dados do desenvolvedor 0.54\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "AIFactory | Dados do desenvolvedor 0.55\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:

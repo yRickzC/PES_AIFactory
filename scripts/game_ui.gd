@@ -130,6 +130,9 @@ func refresh(game: Node) -> void:
 		status = _context_hint(game)
 	elif _touch_enabled and status.length() > 18:
 		status = status.left(17) + "…"
+	var rumor_objective := str(game.call("_scout_rumor_objective_text", _touch_enabled))
+	if not rumor_objective.is_empty():
+		status += "\n" + rumor_objective
 	_status_hint.text = status
 	if _inventory_open:
 		_inventory_panel.call("refresh_inventory")

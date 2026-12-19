@@ -171,6 +171,7 @@ func _generate_world() -> void:
 	city_buildings.clear()
 	village_paths.clear()
 	villagers.clear()
+	scout_rumor_state = "available"
 	village_reputation = 0
 	world_clock = 0.0
 	world_day_count = 0

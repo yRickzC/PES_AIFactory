@@ -590,7 +590,7 @@ Plano: [`update-0.54-inventario-e-biomas-v2.md`](update-0.54-inventario-e-biomas
 
 Plano: [`update-0.55-rumor-do-explorador.md`](update-0.55-rumor-do-explorador.md).
 
-- **Estado:** plano documental publicado; implementação pendente.
+- **Estado:** implementação e suíte local concluídas; Actions de gameplay, Android/Web/Windows e Pages aguardam o push de código.
 - **Escopo:** após concluir o pedido do explorador, aceitar uma pista determinística de bioma/direção/distância até a dungeon real, derrotar o guardião e voltar por créditos e reputação, com estado no save v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

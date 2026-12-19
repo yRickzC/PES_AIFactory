@@ -35,6 +35,11 @@ Dar ao jogador um motivo social para explorar a dungeon existente e um caminho l
 - Rodar importação Godot, suíte completa de gameplay e `graphify update .`.
 - Fazer o primeiro push somente de documentação; depois implementar e fazer o segundo push de código em `master`; aguardar smoke, exports Android/Web/Windows e Pages verdes.
 
-## Resultado
+## Registro de execução
 
-Pendente de implementação.
+- O explorador reutiliza o pedido de pedra existente; depois de completá-lo, o jogador aceita uma pista da dungeon gerada pelo mesmo seed.
+- A pista mostra bioma, direção e distância aproximada; enquanto aceita, fica visível na HUD normal e em celular.
+- Derrotar o guardião e falar novamente com o explorador concede 8 créditos, 5 de reputação e 10 de relação uma única vez.
+- Save v43 persiste `available`, `accepted` ou `complete`; save v42 inicializa como `available`.
+- Importação Godot e suíte completa passaram localmente. A verificação interativa da HUD não ficou disponível no desktop compartilhado; o teste headless confirmou a linha da missão.
+- O push de código e o Actions estão pendentes.

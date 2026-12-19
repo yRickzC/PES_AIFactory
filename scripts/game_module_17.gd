@@ -320,6 +320,17 @@ func _load_game() -> void:
 	attack_cooldown = 0.0
 	weapon_skill_cooldown = 0.0
 	goal_complete = _has_advanced_drill()
+	scout_rumor_state = "available"
+	if saved_version >= 43:
+		var saved_rumor_state := str(payload.get("scout_rumor_state", "available"))
+		if ["available", "accepted", "complete"].has(saved_rumor_state):
+			scout_rumor_state = saved_rumor_state
+	var has_scout := false
+	for villager_variant in villagers.values():
+		if str(villager_variant.get("role", "")) == "scout":
+			has_scout = true
+	if not has_scout:
+		scout_rumor_state = "available"
 	status_message = "Save carregado. Seed %d restaurada." % world_seed
 	_advance_power_grid(0.0)
 	queue_redraw()

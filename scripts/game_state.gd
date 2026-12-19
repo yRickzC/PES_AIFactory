@@ -287,6 +287,7 @@ var city_buildings: Dictionary = {}
 var village_paths: Dictionary = {}
 var villagers: Dictionary = {}
 var village_reputation: int = 0
+var scout_rumor_state: String = "available"
 var world_clock: float = 0.0
 var world_day_count: int = 0
 var village_discovered: bool = false

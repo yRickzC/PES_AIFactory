@@ -93,12 +93,12 @@ func _verify_update_054() -> bool:
 	var layout_matches := saved_layout_payload.size() == saved_layout.size()
 	for index in range(mini(saved_layout_payload.size(), saved_layout.size())):
 		layout_matches = layout_matches and str(saved_layout_payload[index].get("item_id", "")) == str(saved_layout[index].get("item_id", "")) and int(saved_layout_payload[index].get("count", 0)) == int(saved_layout[index].get("count", 0))
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 42 and layout_matches, "Save v42 should persist the arranged inventory stacks."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43 and layout_matches, "Save v43 should persist the arranged inventory stacks."):
 		game.queue_free()
 		return false
 	game.set("inventory_layout", [])
 	game.call("_load_game")
-	if not _expect(game.get("inventory_layout") == saved_layout, "Loading v42 should restore the player's arranged inventory slots."):
+	if not _expect(game.get("inventory_layout") == saved_layout, "Loading v43 should restore the player's arranged inventory slots."):
 		game.queue_free()
 		return false
 	var legacy: Dictionary = payload.duplicate(true)
