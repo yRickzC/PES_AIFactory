@@ -45,3 +45,8 @@ Fazer a tripulação ter duas funções úteis, dando à nave uma linha de alime
 - Ferreiro e fazendeiro podem trabalhar ao mesmo tempo, cada um no seu posto, sem duplicação.
 - A hidroponia consome a semente carregada, produz exatamente duas frutas e uma semente depois de 90 segundos e nunca excede a carga.
 - Save novo e v45 retomam sem perda; suíte e workflow ficam verdes antes do próximo update.
+
+## Resultado estável
+
+- Save v46 inclui a hidroponia e mantém a tripulação/progresso do ferreiro; migração v45 validada.
+- Importação Godot e suíte completa passaram localmente. Commit `53c9218`; Actions #161 passaram gameplay, exports Android/Web/Windows e publicação no Pages.

@@ -702,8 +702,15 @@ Plano: [`update-0.76-tripulacao-e-fundicao-orbital.md`](update-0.76-tripulacao-e
 
 Plano: [`update-0.77-hidroponia-e-tripulacao.md`](update-0.77-hidroponia-e-tripulacao.md).
 
-- **Estado:** planejado; iniciar após a estabilidade do Update 0.76.
+- **Estado:** estável em `master`; código `53c9218`, Actions #161 verde em gameplay, exports Android/Web/Windows e Pages; importação e suíte completa passaram localmente.
 - **Escopo:** ampliar o alojamento a dois tripulantes, permitir embarcar um fazendeiro e automatizar uma hidroponia que transforma sementes em comida e sementes dentro da capacidade da carga; salvar o novo progresso em v46 e preservar tripulação v45.
+
+## Update 0.78 — Interceptação e saque de cargueiro
+
+Plano: [`update-0.78-interceptacao-cargueiro.md`](update-0.78-interceptacao-cargueiro.md).
+
+- **Estado:** planejado; iniciar depois da estabilidade do Update 0.77.
+- **Escopo:** preparar canhão e cápsula de abordagem, desabilitar o cargueiro carregado da rota local com munição/combustível e recolher o manifesto respeitando o porão; registrar a perda no destino e salvar combate/saque em v47.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
