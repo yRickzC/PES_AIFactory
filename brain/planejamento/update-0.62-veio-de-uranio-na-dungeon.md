@@ -10,7 +10,7 @@ Permitir que um jogador focado em exploração vença o guardião, extraia uma r
 
 ## Escopo fechado
 
-- Cada dungeon gerada pelo seed tem uma jazida finita de minério de urânio na câmara de saída, além do portão do guardião. Localização e quantidade são determinísticas para o mundo.
+- Cada dungeon gerada pelo seed tem uma jazida finita de 6–10 unidades de minério de urânio na câmara de saída, além do portão do guardião. Localização e quantidade são determinísticas para o mundo.
 - A jazida só pode ser extraída depois da derrota do guardião e abertura do portão. Ela pertence à camada da caverna e não cria um depósito visível ou minerável na superfície.
 - Usar a ação de mineração existente para coletar `element_092_u_ore`. A fundidora automática já converte esse minério em `element_092_u_ingot`; o gerador do Update 0.61 já aceita o lingote como seis cargas por unidade.
 - Mostrar a jazida como um depósito de minério legível e dar retorno sobre extração, esgotamento e requisito do guardião.
@@ -36,20 +36,20 @@ Permitir que um jogador focado em exploração vença o guardião, extraia uma r
 - [x] Relacionar a jazida ao pedido do usuário e ao combustível de urânio já implementado.
 - [x] Fixar o acesso pós-guardião, o limite finito e o uso das receitas e máquinas existentes.
 - [x] Registrar a compatibilidade do save v43 e os critérios de persistência.
-- [ ] Fazer o push documental em `master` e confirmar Actions verde antes do código.
+- [x] Fazer o push documental em `master` (`fa14ab1`) e confirmar Actions verde antes do código (run #141).
 
 ### Produção
 
-- [ ] Gerar a jazida na câmara de saída a partir do seed do mundo, sem espelhá-la na superfície.
-- [ ] Liberar mineração apenas depois da derrota do guardião e renderizar um marcador de minério reconhecível.
-- [ ] Integrar minério extraído, fundição, inventário e abastecimento do gerador existente.
-- [ ] Salvar e restaurar o saldo restante sem duplicação; manter saves v43 compatíveis.
+- [x] Gerar a jazida na câmara de saída a partir do seed do mundo, sem espelhá-la na superfície.
+- [x] Liberar mineração apenas depois da derrota do guardião e renderizar um marcador de minério reconhecível.
+- [x] Integrar minério extraído, fundição, inventário e abastecimento do gerador existente.
+- [x] Salvar e restaurar o saldo restante sem duplicação; manter saves v43 compatíveis.
 
 ### Verificação e entrega
 
-- [ ] Testar vários seeds, acesso antes/depois do guardião, extração finita, fundição e uso pelo gerador.
-- [ ] Testar persistência após mineração parcial, save antigo v43 e reload, sem duplicar a jazida.
-- [ ] Rodar importação Godot, suíte de gameplay, Graphify e exportações Android/Web/Windows.
+- [x] Testar vários seeds, acesso antes/depois do guardião, extração finita, fundição e uso pelo gerador.
+- [x] Testar persistência após mineração parcial, save antigo v43 e reload, sem duplicar a jazida.
+- [x] Rodar importação Godot, suíte de gameplay e Graphify; exportações Android/Web/Windows aguardam Actions.
 - [ ] Fazer o segundo push em `master` e confirmar Actions verde para gameplay, exports e Pages.
 
 ## Critérios de saída
@@ -63,6 +63,6 @@ Permitir que um jogador focado em exploração vença o guardião, extraia uma r
 ## Registro de execução
 
 - **Estado inicial:** Update 0.61 estável; plano `bf65738`/Actions #139 e código `3ab3b91`/Actions #140 verdes.
-- **Push documental:** aguardando commit e Actions.
-- **Verificação local:** pendente.
+- **Push documental:** `fa14ab1`; Actions #141 verde para gameplay, exports Android/Web/Windows e Pages.
+- **Verificação local:** importação Godot e suíte completa passaram; Graphify atualizado.
 - **Push de código e Actions:** pendente.

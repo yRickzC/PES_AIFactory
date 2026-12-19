@@ -639,8 +639,8 @@ Plano: [`update-0.61-uranio-combustivel.md`](update-0.61-uranio-combustivel.md).
 
 Plano: [`update-0.62-veio-de-uranio-na-dungeon.md`](update-0.62-veio-de-uranio-na-dungeon.md).
 
-- **Estado:** documentado; implementação começa depois que o push deste plano passar no Actions.
-- **Escopo:** uma jazida finita e estável por seed fica na câmara de saída da dungeon. O jogador a acessa após derrotar o guardião, minera urânio na camada subterrânea e usa a fundidora e o gerador já existentes; save v43 permanece compatível.
+- **Estado:** implementado e verificado localmente; código e Actions pendentes. Plano `fa14ab1`, Actions #141 verde.
+- **Escopo:** uma jazida subterrânea determinística de 6–10 minérios fica na câmara de saída da dungeon. O jogador a acessa após derrotar o guardião, minera urânio e usa a fundidora e o gerador já existentes; save v43 permanece compatível.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

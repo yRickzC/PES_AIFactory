@@ -92,6 +92,7 @@ func _save_game() -> void:
 		"dungeon_layout_id": dungeon_layout_id,
 		"boss_hp": boss_hp,
 		"boss_defeated": boss_defeated,
+		"dungeon_uranium_remaining": call("_dungeon_uranium_current_remaining"),
 		"boss_pattern_index": boss_pattern_index,
 		"weapon_skill_level": weapon_skill_level,
 		"wild_creatures": wild_rows,
