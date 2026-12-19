@@ -737,8 +737,15 @@ Plano: [`update-0.81-expedicao-de-superficie.md`](update-0.81-expedicao-de-super
 
 Plano: [`update-0.82-ecologia-superficies.md`](update-0.82-ecologia-superficies.md).
 
-- **Estado:** planejado depois da estabilidade do Update 0.81.
+- **Estado:** estável em `master`, código `3712384`, Actions run `50536431619` verde para gameplay, Android/Web/Windows e Pages.
 - **Escopo:** gerar fauna determinística por corpo, reutilizar IA/captura/batalha existentes, expor ações no painel da cápsula e salvar habitats por corpo em v50.
+
+## Update 0.83 — Cavernas orbitais e veios sincronizados
+
+Plano: [`update-0.83-cavernas-orbitais.md`](update-0.83-cavernas-orbitais.md).
+
+- **Estado:** planejado depois da estabilidade do Update 0.82.
+- **Escopo:** gerar uma caverna compacta por corpo, ligar salas e túneis à superfície, sincronizar a quantidade de veios minerais nas duas camadas, adicionar controles de subida/descida e salvar em v51.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
