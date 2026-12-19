@@ -653,8 +653,15 @@ Plano: [`update-0.63-porao-de-carga.md`](update-0.63-porao-de-carga.md).
 
 Plano: [`update-0.70-reforma-visual-e-jogabilidade.md`](update-0.70-reforma-visual-e-jogabilidade.md).
 
-- **Estado:** implementação local concluída; suíte headless passou. Push de código e pipeline remoto ainda pendentes; inspeção visual aguarda uma sessão gráfica.
+- **Estado:** estável em `master`; código `9287169`, Actions #146 verdes em gameplay, exports Android/Web/Windows e Pages. Importação Godot e suíte completa passaram localmente; inspeção visual aguarda uma sessão gráfica.
 - **Escopo:** pacote maior inspirado nas imagens do usuário e em referências pesquisadas. Refazer sprites e paleta, dar identidades a personagens/criaturas, animar ferramenta e reação ao impacto, reorganizar inventário/fabricação e diálogo de NPC, e iniciar mundos novos com inventário vazio sem apagar saves existentes.
+
+## Update 0.71 — Eventos orgânicos e registros de ocorrência
+
+Plano: [`update-0.71-eventos-organicos.md`](update-0.71-eventos-organicos.md).
+
+- **Estado:** documentação publicada antes do código; implementação pendente.
+- **Escopo:** conectar eventos legíveis a caçadas reais, raids de dungeon e cargueiros que já percorrem rotas/manifiestos válidos. Registrar causa, local, participantes, objetivo, janela de resposta, risco/recompensa e resultado, com save/load e painel de eventos.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
