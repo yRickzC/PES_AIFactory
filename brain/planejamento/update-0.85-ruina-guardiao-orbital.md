@@ -42,3 +42,10 @@ Usar as cavernas procedurais de 0.84 para oferecer uma exploração opcional de 
 ## Fora deste pacote
 
 PvP, minijogos, novos biomas orbitais, uma coleção de chefes, alterações no catálogo químico e geração de áudio ficam em pacotes próprios. A validação 1.0 continua pendente até que cada parte solicitada tenha evidência de estabilidade.
+
+## Resultado estável
+
+- Código em `7f9b329` (`feat: adiciona ruina e guardiao orbital v0.85`), enviado à `master`.
+- Suíte local completa: verificações 01–26 passaram. A validação adicional de 100 seeds encontrou uma ruína em todas.
+- Actions run [#179](https://github.com/yRickzC/PES_AIFactory/actions/runs/50546360198) concluiu com sucesso: smoke test, APK Android, Web, Windows e publicação no Pages.
+- Save v52 preserva guardião/cofre por corpo e carrega saves v51 sem estado da ruína.

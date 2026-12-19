@@ -758,14 +758,21 @@ Plano: [`update-0.84-cavernas-orbitais.md`](update-0.84-cavernas-orbitais.md).
 
 Plano: [`update-0.85-ruina-guardiao-orbital.md`](update-0.85-ruina-guardiao-orbital.md).
 
-- **Estado:** próximo pacote, depois da estabilidade do 0.84.
+- **Estado:** estável em `master`; código `7f9b329`, save v52 e Actions run #179 passaram smoke test, exports Android/Web/Windows e Pages.
 - **Escopo:** acrescentar uma ruína opcional às cavernas existentes, guardião com sinais de ataque e cofre que libera um elemento útil do corpo; salvar estado por corpo em v52.
+
+## Update 0.86 — Memória do manifesto
+
+Plano: [`update-0.86-memoria-do-manifesto.md`](update-0.86-memoria-do-manifesto.md). Ideia: [`../ideias-assistente/minijogo-memoria-do-manifesto.md`](../ideias-assistente/minijogo-memoria-do-manifesto.md).
+
+- **Estado:** próximo pacote documental.
+- **Escopo:** minijogo de memória no entreposto, ligado somente a um cargueiro real; vitória revela manifesto/rota, concede combustível útil uma vez por remessa e persiste em v53.
 
 ## Caminho restante até 1.0
 
 A 1.0 continua bloqueada por critérios da visão original que não têm implementação ou evidência de estabilidade. O catálogo atual contém os 118 elementos e testa identidade, fonte, produto processado, inventário, armazenamento e conversão genérica; mundo procedural, indústria, cidades, naves, expedições, fauna orbital e registro de eventos também têm entregas e testes anteriores. Os gaps observados para os próximos pacotes são:
 
-- **0.85:** dungeon opcional e guardião nas cavernas orbitais.
+- **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
 - **0.86:** minijogo original em entreposto, com recompensa útil e vínculo a rumor/evento de exploração.
 - **0.87–0.88:** PvP jogável. Definir e validar transporte que funcione nos exports disponíveis, duas sessões, combate, desconexão e retorno; sem matchmaking ou serviço pago como requisito inicial.
 - **0.89:** auditoria de cobertura: cadeias industriais dos 118 elementos, rotas morais e relações de NPC, variedade de eventos/dungeons e compatibilidade dos saves.
