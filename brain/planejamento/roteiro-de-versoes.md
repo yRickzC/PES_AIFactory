@@ -660,8 +660,15 @@ Plano: [`update-0.70-reforma-visual-e-jogabilidade.md`](update-0.70-reforma-visu
 
 Plano: [`update-0.71-eventos-organicos.md`](update-0.71-eventos-organicos.md).
 
-- **Estado:** documentação publicada antes do código; implementação local e suíte completa concluídas; corrigida a corrida de importação observada no Actions #147; exports e Pages aguardam o push de código.
+- **Estado:** estável em `master`: código `a4dfcff`; Actions #148 verde para smoke test, exports Android/Web/Windows, uploads e Pages. A corrida de importação do #147 foi corrigida com `--import`; a suíte completa passou localmente. Revisão manual da janela gráfica sem evidência por falta de desktop nesta sessão.
 - **Escopo:** conectar eventos legíveis a caçadas reais, raids de dungeon e cargueiros que já percorrem rotas/manifiestos válidos. Registrar causa, local, participantes, objetivo, janela de resposta, risco/recompensa e resultado, com save/load e painel de eventos.
+
+## Update 0.72 — Cidade em expansão e novos moradores
+
+Plano: [`update-0.72-cidade-em-expansao.md`](update-0.72-cidade-em-expansao.md).
+
+- **Estado:** documentação publicada antes do código; implementação pendente.
+- **Escopo:** tornar moradias construídas no distrito urbano uma capacidade real; depois de um dia, casas vagas podem receber moradores procedurais com identidade, profissão, rotina e pedido existentes. Registrar a chegada como evento ligado à casa e ao morador.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
