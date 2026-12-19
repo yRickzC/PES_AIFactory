@@ -719,11 +719,18 @@ Plano: [`update-0.79-levantamento-orbital.md`](update-0.79-levantamento-orbital.
 - **Estado:** estável em `master`; código `b95ada5`, Actions #165 verde em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** instalar scanner na nave, reconhecer deterministicamente ambiente e assinaturas de recursos em cada corpo local, preservar a reserva de retorno e salvar descobertas em v48; nave continua em órbita.
 
-## Update 0.80 — Expedição de superfície por cápsula
+## Update 0.80 — Arte, interface e feedback de ação
 
-Plano: [`update-0.80-expedicao-de-superficie.md`](update-0.80-expedicao-de-superficie.md).
+Plano: [`update-0.80-arte-e-interacao.md`](update-0.80-arte-e-interacao.md).
 
 - **Estado:** planejado depois da estabilidade do Update 0.79.
+- **Escopo:** revisar arte pixelada do mundo, avatar, criaturas e itens; transformar mochila e telas de NPC em janelas de slots claras; mostrar ferramenta na mão e feedback animado em coleta e combate; manter F3 no desktop e não dar correias/máquinas no início.
+
+## Update 0.81 — Expedição de superfície por cápsula
+
+Plano: [`update-0.81-expedicao-de-superficie.md`](update-0.81-expedicao-de-superficie.md).
+
+- **Estado:** planejado para depois da estabilidade do Update 0.80.
 - **Escopo:** retroajustar nave antiga na doca orbital inicial e descer por cápsula a três superfícies proceduralmente geradas, colher depósitos reconhecidos e retornar com combustível reservado; salvar jazidas por corpo em v49 e manter a nave principal na órbita.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
