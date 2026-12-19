@@ -688,8 +688,15 @@ Plano: [`update-0.74-contratos-painel-npc.md`](update-0.74-contratos-painel-npc.
 
 Plano: [`update-0.75-acessorios-equipaveis.md`](update-0.75-acessorios-equipaveis.md).
 
-- **Estado:** implementação pronta; importação Godot e suíte completa passaram localmente. Exports Android/Web/Windows e Pages aguardam o Actions do push de código; controle gráfico indisponível nesta sessão.
+- **Estado:** estável em `master`; código `b81a559`, Actions #157 verde em gameplay, exports Android/Web/Windows e Pages. Importação Godot e suíte completa passaram localmente.
 - **Escopo:** tornar os espaços de pernas e acessório da mochila funcionais, com botas que aumentam a velocidade e um broche que reduz golpes fortes; permitir equipar por arrastar no desktop e por toque no mobile, fabricar pela mochila e preservar os itens no save.
+
+## Update 0.76 — Tripulação e fundição orbital
+
+Plano: [`update-0.76-tripulacao-e-fundicao-orbital.md`](update-0.76-tripulacao-e-fundicao-orbital.md).
+
+- **Estado:** planejado; iniciar após a estabilidade do Update 0.75.
+- **Escopo:** instalar alojamento e fundição na nave, recrutar cooperativamente um ferreiro elegível e transformar minério de ferro e carbono da carga em placas de aço durante a órbita; salvar tripulação e progresso no save v45.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
