@@ -11,7 +11,7 @@ O jogador também reafirmou que um mundo novo começa sem itens e que esteiras d
 ## Pesquisa e limites das referências
 
 - As imagens anexadas pelo usuário orientam composição, contraste, escala de personagens, desenho de ícones e estrutura de inventário. São referência visual; os sprites implementados serão originais e não reproduzirão pixels de Pokémon, Minecraft, Stardew Valley ou Forager.
-- A conexão com a internet está ativa neste Cloud environment. A busca Bing retornou páginas oficiais de Forager e Steam; uma tentativa direta à wiki Forager/Fandom respondeu HTTP 402 neste ambiente, então detalhes exclusivos daquela wiki não foram tratados como observados.
+- A conexão com a internet está ativa neste Cloud environment. Consultei a página oficial do jogo na [Steam](https://store.steampowered.com/app/751780/Forager/) e seus screenshots públicos para observar a leitura de ferramentas na mão, silhueta do jogador, escala de recursos e resposta visual em ação. A [wiki Forager/Fandom](https://forager.fandom.com/wiki/Tools) respondeu HTTP 402 neste ambiente, então detalhes exclusivos daquela wiki não foram tratados como observados.
 - A direção de leitura adotada para combate/coleta é a indicada pelo usuário e pelas referências: ação visível junto à mão, alvo que reage no ponto atingido, flash breve, tremor com retorno e feedback legível sem cobrir o mundo.
 
 ## Objetivo
@@ -81,8 +81,8 @@ Deixar a primeira tela e as ações principais imediatamente legíveis: paisagem
 - [x] Cobrir ícones, silhuetas, efeitos de impacto, drag-and-drop, dimensionamento touch, NPC, inventário vazio e ciclo inicial da esteira na suíte existente e no teste visual novo.
 - [x] Rodar `godot --headless --path . --import` e a suíte completa de gameplay; tudo passou localmente.
 - [x] Tentar abrir a build para revisão visual. O processo Godot registrou `X11 Display is not available` e falhou ao conectar ao Wayland; o controle de desktop também falhou ao iniciar. A revisão manual fica bloqueada pelo ambiente, sem afirmar que a janela foi inspecionada.
-- [ ] Fazer o push de código em `master` somente depois de corrigir falhas locais; acompanhar Android/Web/Windows e Pages até verde.
-- [ ] Marcar o Update 0.72 estável e só então iniciar o plano de cidade do Update 0.73.
+- [x] Fazer o push de código em `master` depois de corrigir falhas locais; Actions #151 passou em Android/Web/Windows e GitHub Pages.
+- [x] Marcar o Update 0.72 estável e só então iniciar o plano de cidade do Update 0.73.
 
 ## Critérios de saída
 

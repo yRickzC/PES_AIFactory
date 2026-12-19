@@ -47,7 +47,7 @@ Construir moradias no distrito do assentamento para ampliar sua capacidade. Depo
 
 ## Tarefas
 
-- [ ] Publicar este plano em `master` antes do código do Update 0.73.
+- [x] Publicar este plano em `master` antes do código do Update 0.73.
 - [ ] Adicionar a casa residencial ao custo, construção, hotbar e validação do distrito.
 - [ ] Implementar capacidade, ocupação, chegada no dia certo e limite diário/global.
 - [ ] Criar moradores procedurais integrados às rotinas, pedidos, diálogo, relações e contratos existentes.
