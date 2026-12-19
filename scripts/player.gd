@@ -35,6 +35,10 @@ func _process(delta: float) -> void:
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
 	action_time_left = maxf(0.0, action_time_left - delta)
 	var game := get_parent()
+	if bool(game.get("pvp_session_open")):
+		touch_direction = Vector2.ZERO
+		moving = false
+		return
 	var game_ui: Node = game.get("game_ui")
 	if game_ui != null and bool(game_ui.call("is_modal_open")):
 		touch_direction = Vector2.ZERO

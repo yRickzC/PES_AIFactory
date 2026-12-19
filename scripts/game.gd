@@ -11,6 +11,7 @@ func _ready() -> void:
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	_create_hud()
+	_ensure_pvp_session()
 	_ensure_ship_workshop_ui()
 	_ensure_ship_route_ui()
 	_refresh_hud()
@@ -45,6 +46,12 @@ func _toggle_debug_hud() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if pvp_session_open:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and pvp_session != null:
+			pvp_session.call("close_panel")
+		return
+	if event is InputEventMouseButton and is_instance_valid(pvp_session) and bool(pvp_session.call("contains_ui_point", event.position)):
+		return
 	if orbital_outpost_open:
 		if event is InputEventKey and event.pressed and not event.echo and [KEY_ESCAPE, KEY_M].has(event.keycode):
 			_close_orbital_outpost()
@@ -239,6 +246,15 @@ func _input(event: InputEvent) -> void:
 				_player_attack()
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_remove_building(target_cell)
+
+
+func _ensure_pvp_session() -> void:
+	if is_instance_valid(pvp_session):
+		return
+	pvp_session = (preload("res://scripts/pvp_session.gd") as Script).new()
+	pvp_session.name = "PvpSession"
+	add_child(pvp_session)
+	pvp_session.call("setup", self)
 
 
 func _draw() -> void:

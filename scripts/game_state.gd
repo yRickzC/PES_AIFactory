@@ -263,6 +263,8 @@ var hud_label: Label
 var hud_panel: Panel
 var game_ui: CanvasLayer
 var debug_hud_open: bool = false
+var pvp_session: Node
+var pvp_session_open: bool = false
 var raid_alarm_player: AudioStreamPlayer
 var cave_carved_cells: Dictionary = {}
 var dungeon_floor_cells: Dictionary = {}
