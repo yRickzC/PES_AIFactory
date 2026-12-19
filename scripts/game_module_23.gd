@@ -215,6 +215,7 @@ func _close_ship_routes() -> void:
 func _on_ship_route_action(action: String) -> void:
 	match action:
 		"travel": _travel_to_selected_ship_route()
+		"inspect_cargo": _inspect_active_cargo_ship()
 		"close": _close_ship_routes()
 	if is_instance_valid(ship_route_ui):
 		ship_route_ui.call("refresh")

@@ -189,6 +189,7 @@ var ship_visited_bodies: Dictionary = {"home_orbit": true}
 var ship_route_selected_body_id: String = "home_orbit"
 var ship_routes_open: bool = false
 var ship_route_ui: CanvasLayer
+var ship_cargo_inspection_log: Array[Dictionary] = []
 
 var world_seed: int = DEFAULT_SEED
 var spawn_cell: Vector2i = Vector2i(40, 40)

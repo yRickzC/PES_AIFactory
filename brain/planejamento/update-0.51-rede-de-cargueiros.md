@@ -19,7 +19,7 @@ O Update 0.49 já oferece cinco corpos orbitais seedados e um grafo de viagens c
 - Deixar o jogador seguir a rota no mapa existente. A viagem do jogador continua usando o custo de combustível e a reserva de retorno do Update 0.49.
 - Persistir ciclo de tráfego e histórico em save v39; carregar save v38 sem perder órbita atual, visitas, nave, combustível ou superfície.
 - Operar a inspeção por toque e teclado/mouse; manter a ajuda e a interface de 0.50.
-- Incluir ícone pixel art próprio nos exports desktop e Android. O nome visível do jogo, do APK, do pacote Android e do executável será `AIFactory`; `PES_AIFactory` permanece apenas como nome do repositório no GitHub.
+- Incluir ícone pixel art próprio nos exports desktop e Android. O nome visível do jogo, do APK e do executável será `AIFactory`; `PES_AIFactory` permanece como nome do repositório no GitHub. Manter a identidade técnica do pacote Android para preservar instalações e saves existentes.
 
 ## Regras de implementação
 
@@ -39,22 +39,22 @@ O Update 0.49 já oferece cinco corpos orbitais seedados e um grafo de viagens c
 
 ### Produção
 
-- [ ] Inspecionar as receitas e IDs existentes e escolher uma cadeia curta que possa sustentar a carga.
-- [ ] Gerar origem, destino, produtor, consumidor, manifesto, caminho e identificadores estáveis a partir da seed.
-- [ ] Avançar a posição do cargueiro somente em etapas determinísticas e representar o trecho atual no mapa.
-- [ ] Adicionar UI touch/desktop para inspecionar o computador, manifesto, origem/destino e histórico da carga.
-- [ ] Persistir o estado/histórico em save v39 e migrar v38 preservando a posição orbital e a superfície.
-- [ ] Criar o ícone pixel art e configurar o nome `AIFactory` nos metadados do app, no launcher Android, no APK e no executável Windows.
-- [ ] Manter todos os `.gd` alterados em até 400 linhas.
+- [x] Inspecionar as receitas e IDs existentes e escolher uma cadeia curta que possa sustentar a carga.
+- [x] Gerar origem, destino, produtor, consumidor, manifesto, caminho e identificadores estáveis a partir da seed.
+- [x] Avançar a posição do cargueiro somente em etapas determinísticas e representar o trecho atual no mapa.
+- [x] Adicionar UI touch/desktop para inspecionar o computador, manifesto, origem/destino e histórico da carga.
+- [x] Persistir o estado/histórico em save v39 e migrar v38 preservando a posição orbital e a superfície.
+- [x] Criar o ícone pixel art e configurar o nome visível `AIFactory` nos metadados do app, no launcher Android, no APK e no executável Windows, preservando o ID técnico do app.
+- [x] Manter todos os `.gd` alterados em até 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Testar determinismo, item existente, receita/origem válida, demanda de destino, ligações do caminho e avanço do cargueiro.
-- [ ] Testar que uma inspeção só aparece no trecho atual e revela um histórico coerente sem criar carga órfã.
-- [ ] Testar UI touch/desktop, combustível e reserva do jogador sem alteração pela inspeção.
-- [ ] Testar save v39 e migração v38 mantendo nave, combustível, corpo orbital, visitas, jogador, construções e inventário.
-- [ ] Conferir ícone, dimensões, nome do aplicativo e nomes dos exports Android/Windows.
-- [ ] Rodar importação Godot, gameplay smoke, inicialização headless e `graphify update .`.
+- [x] Testar determinismo, item existente, receita/origem válida, demanda de destino, ligações do caminho e avanço do cargueiro.
+- [x] Testar que uma inspeção só aparece no trecho atual e revela um histórico coerente sem criar carga órfã.
+- [x] Testar UI touch/desktop, combustível e reserva do jogador sem alteração pela inspeção.
+- [x] Testar save v39 e migração v38 mantendo nave, combustível, corpo orbital, visitas, jogador, construções e inventário.
+- [x] Conferir ícone, dimensões, nome do aplicativo e nomes dos exports Android/Windows.
+- [x] Rodar importação Godot, gameplay smoke, inicialização headless e `graphify update .`.
 - [ ] Fazer o segundo push de código em `master`; aguardar gameplay, exports Android/Web/Windows e Pages verdes.
 
 ## Critérios de saída
@@ -65,9 +65,9 @@ O Update 0.49 já oferece cinco corpos orbitais seedados e um grafo de viagens c
 - Inspecionar não consome combustível nem altera os itens do jogador, prédios, planeta ou corpo orbital.
 - Save v38 migra para v39 sem perda; save v39 mantém ciclo e histórico.
 - Touch e desktop alcançam os dados principais sem ocultar o mapa ou criar telas travadas.
-- O APK Android e o executável Windows apresentam o ícone novo e o nome `AIFactory`, sem `PES` no nome do aplicativo.
+- O APK Android e o executável Windows apresentam o ícone novo e o nome `AIFactory`, sem `PES` no nome visível do aplicativo; o ID técnico Android continua compatível com saves anteriores.
 - Todos os `.gd` alterados têm até 400 linhas; workflow e deploy passam.
 
 ## Registro de execução
 
-- Plano publicado após 0.50 estável (`59f030a`, Actions #117 verde). A implementação começa pela escolha de uma cadeia industrial existente, sem inventar recurso novo para justificar a carga. Ícone e nome foram incorporados ao mesmo update a pedido do usuário antes do push de código.
+- Plano publicado após 0.50 estável (`59f030a`, Actions #117 verde). A implementação usa a receita existente `iron_ore → iron_plate`; inspeção não transfere carga nem combustível. Os testes locais e a importação passam; os exports locais não puderam iniciar porque o ambiente não tem templates Godot 4.7.2. O workflow da versão 4.4.1 valida todos os exports e Pages após o push de código.

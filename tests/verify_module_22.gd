@@ -336,7 +336,7 @@ func _verify_orbital_survey(game: Node) -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(payload.get("orbital_survey_unlocked", false)), "Save v38 should persist the orbital satellite unlock."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(payload.get("orbital_survey_unlocked", false)), "Save v39 should persist the orbital satellite unlock."):
 		return false
 	game.call("_load_game")
 	if not _expect(bool(game.get("orbital_survey_unlocked")) and not bool(game.get("orbital_map_active")), "Loading v38 should restore the satellite unlock and close the overview camera."):

@@ -1,4 +1,4 @@
-extends "res://tests/verify_module_27.gd"
+extends "res://tests/verify_module_28.gd"
 
 
 func _initialize() -> void:
@@ -7,6 +7,6 @@ func _initialize() -> void:
 
 func _run_checks() -> void:
 	check_context.clear()
-	for method_name in ["_verify_core_01", "_verify_core_02", "_verify_core_03", "_verify_core_04"]:
+	for method_name in ["_verify_core_01", "_verify_core_02", "_verify_core_03", "_verify_core_04", "_verify_core_05"]:
 		if not await call(method_name):
 			return

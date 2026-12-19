@@ -24,6 +24,7 @@ func _load_game() -> void:
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
 	call("_deserialize_ship_navigation", payload, saved_version)
+	call("_deserialize_ship_cargo_log", payload, saved_version)
 	if saved_version >= 35:
 		var saved_foundations: Variant = payload.get("lava_foundations", [])
 		if saved_foundations is Array:

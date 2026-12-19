@@ -72,28 +72,28 @@ jobs:
       - name: Export all targets
         run: |
           mkdir -p build/android build/web build/windows
-          godot --headless --verbose --path . --export-debug "Android" build/android/PES_AIFactory.apk
+          godot --headless --verbose --path . --export-debug "Android" build/android/AIFactory.apk
           godot --headless --path . --export-release "Web" build/web/index.html
-          godot --headless --path . --export-release "Windows Desktop" build/windows/PES_AIFactory.exe
+          godot --headless --path . --export-release "Windows Desktop" build/windows/AIFactory.exe
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: PES_AIFactory-android
-          path: build/android/PES_AIFactory.apk
+          name: AIFactory-android
+          path: build/android/AIFactory.apk
           if-no-files-found: error
 
       - name: Upload Web build
         uses: actions/upload-artifact@v4
         with:
-          name: PES_AIFactory-web
+          name: AIFactory-web
           path: build/web/
           if-no-files-found: error
 
       - name: Upload Windows desktop build
         uses: actions/upload-artifact@v4
         with:
-          name: PES_AIFactory-windows
+          name: AIFactory-windows
           path: build/windows/
           if-no-files-found: error
 

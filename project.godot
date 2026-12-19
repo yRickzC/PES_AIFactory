@@ -1,11 +1,12 @@
 ; Engine configuration file.
-; PES_AIFactory starter project for Godot 4.4.
+; AIFactory game project for Godot 4.4.
 
 config_version=5
 
 [application]
 
-config/name="PES_AIFactory"
+config/name="AIFactory"
+config/icon="res://assets/aifactory_icon_256.png"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 

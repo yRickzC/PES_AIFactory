@@ -40,6 +40,8 @@ func _input(event: InputEvent) -> void:
 					_close_ship_routes()
 				KEY_ENTER, KEY_KP_ENTER:
 					_travel_to_selected_ship_route()
+				KEY_C:
+					_on_ship_route_action("inspect_cargo")
 		return
 	if shipyard_open:
 		if event is InputEventKey and event.pressed and not event.echo:

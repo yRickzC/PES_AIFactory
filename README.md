@@ -27,9 +27,9 @@ Instale Godot 4.4.1 e os templates de exportação correspondentes. Para Android
 ```sh
 godot --headless --editor --path . --quit
 mkdir -p build/android build/web build/windows
-godot --headless --path . --export-debug "Android" build/android/PES_AIFactory.apk
+godot --headless --path . --export-debug "Android" build/android/AIFactory.apk
 godot --headless --path . --export-release "Web" build/web/index.html
-godot --headless --path . --export-release "Windows Desktop" build/windows/PES_AIFactory.exe
+godot --headless --path . --export-release "Windows Desktop" build/windows/AIFactory.exe
 ```
 
 O APK do pipeline é assinado com a chave de debug e serve para desenvolvimento. Para publicar na Play Store, configure uma chave de release como secret do GitHub e ajuste o export Android para gerar um pacote de release/AAB.

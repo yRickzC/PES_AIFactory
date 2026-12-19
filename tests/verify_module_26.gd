@@ -107,7 +107,7 @@ func _verify_ship_routes(game: Node) -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 38 and str(payload.get("ship_navigation", {}).get("body_id", "")) == "moon_orbit" and (payload.get("ship_navigation", {}).get("visited", []) as Array).has("moon_orbit"), "Save v38 should persist the current orbit and visited destinations."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 39 and str(payload.get("ship_navigation", {}).get("body_id", "")) == "moon_orbit" and (payload.get("ship_navigation", {}).get("visited", []) as Array).has("moon_orbit"), "Save v39 should persist the current orbit and visited destinations."):
 		return false
 	var saved_surface_inventory: Dictionary = (payload as Dictionary)["inventory"].duplicate(true)
 	game.call("_load_game")
@@ -135,7 +135,7 @@ func _verify_ship_routes(game: Node) -> bool:
 	var corrupt_payload: Dictionary = (payload as Dictionary).duplicate(true)
 	corrupt_payload["ship_navigation"] = {"body_id": "outside_system", "visited": "corrupted"}
 	save_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not _expect(save_file != null, "Could not write the malformed v38 navigation fixture."):
+	if not _expect(save_file != null, "Could not write the malformed v39 navigation fixture."):
 		return false
 	save_file.store_string(JSON.stringify(corrupt_payload))
 	save_file.close()

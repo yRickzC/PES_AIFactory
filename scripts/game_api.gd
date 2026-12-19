@@ -136,6 +136,11 @@ func _direction_name(index: int) -> String: return ""
 func _cost_text(cost: Dictionary) -> String: return ""
 func _load_game() -> void: pass
 func _create_hud() -> void: pass
+func _local_cargo_route() -> Dictionary: return {}
+func _active_cargo_ship() -> Dictionary: return {}
+func _inspect_active_cargo_ship() -> bool: return false
+func _serialize_ship_cargo_log() -> Array[Dictionary]: return []
+func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> void: pass
 func _wildlife_hud_text() -> String: return ""
 func _merger_priority_label(priority: int) -> String: return ""
 func _normalize_storage_buffer(value: Variant) -> Dictionary: return {}

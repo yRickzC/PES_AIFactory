@@ -35,6 +35,12 @@ class RouteMap extends Control:
 				color = Color("d5bd82")
 			draw_circle(point, radius + 3.0 if body_id == selected_body_id else radius + 1.0, Color("14201f"))
 			draw_circle(point, radius, color)
+		var vessel: Dictionary = game.call("_active_cargo_ship")
+		var vessel_id := str(vessel.get("body_id", ""))
+		if bodies.has(vessel_id):
+			var vessel_point := _body_point(bodies[vessel_id])
+			draw_arc(vessel_point, 11.0, 0.0, TAU, 20, Color("f1c66f"), 2.0, true)
+			draw_circle(vessel_point, 3.0, Color("f1c66f"))
 
 	func _body_point(body: Dictionary) -> Vector2:
 		var normalized: Vector2 = body["map_position"]
@@ -47,11 +53,14 @@ var _panel: PanelContainer
 var _body_scroll: ScrollContainer
 var _body: VBoxContainer
 var _current_label: Label
+var _cargo_label: Label
 var _preview_label: Label
 var _map: RouteMap
 var _destination_grid: GridContainer
 var _destination_buttons: Dictionary = {}
 var _travel_button: Button
+var _inspect_cargo_button: Button
+var _refresh_elapsed: float = 0.0
 
 
 func setup(game: Node) -> void:
@@ -79,6 +88,9 @@ func setup(game: Node) -> void:
 	column.add_child(title)
 	_current_label = _label("Nave em órbita", 15)
 	column.add_child(_current_label)
+	_cargo_label = _label("Procurando tráfego local...", 13)
+	_cargo_label.custom_minimum_size.y = 54.0
+	column.add_child(_cargo_label)
 	_body_scroll = ScrollContainer.new()
 	_body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_body_scroll)
@@ -103,6 +115,10 @@ func setup(game: Node) -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 6)
 	column.add_child(footer)
+	_inspect_cargo_button = _button("Ver carga")
+	_inspect_cargo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inspect_cargo_button.pressed.connect(func(): action_requested.emit("inspect_cargo"))
+	footer.add_child(_inspect_cargo_button)
 	_travel_button = _button("Viajar")
 	_travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_travel_button.pressed.connect(func(): action_requested.emit("travel"))
@@ -135,6 +151,7 @@ func refresh() -> void:
 	var current_id := str(_game.get("ship_current_body_id"))
 	var current: Dictionary = bodies.get(current_id, bodies["home_orbit"])
 	_current_label.text = "Sistema %s · órbita de %s · combustível %d/%d" % [str(system["star_name"]), str(current["name"]), int(_game.get("ship_fuel")), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
+	_refresh_cargo_status(bodies)
 	for body_id_variant in _destination_buttons.keys():
 		var body_id := str(body_id_variant)
 		if not bodies.has(body_id):
@@ -156,6 +173,56 @@ func refresh() -> void:
 	else:
 		_preview_label.text = preview_reason
 	_travel_button.disabled = not bool(preview["can_travel"])
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_refresh_elapsed += delta
+	if _refresh_elapsed >= 1.0:
+		_refresh_elapsed = 0.0
+		refresh()
+
+
+func _refresh_cargo_status(bodies: Dictionary) -> void:
+	var route: Dictionary = _game.call("_local_cargo_route")
+	var vessel: Dictionary = _game.call("_active_cargo_ship")
+	var body_id := str(vessel.get("body_id", ""))
+	var loaded := bool(vessel.get("loaded", false))
+	var manifest: Dictionary = vessel.get("manifest", {})
+	var quantity := int(manifest.get("iron_plate", 0))
+	var history := _cargo_history_text(vessel.get("history", []), bodies)
+	if loaded:
+		_cargo_label.text = "%s · %d placas de ferro\n%s: %s → %s: %s\nDemanda: %s\nRota: %s" % [str(route["ship_name"]), quantity, str(route["origin_facility"]), str(route["origin_name"]), str(route["destination_facility"]), str(route["destination_name"]), str(route["demand_reason"]), history]
+	else:
+		_cargo_label.text = "%s vazio, retornando de %s\nHistórico: %s" % [str(route["ship_name"]), str(route["destination_name"]), history]
+	var inspections: Array = _game.get("ship_cargo_inspection_log")
+	if not inspections.is_empty():
+		var latest: Dictionary = inspections.back()
+		var saved_manifest: Dictionary = latest.get("manifest", {})
+		var saved_origin_id := str(latest.get("origin_body_id", ""))
+		var saved_destination_id := str(latest.get("destination_body_id", ""))
+		var saved_origin := str(bodies.get(saved_origin_id, {}).get("name", saved_origin_id))
+		var saved_destination := str(bodies.get(saved_destination_id, {}).get("name", saved_destination_id))
+		var saved_history := _cargo_history_text(latest.get("history", []), bodies)
+		_cargo_label.text += "\nComputador: %d placas registradas · %s → %s\nHistórico salvo: %s" % [int(saved_manifest.get("iron_plate", 0)), saved_origin, saved_destination, saved_history]
+	var can_inspect := loaded and body_id == str(_game.get("ship_current_body_id"))
+	_inspect_cargo_button.disabled = not can_inspect
+	_inspect_cargo_button.text = "Ver carga" if can_inspect else "Cargueiro distante"
+	_map.queue_redraw()
+
+
+func _cargo_history_text(history_value: Variant, bodies: Dictionary) -> String:
+	if not history_value is Array:
+		return "sem paradas"
+	var names: Array[String] = []
+	for row_variant in history_value:
+		if not row_variant is Dictionary:
+			continue
+		var body_id := str(row_variant.get("body_id", ""))
+		if bodies.has(body_id):
+			names.append(str(bodies[body_id]["name"]))
+	return " → ".join(names) if not names.is_empty() else "sem paradas"
 
 
 func _add_destination_button(body: Dictionary) -> void:
