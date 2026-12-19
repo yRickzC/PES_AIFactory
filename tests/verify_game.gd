@@ -6,7 +6,7 @@ const TILE_SIZE: float = 32.0
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 32
+const CURRENT_SAVE_VERSION: int = 33
 
 
 func _initialize() -> void:
@@ -1147,6 +1147,8 @@ func _run_checks() -> void:
 		return
 	if not _verify_circuit_assembler_belt_output(dungeon_probe):
 		return
+	if not _verify_nickel_wire_and_circuit(dungeon_probe):
+		return
 	if not _verify_storage_depot(dungeon_probe):
 		return
 	if not _verify_storage_depot_output(dungeon_probe):
@@ -1185,7 +1187,7 @@ func _run_checks() -> void:
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: rail route validation, depot freight, fuel, save migration, smelter recipes, steel alloy, silicon and aluminum chains, oil and power networks, fuel-belt logistics, electric drilling, copper-wire milling, circuit assembly and belt output, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: rail route validation, depot freight, fuel, save migration, smelter recipes, steel alloy, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -2399,7 +2401,7 @@ func _verify_local_market(game: Node) -> bool:
 		return false
 	market_event.keycode = KEY_UP
 	game.call("_input", market_event)
-	if not _expect(int(game.get("market_selection")) == 4, "The market selection should wrap upward through the expanded offer list."):
+	if not _expect(int(game.get("market_selection")) == 5, "The market selection should wrap upward through the expanded offer list."):
 		return false
 	market_event.keycode = KEY_DOWN
 	game.call("_input", market_event)
@@ -3422,7 +3424,7 @@ func _verify_copper_wire_mill(game: Node) -> bool:
 	game.set("buildings", {incompatible_belt_cell: incompatible_belt, incompatible_mill_cell: empty_mill})
 	game.call("_advance_factory", 0.02)
 	buildings = game.get("buildings")
-	if not _expect(str(buildings[incompatible_belt_cell].get("cargo", "")) == "iron_plate" and str(buildings[incompatible_mill_cell].get("cargo", "")).is_empty() and str(game.call("_factory_status")) == "Estiradora bloqueada: aceita apenas placa de cobre.", "An iron plate should stay on its belt when aimed at the copper-only wire mill, with a clear status message."):
+	if not _expect(str(buildings[incompatible_belt_cell].get("cargo", "")) == "iron_plate" and str(buildings[incompatible_mill_cell].get("cargo", "")).is_empty() and str(game.call("_factory_status")) == "Estiradora bloqueada: aceita placa de cobre ou barra de níquel.", "An iron plate should stay on its belt when aimed at the wire mill, with a clear status message."):
 		return false
 
 	var full_belt_cell := Vector2i(59, 40)
@@ -3741,7 +3743,7 @@ func _verify_circuit_assembler(game: Node) -> bool:
 	game.set("buildings", {assembler_cell: buildings[assembler_cell], invalid_belt_cell: invalid_belt})
 	game.call("_advance_factory", 0.02)
 	buildings = game.get("buildings")
-	if not _expect(str(buildings[invalid_belt_cell].get("cargo", "")) == "carbon_ore" and int(buildings[assembler_cell].get("input_buffer", {}).get("copper_wire", 0)) == 2 and str(game.call("_factory_status")) == "Montadora bloqueada: aceita fios de cobre e placas de ferro.", "The assembler should keep incompatible cargo on the belt and report why it cannot accept it."):
+	if not _expect(str(buildings[invalid_belt_cell].get("cargo", "")) == "carbon_ore" and int(buildings[assembler_cell].get("input_buffer", {}).get("copper_wire", 0)) == 2 and str(game.call("_factory_status")) == "Montadora bloqueada: aceita fios de cobre ou níquel e placas de ferro.", "The assembler should keep incompatible cargo on the belt and report why it cannot accept it."):
 		return false
 
 	var buffered_assembler: Dictionary = buildings[assembler_cell]
@@ -3850,6 +3852,213 @@ func _verify_circuit_assembler(game: Node) -> bool:
 	buildings = game.get("buildings")
 	if not _expect((buildings[migration_assembler_cell].get("input_buffer", {}) as Dictionary).is_empty() and is_equal_approx(float(buildings[migration_assembler_cell].get("timer", -1.0)), 0.0) and int(buildings[migration_mill_cell].get("wire_output", 0)) == 1, "A v14 save should initialize the new assembler buffer empty and preserve existing wire-mill output."):
 		return false
+	return true
+
+
+func _verify_nickel_wire_and_circuit(game: Node) -> bool:
+	var nickel_ingot := str(game.call("_element_product_id", 28, "Ni"))
+	var original_buildings: Dictionary = (game.get("buildings") as Dictionary).duplicate(true)
+	var original_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	var original_train: Dictionary = (game.get("rail_train") as Dictionary).duplicate(true)
+	var original_layer := str(game.get("current_layer"))
+	var original_market_side := str(game.get("market_side"))
+	var original_market_selection := int(game.get("market_selection"))
+	var player: Node2D = game.get_node("Player")
+	var original_position := player.position
+	var east := (game.get("DIRECTIONS") as Array).find(Vector2i(1, 0))
+	if not _expect(east >= 0, "Nickel-wire production should use the established east-facing direction."):
+		return false
+	game.set("current_layer", "surface")
+	var storage_kinds: Array = game.get("STORAGE_ITEM_KINDS")
+	var normalized_stock: Dictionary = game.call("_normalize_storage_buffer", {"nickel_wire": 2})
+	var filtered_choice: Dictionary = game.call("_storage_depot_output_choice", normalized_stock, 0, "nickel_wire")
+	if not _expect(storage_kinds.has("nickel_wire") and int(normalized_stock.get("nickel_wire", 0)) == 2 and str(filtered_choice.get("item", "")) == "nickel_wire" and str(game.call("_item_name", "nickel_wire")) == "fio de níquel", "Nickel wire should have a localized name and work with depot storage and filters."):
+		return false
+	var buy_found := false
+	var sell_found := false
+	game.set("market_side", "buy")
+	for offer_variant in game.call("_market_offers"):
+		var offer: Dictionary = offer_variant
+		if str(offer.get("item", "")) == "nickel_wire" and int(offer.get("price", 0)) == 18:
+			buy_found = true
+	game.set("market_side", "sell")
+	var trade_inventory: Dictionary = original_inventory.duplicate(true)
+	trade_inventory["nickel_wire"] = 1
+	game.set("inventory", trade_inventory)
+	for offer_variant in game.call("_market_offers"):
+		var offer: Dictionary = offer_variant
+		if str(offer.get("item", "")) == "nickel_wire" and int(offer.get("price", 0)) == 12:
+			sell_found = true
+	if not _expect(buy_found and sell_found, "The market should support buying and selling nickel wire."):
+		return false
+
+	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["copper_wire"] = 1
+	inventory["nickel_wire"] = 1
+	inventory["iron_plate"] = 1
+	inventory["circuit"] = 0
+	game.set("inventory", inventory)
+	game.call("_craft_circuit")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("circuit", 0)) == 1 and int(inventory.get("copper_wire", 0)) == 0 and int(inventory.get("nickel_wire", 0)) == 0 and int(inventory.get("iron_plate", 0)) == 0, "Manual circuit crafting should consume one copper wire, one nickel wire and one iron plate."):
+		return false
+	var normalized_recipe: Dictionary = game.call("_normalize_circuit_input_buffer", {"copper_wire": 2, "nickel_wire": 2, "iron_plate": 1})
+	if not _expect(int(normalized_recipe.get("copper_wire", 0)) == 2 and int(normalized_recipe.get("nickel_wire", 0)) == 0 and int(normalized_recipe.get("iron_plate", 0)) == 1, "The assembler should cap saved input buffers at two total wires."):
+		return false
+
+	var mill_cell := Vector2i(80, 70)
+	var input_belt_cell := mill_cell + Vector2i(-1, 0)
+	var input_belt := _test_factory_building("belt", east)
+	input_belt["cargo"] = nickel_ingot
+	input_belt["timer"] = 0.64
+	var mill := _test_factory_building("wire_mill", east)
+	game.set("inventory", original_inventory.duplicate(true))
+	game.set("buildings", {input_belt_cell: input_belt, mill_cell: mill})
+	game.call("_advance_factory", 0.02)
+	var buildings: Dictionary = game.get("buildings")
+	if not _expect(str(buildings[input_belt_cell].get("cargo", "")).is_empty() and str(buildings[mill_cell].get("cargo", "")) == nickel_ingot, "A belt should feed nickel ingots into the wire mill."):
+		return false
+	mill = buildings[mill_cell]
+	mill["timer"] = 0.99
+	buildings[mill_cell] = mill
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.02)
+	inventory = game.get("inventory")
+	buildings = game.get("buildings")
+	if not _expect(int(inventory.get("nickel_wire", 0)) == 2 and str(buildings[mill_cell].get("cargo", "")).is_empty(), "One nickel ingot should make two nickel wires in the existing wire mill."):
+		return false
+
+	var output_mill_cell := Vector2i(90, 70)
+	var output_belt_cell := output_mill_cell + Vector2i(1, 0)
+	var output_downstream_cell := output_belt_cell + Vector2i(1, 0)
+	var queued_mill := _test_factory_building("wire_mill", east)
+	queued_mill["wire_output"] = 2
+	queued_mill["wire_output_kind"] = "nickel_wire"
+	var blocked_output := _test_factory_building("belt", east)
+	blocked_output["cargo"] = "iron_plate"
+	game.set("buildings", {output_mill_cell: queued_mill, output_belt_cell: blocked_output, output_downstream_cell: _test_factory_building("belt", east)})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[output_mill_cell].get("wire_output", 0)) == 2 and str(buildings[output_mill_cell].get("wire_output_kind", "")) == "nickel_wire", "A blocked output belt should preserve both queued nickel wires and their type."):
+		return false
+	if not _expect(str(game.call("_factory_status")) == "Estiradora aguardando saída: 2 fios de níquel pendentes.", "The wire-mill status should identify a blocked nickel-wire queue."):
+		return false
+	blocked_output = buildings[output_belt_cell]
+	blocked_output["cargo"] = ""
+	buildings[output_belt_cell] = blocked_output
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[output_belt_cell].get("cargo", "")) == "nickel_wire" and int(buildings[output_mill_cell].get("wire_output", 0)) == 1 and str(buildings[output_mill_cell].get("wire_output_kind", "")) == "nickel_wire", "The mill should route one nickel wire per output-belt slot."):
+		return false
+
+	var assembler_cell := Vector2i(80, 90)
+	var assembler_input_cell := assembler_cell + Vector2i(-1, 0)
+	var assembler_belt := _test_factory_building("belt", east)
+	assembler_belt["cargo"] = "nickel_wire"
+	assembler_belt["timer"] = 0.64
+	var assembler := _test_factory_building("circuit_assembler", east)
+	assembler["input_buffer"] = {"copper_wire": 1, "iron_plate": 1}
+	assembler["timer"] = 0.0
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["circuit"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", {assembler_input_cell: assembler_belt, assembler_cell: assembler})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	var assembler_buffer: Dictionary = buildings[assembler_cell].get("input_buffer", {})
+	if not _expect(str(buildings[assembler_input_cell].get("cargo", "")).is_empty() and int(assembler_buffer.get("copper_wire", 0)) == 1 and int(assembler_buffer.get("nickel_wire", 0)) == 1 and int(assembler_buffer.get("iron_plate", 0)) == 1, "A nickel-wire belt should complete a mixed copper-nickel assembler recipe."):
+		return false
+	assembler = buildings[assembler_cell]
+	assembler["timer"] = 1.48
+	buildings[assembler_cell] = assembler
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.03)
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("circuit", 0)) == 1 and (buildings[assembler_cell].get("input_buffer", {}) as Dictionary).is_empty(), "The mixed-wire recipe should produce one circuit and consume all three ingredients."):
+		return false
+
+	var station_a := Vector2i(18, 18)
+	var station_b := Vector2i(20, 18)
+	var source_depot := _test_factory_building("storage_depot", east)
+	source_depot["stored_items"] = {"nickel_wire": 1}
+	source_depot["storage_output_filter"] = "nickel_wire"
+	var destination_depot := _test_factory_building("storage_depot", east)
+	game.set("buildings", {station_a: source_depot, station_b: destination_depot})
+	game.set("rail_train", {"exists": true, "route": [station_a, Vector2i(19, 18), station_b], "station_a": station_a, "station_b": station_b, "track_index": 0, "target_index": 2, "travel_direction": 1, "travel_progress": 0.0, "phase": "loading", "timer": 0.0, "cargo": [], "fuel": 1})
+	game.call("_advance_rail_train", 0.66)
+	game.call("_advance_rail_train", 0.66)
+	var train: Dictionary = game.get("rail_train")
+	if not _expect(str(train.get("phase", "")) == "moving" and (train.get("cargo", []) as Array).has("nickel_wire"), "The freight train should load nickel wire from a filtered depot."):
+		return false
+	game.call("_advance_rail_train", 2.0)
+	game.call("_advance_rail_train", 0.66)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[station_b].get("stored_items", {}).get("nickel_wire", 0)) == 1, "The freight train should deliver nickel wire to the destination depot."):
+		return false
+
+	var save_cell := Vector2i(100, 70)
+	var save_mill := _test_factory_building("wire_mill", east)
+	save_mill["wire_output"] = 1
+	save_mill["wire_output_kind"] = "nickel_wire"
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["nickel_wire"] = 4
+	game.set("inventory", inventory)
+	game.set("buildings", {save_cell: save_mill})
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the nickel-wire save."):
+		return false
+	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	var saved_mill_row: Dictionary = {}
+	if current_payload is Dictionary:
+		for row_variant in current_payload.get("buildings", []):
+			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
+				saved_mill_row = row_variant
+				break
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 33 and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "Save v33 should preserve nickel-wire inventory and queued wire type."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading v33 should restore the nickel-wire queue and inventory."):
+		return false
+
+	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 32
+	var legacy_inventory: Dictionary = (legacy_payload.get("inventory", {}) as Dictionary).duplicate(true)
+	legacy_inventory.erase("nickel_wire")
+	legacy_payload["inventory"] = legacy_inventory
+	for row_variant in legacy_payload.get("buildings", []):
+		if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
+			row_variant.erase("wire_output_kind")
+	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the v32 nickel-wire migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_payload))
+	legacy_file.close()
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("nickel_wire", -1)) == 0 and int(buildings[save_cell].get("wire_output", 0)) == 1 and str(buildings[save_cell].get("wire_output_kind", "")) == "copper_wire", "Loading v32 should default the new inventory to zero and interpret old pending wires as copper."):
+		return false
+
+	game.set("buildings", {save_cell: save_mill})
+	game.set("inventory", inventory)
+	player.position = _cell_center(save_cell)
+	game.call("_remove_building", save_cell)
+	inventory = game.get("inventory")
+	if not _expect(not (game.get("buildings") as Dictionary).has(save_cell) and int(inventory.get("nickel_wire", 0)) == 1, "Dismantling a wire mill should return its pending nickel wire."):
+		return false
+
+	game.set("buildings", original_buildings)
+	game.set("inventory", original_inventory)
+	game.set("rail_train", original_train)
+	game.set("current_layer", original_layer)
+	game.set("market_side", original_market_side)
+	game.set("market_selection", original_market_selection)
+	player.position = original_position
 	return true
 
 
@@ -5994,7 +6203,7 @@ func _verify_nichrome_alloy(game: Node) -> bool:
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 32 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v32."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 33 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v33."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 31
@@ -6643,6 +6852,7 @@ func _test_factory_building(kind: String, direction: int = 0) -> Dictionary:
 		"direction": direction,
 		"cargo": "",
 		"wire_output": 0,
+		"wire_output_kind": "",
 		"input_buffer": {},
 		"circuit_output": 0,
 		"splitter_next_output": 0,

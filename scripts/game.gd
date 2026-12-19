@@ -33,6 +33,7 @@ const LEGACY_ORE_TO_PRODUCT: Dictionary = {
 const LEGACY_ELEMENT_ITEM_IDS: Dictionary = {"C": "carbon_ore", "Al": "aluminum_ore", "Si": "silicon_ore", "Fe": "iron_ore", "Cu": "copper_ore"}
 const LEGACY_ELEMENT_PRODUCT_IDS: Dictionary = {"C": "copper_plate", "Al": "aluminum_plate", "Si": "silicon_wafer", "Fe": "iron_plate", "Cu": "copper_plate"}
 const NICKEL_ORE_ID: String = "element_028_ni_ore"
+const NICKEL_INGOT_ID: String = "element_028_ni_ingot"
 const CHROMIUM_ORE_ID: String = "element_024_cr_ore"
 const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -75,6 +76,7 @@ const MARKET_BUY_OFFERS: Array[Dictionary] = [
 	{"item": "crop_seed", "price": 5},
 	{"item": "field_food", "price": 4},
 	{"item": "nichrome_bar", "price": 30},
+	{"item": "nickel_wire", "price": 18},
 ]
 const MARKET_SELL_OFFERS: Array[Dictionary] = [
 	{"item": "field_food", "price": 2},
@@ -82,6 +84,7 @@ const MARKET_SELL_OFFERS: Array[Dictionary] = [
 	{"item": "iron_plate", "price": 8},
 	{"item": "circuit", "price": 16},
 	{"item": "nichrome_bar", "price": 20},
+	{"item": "nickel_wire", "price": 12},
 ]
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
@@ -186,6 +189,7 @@ var inventory: Dictionary = {
 	"crop_seed": 1, "field_food": 0, "credits": 0,
 	"crude_oil": 0, "refined_fuel": 0,
 	"nichrome_bar": 0,
+	"nickel_wire": 0,
 }
 var market_open: bool = false
 var market_side: String = "buy"
@@ -298,6 +302,8 @@ func _initialize_element_catalog() -> void:
 			inventory[product_id] = 0
 	if not STORAGE_ITEM_KINDS.has("nichrome_bar"):
 		STORAGE_ITEM_KINDS.append("nichrome_bar")
+	if not STORAGE_ITEM_KINDS.has("nickel_wire"):
+		STORAGE_ITEM_KINDS.append("nickel_wire")
 	discovered_elements.clear()
 	element_catalog_selection = 0
 
@@ -2341,6 +2347,7 @@ func _place_building(cell: Vector2i) -> void:
 		"direction": direction_index,
 		"cargo": "",
 		"wire_output": 0,
+		"wire_output_kind": "",
 		"input_buffer": {},
 		"circuit_output": 0,
 		"splitter_next_output": 0,
@@ -4523,10 +4530,13 @@ func _craft_copper_wire() -> void:
 
 
 func _craft_circuit() -> void:
-	if int(inventory.get("copper_wire", 0)) < 2 or int(inventory.get("iron_plate", 0)) < 1:
-		status_message = "Circuito precisa de dois fios de cobre e uma placa de ferro."
+	if _circuit_wire_count(inventory) < 2 or int(inventory.get("iron_plate", 0)) < 1:
+		status_message = "Circuito precisa de dois fios condutores e uma placa de ferro."
 		return
-	inventory["copper_wire"] = int(inventory["copper_wire"]) - 2
+	var copper_wires_used := mini(2, int(inventory.get("copper_wire", 0)))
+	var nickel_wires_used := 2 - copper_wires_used
+	inventory["copper_wire"] = int(inventory.get("copper_wire", 0)) - copper_wires_used
+	inventory["nickel_wire"] = int(inventory.get("nickel_wire", 0)) - nickel_wires_used
 	inventory["iron_plate"] = int(inventory["iron_plate"]) - 1
 	inventory["circuit"] = int(inventory.get("circuit", 0)) + 1
 	status_message = "Circuito montado. Use 4 para instalar uma mineradora avançada."
@@ -4571,7 +4581,11 @@ func _remove_building(cell: Vector2i) -> void:
 				inventory[crossing_cargo] = int(inventory.get(crossing_cargo, 0)) + 1
 	if kind == "wire_mill":
 		var pending_wires := clampi(int(building.get("wire_output", 0)), 0, 2)
-		inventory["copper_wire"] = int(inventory.get("copper_wire", 0)) + pending_wires
+		var pending_wire_kind := str(building.get("wire_output_kind", ""))
+		if pending_wires > 0 and not ["copper_wire", "nickel_wire"].has(pending_wire_kind):
+			pending_wire_kind = "copper_wire"
+		if pending_wires > 0:
+			inventory[pending_wire_kind] = int(inventory.get(pending_wire_kind, 0)) + pending_wires
 	elif kind == "circuit_assembler":
 		var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {}))
 		for item in input_buffer:
@@ -4933,7 +4947,7 @@ func _advance_factory(delta: float) -> void:
 							buildings[destination_cell] = destination
 							building["cargo"] = ""
 							building["timer"] = 0.0
-					elif str(destination.get("kind", "")) == "wire_mill" and cargo == "copper_plate" and str(destination.get("cargo", "")).is_empty() and int(destination.get("wire_output", 0)) <= 0:
+					elif str(destination.get("kind", "")) == "wire_mill" and ["copper_plate", NICKEL_INGOT_ID].has(cargo) and str(destination.get("cargo", "")).is_empty() and int(destination.get("wire_output", 0)) <= 0:
 						destination["cargo"] = cargo
 						destination["timer"] = 0.0
 						buildings[destination_cell] = destination
@@ -4943,8 +4957,8 @@ func _advance_factory(delta: float) -> void:
 						var input_buffer := _normalize_circuit_input_buffer(destination.get("input_buffer", {}))
 						var circuit_output := clampi(int(destination.get("circuit_output", 0)), 0, 1)
 						var accepted := false
-						if circuit_output <= 0 and cargo == "copper_wire" and int(input_buffer.get("copper_wire", 0)) < 2:
-							input_buffer["copper_wire"] = int(input_buffer.get("copper_wire", 0)) + 1
+						if circuit_output <= 0 and ["copper_wire", "nickel_wire"].has(cargo) and _circuit_wire_count(input_buffer) < 2:
+							input_buffer[cargo] = int(input_buffer.get(cargo, 0)) + 1
 							accepted = true
 						elif circuit_output <= 0 and cargo == "iron_plate" and int(input_buffer.get("iron_plate", 0)) < 1:
 							input_buffer["iron_plate"] = int(input_buffer.get("iron_plate", 0)) + 1
@@ -5108,6 +5122,9 @@ func _advance_factory(delta: float) -> void:
 		elif kind == "wire_mill":
 			var cargo := str(building.get("cargo", ""))
 			var wire_output := clampi(int(building.get("wire_output", 0)), 0, 2)
+			var wire_output_kind := str(building.get("wire_output_kind", ""))
+			if wire_output > 0 and not ["copper_wire", "nickel_wire"].has(wire_output_kind):
+				wire_output_kind = "copper_wire"
 			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
 			var has_output_belt := buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", "")))
 			var output_belt: Dictionary = buildings[output_cell] if has_output_belt else {}
@@ -5115,25 +5132,30 @@ func _advance_factory(delta: float) -> void:
 				building["timer"] = 0.0
 				if has_output_belt:
 					if str(output_belt.get("cargo", "")).is_empty():
-						output_belt["cargo"] = "copper_wire"
+						output_belt["cargo"] = wire_output_kind
 						output_belt["timer"] = 0.0
 						buildings[output_cell] = output_belt
 						wire_output -= 1
 				else:
-					inventory["copper_wire"] = int(inventory.get("copper_wire", 0)) + wire_output
+					inventory[wire_output_kind] = int(inventory.get(wire_output_kind, 0)) + wire_output
 					wire_output = 0
-			elif cargo == "copper_plate":
+				if wire_output <= 0:
+					wire_output_kind = ""
+			elif ["copper_plate", NICKEL_INGOT_ID].has(cargo):
+				var output_wire_kind := "copper_wire" if cargo == "copper_plate" else "nickel_wire"
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, WIRE_MILL_SECONDS)
 				if float(building["timer"]) >= WIRE_MILL_SECONDS:
 					building["cargo"] = ""
 					building["timer"] = 0.0
 					if has_output_belt:
 						wire_output = 2
+						wire_output_kind = output_wire_kind
 					else:
-						inventory["copper_wire"] = int(inventory.get("copper_wire", 0)) + 2
+						inventory[output_wire_kind] = int(inventory.get(output_wire_kind, 0)) + 2
 			else:
 				building["timer"] = 0.0
 			building["wire_output"] = wire_output
+			building["wire_output_kind"] = wire_output_kind
 			buildings[cell] = building
 		elif kind == "circuit_assembler":
 			var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {}))
@@ -5155,7 +5177,10 @@ func _advance_factory(delta: float) -> void:
 			elif _circuit_recipe_ready(input_buffer):
 				building["timer"] = minf(float(building.get("timer", 0.0)) + delta, CIRCUIT_ASSEMBLER_SECONDS)
 				if float(building["timer"]) >= CIRCUIT_ASSEMBLER_SECONDS:
-					input_buffer["copper_wire"] = int(input_buffer["copper_wire"]) - 2
+					var copper_wires_used := mini(2, int(input_buffer.get("copper_wire", 0)))
+					var nickel_wires_used := 2 - copper_wires_used
+					input_buffer["copper_wire"] = int(input_buffer.get("copper_wire", 0)) - copper_wires_used
+					input_buffer["nickel_wire"] = int(input_buffer.get("nickel_wire", 0)) - nickel_wires_used
 					input_buffer["iron_plate"] = int(input_buffer["iron_plate"]) - 1
 					input_buffer = _normalize_circuit_input_buffer(input_buffer)
 					building["timer"] = 0.0
@@ -5308,17 +5333,24 @@ func _normalize_circuit_input_buffer(value: Variant) -> Dictionary:
 	var input_buffer: Dictionary = {}
 	if not value is Dictionary:
 		return input_buffer
-	var wire_count := clampi(int(value.get("copper_wire", 0)), 0, 2)
+	var copper_wire_count := clampi(int(value.get("copper_wire", 0)), 0, 2)
+	var nickel_wire_count := clampi(int(value.get("nickel_wire", 0)), 0, 2 - copper_wire_count)
 	var plate_count := clampi(int(value.get("iron_plate", 0)), 0, 1)
-	if wire_count > 0:
-		input_buffer["copper_wire"] = wire_count
+	if copper_wire_count > 0:
+		input_buffer["copper_wire"] = copper_wire_count
+	if nickel_wire_count > 0:
+		input_buffer["nickel_wire"] = nickel_wire_count
 	if plate_count > 0:
 		input_buffer["iron_plate"] = plate_count
 	return input_buffer
 
 
+func _circuit_wire_count(input_buffer: Dictionary) -> int:
+	return maxi(0, int(input_buffer.get("copper_wire", 0))) + maxi(0, int(input_buffer.get("nickel_wire", 0)))
+
+
 func _circuit_recipe_ready(input_buffer: Dictionary) -> bool:
-	return int(input_buffer.get("copper_wire", 0)) >= 2 and int(input_buffer.get("iron_plate", 0)) >= 1
+	return _circuit_wire_count(input_buffer) >= 2 and int(input_buffer.get("iron_plate", 0)) >= 1
 
 
 func _splitter_output_directions(direction: int) -> Array[int]:
@@ -5549,8 +5581,8 @@ func _factory_status() -> String:
 			if destination_kind == "smelter" and _ore_buffer_count(destination.get("ore_buffer", {})) >= 6:
 				return "Esteira parada: fila da fundidora cheia."
 			if destination_kind == "wire_mill":
-				if str(building.get("cargo", "")) != "copper_plate":
-					return "Estiradora bloqueada: aceita apenas placa de cobre."
+				if not ["copper_plate", NICKEL_INGOT_ID].has(str(building.get("cargo", ""))):
+					return "Estiradora bloqueada: aceita placa de cobre ou barra de níquel."
 				if not str(destination.get("cargo", "")).is_empty() or int(destination.get("wire_output", 0)) > 0:
 					return "Estiradora aguardando espaço na entrada."
 			if destination_kind == "circuit_assembler":
@@ -5558,12 +5590,12 @@ func _factory_status() -> String:
 				var belt_cargo := str(building.get("cargo", ""))
 				if int(destination.get("circuit_output", 0)) > 0:
 					return "Montadora aguardando saída: circuito pendente."
-				if belt_cargo == "copper_wire" and int(input_buffer.get("copper_wire", 0)) >= 2:
+				if ["copper_wire", "nickel_wire"].has(belt_cargo) and _circuit_wire_count(input_buffer) >= 2:
 					return "Montadora aguardando espaço para fios."
 				if belt_cargo == "iron_plate" and int(input_buffer.get("iron_plate", 0)) >= 1:
 					return "Montadora aguardando espaço para placa."
-				if belt_cargo != "copper_wire" and belt_cargo != "iron_plate":
-					return "Montadora bloqueada: aceita fios de cobre e placas de ferro."
+				if not ["copper_wire", "nickel_wire", "iron_plate"].has(belt_cargo):
+					return "Montadora bloqueada: aceita fios de cobre ou níquel e placas de ferro."
 			if destination_kind == "belt_splitter":
 				var splitter_direction := posmod(int(destination.get("direction", 0)), DIRECTIONS.size())
 				if cell != next_cell - DIRECTIONS[splitter_direction]:
@@ -5632,14 +5664,21 @@ func _factory_status() -> String:
 			return "Cruzamento: canais horizontal e vertical independentes."
 		if kind == "wire_mill":
 			var pending_wires := clampi(int(building.get("wire_output", 0)), 0, 2)
+			var pending_wire_kind := str(building.get("wire_output_kind", "copper_wire"))
 			if pending_wires > 0:
 				var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
 				if buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
+					if pending_wire_kind == "nickel_wire":
+						return "Estiradora aguardando saída: %d fios de níquel pendentes." % pending_wires
 					return "Estiradora aguardando saída: %d fios pendentes." % pending_wires
+				if pending_wire_kind == "nickel_wire":
+					return "Estiradora enviando fios de níquel: %d pendentes." % pending_wires
 				return "Estiradora enviando fios: %d pendentes." % pending_wires
 			if str(building.get("cargo", "")) == "copper_plate":
 				return "Estiradora processando uma placa de cobre."
-			return "Estiradora aguardando placa de cobre."
+			if str(building.get("cargo", "")) == NICKEL_INGOT_ID:
+				return "Estiradora processando uma barra de níquel."
+			return "Estiradora aguardando placa de cobre ou barra de níquel."
 		if kind == "circuit_assembler":
 			var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {}))
 			var pending_circuit := clampi(int(building.get("circuit_output", 0)), 0, 1)
@@ -5648,12 +5687,14 @@ func _factory_status() -> String:
 				if buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():
 					return "Montadora aguardando saída: circuito pendente."
 				return "Montadora enviando circuito pendente."
-			var wire_count := int(input_buffer.get("copper_wire", 0))
+			var copper_wire_count := int(input_buffer.get("copper_wire", 0))
+			var nickel_wire_count := int(input_buffer.get("nickel_wire", 0))
+			var wire_count := copper_wire_count + nickel_wire_count
 			var plate_count := int(input_buffer.get("iron_plate", 0))
 			if _circuit_recipe_ready(input_buffer):
 				var remaining := maxf(0.0, CIRCUIT_ASSEMBLER_SECONDS - float(building.get("timer", 0.0)))
 				return "Montadora processando circuito: %.1f s restantes." % remaining
-			return "Montadora aguardando: %d/2 fios, %d/1 placa." % [wire_count, plate_count]
+			return "Montadora aguardando: %d/2 fios (Cu %d, Ni %d), %d/1 placa." % [wire_count, copper_wire_count, nickel_wire_count, plate_count]
 		if kind == "storage_depot":
 			var stored_items := _normalize_storage_buffer(building.get("stored_items", {}))
 			var stored_count := _storage_buffer_count(stored_items)
@@ -6067,6 +6108,10 @@ func _save_game() -> void:
 		var cell: Vector2i = cell_variant
 		var building: Dictionary = buildings[cell]
 		var kind := str(building.get("kind", ""))
+		var wire_output := clampi(int(building.get("wire_output", 0)), 0, 2) if kind == "wire_mill" else 0
+		var wire_output_kind := str(building.get("wire_output_kind", "")) if kind == "wire_mill" and wire_output > 0 else ""
+		if wire_output > 0 and not ["copper_wire", "nickel_wire"].has(wire_output_kind):
+			wire_output_kind = "copper_wire"
 		var input_buffer := _normalize_circuit_input_buffer(building.get("input_buffer", {})) if kind == "circuit_assembler" else {}
 		var circuit_output := clampi(int(building.get("circuit_output", 0)), 0, 1) if kind == "circuit_assembler" else 0
 		var splitter_next_output := clampi(int(building.get("splitter_next_output", 0)), 0, 1) if kind == "belt_splitter" else 0
@@ -6092,7 +6137,7 @@ func _save_game() -> void:
 			storage_output_filter = ""
 		var smelter_recipe_mode := _normalize_smelter_recipe_mode(building.get("smelter_recipe_mode", "automatic")) if kind == "smelter" else "automatic"
 		var building_timer := clampf(float(building.get("timer", 0.0)), 0.0, CIRCUIT_ASSEMBLER_SECONDS) if kind == "circuit_assembler" and _circuit_recipe_ready(input_buffer) else 0.0 if kind == "circuit_assembler" else float(building.get("timer", 0.0))
-		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": clampi(int(building.get("wire_output", 0)), 0, 2), "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": building["ore_buffer"], "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
+		building_rows.append({"x": cell.x, "y": cell.y, "kind": building["kind"], "direction": building["direction"], "cargo": building["cargo"], "wire_output": wire_output, "wire_output_kind": wire_output_kind, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": building["ore_buffer"], "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": str(building.get("crop_state", "empty")), "crop_timer": float(building.get("crop_timer", 0.0)), "fluid_cargo": str(building.get("fluid_cargo", "")), "fluid_timer": float(building.get("fluid_timer", 0.0)), "crude_oil": clampi(int(building.get("crude_oil", 0)), 0, OIL_TANK_CAPACITY), "power_charge": clampi(int(building.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY), "power_timer": clampf(float(building.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001)})
 	var wild_rows: Array = []
 	for creature_id in wild_creatures:
 		wild_rows.append(_serialize_wild_creature(wild_creatures[creature_id]))
@@ -6115,7 +6160,7 @@ func _save_game() -> void:
 		if discovered_elements.has(item_id):
 			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 32,
+		"save_version": 33,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -6313,6 +6358,9 @@ func _load_game() -> void:
 		var power_charge := clampi(int(row.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY) if kind == "power_generator" else 0
 		var power_timer := clampf(float(row.get("power_timer", 0.0)), 0.0, POWER_GENERATOR_SECONDS_PER_CHARGE - 0.001) if kind == "power_generator" else 0.0
 		var wire_output := clampi(int(row.get("wire_output", 0)), 0, 2) if saved_version >= 14 and kind == "wire_mill" else 0
+		var wire_output_kind := str(row.get("wire_output_kind", "")) if saved_version >= 33 and kind == "wire_mill" and wire_output > 0 else "copper_wire" if wire_output > 0 else ""
+		if wire_output > 0 and not ["copper_wire", "nickel_wire"].has(wire_output_kind):
+			wire_output_kind = "copper_wire"
 		var input_buffer := _normalize_circuit_input_buffer(row.get("input_buffer", {})) if saved_version >= 15 and kind == "circuit_assembler" else {}
 		var circuit_output := clampi(int(row.get("circuit_output", 0)), 0, 1) if saved_version >= 17 and kind == "circuit_assembler" else 0
 		var splitter_next_output := clampi(int(row.get("splitter_next_output", 0)), 0, 1) if saved_version >= 18 and kind == "belt_splitter" else 0
@@ -6352,12 +6400,12 @@ func _load_game() -> void:
 			building_timer = clampf(building_timer, 0.0, ELECTRIC_DRILL_SECONDS - 0.001)
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
-		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": ore_buffer, "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "wire_output_kind": wire_output_kind, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": ore_buffer, "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		for element in periodic_elements:
@@ -6648,9 +6696,9 @@ func _refresh_hud() -> void:
 		hud_panel.size = Vector2(660.0, 744.0)
 		hud_label.size = Vector2(630.0, 724.0)
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
-	var processed_items := "placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
+	var processed_items := "placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.40\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.42\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -6810,6 +6858,8 @@ func _item_name(kind: String) -> String:
 			return "barra de nicromo"
 		"copper_wire":
 			return "fio de cobre"
+		"nickel_wire":
+			return "fio de níquel"
 		"circuit":
 			return "circuito"
 		"crop_seed":

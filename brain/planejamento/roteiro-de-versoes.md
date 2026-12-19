@@ -494,7 +494,7 @@ Plano: [`update-0.41-liga-de-niquel-cromo.md`](update-0.41-liga-de-niquel-cromo.
 
 Plano: [`update-0.42-fio-de-niquel-e-circuitos.md`](update-0.42-fio-de-niquel-e-circuitos.md).
 
-- **Estado:** documentação pronta para publicação; a implementação começa após o workflow documental.
+- **Estado:** implementação local concluída e smoke de gameplay/inicialização aprovados; código e exports aguardam o segundo push. Plano documental `d082ab7`/Actions #98 verde.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

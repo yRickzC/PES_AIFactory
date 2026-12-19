@@ -38,24 +38,25 @@ Ampliar a equivalência de recursos na fábrica: níquel pode virar um fio condu
 
 - [x] Registrar a equivalência de condutores e atualizar o sistema de produção.
 - [x] Atualizar o roadmap, tarefas e estado estável do Update 0.41.
-- [ ] Publicar este plano em `master` e confirmar Actions antes de alterar código.
+- [x] Publicar este plano em `master` (`d082ab7`) e confirmar Actions #98 verde antes de alterar código.
 
 ### Produção
 
-- [ ] Processar barra de níquel em fios de níquel na estiradora, com saída tipada e sem perdas.
-- [ ] Permitir dois fios de cobre/níquel na montadora e no craft manual de circuito.
-- [ ] Integrar o novo fio ao inventário, mercado, filtros e logística existente.
-- [ ] Migrar saves v32 para v33 e preservar filas antigas de cobre.
-- [ ] Atualizar Graphify e revisar o diff.
+- [x] Processar barra de níquel em fios de níquel na estiradora, com saída tipada e sem perdas.
+- [x] Permitir dois fios de cobre/níquel na montadora e no craft manual de circuito.
+- [x] Integrar o novo fio ao inventário, mercado, filtros e logística existente.
+- [x] Migrar saves v32 para v33 e preservar filas antigas de cobre.
+- [x] Atualizar Graphify e revisar o diff.
 
 ### Verificação e entrega
 
-- [ ] Testar fio de níquel por inventário, esteira, depósito e trem.
-- [ ] Testar saída cheia, remoção da estiradora e persistência do tipo/quantidade pendente.
-- [ ] Testar circuitos com cobre, níquel e combinação dos dois, incluindo entrada/saída bloqueadas.
-- [ ] Testar receita manual com fios de níquel e ofertas de mercado.
-- [ ] Cobrir saves v33 e migração v32 sem perder estoque ou fábricas.
-- [ ] Rodar gameplay smoke, smoke de inicialização e exports Android/Web/Windows/Pages.
+- [x] Testar fio de níquel por inventário, esteira, depósito, filtro, trem e mercado.
+- [x] Testar saída cheia, remoção da estiradora e persistência do tipo/quantidade pendente.
+- [x] Testar circuitos com cobre, níquel e combinação dos dois, incluindo entrada/saída bloqueadas.
+- [x] Testar receita manual com fios de níquel e ofertas de mercado.
+- [x] Cobrir saves v33 e migração v32 sem perder estoque ou fábricas.
+- [x] Rodar gameplay smoke e smoke de inicialização localmente.
+- [ ] Confirmar exports Android/Web/Windows e deploy Pages no Actions.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde.
 
 ## Critérios de saída
@@ -68,7 +69,7 @@ Ampliar a equivalência de recursos na fábrica: níquel pode virar um fio condu
 
 ## Registro de execução
 
-- **Push documental:** pendente.
-- **Actions documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `d082ab7`.
+- **Actions documental:** run #98 verde.
+- **Verificação local:** gameplay smoke, inicialização headless, `git diff --check` e atualização Graphify passaram.
 - **Push de código e Actions:** pendentes.
