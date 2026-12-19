@@ -3,10 +3,11 @@ extends SceneTree
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const SAVE_PATH: String = "user://pes_aifactory_save.json"
 const TILE_SIZE: float = 32.0
+const TERRAIN_LAVA: int = 3
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 34
+const CURRENT_SAVE_VERSION: int = 35
 
 
 func _initialize() -> void:
@@ -28,9 +29,9 @@ func _run_checks() -> void:
 	root.add_child(dungeon_probe)
 	await process_frame
 	var habitat_counts: Dictionary = {
-		"grazer": {"forest": 0, "desert": 0, "highlands": 0},
-		"skitter": {"forest": 0, "desert": 0, "highlands": 0},
-		"stalker": {"forest": 0, "desert": 0, "highlands": 0},
+		"grazer": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0},
+		"skitter": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0},
+		"stalker": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0},
 	}
 	for seed in [12345, 12346, 12347]:
 		dungeon_probe.set("world_seed", seed)
@@ -71,14 +72,14 @@ func _run_checks() -> void:
 				return
 		if not _expect(first_cave_pillars.size() == expected_pillar_count, "The cave should contain exactly one derived pillar link per surface ore deposit."):
 			return
-		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0}
+		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0}
 		var generated_terrain: Dictionary = dungeon_probe.get("terrain")
 		for cell_variant in first_biomes:
 			var cell: Vector2i = cell_variant
 			if int(generated_terrain.get(cell, 1)) != 1:
 				var biome_id := str(first_biomes[cell])
 				land_biome_counts[biome_id] = int(land_biome_counts.get(biome_id, 0)) + 1
-		if not _expect(int(land_biome_counts.get("forest", 0)) > 0 and int(land_biome_counts.get("desert", 0)) > 0 and int(land_biome_counts.get("highlands", 0)) > 0, "Each tested seed should generate land in all three biomes."):
+		if not _expect(int(land_biome_counts.get("forest", 0)) > 0 and int(land_biome_counts.get("desert", 0)) > 0 and int(land_biome_counts.get("highlands", 0)) > 0 and int(land_biome_counts.get("volcanic", 0)) > 0, "Each tested seed should generate land in all four biomes."):
 			return
 		var spawn_cell: Vector2i = dungeon_probe.get("spawn_cell")
 		if not _expect(str(first_biomes.get(spawn_cell, "")) == "forest", "The starter clearing should remain in a forest for every seed."):
@@ -151,11 +152,11 @@ func _run_checks() -> void:
 	var grazer_habitats: Dictionary = habitat_counts.get("grazer", {})
 	var skitter_habitats: Dictionary = habitat_counts.get("skitter", {})
 	var stalker_habitats: Dictionary = habitat_counts.get("stalker", {})
-	if not _expect(int(grazer_habitats.get("forest", 0)) + int(grazer_habitats.get("highlands", 0)) > int(grazer_habitats.get("desert", 0)), "Seeded herbivores should favor forest and highland habitats."):
+	if not _expect(int(grazer_habitats.get("forest", 0)) + int(grazer_habitats.get("highlands", 0)) + int(grazer_habitats.get("volcanic", 0)) > int(grazer_habitats.get("desert", 0)), "Seeded herbivores should favor forest, highland and volcanic habitats."):
 		return
-	if not _expect(int(skitter_habitats.get("forest", 0)) + int(skitter_habitats.get("desert", 0)) > int(skitter_habitats.get("highlands", 0)), "Seeded small wildlife should favor deserts and forest borders."):
+	if not _expect(int(skitter_habitats.get("forest", 0)) + int(skitter_habitats.get("desert", 0)) > int(skitter_habitats.get("highlands", 0)) + int(skitter_habitats.get("volcanic", 0)), "Seeded small wildlife should favor deserts and forest borders."):
 		return
-	if not _expect(int(stalker_habitats.get("forest", 0)) + int(stalker_habitats.get("highlands", 0)) > int(stalker_habitats.get("desert", 0)), "Seeded predators should favor regions where herbivores also appear."):
+	if not _expect(int(stalker_habitats.get("forest", 0)) + int(stalker_habitats.get("highlands", 0)) + int(stalker_habitats.get("volcanic", 0)) > int(stalker_habitats.get("desert", 0)), "Seeded predators should favor regions where herbivores also appear."):
 		return
 	var copper_cell := Vector2i(45, 40)
 	var carbon_cell := Vector2i(45, 36)
@@ -1177,6 +1178,8 @@ func _run_checks() -> void:
 		return
 	if not _verify_bronze_locomotive(dungeon_probe):
 		return
+	if not _verify_lava_foundations(dungeon_probe):
+		return
 	if not _verify_silicon_save_migration(dungeon_probe):
 		return
 	if not _verify_aluminum_save_migration(dungeon_probe):
@@ -1189,7 +1192,7 @@ func _run_checks() -> void:
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: rail route validation, depot freight, fuel, locomotive materials, save migration, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: volcanic terrain, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
 	quit(0)
 
 
@@ -4020,11 +4023,11 @@ func _verify_nickel_wire_and_circuit(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
 				saved_mill_row = row_variant
 				break
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 34 and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "Save v34 should preserve nickel-wire inventory and queued wire type."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "Save v35 should preserve nickel-wire inventory and queued wire type."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading v34 should restore the nickel-wire queue and inventory."):
+	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading v35 should restore the nickel-wire queue and inventory."):
 		return false
 
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
@@ -6224,7 +6227,7 @@ func _verify_nichrome_alloy(game: Node) -> bool:
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 34 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v34."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v35."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 31
@@ -6378,10 +6381,10 @@ func _verify_bronze_locomotive(game: Node) -> bool:
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 34 and int(current_payload.get("inventory", {}).get("bronze_bar", -1)) == 3 and str(current_payload.get("buildings", [])[0].get("smelter_recipe_mode", "")) == "steel_plate", "Save v34 should preserve bronze stock and existing smelter mode."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and int(current_payload.get("inventory", {}).get("bronze_bar", -1)) == 3 and str(current_payload.get("buildings", [])[0].get("smelter_recipe_mode", "")) == "steel_plate", "Save v35 should preserve bronze stock and existing smelter mode."):
 		return false
 	game.call("_load_game")
-	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 3 and str((game.get("buildings") as Dictionary)[save_cell].get("smelter_recipe_mode", "")) == "steel_plate", "Loading v34 should restore bronze stock and the smelter mode."):
+	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 3 and str((game.get("buildings") as Dictionary)[save_cell].get("smelter_recipe_mode", "")) == "steel_plate", "Loading v35 should restore bronze stock and the smelter mode."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 33
@@ -6405,6 +6408,141 @@ func _verify_bronze_locomotive(game: Node) -> bool:
 	game.set("market_side", original_market_side)
 	game.set("market_selection", original_market_selection)
 	player.position = original_player_position
+	return true
+
+
+func _verify_lava_foundations(game: Node) -> bool:
+	var player: Node2D = game.get("player") as Node2D
+	var original_seed := int(game.get("world_seed"))
+	var original_position := player.position
+	var original_layer := str(game.get("current_layer"))
+	var original_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	game.set("world_seed", 24680)
+	game.call("_generate_world")
+	var first_terrain: Dictionary = (game.get("terrain") as Dictionary).duplicate(true)
+	var first_biomes: Dictionary = (game.get("biomes") as Dictionary).duplicate(true)
+	var lava_cells: Dictionary = {}
+	for cell_variant in first_terrain:
+		var cell: Vector2i = cell_variant
+		if int(first_terrain[cell]) == TERRAIN_LAVA:
+			lava_cells[cell] = true
+	if not _expect(lava_cells.size() >= 4 and first_biomes.get(game.get("spawn_cell"), "") == "forest", "A generated world should contain a volcanic patch while keeping its starter clearing safe."):
+		return false
+	game.call("_generate_world")
+	if not _expect((game.get("terrain") as Dictionary) == first_terrain and (game.get("biomes") as Dictionary) == first_biomes, "The same seed should reproduce the volcanic terrain and biome map."):
+		return false
+	var lava_cell: Vector2i = lava_cells.keys()[0]
+	var spawn_cell: Vector2i = game.get("spawn_cell")
+	var resources: Dictionary = game.get("resources")
+	resources[lava_cell] = {"kind": "copper_ore", "remaining": 5, "deposit_id": "lava_foundation_fixture"}
+	game.set("resources", resources)
+	game.set("current_layer", "surface")
+	game.set("buildings", {})
+	game.set("city_buildings", {})
+	game.set("village_buildings", {})
+	game.set("lava_foundations", {})
+	var inventory: Dictionary = original_inventory.duplicate(true)
+	inventory["steel_plate"] = 2
+	inventory["nichrome_bar"] = 1
+	inventory["wood"] = 3
+	inventory["stone"] = 4
+	game.set("inventory", inventory)
+	player.position = _cell_center(lava_cell)
+	var lava_center: Vector2 = _cell_center(lava_cell)
+	if not _expect(not bool(game.call("is_walkable", lava_center)) and not bool(game.call("_can_place_lava_foundation", spawn_cell)), "Unprepared lava should block walking, and a foundation should not fit on ordinary ground."):
+		return false
+	game.set("selected_building", "drill")
+	game.call("_place_building", lava_cell)
+	if not _expect(not (game.get("buildings") as Dictionary).has(lava_cell) and int((game.get("inventory") as Dictionary).get("wood", 0)) == 3, "A machine placed directly on lava should be rejected without charging materials."):
+		return false
+	var foundation_key := InputEventKey.new()
+	foundation_key.pressed = true
+	foundation_key.keycode = KEY_0
+	foundation_key.shift_pressed = true
+	game.call("_input", foundation_key)
+	if not _expect(str(game.get("selected_building")) == "lava_foundation" and game.call("_building_cost", "lava_foundation") == {"steel_plate": 2, "nichrome_bar": 1}, "Shift+0 should select the refractory foundation with its industrial material cost."):
+		return false
+	game.call("_place_building", lava_cell)
+	var foundations: Dictionary = game.get("lava_foundations")
+	resources = game.get("resources")
+	if not _expect(bool(foundations.get(lava_cell, false)) and bool(game.call("is_walkable", lava_center)) and int((game.get("inventory") as Dictionary).get("steel_plate", 0)) == 0 and int((game.get("inventory") as Dictionary).get("nichrome_bar", 0)) == 0 and int(resources.get(lava_cell, {}).get("remaining", 0)) == 5, "A foundation should open the lava cell for walking, consume its cost and preserve an ore deposit below it."):
+		return false
+	game.set("selected_building", "drill")
+	game.call("_place_building", lava_cell)
+	var buildings: Dictionary = game.get("buildings")
+	if not _expect(str(buildings.get(lava_cell, {}).get("kind", "")) == "drill" and (game.get("lava_foundations") as Dictionary).has(lava_cell) and int((game.get("resources") as Dictionary).get(lava_cell, {}).get("remaining", 0)) == 5, "A miner should install over the foundation without consuming the buried deposit."):
+		return false
+	game.call("_remove_building", lava_cell)
+	if not _expect(not (game.get("buildings") as Dictionary).has(lava_cell) and (game.get("lava_foundations") as Dictionary).has(lava_cell), "Dismantling a machine should leave its foundation in place."):
+		return false
+	game.call("_remove_building", lava_cell)
+	if not _expect(not (game.get("lava_foundations") as Dictionary).has(lava_cell) and not bool(game.call("is_walkable", lava_center)), "Dismantling an empty foundation should restore the lava barrier."):
+		return false
+	var foundation_state: Dictionary = game.get("lava_foundations")
+	foundation_state[lava_cell] = true
+	game.set("lava_foundations", foundation_state)
+	var building_state: Dictionary = game.get("buildings")
+	building_state[lava_cell] = _test_factory_building("drill", 0)
+	game.set("buildings", building_state)
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the volcanic foundation save."):
+		return false
+	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	var saved_foundation_found := false
+	if current_payload is Dictionary:
+		for row_variant in current_payload.get("lava_foundations", []):
+			if row_variant is Dictionary and int(row_variant.get("x", -1)) == lava_cell.x and int(row_variant.get("y", -1)) == lava_cell.y:
+				saved_foundation_found = true
+				break
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 35 and saved_foundation_found, "Save v35 should include the refractory foundation cell."):
+		return false
+	game.call("_load_game")
+	if not _expect((game.get("lava_foundations") as Dictionary).has(lava_cell) and str((game.get("buildings") as Dictionary).get(lava_cell, {}).get("kind", "")) == "drill" and int((game.get("resources") as Dictionary).get(lava_cell, {}).get("remaining", 0)) == 5, "Loading v35 should restore the foundation, machine and resource beneath lava."):
+		return false
+	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 34
+	legacy_payload.erase("lava_foundations")
+	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the v34 volcanic migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_payload))
+	legacy_file.close()
+	game.call("_load_game")
+	if not _expect((game.get("lava_foundations") as Dictionary).has(lava_cell) and str((game.get("buildings") as Dictionary).get(lava_cell, {}).get("kind", "")) == "drill", "Loading v34 should add a free foundation under an existing machine that moved onto newly generated lava."):
+		return false
+	legacy_payload = (current_payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 34
+	legacy_payload.erase("lava_foundations")
+	legacy_payload["buildings"] = []
+	legacy_payload["player"] = [lava_center.x, lava_center.y]
+	legacy_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the v34 player-on-lava fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_payload))
+	legacy_file.close()
+	game.call("_load_game")
+	if not _expect((game.get("lava_foundations") as Dictionary).has(lava_cell) and bool(game.call("is_walkable", lava_center)), "Loading v34 should preserve a player standing on newly generated lava with a free foundation."):
+		return false
+	legacy_payload = (current_payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 34
+	legacy_payload.erase("lava_foundations")
+	legacy_payload["buildings"] = []
+	legacy_payload["player"] = [_cell_center(spawn_cell).x, _cell_center(spawn_cell).y]
+	legacy_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the empty v34 migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_payload))
+	legacy_file.close()
+	game.call("_load_game")
+	if not _expect((game.get("lava_foundations") as Dictionary).is_empty() and int((game.get("inventory") as Dictionary).get("nichrome_bar", -1)) == 0, "Loading v34 without legacy structures on lava should not invent foundations or change inventory."):
+		return false
+	game.set("world_seed", original_seed)
+	game.call("_generate_world")
+	game.set("inventory", original_inventory)
+	game.set("current_layer", original_layer)
+	player.position = original_position
 	return true
 
 

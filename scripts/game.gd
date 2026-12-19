@@ -9,18 +9,22 @@ const BOSS_MAX_HP: int = 8
 const TERRAIN_GRASS: int = 0
 const TERRAIN_WATER: int = 1
 const TERRAIN_ROCK: int = 2
+const TERRAIN_LAVA: int = 3
 const BIOME_FOREST: String = "forest"
 const BIOME_DESERT: String = "desert"
 const BIOME_HIGHLANDS: String = "highlands"
+const BIOME_VOLCANIC: String = "volcanic"
 const BIOME_NAMES: Dictionary = {
 	BIOME_FOREST: "Floresta",
 	BIOME_DESERT: "Deserto",
 	BIOME_HIGHLANDS: "Terras altas",
+	BIOME_VOLCANIC: "Vulcânico",
 }
 const BIOME_RESOURCE_MULTIPLIERS: Dictionary = {
 	BIOME_FOREST: {"wood": 1.7, "stone": 0.8, "copper_ore": 0.8, "carbon_ore": 0.8, "iron_ore": 0.7, "silicon_ore": 0.35, "aluminum_ore": 0.7},
 	BIOME_DESERT: {"wood": 0.35, "stone": 1.1, "copper_ore": 1.55, "carbon_ore": 1.55, "iron_ore": 0.85, "silicon_ore": 1.5, "aluminum_ore": 1.45},
 	BIOME_HIGHLANDS: {"wood": 0.65, "stone": 1.45, "copper_ore": 0.85, "carbon_ore": 0.85, "iron_ore": 1.6, "silicon_ore": 1.15, "aluminum_ore": 1.0},
+	BIOME_VOLCANIC: {"wood": 0.1, "stone": 1.8, "copper_ore": 1.15, "carbon_ore": 1.2, "iron_ore": 1.4, "silicon_ore": 0.8, "aluminum_ore": 1.25},
 }
 const LEGACY_ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore"]
 const LEGACY_ORE_TO_PRODUCT: Dictionary = {
@@ -52,9 +56,9 @@ const CREATURE_TONIC_HEAL: int = 2
 const VILLAGE_DAY_LENGTH: float = 240.0
 const VILLAGE_NPC_ROLES: Array[String] = ["farmer", "blacksmith", "trader", "scout"]
 const WILDLIFE_HABITAT_WEIGHTS: Dictionary = {
-	"grazer": {BIOME_FOREST: 1.0, BIOME_DESERT: 0.18, BIOME_HIGHLANDS: 0.78},
-	"skitter": {BIOME_FOREST: 0.42, BIOME_DESERT: 1.0, BIOME_HIGHLANDS: 0.25},
-	"stalker": {BIOME_FOREST: 0.84, BIOME_DESERT: 0.32, BIOME_HIGHLANDS: 0.84},
+	"grazer": {BIOME_FOREST: 1.0, BIOME_DESERT: 0.18, BIOME_HIGHLANDS: 0.78, BIOME_VOLCANIC: 0.28},
+	"skitter": {BIOME_FOREST: 0.42, BIOME_DESERT: 1.0, BIOME_HIGHLANDS: 0.25, BIOME_VOLCANIC: 0.18},
+	"stalker": {BIOME_FOREST: 0.84, BIOME_DESERT: 0.32, BIOME_HIGHLANDS: 0.84, BIOME_VOLCANIC: 0.24},
 }
 const VILLAGER_NAME_PREFIXES: Array[String] = ["Aru", "Bel", "Cai", "Daro", "Ena", "Feli", "Gora", "Ivo", "Luma", "Miri"]
 const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "savi", "melo", "rune", "tali", "voren", "kesh"]
@@ -132,6 +136,7 @@ const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "nichrome_bar": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
+	"lava_foundation": {"steel_plate": 2, "nichrome_bar": 1},
 	"belt": {"wood": 1, "stone": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1, "aluminum_plate": 1},
 	"belt_splitter": {"iron_plate": 2, "circuit": 1},
@@ -165,6 +170,7 @@ var status_message: String = "Colha madeira e pedra; depois automatize o cobre."
 
 var terrain: Dictionary = {}
 var biomes: Dictionary = {}
+var lava_foundations: Dictionary = {}
 var resources: Dictionary = {}
 var cave_resource_pillars: Dictionary = {}
 var buildings: Dictionary = {}
@@ -447,7 +453,7 @@ func _input(event: InputEvent) -> void:
 			KEY_9:
 				_select_building("pumpjack")
 			KEY_0:
-				_select_building("fluid_pipe")
+				_select_building("lava_foundation" if event.shift_pressed else "fluid_pipe")
 			KEY_F1:
 				_select_building("oil_tank")
 			KEY_F2:
@@ -531,6 +537,7 @@ func _generate_world() -> void:
 		_close_village_market("Mercado fechado ao gerar um mundo.")
 	terrain.clear()
 	biomes.clear()
+	lava_foundations.clear()
 	resources.clear()
 	cave_resource_pillars.clear()
 	buildings.clear()
@@ -570,6 +577,10 @@ func _generate_world() -> void:
 	biome_noise.seed = world_seed + 1307
 	biome_noise.frequency = 0.038
 	biome_noise.fractal_octaves = 2
+	var lava_noise := FastNoiseLite.new()
+	lava_noise.seed = world_seed + 1789
+	lava_noise.frequency = 0.095
+	lava_noise.fractal_octaves = 2
 
 	copper_noise = FastNoiseLite.new()
 	copper_noise.seed = world_seed + 41
@@ -597,8 +608,10 @@ func _generate_world() -> void:
 				tile = TERRAIN_WATER
 			elif height > 0.34:
 				tile = TERRAIN_ROCK
-			terrain[cell] = tile
 			var biome := _biome_from_signal(biome_noise.get_noise_2d(float(x), float(y)))
+			if tile != TERRAIN_WATER and biome == BIOME_VOLCANIC and lava_noise.get_noise_2d(float(x), float(y)) > 0.42:
+				tile = TERRAIN_LAVA
+			terrain[cell] = tile
 			biomes[cell] = biome
 
 			if tile == TERRAIN_GRASS and rng.randf() < 0.028 * _resource_spawn_multiplier(biome, "wood"):
@@ -643,6 +656,7 @@ func _generate_world() -> void:
 	terrain[starter_iron] = TERRAIN_ROCK
 	_set_resource(starter_carbon, "carbon_ore", 24)
 	_set_resource(starter_iron, "iron_ore", 24)
+	_ensure_lava_patch(lava_noise)
 	terrain[cave_entrance] = TERRAIN_GRASS
 	resources.erase(cave_entrance)
 	_generate_dungeon()
@@ -656,9 +670,37 @@ func _generate_world() -> void:
 	_initialize_village_raid()
 
 
+func _ensure_lava_patch(noise: FastNoiseLite) -> void:
+	var best_score := -INF
+	var best_cell := Vector2i(-1, -1)
+	for y in range(3, WORLD_SIZE - 3):
+		for x in range(3, WORLD_SIZE - 3):
+			var origin := Vector2i(x, y)
+			var cells: Array[Vector2i] = [origin, origin + Vector2i(1, 0), origin + Vector2i(0, 1), origin + Vector2i(1, 1)]
+			var score := 0.0
+			var valid := true
+			for cell in cells:
+				if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or Vector2(cell).distance_to(Vector2(spawn_cell)) <= 12.0:
+					valid = false
+					break
+				score += noise.get_noise_2d(float(cell.x), float(cell.y))
+			if valid and score > best_score:
+				best_score = score
+				best_cell = origin
+	if best_cell.x < 0:
+		return
+	var patch_offsets: Array[Vector2i] = [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]
+	for offset in patch_offsets:
+		var cell: Vector2i = best_cell + offset
+		terrain[cell] = TERRAIN_LAVA
+		biomes[cell] = BIOME_VOLCANIC
+
+
 func _biome_from_signal(signal_value: float) -> String:
 	if signal_value < -0.16:
 		return BIOME_DESERT
+	if signal_value > 0.36:
+		return BIOME_VOLCANIC
 	if signal_value > 0.16:
 		return BIOME_HIGHLANDS
 	return BIOME_FOREST
@@ -1301,7 +1343,7 @@ func _is_valid_village_site(center: Vector2i) -> bool:
 	for cell_y in range(-3, 4):
 		for cell_x in range(-3, 4):
 			var cell := center + Vector2i(cell_x, cell_y)
-			if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+			if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA:
 				return false
 			if resources.has(cell) and ORE_KINDS.has(str(resources[cell].get("kind", ""))):
 				return false
@@ -1348,7 +1390,8 @@ func is_walkable(world_position: Vector2) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
 		return false
 	if current_layer == "surface":
-		return int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_WATER
+		var terrain_kind := int(terrain.get(cell, TERRAIN_WATER))
+		return terrain_kind != TERRAIN_WATER and (terrain_kind != TERRAIN_LAVA or lava_foundations.has(cell))
 	if _is_cave_wall(cell):
 		return false
 	if not boss_defeated and world_position.distance_to(boss_position) < TILE_SIZE * 0.55:
@@ -1393,6 +1436,8 @@ func _draw() -> void:
 			var tile_color := _tile_color(cell)
 			draw_rect(tile_rect, tile_color)
 			draw_rect(tile_rect, Color(0.03, 0.05, 0.06, 0.16), false, 1.0)
+			if current_layer == "surface" and lava_foundations.has(cell):
+				_draw_lava_foundation(tile_rect)
 
 			var can_draw_resource := resources.has(cell) and (current_layer == "surface" or ORE_KINDS.has(str(resources[cell].get("kind", ""))))
 			if current_layer == "cave" and _is_cave_wall(cell):
@@ -1424,6 +1469,10 @@ func _draw() -> void:
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif selected_building == "rail_locomotive" and not _can_place_rail_locomotive(hovered_cell):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
+		elif selected_building == "lava_foundation" and not _can_place_lava_foundation(hovered_cell):
+			preview_color = Color(0.95, 0.3, 0.25, 0.35)
+		elif int(terrain.get(hovered_cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(hovered_cell):
+			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif selected_building == "farm_plot" and (int(terrain.get(hovered_cell, TERRAIN_WATER)) != TERRAIN_GRASS or resources.has(hovered_cell) or buildings.has(hovered_cell) or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
@@ -1443,6 +1492,8 @@ func _tile_color(cell: Vector2i) -> Color:
 						return Color("9a8351") if (cell.x + cell.y) % 2 == 0 else Color("90784b")
 					BIOME_HIGHLANDS:
 						return Color("6f8061") if (cell.x + cell.y) % 2 == 0 else Color("68785b")
+					BIOME_VOLCANIC:
+						return Color("54534a") if (cell.x + cell.y) % 2 == 0 else Color("4e4d45")
 					_:
 						return Color("527c52") if (cell.x + cell.y) % 2 == 0 else Color("4d754d")
 			TERRAIN_ROCK:
@@ -1451,8 +1502,12 @@ func _tile_color(cell: Vector2i) -> Color:
 						return Color("9c8b70") if (cell.x + cell.y) % 2 == 0 else Color("8f8067")
 					BIOME_HIGHLANDS:
 						return Color("687480") if (cell.x + cell.y) % 2 == 0 else Color("626d79")
+					BIOME_VOLCANIC:
+						return Color("615249") if (cell.x + cell.y) % 2 == 0 else Color("584a42")
 					_:
 						return Color("777e79") if (cell.x + cell.y) % 2 == 0 else Color("707873")
+			TERRAIN_LAVA:
+				return Color("d45c32") if (cell.x + cell.y) % 2 == 0 else Color("bd492d")
 			_:
 				return Color("315e79") if (cell.x + cell.y) % 2 == 0 else Color("2d5872")
 	if cell == dungeon_gate_cell:
@@ -1466,6 +1521,15 @@ func _tile_color(cell: Vector2i) -> Color:
 	if _is_cave_wall(cell):
 		return Color("252b32") if (cell.x + cell.y) % 2 == 0 else Color("20262d")
 	return Color("504d4b") if (cell.x + cell.y) % 2 == 0 else Color("494745")
+
+
+func _draw_lava_foundation(tile_rect: Rect2) -> void:
+	var plate := Rect2(tile_rect.position + Vector2(2.0, 2.0), tile_rect.size - Vector2(4.0, 4.0))
+	draw_rect(plate, Color("59666a"))
+	for offset in [-9.0, 0.0, 9.0]:
+		draw_line(Vector2(tile_rect.position.x + 5.0, tile_rect.position.y + tile_rect.size.y * 0.5 + offset), Vector2(tile_rect.position.x + tile_rect.size.x - 5.0, tile_rect.position.y + tile_rect.size.y * 0.5 + offset), Color("91a0a1"), 1.0)
+	for bolt in [Vector2(5.0, 5.0), Vector2(tile_rect.size.x - 5.0, 5.0), Vector2(5.0, tile_rect.size.y - 5.0), tile_rect.size - Vector2(5.0, 5.0)]:
+		draw_circle(tile_rect.position + bolt, 1.5, Color("d5c995"))
 
 
 func _draw_village() -> void:
@@ -2068,6 +2132,8 @@ func _build_rail_route(start_cell: Vector2i, direction: int) -> Dictionary:
 func _can_place_rail_locomotive(cell: Vector2i) -> bool:
 	if current_layer != "surface" or bool(rail_train.get("exists", false)) or not buildings.has(cell):
 		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(cell):
+		return false
 	if str(buildings[cell].get("kind", "")) != "rail_track" or player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
 		return false
 	for item in VEHICLE_COSTS["rail_locomotive"]:
@@ -2082,6 +2148,9 @@ func _place_rail_locomotive(cell: Vector2i) -> void:
 		return
 	if bool(rail_train.get("exists", false)):
 		status_message = "Este mundo já tem uma locomotiva de carga."
+		return
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(cell):
+		status_message = "Prepare o trilho sobre lava com uma fundação refratária."
 		return
 	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
 		status_message = "Chegue mais perto para instalar a locomotiva."
@@ -2289,11 +2358,16 @@ func _select_building(kind: String) -> void:
 		status_message = "Locomotiva selecionada; R orienta uma linha reta entre dois depósitos."
 	elif kind == "rail_track":
 		status_message = "Trilho selecionado; conecte dois depósitos com uma linha reta."
+	elif kind == "lava_foundation":
+		status_message = "Fundação refratária selecionada; só pode ser montada sobre lava."
 	else:
 		status_message = "%s selecionada; R gira e clique coloca." % _building_name(kind)
 
 
 func _place_building(cell: Vector2i) -> void:
+	if selected_building == "lava_foundation":
+		_place_lava_foundation(cell)
+		return
 	if selected_building == "rover":
 		_place_rover(cell)
 		return
@@ -2316,6 +2390,9 @@ func _place_building(cell: Vector2i) -> void:
 		return
 	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
 		status_message = "Não dá para construir na água."
+		return
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(cell):
+		status_message = "Prepare a lava com uma fundação refratária antes de construir."
 		return
 	if selected_building == "farm_plot":
 		if int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_GRASS:
@@ -2405,6 +2482,47 @@ func _place_building(cell: Vector2i) -> void:
 	queue_redraw()
 
 
+func _can_place_lava_foundation(cell: Vector2i) -> bool:
+	if current_layer != "surface" or cell.x < 0 or cell.y < 0 or cell.x >= WORLD_SIZE or cell.y >= WORLD_SIZE:
+		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_LAVA or lava_foundations.has(cell):
+		return false
+	if buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+		return false
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		return false
+	var cost: Dictionary = BUILDING_COSTS["lava_foundation"]
+	for item in cost:
+		if int(inventory.get(item, 0)) < int(cost[item]):
+			return false
+	return true
+
+
+func _place_lava_foundation(cell: Vector2i) -> void:
+	if current_layer != "surface":
+		status_message = "Fundação refratária só pode ser montada na superfície."
+		return
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+		status_message = "Chegue mais perto para preparar a lava."
+		return
+	if int(terrain.get(cell, TERRAIN_WATER)) != TERRAIN_LAVA:
+		status_message = "A fundação refratária só se fixa sobre lava."
+		return
+	if lava_foundations.has(cell) or buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+		status_message = "Essa célula já está preparada ou ocupada."
+		return
+	var cost: Dictionary = BUILDING_COSTS["lava_foundation"]
+	for item in cost:
+		if int(inventory.get(item, 0)) < int(cost[item]):
+			status_message = "Faltam materiais: %s." % _cost_text(cost)
+			return
+	for item in cost:
+		inventory[item] = int(inventory.get(item, 0)) - int(cost[item])
+	lava_foundations[cell] = true
+	status_message = "Fundação refratária instalada. A lava agora aceita caminhada e máquinas."
+	queue_redraw()
+
+
 func _default_vehicle_state() -> Dictionary:
 	return {
 		"exists": false,
@@ -2425,6 +2543,8 @@ func _can_place_rover(cell: Vector2i) -> bool:
 	if buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
 		return false
 	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+		return false
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(cell):
 		return false
 	if int(resources.get(cell, {}).get("remaining", 0)) > 0:
 		return false
@@ -2449,6 +2569,9 @@ func _place_rover(cell: Vector2i) -> void:
 		return
 	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
 		status_message = "O rastreador não pode ficar na água."
+		return
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(cell):
+		status_message = "Prepare a lava com uma fundação antes de montar o rastreador."
 		return
 	if int(resources.get(cell, {}).get("remaining", 0)) > 0:
 		status_message = "Mova o rastreador para fora dos depósitos de recurso."
@@ -4163,7 +4286,8 @@ func _is_wild_walkable(position: Vector2) -> bool:
 	var cell := _world_to_cell(position)
 	if cell.x < 1 or cell.y < 1 or cell.x >= WORLD_SIZE - 1 or cell.y >= WORLD_SIZE - 1:
 		return false
-	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
+	var terrain_kind := int(terrain.get(cell, TERRAIN_WATER))
+	if terrain_kind == TERRAIN_WATER or (terrain_kind == TERRAIN_LAVA and not lava_foundations.has(cell)):
 		return false
 	if resources.has(cell):
 		var resource: Dictionary = resources[cell]
@@ -4564,7 +4688,21 @@ func _remove_building(cell: Vector2i) -> void:
 	if city_buildings.has(cell):
 		_remove_city_building(cell)
 		return
-	if current_layer != "surface" or not buildings.has(cell):
+	if current_layer != "surface":
+		return
+	if not buildings.has(cell):
+		if not lava_foundations.has(cell):
+			return
+		if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
+			status_message = "Chegue mais perto para desmontar."
+			return
+		var foundation_cost: Dictionary = BUILDING_COSTS["lava_foundation"]
+		for item in foundation_cost:
+			var foundation_refund := int(floor(float(foundation_cost[item]) * 0.5))
+			inventory[item] = int(inventory.get(item, 0)) + foundation_refund
+		lava_foundations.erase(cell)
+		status_message = "Fundação refratária desmontada."
+		queue_redraw()
 		return
 	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
 		status_message = "Chegue mais perto para desmontar."
@@ -6168,6 +6306,11 @@ func _save_game() -> void:
 	for cell_variant in city_buildings:
 		var cell: Vector2i = cell_variant
 		city_building_rows.append({"x": cell.x, "y": cell.y, "kind": str(city_buildings[cell].get("kind", ""))})
+	var lava_foundation_rows: Array = []
+	for cell_variant in lava_foundations:
+		var cell: Vector2i = cell_variant
+		if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA:
+			lava_foundation_rows.append({"x": cell.x, "y": cell.y})
 	var raid_unit_rows: Array = []
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
@@ -6177,7 +6320,7 @@ func _save_game() -> void:
 		if discovered_elements.has(item_id):
 			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 34,
+		"save_version": 35,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -6186,6 +6329,7 @@ func _save_game() -> void:
 		"element_discoveries": element_discoveries,
 		"resources": resource_rows,
 		"buildings": building_rows,
+		"lava_foundations": lava_foundation_rows,
 		"rail_train": _serialize_rail_train(),
 		"dungeon_id": dungeon_id,
 		"dungeon_layout_id": dungeon_layout_id,
@@ -6240,6 +6384,16 @@ func _load_game() -> void:
 	var saved_version := int(payload.get("save_version", 0))
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
+	if saved_version >= 35:
+		var saved_foundations: Variant = payload.get("lava_foundations", [])
+		if saved_foundations is Array:
+			for row_variant in saved_foundations:
+				if not row_variant is Dictionary:
+					continue
+				var row: Dictionary = row_variant
+				var cell := Vector2i(int(row.get("x", -1)), int(row.get("y", -1)))
+				if cell.x >= 0 and cell.y >= 0 and cell.x < WORLD_SIZE and cell.y < WORLD_SIZE and int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA:
+					lava_foundations[cell] = true
 	var generated_oil_resources: Dictionary = {}
 	var generated_silicon_resources: Dictionary = {}
 	var generated_aluminum_resources: Dictionary = {}
@@ -6418,6 +6572,21 @@ func _load_game() -> void:
 		elif kind == "fluid_pipe" or kind == "oil_tank":
 			building_timer = 0.0
 		buildings[cell] = {"kind": kind, "direction": posmod(int(row.get("direction", 0)), DIRECTIONS.size()), "cargo": str(row.get("cargo", "")), "wire_output": wire_output, "wire_output_kind": wire_output_kind, "input_buffer": input_buffer, "circuit_output": circuit_output, "splitter_next_output": splitter_next_output, "splitter_filter_item": splitter_filter_item, "merger_next_input": merger_next_input, "merger_input_priority": merger_input_priority, "cross_horizontal_cargo": cross_horizontal_cargo, "cross_horizontal_direction": cross_horizontal_direction, "cross_horizontal_next_input": cross_horizontal_next_input, "cross_vertical_cargo": cross_vertical_cargo, "cross_vertical_direction": cross_vertical_direction, "cross_vertical_next_input": cross_vertical_next_input, "stored_items": stored_items, "storage_output_next_item": storage_output_next_item, "storage_output_filter": storage_output_filter, "ore_buffer": ore_buffer, "smelter_recipe_mode": smelter_recipe_mode, "timer": building_timer, "crop_state": crop_state, "crop_timer": crop_timer, "fluid_cargo": fluid_cargo, "fluid_timer": fluid_timer, "crude_oil": tank_crude, "power_charge": power_charge, "power_timer": power_timer}
+	for cell in buildings:
+		if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA:
+			lava_foundations[cell] = true
+	for cell in city_buildings:
+		if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA:
+			lava_foundations[cell] = true
+	if bool(vehicle_state.get("exists", false)):
+		var rover_cell := _world_to_cell(Vector2(vehicle_state.get("position", Vector2.ZERO)))
+		if int(terrain.get(rover_cell, TERRAIN_WATER)) == TERRAIN_LAVA:
+			lava_foundations[rover_cell] = true
+	var saved_player_position: Variant = payload.get("player", [])
+	if saved_player_position is Array and saved_player_position.size() >= 2:
+		var saved_player_cell := _world_to_cell(Vector2(float(saved_player_position[0]), float(saved_player_position[1])))
+		if int(terrain.get(saved_player_cell, TERRAIN_WATER)) == TERRAIN_LAVA:
+			lava_foundations[saved_player_cell] = true
 	_validate_villager_job_assignments()
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
@@ -6705,7 +6874,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nF3 gerador · F4 poste · E abastecer gerador"
 		action_controls += "\nDepósito: seta + esteira exporta · M filtra · E recolhe tudo"
 		action_controls += "\nTrem: Shift+5 trilho · Shift+6 locomotiva · E abastece perto"
-		action_controls += "\nF5 perfuradora elétrica (requer rede)"
+		action_controls += "\nF5 perfuradora elétrica (requer rede) · Shift+0 fundação refratária"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
 		action_controls += "\nP contratar/dispensar · O mercado · I catálogo periódico"
@@ -6715,7 +6884,7 @@ func _refresh_hud() -> void:
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "bronze %d · placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("bronze_bar", 0)), int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.43\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.44\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -6802,6 +6971,8 @@ func _building_name(kind: String) -> String:
 			return "Mineradora avançada"
 		"electric_drill":
 			return "Perfuradora elétrica"
+		"lava_foundation":
+			return "Fundação refratária"
 		"belt":
 			return "Esteira"
 		"fast_belt":

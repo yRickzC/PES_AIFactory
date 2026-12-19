@@ -513,12 +513,13 @@ Plano: [`update-0.43-bronze-para-locomotivas.md`](update-0.43-bronze-para-locomo
 
 Plano: [`update-0.44-bioma-vulcanico-fundacao.md`](update-0.44-bioma-vulcanico-fundacao.md).
 
-- **Estado:** documentação preparada; publicar o plano e esperar Actions verde antes de alterar código.
+- **Estado:** plano `2c12bbd`/Actions #102 verde; implementação e verificações locais passaram; exports e Pages aguardam o push de código.
 - **Escopo:** gerar terreno vulcânico por seed; lava bloqueia caminhada e máquinas até a construção de uma fundação refratária; fundações persistem sob máquinas e em saves v35.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
 - Planetas, luas e regiões procedurais habitáveis ou hostis; superfície e caverna com recursos relacionados; progressão de exploração e movimento.
+- Temperatura ambiental que pode interromper máquinas incompatíveis, aquecedores para recuperar a operação e regras térmicas diferentes por planeta.
 - Tabela periódica completa com fontes de obtenção, receitas úteis, alternativas de recursos, subprodutos e cadeias industriais sem itens inúteis.
 - Combate em tempo real com armas, defesa, esquiva e habilidades; dungeons, chefes difíceis com padrões e adaptação limitada; criaturas procedurais, ecologia, captura e batalhas automáticas em tempo real.
 - Espécies inteligentes, vilas, NPCs com rotinas/profissões/relações, comércio, trabalho em fábricas e nave, construção/expansão de cidades, conquista, coerção e defesa.
