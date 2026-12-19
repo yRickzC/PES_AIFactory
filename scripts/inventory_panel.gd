@@ -26,7 +26,7 @@ var _selected_recipe_action := "craft_pickaxe"
 func setup(game: Node, touch_enabled: bool) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("d9ded5", 0.98), Color("596b5e")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("cbd4cd", 0.99), Color("3d5144")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	for key in ["left", "top", "right", "bottom"]:
@@ -51,14 +51,14 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	column.add_child(upper)
 	_build_equipment_preview(upper)
 	_build_crafting(upper)
-	column.add_child(_label("MOCHILA · arraste para organizar · botão direito divide uma pilha", 11, Color("526556")))
+	column.add_child(_label("MOCHILA · 9 × 3 espaços · arraste, troque ou divida pilhas", 11, Color("394e42")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 9
-	_grid.add_theme_constant_override("h_separation", 3)
+	_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	_grid.add_theme_constant_override("v_separation", 3)
 	scroll.add_child(_grid)
 	var quick_heading := _label("BARRA RÁPIDA", 10, Color("526556"))
@@ -69,7 +69,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	column.add_child(hotbar_scroll)
 	_hotbar_grid = GridContainer.new()
 	_hotbar_grid.columns = 9
-	_hotbar_grid.add_theme_constant_override("h_separation", 3)
+	_hotbar_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	hotbar_scroll.add_child(_hotbar_grid)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 5)
@@ -172,13 +172,27 @@ func build_recipe_buttons(parent: Control) -> void:
 
 func _add_recipe(parent: Control, title: String, action: String, recipe: String) -> void:
 	var button := _button(title)
-	button.custom_minimum_size = Vector2(82, 33) if not _touch_enabled else Vector2(72, 30)
+	button.custom_minimum_size = Vector2(112, 38) if not _touch_enabled else Vector2(88, 36)
+	button.icon = PixelArt.inventory_texture(_recipe_item_id(action))
+	button.expand_icon = true
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.tooltip_text = recipe
 	button.pressed.connect(_on_recipe_pressed.bind(action))
 	_recipe_buttons[action] = button
 	parent.add_child(button)
 	if action == _selected_recipe_action:
 		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("b8d88e"), Color("436a4c")))
+
+
+func _recipe_item_id(action: String) -> String:
+	match action:
+		"craft_pickaxe": return "stone_pickaxe"
+		"craft_sword": return "stone_sword"
+		"craft_belt": return "belt"
+		"craft_wire": return "copper_wire"
+		"craft_circuit": return "circuit"
+		"craft_capsule": return "bio_capsule"
+	return ""
 
 
 func _on_recipe_pressed(action: String) -> void:
@@ -237,8 +251,16 @@ func refresh_inventory() -> void:
 
 func _add_slot(parent_grid: GridContainer, index: int, layout: Array) -> void:
 	var slot: Button = InventorySlotScript.new()
-	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled)
+	var view_width := get_viewport_rect().size.x if is_inside_tree() else (320.0 if _touch_enabled else 1280.0)
+	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled, slot_side_for_width(view_width, _touch_enabled))
 	parent_grid.add_child(slot)
+
+
+static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float:
+	if not touch_enabled:
+		return 52.0
+	var panel_width := minf(420.0, maxf(1.0, view_width - 20.0))
+	return clampf((panel_width - 50.0) / 9.0, 26.0, 37.0)
 
 
 func _clear_slots(parent_grid: GridContainer) -> void:

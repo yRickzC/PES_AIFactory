@@ -1,6 +1,7 @@
 extends Node2D
 
 const PixelArt = preload("res://scripts/pixel_art.gd")
+const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
 
 const MOVE_SPEED: float = 185.0
 const DODGE_DURATION: float = 0.24
@@ -18,6 +19,10 @@ var action_item_id: String = ""
 var moving: bool = false
 
 const ACTION_SWING_SECONDS := 0.24
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func set_touch_direction(direction: Vector2) -> void:
@@ -116,41 +121,19 @@ func _selected_item_id() -> String:
 
 
 func _draw() -> void:
-	var outline := Color("25342f")
 	var bob := sin(walk_phase) * 1.6 if moving else sin(idle_phase) * 0.5
-	var step := sin(walk_phase) * 2.2 if moving else 0.0
-	draw_rect(Rect2(Vector2(-12.0, 14.0), Vector2(24.0, 4.0)), Color(0.08, 0.14, 0.13, 0.35))
-	var facing_up := look_direction.y < -0.55
-	var facing_side := absf(look_direction.x) > 0.55
-	var left_leg := step if moving else 0.0
-	var right_leg := -step if moving else 0.0
-	draw_rect(Rect2(Vector2(-8.0, 8.0 + bob + left_leg), Vector2(7.0, 9.0)), outline)
-	draw_rect(Rect2(Vector2(2.0, 8.0 + bob + right_leg), Vector2(7.0, 9.0)), outline)
-	draw_rect(Rect2(Vector2(-7.0, 9.0 + bob + left_leg), Vector2(5.0, 7.0)), Color("426f68"))
-	draw_rect(Rect2(Vector2(3.0, 9.0 + bob + right_leg), Vector2(5.0, 7.0)), Color("426f68"))
-	draw_rect(Rect2(Vector2(-9.0, 14.0 + bob + left_leg), Vector2(7.0, 3.0)), Color("3a4544"))
-	draw_rect(Rect2(Vector2(3.0, 14.0 + bob + right_leg), Vector2(7.0, 3.0)), Color("3a4544"))
-	draw_rect(Rect2(Vector2(-11.0, -5.0 + bob), Vector2(22.0, 15.0)), outline)
-	draw_rect(Rect2(Vector2(-8.0, -3.0 + bob), Vector2(16.0, 11.0)), Color("368f78"))
-	draw_rect(Rect2(Vector2(-8.0, -3.0 + bob), Vector2(16.0, 4.0)), Color("60c99b"))
-	draw_rect(Rect2(Vector2(-9.0, 4.0 + bob), Vector2(18.0, 4.0)), Color("e4bc64"))
-	draw_rect(Rect2(Vector2(-13.0, -1.0 + bob), Vector2(5.0, 10.0)), outline)
-	draw_rect(Rect2(Vector2(8.0, -1.0 + bob), Vector2(5.0, 10.0)), outline)
-	draw_rect(Rect2(Vector2(-12.0, 1.0 + bob), Vector2(3.0, 6.0)), Color("e4b184"))
-	draw_rect(Rect2(Vector2(9.0, 1.0 + bob), Vector2(3.0, 6.0)), Color("e4b184"))
-	draw_rect(Rect2(Vector2(-9.0, -18.0 + bob), Vector2(18.0, 16.0)), outline)
-	draw_rect(Rect2(Vector2(-7.0, -16.0 + bob), Vector2(14.0, 12.0)), Color("efc08e"))
-	draw_rect(Rect2(Vector2(-9.0, -19.0 + bob), Vector2(18.0, 7.0)), Color("283b3a"))
-	draw_rect(Rect2(Vector2(-7.0, -16.0 + bob), Vector2(11.0, 2.0)), Color("58c3a2"))
-	if not facing_up:
-		var eye_x := 2.0 if look_direction.x >= 0.0 else -5.0
-		if facing_side and look_direction.x < 0.0:
-			eye_x = -5.0
-		draw_rect(Rect2(Vector2(eye_x, -9.0 + bob), Vector2(2.0, 2.0)), outline)
-		draw_rect(Rect2(Vector2(eye_x + 1.0, -9.0 + bob), Vector2(1.0, 1.0)), Color("fff0c5"))
-	else:
-		draw_rect(Rect2(Vector2(-5.0, -9.0 + bob), Vector2(10.0, 3.0)), Color("334b44"))
+	draw_rect(Rect2(Vector2(-13.0, 12.0), Vector2(26.0, 5.0)), Color(0.05, 0.1, 0.08, 0.34))
+	var frame := posmod(floori(walk_phase * 0.5), 2) if moving else 0
+	var sprite := PixelActorArt.player_texture(_facing_index(), frame, action_time_left > 0.0)
+	var tint := Color(0.82, 0.96, 0.9, 0.92) if dodge_remaining > 0.0 else Color.WHITE
+	draw_texture_rect(sprite, Rect2(Vector2(-12.0, -22.0 + bob), Vector2(24.0, 36.0)), false, tint)
 	_draw_held_item(bob)
+
+
+func _facing_index() -> int:
+	if absf(look_direction.x) > absf(look_direction.y):
+		return 2 if look_direction.x >= 0.0 else 1
+	return 3 if look_direction.y < 0.0 else 0
 
 
 func _draw_held_item(bob: float) -> void:
@@ -158,23 +141,29 @@ func _draw_held_item(bob: float) -> void:
 	if game == null:
 		return
 	var inventory: Dictionary = game.get("inventory")
-	var item_id := action_item_id if action_time_left > 0.0 else _selected_item_id()
-	if item_id.is_empty() or int(inventory.get(item_id, 0)) <= 0:
-		return
-	if not ["stone_pickaxe", "stone_sword"].has(item_id):
+	var action_active := action_time_left > 0.0
+	var item_id := action_item_id if action_active else _selected_item_id()
+	var holds_tool := ["stone_pickaxe", "stone_sword"].has(item_id) and int(inventory.get(item_id, 0)) > 0
+	if not action_active and not holds_tool:
 		return
 	var forward := look_direction.normalized()
 	if forward.length_squared() < 0.1:
 		forward = Vector2.RIGHT
 	var swing := 0.0
-	if action_time_left > 0.0:
+	if action_active:
 		var progress := 1.0 - action_time_left / ACTION_SWING_SECONDS
-		swing = sin(progress * PI) * (0.85 if item_id == "stone_pickaxe" else 0.45)
-	var tool_direction := forward.rotated(swing - 0.22)
-	var hand := Vector2(0.0, 2.0 + bob) + tool_direction * 7.0
-	draw_rect(Rect2(hand - Vector2(3, 2), Vector2(6, 6)), Color("24332f"))
-	draw_rect(Rect2(hand - Vector2(2, 1), Vector2(4, 4)), Color("dfaa7b"))
-	var icon := PixelArt.inventory_texture(item_id)
-	draw_set_transform(hand + tool_direction * 5.0, tool_direction.angle() + PI * 0.5, Vector2.ONE)
-	draw_texture_rect(icon, Rect2(Vector2(-8, -8), Vector2(16, 16)), false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		swing = lerpf(-0.78, 0.78, clampf(progress, 0.0, 1.0))
+	var tool_direction := forward.rotated(swing)
+	var hand := Vector2(7.0, 2.0 + bob) + tool_direction * 3.0
+	draw_rect(Rect2(hand - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), Color("293831"))
+	draw_rect(Rect2(hand - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), Color("f0bd8b"))
+	if holds_tool:
+		var icon := PixelArt.inventory_texture(item_id)
+		draw_set_transform(hand + tool_direction * 5.0, tool_direction.angle() + PI * 0.5, Vector2.ONE)
+		draw_texture_rect(icon, Rect2(Vector2(-7.0, -8.0), Vector2(14.0, 16.0)), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif action_active:
+		draw_circle(hand + tool_direction * 2.0, 4.0, Color("f0bd8b"))
+	if action_active:
+		var center := forward * 10.0
+		draw_arc(center, 12.0, forward.angle() - 0.7, forward.angle() + 0.7, 10, Color("f4d276", 0.85), 2.0)

@@ -64,23 +64,23 @@ Deixar a primeira tela e as ações principais imediatamente legíveis: paisagem
 
 - [x] Registrar a crítica visual e as referências anexadas sem reabrir requisitos que já estão implementados.
 - [x] Mover a expansão da cidade para o Update 0.73, preservando o plano existente.
-- [ ] Publicar este plano em `master` antes de começar o código.
+- [x] Publicar este plano em `master` antes de começar o código.
 
 ### Produção
 
-- [ ] Revisar tiles, árvores, objetos, jogador, NPCs e criaturas com silhuetas mais legíveis e cores coerentes.
-- [ ] Separar os ícones de itens do desenho de terreno e completar famílias de ícones reconhecíveis em 16×16.
-- [ ] Reforçar a pose e orientação da ferramenta na mão e a resposta visual de ataque/coleta.
-- [ ] Ajustar a mochila para que a grade seja o centro da janela e validar arrastar, trocar, juntar e dividir em desktop e touch.
-- [ ] Harmonizar a janela de NPC e os estados de fabricação com a moldura verde e o mundo de cores vivas.
-- [ ] Reconfirmar que novo jogo começa vazio e testar a fabricação/posicionamento/uso real da esteira.
-- [ ] Atualizar Graphify e manter cada script alterado até 400 linhas.
+- [x] Revisar árvores, personagem, NPCs, criaturas, máquinas e edifícios com silhuetas mais legíveis e cores coerentes; o terreno continua em tiles 16×16.
+- [x] Separar os ícones de itens do desenho de terreno e completar famílias reconhecíveis em 16×16, incluindo correias e suas junções.
+- [x] Reforçar a pose e orientação da ferramenta na mão e a resposta visual de ataque/coleta, com animação, tremor, flash e partículas pixeladas.
+- [x] Ajustar a mochila para que a grade seja o centro da janela; manter drag/drop, troca, junção, divisão e dimensionamento de toque.
+- [x] Harmonizar a janela de NPC e os estados de fabricação com a moldura verde e o mundo de cores vivas.
+- [x] Reconfirmar que jogo novo começa vazio e validar coleta manual, fabricação e posicionamento da esteira.
+- [x] Atualizar Graphify e manter cada script alterado até 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Cobrir ícones, silhuetas, efeitos de impacto, drag-and-drop, controles touch, NPC, inventário vazio e ciclo inicial da esteira em testes.
-- [ ] Rodar `godot --headless --path . --import` e a suíte completa de gameplay.
-- [ ] Abrir a janela/build para revisar arte e layout; se o Cloud desktop não iniciar, registrar a falha observada e usar testes automatizados sem alegar revisão manual.
+- [x] Cobrir ícones, silhuetas, efeitos de impacto, drag-and-drop, dimensionamento touch, NPC, inventário vazio e ciclo inicial da esteira na suíte existente e no teste visual novo.
+- [x] Rodar `godot --headless --path . --import` e a suíte completa de gameplay; tudo passou localmente.
+- [x] Tentar abrir a build para revisão visual. O processo Godot registrou `X11 Display is not available` e falhou ao conectar ao Wayland; o controle de desktop também falhou ao iniciar. A revisão manual fica bloqueada pelo ambiente, sem afirmar que a janela foi inspecionada.
 - [ ] Fazer o push de código em `master` somente depois de corrigir falhas locais; acompanhar Android/Web/Windows e Pages até verde.
 - [ ] Marcar o Update 0.72 estável e só então iniciar o plano de cidade do Update 0.73.
 

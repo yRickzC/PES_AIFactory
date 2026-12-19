@@ -66,7 +66,7 @@ func _verify_core_01() -> bool:
 	check_context["tree_cell"] = Vector2i(38, 42)
 	check_context["tree_texture"] = PixelArt.tree_texture(1)
 	check_context["lava_texture"] = PixelArt.terrain_texture("lava", "volcanic", 2)
-	if not _expect(Vector2(check_context["tree_texture"].get_size()) == Vector2(16, 16) and Vector2(check_context["lava_texture"].get_size()) == Vector2(16, 16) and not bool(check_context["game"].call("is_walkable", check_context["game"].call("_cell_center", check_context["tree_cell"]))) and bool(check_context["game"].call("is_walkable", check_context["game"].call("_cell_center", check_context["tree_cell"] + Vector2i(1, 0)))), "World art should use 16×16 tiles and trees should block at the trunk while leaving canopy space walkable."):
+	if not _expect(Vector2(check_context["tree_texture"].get_size()) == Vector2(32, 40) and Vector2(check_context["lava_texture"].get_size()) == Vector2(16, 16) and not bool(check_context["game"].call("is_walkable", check_context["game"].call("_cell_center", check_context["tree_cell"]))) and bool(check_context["game"].call("is_walkable", check_context["game"].call("_cell_center", check_context["tree_cell"] + Vector2i(1, 0)))), "World tiles should stay 16×16 while trees use a larger sprite and block only at the trunk."):
 		return false
 	check_context["dungeon_probe"] = MAIN_SCENE.instantiate()
 	root.add_child(check_context["dungeon_probe"])

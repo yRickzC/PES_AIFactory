@@ -16,7 +16,7 @@ var _touch_enabled := false
 
 func setup(touch_enabled: bool) -> void:
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("e5e9dd", 0.99), Color("54765f")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("d5dfd0", 0.99), Color("3d5948")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	for key in ["left", "top", "right", "bottom"]:
@@ -27,12 +27,18 @@ func setup(touch_enabled: bool) -> void:
 	margin.add_child(column)
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
+	var portrait_frame := PanelContainer.new()
+	portrait_frame.custom_minimum_size = Vector2(82, 98) if not touch_enabled else Vector2(66, 78)
+	portrait_frame.add_theme_stylebox_override("panel", PanelStyle.make(Color("2b3c34"), Color("e0c46e")))
+	heading.add_child(portrait_frame)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(74, 90) if not touch_enabled else Vector2(58, 72)
+	_portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_portrait.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	heading.add_child(_portrait)
+	portrait_frame.add_child(_portrait)
 	var identity := VBoxContainer.new()
 	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	identity.alignment = BoxContainer.ALIGNMENT_CENTER

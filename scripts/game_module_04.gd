@@ -1,6 +1,7 @@
 extends "res://scripts/game_module_03.gd"
 
 const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
+const PixelItemArt = preload("res://scripts/pixel_item_art.gd")
 
 
 func _village_raid_target_cell() -> Vector2i:
@@ -13,27 +14,8 @@ func _draw_village() -> void:
 		var building: Dictionary = village_buildings[cell]
 		var center := _cell_center(cell)
 		var kind := str(building.get("kind", "home"))
-		if kind == "home":
-			draw_rect(Rect2(center + Vector2(-11, -5), Vector2(22, 16)), Color("b48b61"))
-			draw_colored_polygon(PackedVector2Array([center + Vector2(-14, -5), center + Vector2(0, -17), center + Vector2(14, -5)]), Color("764e42"))
-			draw_rect(Rect2(center + Vector2(-3, 2), Vector2(6, 9)), Color("49393a"))
-		elif kind == "meeting":
-			draw_circle(center, 10.0, Color("604d42"))
-			draw_circle(center, 5.0, Color("e08b4e"))
-			draw_circle(center, 2.0, Color("ffd07b"))
-		else:
-			var work_color := Color("82986b")
-			match kind:
-				"blacksmith":
-					work_color = Color("716770")
-				"trader":
-					work_color = Color("b38d55")
-				"scout":
-					work_color = Color("657f92")
-			draw_rect(Rect2(center + Vector2(-11, -7), Vector2(22, 14)), work_color)
-			draw_line(center + Vector2(-7, -2), center + Vector2(7, -2), Color("eee0ba"), 2.0)
-		if kind == "blacksmith":
-			draw_circle(center + Vector2(0, -12), 3.0, Color("e58f55"))
+		var sprite := PixelItemArt.texture_for(kind)
+		draw_texture_rect(sprite, Rect2(center - Vector2(19.0, 19.0), Vector2(38.0, 38.0)), false)
 	for villager_id in villagers:
 		var villager: Dictionary = villagers[villager_id]
 		_draw_villager(villager.get("position", Vector2.ZERO), villager)
@@ -44,22 +26,8 @@ func _draw_city_buildings() -> void:
 		var cell: Vector2i = cell_variant
 		var kind := str(city_buildings[cell].get("kind", ""))
 		var center := _cell_center(cell)
-		if kind == "wall":
-			draw_rect(Rect2(center + Vector2(-14, -11), Vector2(28, 22)), Color("757a78"))
-			draw_rect(Rect2(center + Vector2(-14, -11), Vector2(28, 5)), Color("a7aaa0"))
-			draw_line(center + Vector2(-9, -9), center + Vector2(-9, 11), Color("565c5b"), 2.0)
-			draw_line(center + Vector2(0, -9), center + Vector2(0, 11), Color("565c5b"), 2.0)
-			draw_line(center + Vector2(9, -9), center + Vector2(9, 11), Color("565c5b"), 2.0)
-		elif kind == "watchtower":
-			draw_rect(Rect2(center + Vector2(-10, -3), Vector2(20, 22)), Color("936a4a"))
-			draw_rect(Rect2(center + Vector2(-13, -8), Vector2(26, 7)), Color("d0b074"))
-			draw_colored_polygon(PackedVector2Array([center + Vector2(-14, -8), center + Vector2(0, -20), center + Vector2(14, -8)]), Color("754c43"))
-			draw_circle(center + Vector2(0, -10), 3.0, Color("f0d279"))
-		elif kind == "settlement_beacon":
-			draw_rect(Rect2(center + Vector2(-11, -10), Vector2(22, 22)), Color("426762"))
-			draw_line(center + Vector2(0, -10), center + Vector2(0, 9), Color("d5e6b7"), 3.0)
-			draw_colored_polygon(PackedVector2Array([center + Vector2(1, -9), center + Vector2(11, -6), center + Vector2(1, -2)]), Color("edca76"))
-			draw_circle(center + Vector2(0, -12), 3.0, Color("8bd2c0"))
+		var size := Vector2(42.0, 42.0) if kind == "watchtower" else Vector2(36.0, 36.0)
+		draw_texture_rect(PixelItemArt.texture_for(kind), Rect2(center - size * 0.5, size), false)
 	if str(village_raid.get("state", "locked")) == "warning":
 		var target := _cell_center(_village_raid_target_cell())
 		draw_arc(target, 28.0, 0.0, TAU, 32, Color("e9ad57"), 2.0)
@@ -70,28 +38,29 @@ func _draw_vehicle() -> void:
 	if not bool(vehicle_state.get("exists", false)):
 		return
 	var vehicle_position: Vector2 = player.global_position if _vehicle_is_mounted() else vehicle_state.get("position", Vector2.ZERO)
-	for wheel_offset in [Vector2(-10.0, -9.0), Vector2(10.0, -9.0), Vector2(-10.0, 9.0), Vector2(10.0, 9.0)]:
-		draw_circle(vehicle_position + wheel_offset, 4.0, Color("252a2e"))
-	draw_rect(Rect2(vehicle_position + Vector2(-14.0, -8.0), Vector2(28.0, 16.0)), Color("537b86"))
-	draw_rect(Rect2(vehicle_position + Vector2(-5.0, -6.0), Vector2(11.0, 12.0)), Color("a6c6bc"))
-	draw_line(vehicle_position + Vector2(12.0, 0.0), vehicle_position + Vector2(18.0, 0.0), Color("f1ce78"), 3.0)
+	var sprite := PixelItemArt.texture_for("rover")
+	draw_texture_rect(sprite, Rect2(vehicle_position - Vector2(22.0, 20.0), Vector2(44.0, 40.0)), false)
 	if _vehicle_is_mounted():
-		draw_circle(vehicle_position + Vector2(0.0, 0.0), 3.0, Color("f1ce78"))
+		draw_circle(vehicle_position, 3.0, Color("f1ce78"))
 
 
 func _draw_raid_units() -> void:
 	if str(village_raid.get("state", "locked")) != "active":
 		return
+	var frame := posmod(floori(float(Time.get_ticks_msec()) / 220.0), 2)
+	var forms: Array[String] = ["horns", "crest", "long_ears", "frills"]
 	for unit_id in raid_units:
 		var unit: Dictionary = raid_units[unit_id]
 		var position: Vector2 = unit.get("position", Vector2.ZERO)
-		draw_colored_polygon(PackedVector2Array([
-			position + Vector2(0, -12), position + Vector2(10, -3), position + Vector2(7, 9),
-			position + Vector2(0, 12), position + Vector2(-8, 7), position + Vector2(-10, -4),
-		]), Color("9f5260"))
-		draw_circle(position + Vector2(-3, -2), 1.8, Color("ffd17b"))
-		draw_circle(position + Vector2(4, -2), 1.8, Color("ffd17b"))
-		var bar := Rect2(position + Vector2(-11, -20), Vector2(22, 4))
+		var seed: int = int(abs(hash(unit_id)))
+		var raider := {
+			"role": "scout", "species_form": forms[posmod(seed, forms.size())],
+			"species_palette": posmod(seed, 5), "species_seed": seed,
+			"species_color": Color.from_hsv(float(posmod(seed, 12)) / 12.0, 0.34, 0.86), "hostile": true,
+		}
+		var sprite := PixelActorArt.villager_texture(raider, frame)
+		draw_texture_rect(sprite, Rect2(position + Vector2(-19.0, -31.0), Vector2(38.0, 53.0)), false)
+		var bar := Rect2(position + Vector2(-14.0, -37.0), Vector2(28.0, 4.0))
 		draw_rect(bar, Color("211f24"))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(unit.get("health", 0)) / float(VILLAGE_RAIDER_HP), bar.size.y)), Color("dc6b62"))
 
@@ -121,7 +90,8 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 	var center := tile_rect.position + tile_rect.size * 0.5
 	var impact := float(world_impact_timers.get(source_cell, 0.0))
 	if impact > 0.0:
-		center += Vector2(sin(float(Time.get_ticks_msec()) * 0.09 + source_cell.x) * 2.0, 0.0) * (impact / 0.22)
+		var ticks := float(Time.get_ticks_msec())
+		center += Vector2(sin(ticks * 0.14 + source_cell.x) * 3.5, cos(ticks * 0.1 + source_cell.y) * 1.4) * (impact / 0.22)
 	if is_cave_pillar:
 		_draw_cave_ore_pillar(center, str(entry.get("kind", "")))
 		return
@@ -133,9 +103,14 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 		return
 	var variant := posmod(source_cell.x * 13 + source_cell.y * 23 + world_seed, 4)
 	var sprite := PixelArt.resource_texture(resource_kind, variant)
-	var size := Vector2(28.0, 28.0) if resource_kind == "stone" else Vector2(25.0, 25.0)
-	var tint := Color("fff4ce") if impact > 0.11 else Color.WHITE
+	var size := Vector2(31.0, 31.0) if resource_kind == "stone" else Vector2(29.0, 29.0)
+	var tint := Color("fff8e4") if impact > 0.13 else Color.WHITE
 	draw_texture_rect(sprite, Rect2(center - size * 0.5, size), false, tint)
+	if impact > 0.04:
+		var spark := Color("ffe58a", clampf(impact * 3.0, 0.0, 0.85))
+		draw_rect(Rect2(center + Vector2(-15.0, -11.0), Vector2(3.0, 3.0)), spark)
+		draw_rect(Rect2(center + Vector2(12.0, -7.0), Vector2(2.0, 2.0)), spark)
+		draw_rect(Rect2(center + Vector2(-6.0, 14.0), Vector2(2.0, 2.0)), spark)
 
 
 func _draw_periodic_element_deposit(center: Vector2, element: Dictionary) -> void:
@@ -203,13 +178,13 @@ func _draw_dungeon_marker(cell: Vector2i, tile_rect: Rect2) -> void:
 func _draw_boss() -> void:
 	if boss_defeated:
 		return
-	var boss_color := Color("8e5650")
+	var boss_tint := Color.WHITE
 	if boss_state == "telegraph":
-		boss_color = Color("db8354")
+		boss_tint = Color("ffd8a2")
 	elif boss_state == "recover":
-		boss_color = Color("a99778")
+		boss_tint = Color("b7bea2")
 	if boss_hit_timer > 0.12:
-		boss_color = Color("fff6d7")
+		boss_tint = Color.WHITE
 	if boss_state == "telegraph":
 		if boss_attack_kind == "charge":
 			draw_line(boss_position, boss_target, Color(0.92, 0.31, 0.24, 0.55), 7.0)
@@ -217,14 +192,10 @@ func _draw_boss() -> void:
 			draw_arc(boss_position, 74.0, 0.0, TAU, 32, Color(0.96, 0.47, 0.23, 0.8), 3.0)
 	elif boss_state == "slam":
 		draw_circle(boss_position, 74.0, Color(0.95, 0.36, 0.2, 0.24))
-	draw_colored_polygon(PackedVector2Array([
-		boss_position + Vector2(-15, -5), boss_position + Vector2(-11, -18), boss_position + Vector2(-3, -9),
-		boss_position + Vector2(4, -19), boss_position + Vector2(13, -8), boss_position + Vector2(16, 6),
-		boss_position + Vector2(7, 16), boss_position + Vector2(-9, 14), boss_position + Vector2(-17, 5),
-	]), boss_color)
-	draw_circle(boss_position + Vector2(-5, -2), 2.5, Color("f7d685"))
-	draw_circle(boss_position + Vector2(5, -2), 2.5, Color("f7d685"))
-	var bar_rect := Rect2(boss_position + Vector2(-19, -28), Vector2(38, 5))
+	var frame := posmod(floori(float(Time.get_ticks_msec()) / 240.0), 2)
+	var sprite := PixelActorArt.boss_texture(frame, boss_hit_timer > 0.12)
+	draw_texture_rect(sprite, Rect2(boss_position - Vector2(45.0, 45.0), Vector2(90.0, 90.0)), false, boss_tint)
+	var bar_rect := Rect2(boss_position + Vector2(-21, -53), Vector2(42, 5))
 	draw_rect(bar_rect, Color("211f24"))
 	draw_rect(Rect2(bar_rect.position, Vector2(bar_rect.size.x * float(boss_hp) / float(BOSS_MAX_HP), bar_rect.size.y)), Color("d65f54"))
 
@@ -255,12 +226,15 @@ func _draw_creature_actor(position: Vector2, creature: Dictionary, is_companion:
 	var color_index := int(creature.get("color_index", 0))
 	var hit_timer := float(creature.get("hit_timer", 0.0))
 	var frame := posmod(floori(float(Time.get_ticks_msec()) / 170.0), 2)
-	var jitter := Vector2(sin(float(Time.get_ticks_msec()) * 0.18) * 3.0, 0.0) if hit_timer > 0.0 else Vector2.ZERO
+	var ticks := float(Time.get_ticks_msec())
+	var jitter := Vector2(sin(ticks * 0.27) * 5.5, cos(ticks * 0.18) * 2.0) * (hit_timer / 0.24) if hit_timer > 0.0 else Vector2.ZERO
 	var actor_position := position + jitter
-	draw_rect(Rect2(actor_position + Vector2(-15, 13), Vector2(30, 5)), Color(0.07, 0.13, 0.11, 0.3))
+	draw_rect(Rect2(actor_position + Vector2(-19, 15), Vector2(38, 6)), Color(0.07, 0.13, 0.11, 0.32))
 	var actor_texture := PixelActorArt.creature_texture(template, color_index, int(creature.get("species_seed", color_index)), frame, hit_timer > 0.12)
-	var actor_size := Vector2(42, 42) if template == "stalker" else Vector2(40, 40)
-	draw_texture_rect(actor_texture, Rect2(actor_position - actor_size * 0.5 + Vector2(0, -2), actor_size), false)
+	var actor_size := Vector2(58.0, 54.0) if template == "stalker" else Vector2(54.0, 50.0) if template == "skitter" else Vector2(52.0, 52.0)
+	var impact_scale := Vector2(1.08, 0.92) if hit_timer > 0.0 else Vector2.ONE
+	var rendered_size := actor_size * impact_scale
+	draw_texture_rect(actor_texture, Rect2(actor_position - rendered_size * 0.5 + Vector2(0, -2), rendered_size), false)
 	if is_companion:
 		draw_arc(actor_position, 22.0, 0.0, TAU, 20, Color("9fe8f2"), 2.0)
 	if int(creature.get("evolution_stage", 0)) > 0:

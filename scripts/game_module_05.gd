@@ -3,200 +3,101 @@ extends "res://scripts/game_module_04.gd"
 func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> void:
 	var center := tile_rect.position + tile_rect.size * 0.5
 	var kind := str(building.get("kind", ""))
-	var outer := Rect2(tile_rect.position + Vector2(3, 3), tile_rect.size - Vector2(6, 6))
 	if kind == "rail_track":
-		draw_rect(outer, Color("5b5142"))
-		var horizontal := false
-		for direction in [0, 2]:
-			var neighbor := cell + DIRECTIONS[direction]
-			if buildings.has(neighbor) and ["rail_track", "storage_depot"].has(str(buildings[neighbor].get("kind", ""))):
-				horizontal = true
-				break
-		if horizontal:
-			for offset in [-8.0, 8.0]:
-				draw_line(center + Vector2(-14.0, offset), center + Vector2(14.0, offset), Color("c3b9a2"), 2.0)
-			for offset in [-10.0, 0.0, 10.0]:
-				draw_line(center + Vector2(offset, -11.0), center + Vector2(offset, 11.0), Color("79694f"), 2.0)
-		else:
-			for offset in [-8.0, 8.0]:
-				draw_line(center + Vector2(offset, -14.0), center + Vector2(offset, 14.0), Color("c3b9a2"), 2.0)
-			for offset in [-10.0, 0.0, 10.0]:
-				draw_line(center + Vector2(-11.0, offset), center + Vector2(11.0, offset), Color("79694f"), 2.0)
+		_draw_rail_track(cell, tile_rect, center)
 		return
-	if kind == "drill" or kind == "advanced_drill" or kind == "electric_drill":
-		var drill_color := Color("4d6673") if kind == "drill" else Color("8a7251") if kind == "advanced_drill" else Color("477d86")
-		draw_rect(outer, drill_color)
-		draw_circle(center, 7.0, Color("c5d1ce"))
-		draw_line(center, center + Vector2(DIRECTIONS[int(building.get("direction", 0))]) * 12.0, Color("f3cc76"), 3.0)
-		if kind == "advanced_drill" or kind == "electric_drill":
-			draw_circle(center, 3.0, Color("f3d877"))
-		if kind == "electric_drill":
-			var drill_state := str(power_consumer_states.get(cell, "disconnected"))
-			var drill_state_color := Color("87c879") if drill_state == "powered" else Color("e3a65f") if drill_state == "unpowered" else Color("858b8d")
-			draw_circle(center + Vector2(10, -10), 3.0, drill_state_color)
-		return
+	var sprite_size := Vector2(32.0, 32.0) if kind != "farm_plot" else Vector2(30.0, 30.0)
+	draw_texture_rect(PixelItemArt.texture_for(kind), Rect2(center - sprite_size * 0.5, sprite_size), false)
+	var direction := posmod(int(building.get("direction", 0)), DIRECTIONS.size())
+	var arrow := Vector2(DIRECTIONS[direction])
+	if ["drill", "advanced_drill", "electric_drill", "pumpjack", "fluid_pipe", "belt", "fast_belt", "belt_splitter", "belt_merger", "belt_crossing", "storage_depot", "smelter", "wire_mill", "circuit_assembler"].has(kind):
+		_draw_direction_arrow(center, arrow)
+	if ["belt", "fast_belt", "belt_splitter", "belt_merger"].has(kind):
+		_draw_cargo_icon(center, str(building.get("cargo", "")))
+	elif kind == "belt_crossing":
+		_draw_cargo_icon(center + Vector2(-6.0, 0.0), str(building.get("cross_horizontal_cargo", "")))
+		_draw_cargo_icon(center + Vector2(6.0, 0.0), str(building.get("cross_vertical_cargo", "")))
 	match kind:
-		"pumpjack":
-			draw_rect(outer, Color("62584c"))
-			draw_rect(Rect2(center + Vector2(-3, -10), Vector2(6, 20)), Color("302f35"))
-			draw_line(center + Vector2(-8, -8), center + Vector2(8, -8), Color("d2b276"), 3.0)
-			draw_line(center, center + Vector2(DIRECTIONS[int(building.get("direction", 0))]) * 11.0, Color("e5c176"), 2.0)
 		"fluid_pipe":
-			draw_rect(outer, Color("52636a"))
-			var fluid_arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
-			draw_line(center - fluid_arrow * 8.0, center + fluid_arrow * 8.0, Color("c7d0c8"), 3.0)
 			if not str(building.get("fluid_cargo", "")).is_empty():
-				draw_circle(center, 4.0, Color("302b30"))
+				draw_circle(center, 3.0, Color("8de0dc"))
 		"oil_tank":
-			draw_rect(outer, Color("68757a"))
-			draw_rect(Rect2(center + Vector2(-8, -8), Vector2(16, 16)), Color("3c4549"))
 			var tank_fill := clampf(float(building.get("crude_oil", 0)) / float(OIL_TANK_CAPACITY), 0.0, 1.0)
 			if tank_fill > 0.0:
-				draw_rect(Rect2(center + Vector2(-6, 6.0 - tank_fill * 12.0), Vector2(12, tank_fill * 12.0)), Color("393038"))
-		"refinery":
-			draw_rect(outer, Color("665f69"))
-			draw_rect(Rect2(center + Vector2(-8, -7), Vector2(16, 14)), Color("42454b"))
-			draw_circle(center, 4.0, Color("e5a15a"))
+				draw_rect(Rect2(center + Vector2(-7.0, 7.0 - tank_fill * 13.0), Vector2(14.0, tank_fill * 13.0)), Color("a94d43"))
 		"power_generator":
-			draw_rect(outer, Color("496b62"))
-			draw_rect(Rect2(center + Vector2(-8, -8), Vector2(16, 16)), Color("344940"))
-			draw_circle(center, 5.0, Color("a8d2a1") if int(building.get("power_charge", 0)) > 0 else Color("777d79"))
-			var charge_fraction := clampf(float(building.get("power_charge", 0)) / float(POWER_GENERATOR_CHARGE_CAPACITY), 0.0, 1.0)
-			draw_rect(Rect2(tile_rect.position + Vector2(4, 25), Vector2(24, 3)), Color("333b39"))
-			if charge_fraction > 0.0:
-				draw_rect(Rect2(tile_rect.position + Vector2(4, 25), Vector2(24.0 * charge_fraction, 3)), Color("95c982"))
-		"power_pole":
-			draw_rect(outer, Color("485257"))
-			draw_line(center + Vector2(0, -10), center + Vector2(0, 10), Color("d1bd87"), 3.0)
-			draw_line(center + Vector2(-8, -5), center + Vector2(8, -5), Color("d1bd87"), 3.0)
+			var charge := clampf(float(building.get("power_charge", 0)) / float(POWER_GENERATOR_CHARGE_CAPACITY), 0.0, 1.0)
+			draw_rect(Rect2(tile_rect.position + Vector2(4.0, 26.0), Vector2(24.0, 3.0)), Color("333b39"))
+			if charge > 0.0:
+				draw_rect(Rect2(tile_rect.position + Vector2(4.0, 26.0), Vector2(24.0 * charge, 3.0)), Color("95c982"))
 		"orbital_launch_pad":
-			draw_rect(outer, Color("56616b"))
-			draw_rect(Rect2(center + Vector2(-9.0, -7.0), Vector2(18.0, 14.0)), Color("333e46"))
-			draw_line(center + Vector2(-11.0, 9.0), center + Vector2(11.0, 9.0), Color("d6b06a"), 2.0)
-			draw_circle(center, 4.0, Color("80c6bb") if orbital_survey_unlocked else Color("82919a"))
-		"heater":
-			draw_rect(outer, Color("53636a"))
-			draw_circle(center, 7.0, Color("b44e32"))
-			draw_line(center + Vector2(-3.0, 4.0), center + Vector2(-1.0, -4.0), Color("ffd18a"), 2.0)
-			draw_line(center + Vector2(2.0, 4.0), center + Vector2(4.0, -3.0), Color("ffe1a5"), 2.0)
-		"cooler":
-			draw_rect(outer, Color("45646d"))
-			draw_rect(Rect2(center + Vector2(-9.0, -6.0), Vector2(18.0, 12.0)), Color("263e4a"))
-			for vent_y in [-3.0, 0.0, 3.0]:
-				draw_line(center + Vector2(-6.0, vent_y), center + Vector2(6.0, vent_y), Color("8ad2dc"), 1.5)
-			draw_circle(center + Vector2(11.0, -10.0), 3.0, Color("87c9df") if str(power_consumer_states.get(cell, "disconnected")) == "powered" else Color("788588"))
-		"belt", "fast_belt":
-			var belt_kind := str(building.get("kind", "belt"))
-			draw_rect(outer, Color("557e8d") if belt_kind == "fast_belt" else Color("a17645"))
-			var arrow := Vector2(DIRECTIONS[int(building.get("direction", 0))])
-			draw_line(center - arrow * 8.0, center + arrow * 8.0, Color("b8ecf0") if belt_kind == "fast_belt" else Color("f2d6a3"), 3.0)
-			if not str(building.get("cargo", "")).is_empty():
-				draw_circle(center, 4.0, Color("df8d54"))
-		"belt_splitter":
-			draw_rect(outer, Color("755f48"))
-			draw_rect(Rect2(center + Vector2(-5.0, -5.0), Vector2(10.0, 10.0)), Color("49413a"))
-			var splitter_direction := posmod(int(building.get("direction", 0)), DIRECTIONS.size())
-			var splitter_forward := Vector2(DIRECTIONS[splitter_direction])
-			var splitter_left := Vector2(DIRECTIONS[posmod(splitter_direction - 1, DIRECTIONS.size())])
-			var splitter_right := Vector2(DIRECTIONS[posmod(splitter_direction + 1, DIRECTIONS.size())])
-			draw_line(center - splitter_forward * 11.0, center, Color("f2d6a3"), 3.0)
-			draw_line(center, center + splitter_left * 11.0, Color("c7d6a1"), 3.0)
-			draw_line(center, center + splitter_right * 11.0, Color("c7d6a1"), 3.0)
-			if not str(building.get("cargo", "")).is_empty():
-				draw_circle(center, 3.5, Color("df8d54"))
-		"belt_merger":
-			draw_rect(outer, Color("526b66"))
-			draw_rect(Rect2(center + Vector2(-5.0, -5.0), Vector2(10.0, 10.0)), Color("374a47"))
-			var merger_direction := posmod(int(building.get("direction", 0)), DIRECTIONS.size())
-			var merger_forward := Vector2(DIRECTIONS[merger_direction])
-			var merger_left := Vector2(DIRECTIONS[posmod(merger_direction - 1, DIRECTIONS.size())])
-			var merger_right := Vector2(DIRECTIONS[posmod(merger_direction + 1, DIRECTIONS.size())])
-			draw_line(center + merger_left * 11.0, center, Color("c7d6a1"), 3.0)
-			draw_line(center + merger_right * 11.0, center, Color("c7d6a1"), 3.0)
-			draw_line(center, center + merger_forward * 11.0, Color("f2d6a3"), 3.0)
-			if not str(building.get("cargo", "")).is_empty():
-				draw_circle(center, 3.5, Color("df8d54"))
-		"belt_crossing":
-			draw_rect(outer, Color("4c5f62"))
-			var horizontal_color := Color("f0d49a")
-			var vertical_color := Color("9bd1dc")
-			draw_line(center + Vector2(-13.0, 0.0), center + Vector2(-3.0, 0.0), horizontal_color, 4.0)
-			draw_line(center + Vector2(3.0, 0.0), center + Vector2(13.0, 0.0), horizontal_color, 4.0)
-			draw_line(center + Vector2(0.0, -13.0), center + Vector2(0.0, -3.0), vertical_color, 4.0)
-			draw_line(center + Vector2(0.0, 3.0), center + Vector2(0.0, 13.0), vertical_color, 4.0)
-			draw_rect(Rect2(center + Vector2(-3.0, -3.0), Vector2(6.0, 6.0)), Color("303b3e"))
-			var horizontal_cargo := str(building.get("cross_horizontal_cargo", ""))
-			if not horizontal_cargo.is_empty():
-				var horizontal_direction := Vector2(DIRECTIONS[posmod(int(building.get("cross_horizontal_direction", 0)), DIRECTIONS.size())])
-				draw_circle(center + horizontal_direction * 7.0, 3.0, Color("df8d54"))
-			var vertical_cargo := str(building.get("cross_vertical_cargo", ""))
-			if not vertical_cargo.is_empty():
-				var vertical_direction := Vector2(DIRECTIONS[posmod(int(building.get("cross_vertical_direction", 0)), DIRECTIONS.size())])
-				draw_circle(center + vertical_direction * 7.0, 3.0, Color("8ec5c3"))
+			_draw_status_light(center, Color("80c6bb") if orbital_survey_unlocked else Color("82919a"))
+		"drill", "advanced_drill", "electric_drill", "pumpjack", "refinery", "heater", "cooler":
+			var state := str(power_consumer_states.get(cell, "disconnected"))
+			var light := Color("87c879") if state == "powered" else Color("e3a65f") if state == "unpowered" else Color("858b8d")
+			if kind == "electric_drill" or kind == "pumpjack" or kind == "refinery" or kind == "heater" or kind == "cooler":
+				_draw_status_light(center, light)
 		"smelter":
-			draw_rect(outer, Color("65616a"))
-			draw_circle(center, 8.0, Color("eb8552"))
-			draw_circle(center, 4.0, Color("ffc77a"))
-			var smelter_output_direction: Vector2i = DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
-			draw_line(center, center + Vector2(smelter_output_direction) * 12.0, Color("f0d49a"), 2.0)
 			var recipe_mode := _normalize_smelter_recipe_mode(building.get("smelter_recipe_mode", "automatic"))
+			var badge_rect := _smelter_recipe_badge_rect(tile_rect, DIRECTIONS[direction])
 			var badge_color := Color("888d94")
 			match recipe_mode:
-				"copper_plate":
-					badge_color = Color("68b4c0")
-				"iron_plate":
-					badge_color = Color("d0aa65")
-				"steel_plate":
-					badge_color = Color("d9825f")
-			var badge_rect := _smelter_recipe_badge_rect(tile_rect, smelter_output_direction)
+				"copper_plate": badge_color = Color("68b4c0")
+				"iron_plate": badge_color = Color("d0aa65")
+				"steel_plate": badge_color = Color("d9825f")
 			draw_rect(badge_rect, Color("25272a"))
 			draw_rect(badge_rect, badge_color, false, 1.0)
 			draw_string(ThemeDB.fallback_font, badge_rect.position + Vector2(1.0, 7.5), _smelter_recipe_badge_text(recipe_mode), HORIZONTAL_ALIGNMENT_LEFT, badge_rect.size.x - 2.0, 7, Color("fff3df"))
-		"wire_mill":
-			draw_rect(outer, Color("536777"))
-			draw_circle(center, 7.0, Color("d2ad6b"), false, 3.0)
-			draw_circle(center, 2.5, Color("d2ad6b"))
-			draw_line(center + Vector2(-10.0, 0.0), center + Vector2(10.0, 0.0), Color("b5c7ce"), 2.0)
-			var output_arrow := Vector2(DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())])
-			draw_line(center + output_arrow * 4.0, center + output_arrow * 13.0, Color("f0d49a"), 2.0)
-		"circuit_assembler":
-			draw_rect(outer, Color("535f69"))
-			draw_rect(Rect2(center + Vector2(-8.0, -7.0), Vector2(16.0, 14.0)), Color("343f49"))
-			draw_circle(center, 4.0, Color("8ec5c3"))
-			var circuit_output_arrow := Vector2(DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())])
-			draw_line(center + circuit_output_arrow * 4.0, center + circuit_output_arrow * 13.0, Color("f0d49a"), 2.0)
 		"storage_depot":
-			draw_rect(outer, Color("685e4b"))
-			draw_rect(Rect2(center + Vector2(-9.0, -8.0), Vector2(18.0, 16.0)), Color("827456"))
-			draw_line(center + Vector2(-5.0, -2.0), center + Vector2(5.0, -2.0), Color("d4c293"), 2.0)
-			draw_line(center + Vector2(-5.0, 3.0), center + Vector2(5.0, 3.0), Color("d4c293"), 2.0)
-			var depot_arrow := Vector2(DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())])
-			var depot_arrow_tip := center + depot_arrow * 13.0
-			var depot_arrow_side := Vector2(-depot_arrow.y, depot_arrow.x)
-			draw_line(center + depot_arrow * 4.0, depot_arrow_tip, Color("f0d49a"), 2.5)
-			draw_line(depot_arrow_tip, depot_arrow_tip - depot_arrow * 4.0 + depot_arrow_side * 3.0, Color("f0d49a"), 2.0)
-			draw_line(depot_arrow_tip, depot_arrow_tip - depot_arrow * 4.0 - depot_arrow_side * 3.0, Color("f0d49a"), 2.0)
-			if not str(building.get("storage_output_filter", "")).is_empty():
-				draw_circle(center + Vector2(7.0, -7.0), 3.0, Color("76d8c4"))
-				draw_circle(center + Vector2(7.0, -7.0), 3.0, Color("eff6d6"), false, 1.0)
+			var filter_id := str(building.get("storage_output_filter", ""))
+			if not filter_id.is_empty():
+				draw_texture_rect(PixelItemArt.texture_for(filter_id), Rect2(center + Vector2(5.0, -12.0), Vector2(10.0, 10.0)), false)
 		"farm_plot":
-			draw_rect(outer, Color("71553b"))
-			draw_rect(Rect2(outer.position + Vector2(4.0, 4.0), outer.size - Vector2(8.0, 8.0)), Color("8d6947"))
 			var crop_state := str(building.get("crop_state", "empty"))
-			if crop_state == "growing":
-				draw_line(center + Vector2(0.0, 7.0), center + Vector2(0.0, -5.0), Color("85bf69"), 3.0)
-				draw_circle(center + Vector2(-4.0, -2.0), 3.0, Color("9bd47d"))
-				draw_circle(center + Vector2(4.0, -4.0), 3.0, Color("9bd47d"))
-			elif crop_state == "ripe":
-				draw_line(center + Vector2(0.0, 8.0), center + Vector2(0.0, -6.0), Color("85bf69"), 3.0)
-				draw_circle(center + Vector2(-5.0, -4.0), 4.0, Color("f4be58"))
-				draw_circle(center + Vector2(5.0, -2.0), 4.0, Color("f4be58"))
-			else:
-				draw_circle(center, 3.0, Color("d2ba85"))
-	if kind == "pumpjack" or kind == "refinery" or kind == "heater":
-		var consumer_state := str(power_consumer_states.get(cell, "disconnected"))
-		var state_color := Color("87c879") if consumer_state == "powered" else Color("e3a65f") if consumer_state == "unpowered" else Color("858b8d")
-		draw_circle(center + Vector2(10, -10), 3.0, state_color)
+			if crop_state == "ripe":
+				draw_texture_rect(PixelItemArt.texture_for("field_food"), Rect2(center + Vector2(4.0, -9.0), Vector2(12.0, 12.0)), false)
+			elif crop_state == "growing":
+				draw_line(center + Vector2(-6.0, 7.0), center + Vector2(-6.0, -3.0), Color("95d75d"), 3.0)
+				draw_line(center + Vector2(6.0, 7.0), center + Vector2(6.0, -3.0), Color("b2e46b"), 3.0)
+
+
+func _draw_rail_track(cell: Vector2i, tile_rect: Rect2, center: Vector2) -> void:
+	draw_rect(tile_rect, Color("51493d"))
+	var horizontal := false
+	for direction in [0, 2]:
+		var neighbor := cell + DIRECTIONS[direction]
+		if buildings.has(neighbor) and ["rail_track", "storage_depot"].has(str(buildings[neighbor].get("kind", ""))):
+			horizontal = true
+			break
+	if horizontal:
+		for offset in [-8.0, 8.0]:
+			draw_line(center + Vector2(-14.0, offset), center + Vector2(14.0, offset), Color("d6d0b9"), 2.0)
+		for offset in [-10.0, 0.0, 10.0]:
+			draw_line(center + Vector2(offset, -11.0), center + Vector2(offset, 11.0), Color("795b43"), 2.0)
+	else:
+		for offset in [-8.0, 8.0]:
+			draw_line(center + Vector2(offset, -14.0), center + Vector2(offset, 14.0), Color("d6d0b9"), 2.0)
+		for offset in [-10.0, 0.0, 10.0]:
+			draw_line(center + Vector2(-11.0, offset), center + Vector2(11.0, offset), Color("795b43"), 2.0)
+
+
+func _draw_direction_arrow(center: Vector2, direction: Vector2) -> void:
+	var tip := center + direction * 12.0
+	var side := Vector2(-direction.y, direction.x)
+	draw_line(center - direction * 6.0, tip, Color("fff0bc"), 2.0)
+	draw_line(tip, tip - direction * 5.0 + side * 3.0, Color("fff0bc"), 2.0)
+	draw_line(tip, tip - direction * 5.0 - side * 3.0, Color("fff0bc"), 2.0)
+
+
+func _draw_cargo_icon(center: Vector2, item_id: String) -> void:
+	if item_id.is_empty():
+		return
+	draw_texture_rect(PixelItemArt.texture_for(item_id), Rect2(center - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), false)
+
+
+func _draw_status_light(center: Vector2, color: Color) -> void:
+	draw_circle(center + Vector2(11.0, -11.0), 3.0, Color("282b2d"))
+	draw_circle(center + Vector2(11.0, -11.0), 2.0, color)
 
 
 func _draw_player_goal() -> void:

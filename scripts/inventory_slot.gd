@@ -7,18 +7,19 @@ var inventory_ui: Control
 var slot_index: int = -1
 
 
-func bind(owner_ui: Control, index: int, stack: Dictionary, selected: bool, touch_enabled: bool) -> void:
+func bind(owner_ui: Control, index: int, stack: Dictionary, selected: bool, touch_enabled: bool, slot_side: float = 0.0) -> void:
 	inventory_ui = owner_ui
 	slot_index = index
 	focus_mode = Control.FOCUS_NONE
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(31.0, 35.0) if touch_enabled else Vector2(48.0, 48.0)
+	var side := slot_side if slot_side > 0.0 else (37.0 if touch_enabled else 52.0)
+	custom_minimum_size = Vector2(side, side)
 	add_theme_font_size_override("font_size", 10)
 	var background := Color("a8c581") if selected else Color("dce9b8") if not stack.is_empty() else Color("8da76e")
 	var border := Color("f9d773") if selected else Color("688752")
-	add_theme_stylebox_override("normal", PanelStyle.make(background, border))
-	add_theme_stylebox_override("hover", PanelStyle.make(Color("b9d991"), Color("f3c966")))
-	add_theme_stylebox_override("pressed", PanelStyle.make(Color("6ab59a"), Color("f5dd85")))
+	add_theme_stylebox_override("normal", _slot_style(background, border))
+	add_theme_stylebox_override("hover", _slot_style(Color("b9d991"), Color("f3c966")))
+	add_theme_stylebox_override("pressed", _slot_style(Color("6ab59a"), Color("f5dd85")))
 	text = ""
 	if stack.is_empty():
 		icon = null
@@ -51,7 +52,20 @@ func bind(owner_ui: Control, index: int, stack: Dictionary, selected: bool, touc
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
-	return inventory_ui.call("_get_drag_payload", slot_index)
+	var payload: Variant = inventory_ui.call("_get_drag_payload", slot_index)
+	if payload == null or icon == null:
+		return null
+	var preview := PanelContainer.new()
+	preview.custom_minimum_size = Vector2(48.0, 48.0)
+	preview.add_theme_stylebox_override("panel", PanelStyle.make(Color("e0e9c5"), Color("f6d66d")))
+	var preview_icon := TextureRect.new()
+	preview_icon.texture = icon
+	preview_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preview.add_child(preview_icon)
+	set_drag_preview(preview)
+	return payload
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
@@ -66,3 +80,9 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		inventory_ui.call("_split_stack", slot_index, true)
 		accept_event()
+
+
+func _slot_style(background: Color, border: Color) -> StyleBoxFlat:
+	var style := PanelStyle.make(background, border)
+	style.set_content_margin_all(1.0)
+	return style
