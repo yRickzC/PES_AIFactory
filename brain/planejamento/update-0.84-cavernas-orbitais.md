@@ -1,6 +1,8 @@
-# Update 0.83 — Cavernas orbitais e veios sincronizados
+# Update 0.84 — Cavernas orbitais e veios sincronizados
 
 ## Objetivo
+
+Este pacote foi reordenado para que a revisão visual solicitada seja o próximo update depois do 0.82. O escopo de cavernas permanece igual e será retomado como 0.84 após a entrega estável da reforma visual 0.83.
 
 Conectar a superfície visitada pela cápsula a uma camada subterrânea procedural. A mineração das duas camadas deve consumir a mesma reserva geológica, seguindo o princípio já usado entre superfície e pilares no planeta inicial.
 

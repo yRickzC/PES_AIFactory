@@ -740,11 +740,18 @@ Plano: [`update-0.82-ecologia-superficies.md`](update-0.82-ecologia-superficies.
 - **Estado:** estável em `master`, código `3712384`, Actions run `50536431619` verde para gameplay, Android/Web/Windows e Pages.
 - **Escopo:** gerar fauna determinística por corpo, reutilizar IA/captura/batalha existentes, expor ações no painel da cápsula e salvar habitats por corpo em v50.
 
-## Update 0.83 — Cavernas orbitais e veios sincronizados
+## Update 0.83 — Reforma visual: personagens, mundo e interface
 
-Plano: [`update-0.83-cavernas-orbitais.md`](update-0.83-cavernas-orbitais.md).
+Plano: [`update-0.83-reforma-visual.md`](update-0.83-reforma-visual.md).
 
-- **Estado:** planejado depois da estabilidade do Update 0.82.
+- **Estado:** próximo update, priorizado após o feedback visual do jogador.
+- **Escopo:** refazer a leitura de mundo, personagens, criaturas, máquinas, itens e interfaces; manter mochila em grade arrastável; melhorar animação da ferramenta e resposta de impactos; começar mundo novo sem correias gratuitas.
+
+## Update 0.84 — Cavernas orbitais e veios sincronizados
+
+Plano: [`update-0.84-cavernas-orbitais.md`](update-0.84-cavernas-orbitais.md).
+
+- **Estado:** planejado para depois da estabilidade do Update 0.83.
 - **Escopo:** gerar uma caverna compacta por corpo, ligar salas e túneis à superfície, sincronizar a quantidade de veios minerais nas duas camadas, adicionar controles de subida/descida e salvar em v51.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
