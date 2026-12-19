@@ -141,6 +141,12 @@ func _active_cargo_ship() -> Dictionary: return {}
 func _inspect_active_cargo_ship() -> bool: return false
 func _serialize_ship_cargo_log() -> Array[Dictionary]: return []
 func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> void: pass
+func _open_orbital_outpost() -> void: pass
+func _close_orbital_outpost() -> void: pass
+func _on_orbital_outpost_action(action: String) -> void: pass
+func _orbital_outpost_data() -> Dictionary: return {}
+func _serialize_orbital_outpost() -> Dictionary: return {}
+func _deserialize_orbital_outpost(payload: Dictionary, saved_version: int) -> void: pass
 func _wildlife_hud_text() -> String: return ""
 func _merger_priority_label(priority: int) -> String: return ""
 func _normalize_storage_buffer(value: Variant) -> Dictionary: return {}

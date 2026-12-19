@@ -17,7 +17,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if market_open or element_catalog_open:
+	if market_open or element_catalog_open or orbital_outpost_open:
 		_update_orbital_camera()
 		_refresh_hud()
 		queue_redraw()
@@ -33,6 +33,10 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if orbital_outpost_open:
+		if event is InputEventKey and event.pressed and not event.echo and [KEY_ESCAPE, KEY_M].has(event.keycode):
+			_close_orbital_outpost()
+		return
 	if ship_routes_open:
 		if event is InputEventKey and event.pressed and not event.echo:
 			match event.keycode:
@@ -42,6 +46,8 @@ func _input(event: InputEvent) -> void:
 					_travel_to_selected_ship_route()
 				KEY_C:
 					_on_ship_route_action("inspect_cargo")
+				KEY_M:
+					_on_ship_route_action("market")
 		return
 	if shipyard_open:
 		if event is InputEventKey and event.pressed and not event.echo:

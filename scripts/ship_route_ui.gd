@@ -60,6 +60,7 @@ var _destination_grid: GridContainer
 var _destination_buttons: Dictionary = {}
 var _travel_button: Button
 var _inspect_cargo_button: Button
+var _market_button: Button
 var _refresh_elapsed: float = 0.0
 
 
@@ -119,6 +120,10 @@ func setup(game: Node) -> void:
 	_inspect_cargo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspect_cargo_button.pressed.connect(func(): action_requested.emit("inspect_cargo"))
 	footer.add_child(_inspect_cargo_button)
+	_market_button = _button("Mercado")
+	_market_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_market_button.pressed.connect(func(): action_requested.emit("market"))
+	footer.add_child(_market_button)
 	_travel_button = _button("Viajar")
 	_travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_travel_button.pressed.connect(func(): action_requested.emit("travel"))
@@ -151,6 +156,8 @@ func refresh() -> void:
 	var current_id := str(_game.get("ship_current_body_id"))
 	var current: Dictionary = bodies.get(current_id, bodies["home_orbit"])
 	_current_label.text = "Sistema %s · órbita de %s · combustível %d/%d" % [str(system["star_name"]), str(current["name"]), int(_game.get("ship_fuel")), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
+	_market_button.disabled = current_id != "dry_orbit"
+	_market_button.text = "Mercado" if current_id == "dry_orbit" else "Sem posto"
 	_refresh_cargo_status(bodies)
 	for body_id_variant in _destination_buttons.keys():
 		var body_id := str(body_id_variant)

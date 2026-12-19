@@ -1,6 +1,11 @@
 extends "res://scripts/game_module_16.gd"
 
 func _load_game() -> void:
+	orbital_outpost_open = false
+	if is_instance_valid(player):
+		player.set_process(true)
+	if is_instance_valid(orbital_outpost_ui):
+		orbital_outpost_ui.call("close")
 	if market_open:
 		_close_village_market("Mercado fechado ao carregar o save.")
 	if not FileAccess.file_exists("user://pes_aifactory_save.json"):
@@ -69,6 +74,7 @@ func _load_game() -> void:
 	if saved_version >= 6:
 		city_integrity = clampi(int(payload.get("city_integrity", 100)), 1, 100)
 		world_day_count = maxi(0, int(payload.get("world_day_count", 0)))
+		call("_deserialize_orbital_outpost", payload, saved_version)
 		village_discovered = bool(payload.get("village_discovered", false))
 		village_raid = _deserialize_village_raid(payload.get("village_raid", {}), village_raid)
 		raid_tower_timer = clampf(float(payload.get("raid_tower_timer", 0.0)), 0.0, 10.0)

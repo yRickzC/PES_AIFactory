@@ -7,6 +7,7 @@ Dar uma função de jogo ao destino da rota do Update 0.51. No entreposto do est
 ## Origem e escolhas de escopo
 
 - O usuário pediu postos comerciais no espaço, cargueiros com rotas justificadas, combustível finito e escolhas de indústria/exploração que tenham utilidade.
+- O usuário reforçou que `PES` deve aparecer somente no nome do repositório. O nome do app, APK e executável já usa `AIFactory`; este pacote também remove `PES` do identificador Android (`com.yrickz.aifactory`). A troca de identificador faz o Android tratar os próximos APKs como outro pacote; versões instaladas anteriormente não atualizam em lugar.
 - O Update 0.51 criou uma entrega de placas de ferro para reparo de cascos. O estaleiro em `dry_orbit` passa a ser o primeiro entreposto orbital visitável, para fechar o lado do consumidor sem criar uma segunda cadeia fictícia.
 - A primeira versão usa somente itens que já existem: `iron_plate`, `refined_fuel` e `credits`. Não adiciona recurso ou moeda nova.
 - O comércio fica restrito ao sistema local atual. A estação recebe um nome estável pela seed, compra placas até cumprir sua demanda diária e vende uma quantidade finita de combustível por dia.
@@ -19,6 +20,7 @@ Dar uma função de jogo ao destino da rota do Update 0.51. No entreposto do est
 
 - Gerar o nome do entreposto a partir da seed do sistema e associá-lo ao estaleiro de `dry_orbit`.
 - Abrir uma tela touch/desktop pelo botão no mapa orbital e pela tecla `M`; exibir nome, itens, preços, estoque, demanda e créditos.
+- Preservar o ícone pixel art e usar `AIFactory` no nome do aplicativo, APK, executável e identificador Android.
 - Permitir vender uma placa de ferro por ação, até a demanda diária acabar.
 - Permitir comprar uma unidade de combustível refinado por ação, até o estoque diário acabar.
 - Permitir transferir combustível refinado do inventário para os tanques da nave no entreposto, sem exceder a capacidade instalada.
@@ -51,26 +53,28 @@ Dar uma função de jogo ao destino da rota do Update 0.51. No entreposto do est
 
 ### Produção
 
-- [ ] Criar um entreposto local de nome determinístico em `dry_orbit`.
-- [ ] Adicionar estoque diário finito de combustível e demanda diária de placas de ferro, com preços legíveis e estáveis durante o dia.
-- [ ] Criar uma interface de mercado touch/desktop que abra a partir do mapa orbital.
-- [ ] Comprar e vender itens existentes com limites corretos de estoque, demanda, inventário e créditos.
-- [ ] Permitir abastecer os tanques em órbita usando o combustível do inventário.
-- [ ] Salvar o estado do entreposto em v40 e inicializar saves v39 sem perder dados existentes.
-- [ ] Manter os arquivos GDScript abaixo de 400 linhas.
+- [x] Criar um entreposto local de nome determinístico em `dry_orbit`.
+- [x] Adicionar estoque diário finito de combustível e demanda diária de placas de ferro, com preços legíveis e estáveis durante o dia.
+- [x] Criar uma interface de mercado touch/desktop que abra a partir do mapa orbital.
+- [x] Comprar e vender itens existentes com limites corretos de estoque, demanda, inventário e créditos.
+- [x] Permitir abastecer os tanques em órbita usando o combustível do inventário.
+- [x] Salvar o estado do entreposto em v40 e inicializar saves v39 sem perder dados existentes.
+- [x] Manter o ícone pixel art e remover `PES` do identificador Android, mantendo `AIFactory` como nome público.
+- [x] Manter os arquivos GDScript abaixo de 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Testar identidade do entreposto e preços repetíveis pela seed.
-- [ ] Testar compra, venda, falta de créditos, falta de itens, limite de estoque e limite de demanda sem valores negativos.
-- [ ] Testar abastecimento com tanque vazio, parcialmente cheio, cheio e sem combustível no inventário.
-- [ ] Testar bloqueio fora de `dry_orbit`, navegação mobile/desktop, save v40 e migração v39.
-- [ ] Rodar importação, gameplay smoke, inicialização headless e `graphify update .`.
+- [x] Testar identidade do entreposto e preços repetíveis pela seed.
+- [x] Testar compra, venda, falta de créditos, falta de itens, limite de estoque e limite de demanda sem valores negativos.
+- [x] Testar abastecimento com tanque vazio, parcialmente cheio, cheio e sem combustível no inventário.
+- [x] Testar bloqueio fora de `dry_orbit`, navegação mobile/desktop, save v40 e migração v39.
+- [x] Rodar importação, gameplay smoke, inicialização headless e `graphify update .`.
 - [ ] Fazer push do código em `master` e aguardar workflow, exports Android/Web/Windows e Pages verdes.
 
 ## Critérios de saída
 
 - Só o entreposto determinístico de `dry_orbit` libera as trocas desta versão.
+- Nome público, APK e identificador Android usam `AIFactory`, sem `PES`.
 - Placas vendidas e combustível comprado atualizam uma unidade por ação e respeitam os limites diários.
 - A transferência de combustível respeita o tanque instalado e nunca produz combustível grátis.
 - O mesmo seed e dia exibem nome e preços estáveis; o estoque/demanda não se renova até o próximo dia.

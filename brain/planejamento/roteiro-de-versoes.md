@@ -569,8 +569,8 @@ Plano: [`update-0.51-rede-de-cargueiros.md`](update-0.51-rede-de-cargueiros.md).
 
 Plano: [`update-0.52-entreposto-orbital.md`](update-0.52-entreposto-orbital.md).
 
-- **Estado:** plano documental; segundo pacote da logística espacial local.
-- **Escopo:** tornar o destino do cargueiro um entreposto utilizável: vender placas de ferro ao estaleiro com limite diário, comprar combustível refinado de estoque finito, abastecer tanques enquanto a nave está em órbita e salvar o estado do mercado em v40.
+- **Estado:** produção implementada localmente; importação e gameplay smoke passaram em Godot 4.7.2; exportação e Pages aguardam o push de código.
+- **Escopo:** tornar o destino do cargueiro um entreposto utilizável: vender placas de ferro ao estaleiro com limite diário, comprar combustível refinado de estoque finito, abastecer tanques enquanto a nave está em órbita, salvar o estado do mercado em v40 e remover `PES` do identificador Android do app.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

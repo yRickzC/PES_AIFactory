@@ -62,24 +62,24 @@ func _verify_core_05() -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 39 and (payload.get("ship_cargo_inspection_log", []) as Array).size() == 1, "Save v39 should persist inspected manifests."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and (payload.get("ship_cargo_inspection_log", []) as Array).size() == 1, "The current save should persist inspected manifests."):
 		return false
 	game.call("_load_game")
 	log = game.get("ship_cargo_inspection_log")
-	if not _expect(log.size() == 1 and str(log[0]["shipment_id"]) == str(payload["ship_cargo_inspection_log"][0]["shipment_id"]), "Loading v39 should restore the recorded cargo history."):
+	if not _expect(log.size() == 1 and str(log[0]["shipment_id"]) == str(payload["ship_cargo_inspection_log"][0]["shipment_id"]), "Loading the current save should restore the recorded cargo history."):
 		return false
 	var legacy: Dictionary = (payload as Dictionary).duplicate(true)
-	legacy["save_version"] = 38
-	legacy.erase("ship_cargo_inspection_log")
+	legacy["save_version"] = 39
+	legacy.erase("orbital_outpost")
 	var legacy_inventory: Dictionary = (legacy["inventory"] as Dictionary).duplicate(true)
 	var legacy_fuel := int(game.get("ship_fuel"))
 	save_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not _expect(save_file != null, "Could not write the v38 cargo migration fixture."):
+	if not _expect(save_file != null, "Could not write the v39 save migration fixture."):
 		return false
 	save_file.store_string(JSON.stringify(legacy))
 	save_file.close()
 	game.call("_load_game")
-	var migrated := _expect((game.get("ship_cargo_inspection_log") as Array).is_empty() and str(game.get("ship_current_body_id")) == "dry_orbit" and int(game.get("ship_fuel")) == legacy_fuel and (game.get("inventory") as Dictionary) == legacy_inventory, "Loading v38 should retain orbital navigation, fuel and inventory and initialize cargo records empty.")
+	var migrated := _expect((game.get("ship_cargo_inspection_log") as Array).size() == 1 and str(game.get("ship_current_body_id")) == "dry_orbit" and int(game.get("ship_fuel")) == legacy_fuel and (game.get("inventory") as Dictionary) == legacy_inventory, "Loading v39 should retain cargo history, orbital navigation, fuel and inventory while initializing the new market state.")
 	game.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
@@ -97,4 +97,4 @@ func _verify_app_branding() -> bool:
 		return false
 	var presets := preset_file.get_as_text()
 	preset_file.close()
-	return _expect(presets.contains("package/name=\"AIFactory\"") and presets.contains("launcher_icons/main_192x192=\"res://assets/aifactory_icon_192.png\"") and presets.contains("application/product_name=\"AIFactory\"") and not presets.contains("PES_AIFactory.apk") and not presets.contains("PES_AIFactory.exe"), "Android and Windows exports should show AIFactory and should not carry the repository prefix in their app names.")
+	return _expect(presets.contains("package/name=\"AIFactory\"") and presets.contains("package/unique_name=\"com.yrickz.aifactory\"") and presets.contains("launcher_icons/main_192x192=\"res://assets/aifactory_icon_192.png\"") and presets.contains("application/product_name=\"AIFactory\"") and not presets.contains("pes_aifactory") and not presets.contains("PES_AIFactory.apk") and not presets.contains("PES_AIFactory.exe"), "Android and Windows exports should use AIFactory with no PES prefix in the app name or package identifier.")

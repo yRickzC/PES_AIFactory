@@ -107,19 +107,19 @@ func _verify_ship_routes(game: Node) -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 39 and str(payload.get("ship_navigation", {}).get("body_id", "")) == "moon_orbit" and (payload.get("ship_navigation", {}).get("visited", []) as Array).has("moon_orbit"), "Save v39 should persist the current orbit and visited destinations."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(payload.get("ship_navigation", {}).get("body_id", "")) == "moon_orbit" and (payload.get("ship_navigation", {}).get("visited", []) as Array).has("moon_orbit"), "The current save should persist the current orbit and visited destinations."):
 		return false
 	var saved_surface_inventory: Dictionary = (payload as Dictionary)["inventory"].duplicate(true)
 	game.call("_load_game")
-	if not _expect(str(game.get("ship_current_body_id")) == "moon_orbit" and bool((game.get("ship_visited_bodies") as Dictionary).get("moon_orbit", false)), "Loading v38 should restore the current orbital body and visited destinations."):
+	if not _expect(str(game.get("ship_current_body_id")) == "moon_orbit" and bool((game.get("ship_visited_bodies") as Dictionary).get("moon_orbit", false)), "Loading v40 should restore the current orbital body and visited destinations."):
 		return false
-	if not _expect((game.get("buildings") as Dictionary) == surface_buildings, "Loading v38 navigation should not change surface buildings."):
+	if not _expect((game.get("buildings") as Dictionary) == surface_buildings, "Loading v40 navigation should not change surface buildings."):
 		return false
 	var loaded_inventory: Dictionary = game.get("inventory")
 	for item in saved_surface_inventory:
-		if not _expect(int(loaded_inventory.get(item, -1)) == int(saved_surface_inventory[item]), "Loading v38 navigation should preserve every saved inventory count."):
+		if not _expect(int(loaded_inventory.get(item, -1)) == int(saved_surface_inventory[item]), "Loading v40 navigation should preserve every saved inventory count."):
 			return false
-	if not _expect(game.get_node("Player").position == surface_player_position, "Loading v38 navigation should not move the player from the home surface."):
+	if not _expect(game.get_node("Player").position == surface_player_position, "Loading v40 navigation should not move the player from the home surface."):
 		return false
 	var legacy_payload: Dictionary = (payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 37
@@ -135,7 +135,7 @@ func _verify_ship_routes(game: Node) -> bool:
 	var corrupt_payload: Dictionary = (payload as Dictionary).duplicate(true)
 	corrupt_payload["ship_navigation"] = {"body_id": "outside_system", "visited": "corrupted"}
 	save_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not _expect(save_file != null, "Could not write the malformed v39 navigation fixture."):
+	if not _expect(save_file != null, "Could not write the malformed v40 navigation fixture."):
 		return false
 	save_file.store_string(JSON.stringify(corrupt_payload))
 	save_file.close()

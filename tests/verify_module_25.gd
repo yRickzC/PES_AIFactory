@@ -117,10 +117,10 @@ func _verify_ship_workshop(game: Node) -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 39 and bool(payload.get("ship_design", {}).get("orbital", false)) and str(payload.get("ship_design", {}).get("deck", "")) == "visual", "Save v39 should store the modular ship, finish, fuel, orbital state and active deck."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(payload.get("ship_design", {}).get("orbital", false)) and str(payload.get("ship_design", {}).get("deck", "")) == "visual", "The current save should store the modular ship, finish, fuel, orbital state and active deck."):
 		return false
 	game.call("_load_game")
-	if not _expect(bool(game.get("ship_orbital")) and not bool(game.get("orbital_map_active")) and int(game.get("ship_fuel")) == 3 and str(game.get("shipyard_deck")) == "visual" and int((game.get("ship_finishes") as Dictionary).get(Vector2i.ZERO, -1)) == 2, "Loading v38 should restore the ship design and finish while closing the map camera."):
+	if not _expect(bool(game.get("ship_orbital")) and not bool(game.get("orbital_map_active")) and int(game.get("ship_fuel")) == 3 and str(game.get("shipyard_deck")) == "visual" and int((game.get("ship_finishes") as Dictionary).get(Vector2i.ZERO, -1)) == 2, "Loading v40 should restore the ship design and finish while closing the map camera."):
 		return false
 	var legacy_payload: Dictionary = (payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 36
