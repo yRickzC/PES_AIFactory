@@ -479,7 +479,7 @@ Plano: [`update-0.40-catalogo-periodico.md`](update-0.40-catalogo-periodico.md).
 
 Plano: [`update-0.41-liga-de-niquel-cromo.md`](update-0.41-liga-de-niquel-cromo.md).
 
-- **Estado:** documentação pronta para publicação; implementação começa depois que seu workflow documental passar.
+- **Estado local:** implementação pronta; testes de gameplay, smoke, Graphify e diff check passaram. Plano documental `56f04ab`/Actions #96 verde; aguardando push do código e Actions.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

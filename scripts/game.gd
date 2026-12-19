@@ -32,7 +32,9 @@ const LEGACY_ORE_TO_PRODUCT: Dictionary = {
 }
 const LEGACY_ELEMENT_ITEM_IDS: Dictionary = {"C": "carbon_ore", "Al": "aluminum_ore", "Si": "silicon_ore", "Fe": "iron_ore", "Cu": "copper_ore"}
 const LEGACY_ELEMENT_PRODUCT_IDS: Dictionary = {"C": "copper_plate", "Al": "aluminum_plate", "Si": "silicon_wafer", "Fe": "iron_plate", "Cu": "copper_plate"}
-const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate"]
+const NICKEL_ORE_ID: String = "element_028_ni_ore"
+const CHROMIUM_ORE_ID: String = "element_024_cr_ore"
+const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
 const CREATURE_NAME_PREFIXES: Array[String] = ["va", "mo", "ki", "ra", "zu", "te", "lo", "shi"]
@@ -72,12 +74,14 @@ const MARKET_BUY_OFFERS: Array[Dictionary] = [
 	{"item": "stone", "price": 4},
 	{"item": "crop_seed", "price": 5},
 	{"item": "field_food", "price": 4},
+	{"item": "nichrome_bar", "price": 30},
 ]
 const MARKET_SELL_OFFERS: Array[Dictionary] = [
 	{"item": "field_food", "price": 2},
 	{"item": "copper_plate", "price": 5},
 	{"item": "iron_plate", "price": 8},
 	{"item": "circuit", "price": 16},
+	{"item": "nichrome_bar", "price": 20},
 ]
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
@@ -119,7 +123,7 @@ const POWER_POLE_RANGE: int = 4
 const POWER_CONSUMER_RANGE: int = 2
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
-	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "stone": 4},
+	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "nichrome_bar": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"belt": {"wood": 1, "stone": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1, "aluminum_plate": 1},
@@ -181,6 +185,7 @@ var inventory: Dictionary = {
 	"bond_charm": 0, "bond_tonic": 0,
 	"crop_seed": 1, "field_food": 0, "credits": 0,
 	"crude_oil": 0, "refined_fuel": 0,
+	"nichrome_bar": 0,
 }
 var market_open: bool = false
 var market_side: String = "buy"
@@ -291,6 +296,8 @@ func _initialize_element_catalog() -> void:
 			inventory[item_id] = 0
 		if not inventory.has(product_id):
 			inventory[product_id] = 0
+	if not STORAGE_ITEM_KINDS.has("nichrome_bar"):
+		STORAGE_ITEM_KINDS.append("nichrome_bar")
 	discovered_elements.clear()
 	element_catalog_selection = 0
 
@@ -5219,6 +5226,10 @@ func _smelter_product(ore_buffer: Dictionary, mode: String = "automatic") -> Str
 			return "silicon_wafer" if int(ore_buffer.get("silicon_ore", 0)) > 0 else ""
 		"aluminum_plate":
 			return "aluminum_plate" if int(ore_buffer.get("aluminum_ore", 0)) > 0 else ""
+		"nichrome_bar":
+			return "nichrome_bar" if int(ore_buffer.get(NICKEL_ORE_ID, 0)) >= 2 and int(ore_buffer.get(CHROMIUM_ORE_ID, 0)) >= 2 else ""
+	if int(ore_buffer.get(NICKEL_ORE_ID, 0)) >= 2 and int(ore_buffer.get(CHROMIUM_ORE_ID, 0)) >= 2:
+		return "nichrome_bar"
 	if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0:
 		return "steel_plate"
 	var ore_kind := _first_buffered_ore(ore_buffer)
@@ -5227,6 +5238,8 @@ func _smelter_product(ore_buffer: Dictionary, mode: String = "automatic") -> Str
 
 func _smelter_input_ores(ore_buffer: Dictionary, product_kind: String) -> Array:
 	match product_kind:
+		"nichrome_bar":
+			return [NICKEL_ORE_ID, NICKEL_ORE_ID, CHROMIUM_ORE_ID, CHROMIUM_ORE_ID] if int(ore_buffer.get(NICKEL_ORE_ID, 0)) >= 2 and int(ore_buffer.get(CHROMIUM_ORE_ID, 0)) >= 2 else []
 		"steel_plate":
 			return ["iron_ore", "carbon_ore"] if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0 else []
 		"iron_plate":
@@ -5262,6 +5275,8 @@ func _smelter_recipe_mode_name(mode: String) -> String:
 			return "Wafer de silício"
 		"aluminum_plate":
 			return "Placa de alumínio"
+		"nichrome_bar":
+			return "Liga de níquel-cromo"
 	return "Automático"
 
 
@@ -5277,6 +5292,8 @@ func _smelter_recipe_badge_text(mode: String) -> String:
 			return "Si"
 		"aluminum_plate":
 			return "Al"
+		"nichrome_bar":
+			return "NiCr"
 	return "AUTO"
 
 
@@ -6098,7 +6115,7 @@ func _save_game() -> void:
 		if discovered_elements.has(item_id):
 			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 31,
+		"save_version": 32,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -6340,7 +6357,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		for element in periodic_elements:
@@ -6615,7 +6632,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nE perto do distribuidor: definir/limpar filtro"
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\nE perto do combinador: alternar/priorizar entradas"
-		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al"
+		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
@@ -6789,6 +6806,8 @@ func _item_name(kind: String) -> String:
 			return "wafer de silício"
 		"aluminum_plate":
 			return "placa de alumínio"
+		"nichrome_bar":
+			return "barra de nicromo"
 		"copper_wire":
 			return "fio de cobre"
 		"circuit":

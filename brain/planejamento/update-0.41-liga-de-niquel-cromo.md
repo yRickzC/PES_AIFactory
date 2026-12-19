@@ -35,22 +35,23 @@ Transformar dois elementos do catálogo periódico já extraíveis em uma liga i
 
 - [x] Registrar a necessidade de aplicação útil para elementos e ligas.
 - [x] Atualizar o sistema químico, roadmap e lista de tarefas.
-- [ ] Publicar este plano em `master` e confirmar o workflow documental antes do código.
+- [x] Publicar este plano em `master` e confirmar o workflow documental antes do código.
 
 ### Produção
 
-- [ ] Adicionar receita de nichrome por minério de níquel e cromo à fundidora manual e automática.
-- [ ] Integrar nichrome à construção da perfuradora avançada e aos sistemas atuais de item e mercado.
-- [ ] Preservar modos de receita anteriores e atualizar saves v31→v32 sem perda.
-- [ ] Atualizar Graphify e revisar o diff.
+- [x] Adicionar receita de nichrome por minério de níquel e cromo à fundidora manual e automática.
+- [x] Integrar nichrome à construção da perfuradora avançada e aos sistemas atuais de item e mercado.
+- [x] Preservar modos de receita anteriores e atualizar saves v31→v32 sem perda.
+- [x] Atualizar Graphify e revisar o diff.
 
 ### Verificação e entrega
 
-- [ ] Testar receita manual/automática, falta de insumo, saída bloqueada e conservação dos buffers.
-- [ ] Testar produção e transporte do nichrome por esteira, depósito e trem.
-- [ ] Testar custo da perfuradora avançada e comércio da liga.
-- [ ] Cobrir save/load e migração v31, preservando construções, receitas, cargas e inventário.
-- [ ] Rodar o fluxo de gameplay e o smoke local.
+- [x] Testar receita manual/automática, falta de insumo, saída bloqueada e conservação dos buffers.
+- [x] Testar produção e transporte do nichrome por esteira, depósito e trem.
+- [x] Testar custo da perfuradora avançada e ofertas de compra/venda da liga.
+- [x] Cobrir save/load e migração v31, preservando construções, receitas, cargas e inventário.
+- [x] Rodar o fluxo de gameplay e o smoke local.
+- [x] Revisar o diff com `git diff --check`.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
 
 ## Critérios de saída
@@ -63,7 +64,7 @@ Transformar dois elementos do catálogo periódico já extraíveis em uma liga i
 
 ## Registro de execução
 
-- **Push documental:** pendente.
-- **Actions documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** commit `56f04ab` em `master`.
+- **Actions documental:** run #96 verde; exports Android/Web/Windows, gameplay smoke e Pages.
+- **Verificação local:** gameplay suíte `godot --headless --path . --script tests/verify_game.gd`, smoke `godot --headless --path . --quit-after 2`, `graphify update .` e `git diff --check` aprovados.
 - **Push de código e Actions:** pendentes.
