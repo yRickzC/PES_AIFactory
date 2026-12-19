@@ -13,6 +13,12 @@ func _interact_surface_target() -> void:
 		if villager_distance < best_distance:
 			action = "villager"
 			best_distance = villager_distance
+	var house_cell: Vector2i = call("_nearest_residential_house", player.global_position, TILE_SIZE * 1.6)
+	if house_cell.x >= 0:
+		var house_distance := player.global_position.distance_to(_cell_center(house_cell))
+		if house_distance <= best_distance:
+			action = "residential_house"
+			best_distance = house_distance
 	var farm_cell := _nearest_farm_plot(player.global_position, TILE_SIZE * 1.6)
 	if farm_cell.x >= 0:
 		var farm_distance := player.global_position.distance_to(_cell_center(farm_cell))
@@ -65,6 +71,8 @@ func _interact_surface_target() -> void:
 			_refuel_vehicle()
 		"villager":
 			_interact_villager()
+		"residential_house":
+			status_message = str(call("_city_inspection_text"))
 		"farm_plot":
 			_interact_farm_plot(farm_cell)
 		"power_generator":

@@ -106,6 +106,7 @@ func _serialize_villager(villager: Dictionary) -> Dictionary:
 		"request_quantity": int(villager.get("request_quantity", 1)),
 		"threatened": bool(villager.get("threatened", false)),
 		"hostile": bool(villager.get("hostile", false)),
+		"city_resident": bool(villager.get("city_resident", false)),
 		"job_building_cell": [job_cell.x, job_cell.y] if job_cell.x >= 0 and job_cell.y >= 0 else [],
 	}
 
@@ -157,6 +158,7 @@ func _deserialize_villager(row: Dictionary, generated: Dictionary, saved_version
 	villager["request_quantity"] = clampi(int(row.get("request_quantity", generated.get("request_quantity", 1))), 1, 10)
 	villager["threatened"] = bool(row.get("threatened", false))
 	villager["hostile"] = bool(row.get("hostile", int(villager["relationship"]) <= -20))
+	villager["city_resident"] = bool(row.get("city_resident", generated.get("city_resident", false)))
 	var job_cell := Vector2i(-1, -1)
 	var saved_job_cell: Variant = row.get("job_building_cell", [])
 	if saved_job_cell is Array and saved_job_cell.size() >= 2:

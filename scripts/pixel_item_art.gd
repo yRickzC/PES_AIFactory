@@ -37,7 +37,7 @@ static func texture_for(item_id: String) -> Texture2D:
 		_draw_capsule(image, palette, item_id)
 	elif item_id == "refined_fuel" or item_id == "crude_oil":
 		_draw_flask(image, palette)
-	elif ["drill", "advanced_drill", "electric_drill", "pumpjack", "fluid_pipe", "oil_tank", "refinery", "power_generator", "power_pole", "orbital_launch_pad", "heater", "cooler", "smelter", "wire_mill", "circuit_assembler", "storage_depot", "farm_plot", "rail_track", "rail_locomotive", "rover", "home", "meeting", "blacksmith", "trader", "scout", "wall", "watchtower", "settlement_beacon", "belt", "fast_belt", "belt_splitter", "belt_merger", "belt_crossing"].has(item_id):
+	elif ["drill", "advanced_drill", "electric_drill", "pumpjack", "fluid_pipe", "oil_tank", "refinery", "power_generator", "power_pole", "orbital_launch_pad", "heater", "cooler", "smelter", "wire_mill", "circuit_assembler", "storage_depot", "farm_plot", "rail_track", "rail_locomotive", "rover", "home", "meeting", "blacksmith", "trader", "scout", "wall", "watchtower", "settlement_beacon", "residential_house", "belt", "fast_belt", "belt_splitter", "belt_merger", "belt_crossing"].has(item_id):
 		_draw_machine(image, item_id, palette)
 	elif item_id.contains("ore") or item_id.contains("element_"):
 		_draw_ore(image, palette, item_id)
@@ -308,6 +308,11 @@ static func _draw_machine(image: Image, kind: String, palette: Array[Color]) -> 
 			_box(image, 7, 2, 2, 5, Color("e5d38b"))
 			_box(image, 5, 4, 6, 2, Color("9fe4c6"))
 			_box(image, 7, 1, 2, 2, Color("f5df75"))
+		"residential_house":
+			_box(image, 2, 6, 12, 8, Color("73473f"))
+			_box(image, 3, 4, 10, 3, Color("c2674c"))
+			_box(image, 5, 5, 6, 2, Color("f1ca79"))
+			_box(image, 7, 9, 3, 5, Color("563b38"))
 		"drill", "advanced_drill", "electric_drill", "pumpjack":
 			_box(image, 6, 2, 4, 7, Color("44494d"))
 			_box(image, 7, 2, 2, 6, shine)

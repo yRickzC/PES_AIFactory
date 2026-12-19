@@ -56,7 +56,7 @@ func _save_game() -> void:
 	var city_building_rows: Array = []
 	for cell_variant in city_buildings:
 		var cell: Vector2i = cell_variant
-		city_building_rows.append({"x": cell.x, "y": cell.y, "kind": str(city_buildings[cell].get("kind", ""))})
+		city_building_rows.append({"x": cell.x, "y": cell.y, "kind": str(city_buildings[cell].get("kind", "")), "resident_id": str(city_buildings[cell].get("resident_id", "")), "vacant_since_day": int(city_buildings[cell].get("vacant_since_day", world_day_count))})
 	var lava_foundation_rows: Array = []
 	for cell_variant in lava_foundations:
 		var cell: Vector2i = cell_variant
@@ -111,6 +111,8 @@ func _save_game() -> void:
 		"blacksmith_upgrade_used": blacksmith_upgrade_used,
 		"melee_damage_bonus": melee_damage_bonus,
 		"city_buildings": city_building_rows,
+		"city_arrival_sequence": int(city_arrival_sequence),
+		"city_last_arrival_day": int(city_last_arrival_day),
 		"city_integrity": city_integrity,
 		"world_day_count": world_day_count,
 		"village_discovered": village_discovered,

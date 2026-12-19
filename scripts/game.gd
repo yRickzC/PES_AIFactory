@@ -1,4 +1,4 @@
-extends "res://scripts/game_ui_bridge.gd"
+extends "res://scripts/game_module_36.gd"
 
 func _ready() -> void:
 	y_sort_enabled = true

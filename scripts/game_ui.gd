@@ -63,7 +63,7 @@ func refresh(game: Node) -> void:
 	var layer := "Caverna" if str(game.get("current_layer")) == "cave" else biome
 	if _touch_enabled:
 		layer = layer.left(9)
-	_top_status.text = "♥ %d/%d · %s" % [int(game.get("player_hp")), PLAYER_HP_MAX, layer]
+	_top_status.text = "♥ %d/%d · %s\n%s" % [int(game.get("player_hp")), PLAYER_HP_MAX, layer, str(game.call("_city_hud_status"))]
 	var status := str(game.get("status_message"))
 	if status.is_empty():
 		status = _context_hint(game)
@@ -242,6 +242,7 @@ func _build_quickbar() -> void:
 	_add_build_button("5 · Muralha", "wall")
 	_add_build_button("6 · Torre", "watchtower")
 	_add_build_button("Shift+F6 · Marco urbano", "settlement_beacon")
+	_add_build_button("Casa", "residential_house")
 	_add_build_button("7 · Rover", "rover")
 	_add_build_button("8 · Horta", "farm_plot")
 	_add_build_button("9 · Bomba", "pumpjack")

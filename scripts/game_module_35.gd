@@ -226,7 +226,7 @@ func _deserialize_world_events(payload: Dictionary) -> void:
 		if not row_variant is Dictionary:
 			continue
 		var row: Dictionary = row_variant
-		if not ["wildlife_hunt", "dungeon_raid", "cargo_sighting"].has(str(row.get("type", ""))):
+		if not ["wildlife_hunt", "dungeon_raid", "cargo_sighting", "settlement_arrival"].has(str(row.get("type", ""))):
 			continue
 		if not ["active", "resolved"].has(str(row.get("state", ""))):
 			continue

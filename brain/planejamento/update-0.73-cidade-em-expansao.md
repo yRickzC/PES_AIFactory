@@ -48,13 +48,13 @@ Construir moradias no distrito do assentamento para ampliar sua capacidade. Depo
 ## Tarefas
 
 - [x] Publicar este plano em `master` antes do código do Update 0.73.
-- [ ] Adicionar a casa residencial ao custo, construção, hotbar e validação do distrito.
-- [ ] Implementar capacidade, ocupação, chegada no dia certo e limite diário/global.
-- [ ] Criar moradores procedurais integrados às rotinas, pedidos, diálogo, relações e contratos existentes.
-- [ ] Registrar a chegada no diário do Update 0.71 e exibir população/capacidade e vagas.
-- [ ] Persistir residentes/casas e preservar save v43 sem duplicação.
-- [ ] Cobrir ausência de casa, datas, vagas, limite, identidade determinística, save/load, interação, evento e desmontagem segura.
-- [ ] Rodar importação, suíte completa, exports Android/Web/Windows e Pages; tentar inspeção gráfica e registrar a limitação se o desktop seguir indisponível.
+- [x] Adicionar a casa residencial ao custo, construção, hotbar e validação do distrito.
+- [x] Implementar capacidade, ocupação, chegada no dia certo e limite diário/global.
+- [x] Criar moradores procedurais integrados às rotinas, pedidos, diálogo, relações e contratos existentes.
+- [x] Registrar a chegada no diário do Update 0.71 e exibir população/capacidade e vagas.
+- [x] Persistir residentes/casas e preservar save v43 sem duplicação.
+- [x] Cobrir ausência de casa, datas, vagas, limite, identidade determinística, save/load, interação, evento e desmontagem segura.
+- [ ] Importação Godot e suíte completa passaram. O controle visual ficou indisponível neste Cloud; aguardar os exports Android/Web/Windows e Pages do GitHub Actions.
 
 ## Critérios de saída
 

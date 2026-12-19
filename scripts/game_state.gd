@@ -103,6 +103,7 @@ const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
 	"settlement_beacon": {"wood": 8, "stone": 6, "iron_plate": 2},
+	"residential_house": {"wood": 8, "stone": 4},
 }
 const VEHICLE_COSTS: Dictionary = {
 	"rover": {"iron_plate": 6, "circuit": 2, "wood": 4},
@@ -295,6 +296,8 @@ var village_center: Vector2i = Vector2i.ZERO
 var village_layout_id: int = 0
 var village_buildings: Dictionary = {}
 var city_buildings: Dictionary = {}
+var city_arrival_sequence: int = 0
+var city_last_arrival_day: int = -1
 var village_paths: Dictionary = {}
 var villagers: Dictionary = {}
 var village_reputation: int = 0
