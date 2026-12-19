@@ -199,6 +199,12 @@ func _deserialize_village_raid(value: Variant, generated: Dictionary) -> Diction
 	raid["id"] = str(row.get("id", generated.get("id", "")))
 	raid["source_dungeon_id"] = str(row.get("source_dungeon_id", generated.get("source_dungeon_id", dungeon_id)))
 	raid["state"] = state
+	var fallback_target := Vector2i(int(generated.get("target_x", village_center.x)), int(generated.get("target_y", village_center.y)))
+	var target := Vector2i(int(row.get("target_x", fallback_target.x)), int(row.get("target_y", fallback_target.y)))
+	if target.x < 0 or target.y < 0 or target.x >= WORLD_SIZE or target.y >= WORLD_SIZE:
+		target = fallback_target
+	raid["target_x"] = target.x
+	raid["target_y"] = target.y
 	raid["warning_total"] = clampf(float(row.get("warning_total", VILLAGE_RAID_WARNING_SECONDS)), 0.0, VILLAGE_RAID_WARNING_SECONDS + VILLAGE_RAID_TOWER_WARNING_BONUS)
 	raid["warning_timer"] = clampf(float(row.get("warning_timer", 0.0)), 0.0, float(raid["warning_total"]))
 	return raid

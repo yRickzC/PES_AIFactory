@@ -67,19 +67,19 @@ func _village_hud_text() -> String:
 	match raid_state:
 		"locked":
 			if not boss_defeated and _village_raid_distance_tiles() <= VILLAGE_RAID_RADIUS_TILES:
-				raid_text = "Dungeon %s pode atacar após o dia 1 e a descoberta da vila." % dungeon_id
+				raid_text = "Dungeon %s pode atacar o %s após o dia 1 e a descoberta da vila." % [dungeon_id, _raid_target_name()]
 			elif boss_defeated:
 				raid_text = "Dungeon %s neutralizada; sem invasão." % dungeon_id
 			else:
-				raid_text = "Dungeon distante; esta vila não está ameaçada."
+				raid_text = "Dungeon distante; nenhum distrito está ameaçado."
 		"warning":
-			raid_text = "ALERTA de %s ao %s · invasão em %.0f s!" % [dungeon_id, _raid_direction_text(), ceil(float(village_raid.get("warning_timer", 0.0)))]
+			raid_text = "ALERTA %s → %s (%s) · invasão em %.0f s!" % [dungeon_id, _raid_target_name(), _raid_direction_text(), ceil(float(village_raid.get("warning_timer", 0.0)))]
 		"active":
-			raid_text = "Invasão ativa de %s · invasores %d · enfrente-os." % [dungeon_id, raid_units.size()]
+			raid_text = "Invasão em %s · de %s · invasores %d." % [_raid_target_name(), dungeon_id, raid_units.size()]
 		"repelled":
 			raid_text = "Invasão de %s repelida." % dungeon_id
 		"reached_town":
-			raid_text = "Grupo de %s alcançou a vila; integridade reduzida." % dungeon_id
+			raid_text = "Grupo de %s alcançou %s; integridade reduzida." % [dungeon_id, _raid_target_name()]
 	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\n%s\n%s\nE conversar/entregar · K intimidar · P trabalho" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text, blacksmith_job_text, farmer_job_text]
 
 
@@ -210,11 +210,11 @@ func _layer_name() -> String:
 
 
 func _village_raid_distance_tiles() -> float:
-	return _cell_center(village_center).distance_to(_cell_center(dungeon_center)) / TILE_SIZE
+	return _cell_center(_village_raid_target_cell()).distance_to(_cell_center(dungeon_center)) / TILE_SIZE
 
 
 func _raid_direction_text() -> String:
-	var toward_dungeon := _cell_center(dungeon_center) - _cell_center(village_center)
+	var toward_dungeon := _cell_center(dungeon_center) - _cell_center(_village_raid_target_cell())
 	if absf(toward_dungeon.x) > absf(toward_dungeon.y):
 		return "leste" if toward_dungeon.x > 0.0 else "oeste"
 	return "sul" if toward_dungeon.y > 0.0 else "norte"

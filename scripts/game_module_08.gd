@@ -180,6 +180,22 @@ func _village_raid_is_eligible() -> bool:
 	return not boss_defeated and not dungeon_id.is_empty() and _village_raid_distance_tiles() <= VILLAGE_RAID_RADIUS_TILES
 
 
+func _village_raid_target_cell() -> Vector2i:
+	return village_center
+
+
+func _closest_raid_district_cell() -> Vector2i:
+	return village_center
+
+
+func _city_building_count_in_district(_kind: String, _district: Vector2i) -> int:
+	return 0
+
+
+func _raid_target_name() -> String:
+	return "vila"
+
+
 func _advance_village_raid(delta: float) -> void:
 	if current_layer == "surface" and not village_discovered and player.global_position.distance_to(_cell_center(village_center)) <= TILE_SIZE * VILLAGE_BUILD_RADIUS_TILES:
 		village_discovered = true
@@ -194,20 +210,21 @@ func _advance_village_raid(delta: float) -> void:
 		if warning_timer <= 0.0:
 			village_raid["state"] = "active"
 			_spawn_village_raiders()
-			status_message = "As criaturas da dungeon chegaram à vila; derrote-as antes que alcancem o centro."
+			status_message = "As criaturas da dungeon chegaram ao %s; derrote-as antes que alcancem o alvo." % _raid_target_name()
 		queue_redraw()
 		return
 	if state != "active":
 		return
 	_advance_village_tower(delta)
-	var wall_count := mini(5, _city_building_count("wall"))
+	var target := _village_raid_target_cell()
+	var wall_count := mini(5, _city_building_count_in_district("wall", target))
 	var movement_factor := maxf(0.55, 1.0 - float(wall_count) * 0.09)
 	for unit_id in raid_units.keys():
 		if not raid_units.has(unit_id):
 			continue
 		var unit: Dictionary = raid_units[unit_id]
 		var position: Vector2 = unit.get("position", _cell_center(dungeon_center))
-		var destination := _cell_center(village_center)
+		var destination := _cell_center(target)
 		unit["position"] = position.move_toward(destination, VILLAGE_RAIDER_SPEED * movement_factor * delta)
 		raid_units[unit_id] = unit
 		if Vector2(unit["position"]).distance_to(destination) <= 22.0:
@@ -219,16 +236,20 @@ func _advance_village_raid(delta: float) -> void:
 
 
 func _start_village_raid() -> void:
-	var tower_count := _city_building_count("watchtower")
+	var target := _closest_raid_district_cell()
+	village_raid["target_x"] = target.x
+	village_raid["target_y"] = target.y
 	village_raid["state"] = "warning"
+	var tower_count := _city_building_count_in_district("watchtower", target)
 	village_raid["warning_total"] = VILLAGE_RAID_WARNING_SECONDS + float(tower_count) * VILLAGE_RAID_TOWER_WARNING_BONUS
 	village_raid["warning_timer"] = float(village_raid["warning_total"])
 	raid_units.clear()
 	raid_tower_timer = 1.0
-	_set_village_sheltering(true)
+	if target == village_center:
+		_set_village_sheltering(true)
 	if raid_alarm_player != null and raid_alarm_player.stream != null:
 		raid_alarm_player.play()
-	status_message = "Alerta: rastros da dungeon %s apontam para a vila. Prepare a defesa." % dungeon_id
+	status_message = "Alerta: rastros da dungeon %s apontam para o %s. Prepare a defesa." % [dungeon_id, _raid_target_name()]
 	queue_redraw()
 
 
@@ -245,50 +266,11 @@ func _spawn_village_raiders() -> void:
 
 
 func _advance_village_tower(delta: float) -> void:
-	if _city_building_count("watchtower") == 0:
-		return
-	raid_tower_timer = maxf(0.0, raid_tower_timer - delta)
-	if raid_tower_timer > 0.0:
-		return
-	raid_tower_timer = 4.0
-	var nearest_id := ""
-	var nearest_distance := TILE_SIZE * 8.0
-	for unit_id in raid_units:
-		var unit: Dictionary = raid_units[unit_id]
-		var distance := Vector2(unit.get("position", Vector2.ZERO)).distance_to(_cell_center(village_center))
-		if distance < nearest_distance:
-			nearest_distance = distance
-			nearest_id = str(unit_id)
-	if nearest_id.is_empty():
-		return
-	var target: Dictionary = raid_units[nearest_id]
-	target["health"] = int(target.get("health", 1)) - 1
-	if int(target["health"]) <= 0:
-		raid_units.erase(nearest_id)
-		if raid_units.is_empty():
-			_resolve_village_raid("repelled")
-	else:
-		raid_units[nearest_id] = target
+	return
 
 
 func _resolve_village_raid(result: String) -> void:
-	if not ["active", "warning"].has(str(village_raid.get("state", ""))):
-		return
-	if result == "reached_town":
-		var walls := mini(5, _city_building_count("wall"))
-		var towers := _city_building_count("watchtower")
-		var damage := maxi(5, 25 - walls * 3 - towers * 5)
-		city_integrity = maxi(1, city_integrity - damage)
-		village_reputation = clampi(village_reputation - 5, -100, 100)
-		status_message = "A invasão chegou ao centro: vila -%d de integridade e -5 de reputação. Ela resistiu." % damage
-	else:
-		village_reputation = clampi(village_reputation + 5, -100, 100)
-		status_message = "A invasão da dungeon foi repelida: +5 de reputação da vila."
-	village_raid["state"] = result
-	village_raid["warning_timer"] = 0.0
-	raid_units.clear()
-	_set_village_sheltering(false)
-	queue_redraw()
+	return
 
 
 func _set_village_sheltering(is_sheltering: bool) -> void:

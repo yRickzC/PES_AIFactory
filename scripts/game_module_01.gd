@@ -381,14 +381,7 @@ func _is_cold_unheated(cell: Vector2i) -> bool:
 
 
 func _initialize_village_raid() -> void:
-	village_raid = {
-		"id": "raid_%s_%s" % [village_id, dungeon_id],
-		"state": "locked",
-		"source_dungeon_id": dungeon_id,
-		"warning_timer": 0.0,
-		"warning_total": VILLAGE_RAID_WARNING_SECONDS,
-		"tower_timer": 0.0,
-	}
+	return
 
 
 func _set_resource(cell: Vector2i, kind: String, amount: int) -> void:

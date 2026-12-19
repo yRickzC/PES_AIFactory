@@ -1,5 +1,10 @@
 extends "res://scripts/game_module_03.gd"
 
+
+func _village_raid_target_cell() -> Vector2i:
+	return village_center
+
+
 func _draw_village() -> void:
 	for cell_variant in village_buildings.keys():
 		var cell: Vector2i = cell_variant
@@ -54,8 +59,9 @@ func _draw_city_buildings() -> void:
 			draw_colored_polygon(PackedVector2Array([center + Vector2(1, -9), center + Vector2(11, -6), center + Vector2(1, -2)]), Color("edca76"))
 			draw_circle(center + Vector2(0, -12), 3.0, Color("8bd2c0"))
 	if str(village_raid.get("state", "locked")) == "warning":
-		draw_arc(_cell_center(village_center), 28.0, 0.0, TAU, 32, Color("e9ad57"), 2.0)
-		draw_line(_cell_center(village_center), _cell_center(dungeon_center), Color(0.91, 0.38, 0.29, 0.55), 2.0)
+		var target := _cell_center(_village_raid_target_cell())
+		draw_arc(target, 28.0, 0.0, TAU, 32, Color("e9ad57"), 2.0)
+		draw_line(target, _cell_center(dungeon_center), Color(0.91, 0.38, 0.29, 0.55), 2.0)
 
 
 func _draw_vehicle() -> void:

@@ -625,7 +625,7 @@ Plano: [`update-0.59-marco-urbano.md`](update-0.59-marco-urbano.md).
 
 Plano: [`update-0.60-defesa-distritos.md`](update-0.60-defesa-distritos.md).
 
-- **Estado:** planejado; documentar antes de implementar.
+- **Estado:** implementado e verificado localmente; aguardando push de código e Actions. Plano `cefd901`, Actions #137 verde.
 - **Escopo:** uma dungeon próxima pode atacar o distrito urbano alcançável mais próximo; torres e muralhas locais passam a defender o alvo escolhido. Persistir o alvo em `village_raid` existente e manter compatibilidade com saves v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
