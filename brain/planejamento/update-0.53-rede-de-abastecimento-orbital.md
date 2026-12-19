@@ -18,7 +18,7 @@ Dar origem visível ao combustível que o estaleiro orbital vende. Um cargueiro 
 
 - Gerar um cargueiro de combustível refinado cuja origem e destino tenham nomes e instalações que expliquem a carga.
 - Calcular sua posição por seed e relógio do mundo, usando somente a rota orbital `home_orbit` ↔ `dry_orbit`.
-- Mostrar posição, rota e manifesto do cargueiro no mapa e no painel do entreposto.
+- Mostrar rota, manifesto, corpo atual e previsão de chegada nas telas orbitais e do entreposto; manter o mapa sem marcadores de cargueiro em movimento.
 - Adicionar quatro unidades ao estoque do entreposto somente na chegada do cargueiro, respeitando o limite de oito.
 - Processar entregas perdidas entre saves/avanços de tempo uma única vez, sem duplicar entrega ao carregar.
 - Preservar demanda diária de placas e saldo de combustível entre dias.

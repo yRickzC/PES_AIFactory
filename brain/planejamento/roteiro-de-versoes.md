@@ -576,8 +576,15 @@ Plano: [`update-0.52-entreposto-orbital.md`](update-0.52-entreposto-orbital.md).
 
 Plano: [`update-0.53-rede-de-abastecimento-orbital.md`](update-0.53-rede-de-abastecimento-orbital.md).
 
-- **Estado:** implementação local e gameplay smoke passaram; exportação e Pages aguardam o push do código.
-- **Escopo:** representar um cargueiro periódico de combustível refinado entre a refinaria do planeta inicial e o estaleiro orbital. A chegada física da remessa aumenta o estoque limitado; o saldo não reseta por dia e persiste em save v41.
+- **Estado:** estável em `master`; código `c51b29e`, Actions #124 verdes em gameplay, Android/Web/Windows e Pages.
+- **Escopo:** representar um cargueiro periódico de combustível refinado entre a refinaria do planeta inicial e o estaleiro orbital. A chegada física da remessa aumenta o estoque limitado; o saldo não reseta por dia e persiste em save v41. O mapa mantém o estado da rota em texto, sem ícones de cargueiro animados.
+
+## Update 0.54 — Inventário, painel de desenvolvedor e biomas V2
+
+Plano: [`update-0.54-inventario-e-biomas-v2.md`](update-0.54-inventario-e-biomas-v2.md).
+
+- **Estado:** plano documental publicado antes do código.
+- **Escopo:** inventário em grade com arrastar, dividir e combinar pilhas; painel de dados escondido e alternado por F3 apenas no desktop; câmera mais próxima; transições de biomas guiadas por temperatura; personagem estático mais legível em pixel art; UI refinada sem novas animações.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
