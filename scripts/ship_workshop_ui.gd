@@ -10,6 +10,7 @@ const PART_ROWS: Array[Dictionary] = [
 	{"label": "Casco", "kind": "hull"},
 	{"label": "Motor", "kind": "engine"},
 	{"label": "Tanque", "kind": "tank"},
+	{"label": "Carga", "kind": "cargo_hold"},
 ]
 
 var _game: Node
@@ -23,6 +24,10 @@ var _board: GridContainer
 var _board_scroll: ScrollContainer
 var _part_row: HBoxContainer
 var _finish_row: HBoxContainer
+var _cargo_item_selector: OptionButton
+var _cargo_summary: Label
+var _cargo_load_button: Button
+var _cargo_unload_button: Button
 var _part_buttons: Dictionary = {}
 var _finish_buttons: Array[Button] = []
 var _remove_button: Button
@@ -90,6 +95,19 @@ func setup(game: Node) -> void:
 	_body.add_child(_finish_row)
 	for index in range(FINISH_COLORS.size()):
 		_add_finish_button(index)
+	var cargo_row := HBoxContainer.new()
+	cargo_row.add_theme_constant_override("separation", 4)
+	_body.add_child(cargo_row)
+	_cargo_item_selector = OptionButton.new()
+	_cargo_item_selector.custom_minimum_size = Vector2(130.0, 46.0)
+	_cargo_item_selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_cargo_item_selector.add_theme_stylebox_override("normal", PanelStyle.make(Color("253435"), Color("9cae83")))
+	_cargo_item_selector.item_selected.connect(_on_cargo_item_selected)
+	cargo_row.add_child(_cargo_item_selector)
+	_cargo_load_button = _add_action_button(cargo_row, "Carregar 1", "cargo_load")
+	_cargo_unload_button = _add_action_button(cargo_row, "Retirar 1", "cargo_unload")
+	_cargo_summary = _label("Carga 0/0")
+	_body.add_child(_cargo_summary)
 	var action_row := HBoxContainer.new()
 	action_row.add_theme_constant_override("separation", 4)
 	_body.add_child(action_row)
@@ -124,9 +142,10 @@ func refresh() -> void:
 		return
 	var stats: Dictionary = _game.call("_ship_stats")
 	_stats.text = "Massa %d · Empuxo %d · Combustível %d/%d\nNúcleo %d · Casco %d · Motor %d · Tanque %d" % [int(stats["mass"]), int(stats["thrust"]), int(stats["fuel"]), int(stats["capacity"]), int(stats["counts"]["core"]), int(stats["counts"]["hull"]), int(stats["counts"]["engine"]), int(stats["counts"]["tank"])]
+	_stats.text += "\nCarga %d/%d · massa da carga %d" % [int(stats.get("cargo_used", 0)), int(stats.get("cargo_capacity", 0)), int(stats.get("cargo_mass", 0))]
 	var status_message := str(_game.get("status_message"))
 	if bool(_game.get("ship_orbital")):
-		status_message = "Nave em órbita · projeto bloqueado nesta versão · sem pouso. Use Mapa para ver a órbita."
+		status_message = "Nave em órbita · casco bloqueado e sem pouso. Gerencie a carga pela oficina; use Mapa para ver a órbita."
 	_status.text = status_message
 	var visual_deck := str(_game.get("shipyard_deck")) == "visual"
 	_logic_button.button_pressed = not visual_deck
@@ -147,7 +166,55 @@ func refresh() -> void:
 	_map_button.disabled = not bool(_game.get("orbital_survey_unlocked"))
 	_route_button.visible = bool(_game.get("ship_orbital"))
 	_route_button.disabled = not bool(_game.get("ship_orbital"))
+	_refresh_cargo_controls(bool(stats["ready"]))
 	_refresh_board()
+
+
+func _refresh_cargo_controls(ship_ready: bool) -> void:
+	var inventory: Dictionary = _game.get("inventory")
+	var cargo: Dictionary = _game.get("ship_cargo")
+	var storage_kinds: Variant = _game.get("STORAGE_ITEM_KINDS")
+	var selected_kind := str(_game.get("ship_cargo_selected_item"))
+	var kinds: Array[String] = []
+	if storage_kinds is Array:
+		for kind_variant in storage_kinds:
+			var kind := str(kind_variant)
+			if int(inventory.get(kind, 0)) > 0 or int(cargo.get(kind, 0)) > 0:
+				kinds.append(kind)
+	_cargo_item_selector.clear()
+	var selected_index := -1
+	for kind in kinds:
+		var label := str(_game.call("_item_name", kind))
+		_cargo_item_selector.add_item("%s · %d/%d" % [label, int(inventory.get(kind, 0)), int(cargo.get(kind, 0))])
+		var index := _cargo_item_selector.item_count - 1
+		_cargo_item_selector.set_item_metadata(index, kind)
+		if kind == selected_kind:
+			selected_index = index
+	if selected_index < 0 and _cargo_item_selector.item_count > 0:
+		selected_index = 0
+	if selected_index >= 0:
+		_cargo_item_selector.select(selected_index)
+		_game.set("ship_cargo_selected_item", str(_cargo_item_selector.get_item_metadata(selected_index)))
+	else:
+		_game.set("ship_cargo_selected_item", "")
+		_cargo_item_selector.add_item("Sem itens para transferir")
+	_cargo_item_selector.disabled = _cargo_item_selector.item_count <= 1 and selected_index < 0
+	var stats: Dictionary = _game.call("_ship_stats")
+	var capacity := int(stats.get("cargo_capacity", 0))
+	var used := int(stats.get("cargo_used", 0))
+	var kind := str(_game.get("ship_cargo_selected_item"))
+	var can_edit := bool(_game.get("shipyard_open"))
+	_cargo_load_button.disabled = not can_edit or not ship_ready or capacity <= used or int(inventory.get(kind, 0)) <= 0
+	_cargo_unload_button.disabled = not can_edit or int(cargo.get(kind, 0)) <= 0
+	_cargo_summary.text = "Carga da nave: %d/%d itens · %d massa" % [used, capacity, int(stats.get("cargo_mass", 0))]
+
+
+func _on_cargo_item_selected(index: int) -> void:
+	if index < 0 or index >= _cargo_item_selector.item_count:
+		return
+	_game.set("ship_cargo_selected_item", str(_cargo_item_selector.get_item_metadata(index)))
+	var stats: Dictionary = _game.call("_ship_stats")
+	_refresh_cargo_controls(bool(stats["ready"]))
 
 
 func _refresh_board() -> void:
@@ -190,6 +257,7 @@ func _module_label(kind: String) -> String:
 		"hull": return "Casco"
 		"engine": return "Motor"
 		"tank": return "Tanque"
+		"cargo_hold": return "Porão"
 	return "?"
 
 

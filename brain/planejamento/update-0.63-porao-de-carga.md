@@ -12,17 +12,17 @@ Dar à nave do jogador capacidade física para carregar materiais por rotas orbi
 
 - Adicionar a peça conectada `cargo_hold` à grade lógica da nave. Cada porão custa 2 chapas de aço e 1 circuito, soma 4 unidades de massa estrutural e armazena até 24 unidades de itens.
 - Guardar quantidades por ID de item em um inventário de bordo separado do inventário do jogador. Cada 8 unidades carregadas somam 1 unidade de massa; a massa total continua sujeita ao empuxo e ao cálculo de combustível de rota existentes.
-- No painel touch da oficina, mostrar os itens que existem no inventário do jogador ou no porão, permitir selecionar um item e transferir uma unidade por botão em cada direção.
+- No painel touch da oficina acessada na plataforma orbital, mostrar os itens que existem no inventário do jogador ou no porão, selecionar um item e transferir uma unidade por botão em cada direção antes ou durante uma rota. A nave permanece em órbita; a transferência não pousa nem altera o projeto.
 - Impedir transferência para nave sem capacidade livre. Impedir desmontar porões que deixariam a carga armazenada acima da capacidade. Cargas continuam no porão durante voos e recargas da cena.
 - Incluir a carga no projeto salvo da nave em um campo opcional. Save v43 antigo carrega com porão vazio, sem migração de versão; saves novos preservam cada pilha.
 - Mostrar massa, empuxo, combustível, uso e capacidade de carga no painel. A nave só lança ou viaja quando massa e empuxo continuam válidos.
 
 ## Fluxo do jogador
 
-1. Na oficina orbital, instalar um ou mais porões conectados.
+1. Na oficina acessada pela plataforma, instalar um ou mais porões conectados.
 2. Selecionar um material no inventário e transferir unidades para o porão.
 3. Ajustar motores e tanques para o peso da carga.
-4. Viajar pela rota orbital calculada e descarregar os materiais na oficina após retornar.
+4. Viajar pela rota orbital calculada; usar a oficina novamente para descarregar sem pousar a nave.
 
 ## Fora do escopo
 
@@ -37,23 +37,23 @@ Dar à nave do jogador capacidade física para carregar materiais por rotas orbi
 - [x] Relacionar a carga às naves montáveis, ao limite de massa e às rotas pedidas pelo usuário.
 - [x] Especificar capacidade por módulo, custo, massa e transferência de itens.
 - [x] Fixar compatibilidade com saves v43 existentes.
-- [ ] Fazer o push documental em `master` e confirmar Actions verde antes do código.
+- [x] Fazer o push documental em `master` (`524117d`) e confirmar Actions verde antes do código (run #143).
 
 ### Produção
 
-- [ ] Adicionar o porão conectado à grade de construção e à massa da nave.
-- [ ] Implementar armazenamento, transferência de uma unidade e bloqueios de capacidade.
-- [ ] Mostrar carga e capacidade no painel touch da oficina.
-- [ ] Aplicar peso carregado aos requisitos de empuxo e às estimativas/custos de combustível.
-- [ ] Persistir o porão dentro do projeto da nave e carregar saves antigos como vazios.
-- [ ] Preservar a carga ao lançar, viajar, salvar e carregar; bloquear remoções que excedam a capacidade restante.
+- [x] Adicionar o porão conectado à grade de construção e à massa da nave.
+- [x] Implementar armazenamento, transferência de uma unidade e bloqueios de capacidade.
+- [x] Mostrar carga e capacidade no painel touch da oficina.
+- [x] Aplicar peso carregado aos requisitos de empuxo e às estimativas/custos de combustível.
+- [x] Persistir o porão dentro do projeto da nave e carregar saves antigos como vazios.
+- [x] Preservar a carga ao lançar, viajar, salvar e carregar; bloquear remoções que excedam a capacidade restante.
 
 ### Verificação e entrega
 
-- [ ] Testar navios sem porão, porão vazio, capacidade cheia, transferência em ambas as direções e remoção de módulos.
-- [ ] Verificar que carga aumenta massa e custo de rota, podendo tornar um motor insuficiente.
-- [ ] Testar save/load novo e migração de save v43 sem campo de carga.
-- [ ] Rodar importação Godot, suíte de gameplay, Graphify e exportações Android/Web/Windows.
+- [x] Testar nave sem porão, porão vazio, capacidade cheia, transferência em ambas as direções e remoção de módulos.
+- [x] Verificar que carga aumenta massa e custo de rota, podendo tornar um motor insuficiente.
+- [x] Testar save/load novo e migração de save v43 sem campo de carga.
+- [x] Rodar importação Godot, suíte de gameplay e Graphify; exports Android/Web/Windows aguardam Actions.
 - [ ] Fazer o segundo push em `master` e confirmar Actions verde para gameplay, exports e Pages.
 
 ## Critérios de saída
@@ -68,6 +68,6 @@ Dar à nave do jogador capacidade física para carregar materiais por rotas orbi
 ## Registro de execução
 
 - **Estado inicial:** Update 0.62 estável; plano `fa14ab1`/Actions #141 e código `1dd4205`/Actions #142 verdes.
-- **Push documental:** aguardando commit e Actions.
-- **Verificação local:** pendente.
+- **Push documental:** `524117d`; Actions #143 verde para gameplay, exports Android/Web/Windows e Pages.
+- **Verificação local:** importação Godot, suíte completa e Graphify passaram.
 - **Push de código e Actions:** pendente.

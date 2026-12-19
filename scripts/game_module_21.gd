@@ -5,8 +5,9 @@ const SHIP_PART_COSTS: Dictionary = {
 	"hull": {"steel_plate": 1},
 	"engine": {"steel_plate": 3, "nichrome_bar": 1, "bronze_bar": 1},
 	"tank": {"steel_plate": 1, "aluminum_plate": 2},
+	"cargo_hold": {"steel_plate": 2, "circuit": 1},
 }
-const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3}
+const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3, "cargo_hold": 4}
 const SHIP_FINISH_COLORS: Array[Color] = [Color("55734d"), Color("8b6f4e"), Color("668d9d"), Color("a9a78c")]
 const SHIP_FUEL_PER_TANK: int = 4
 const MAX_SHIP_MODULES: int = 128
@@ -198,6 +199,7 @@ func _ship_part_name(kind: String) -> String:
 		"hull": return "casco"
 		"engine": return "motor"
 		"tank": return "tanque"
+		"cargo_hold": return "porão de carga"
 		"remove": return "modo de desmontagem"
 	return "peça"
 
@@ -218,7 +220,7 @@ func _ship_grid_bounds() -> Array[int]:
 
 
 func _ship_stats() -> Dictionary:
-	var counts: Dictionary = {"core": 0, "hull": 0, "engine": 0, "tank": 0}
+	var counts: Dictionary = {"core": 0, "hull": 0, "engine": 0, "tank": 0, "cargo_hold": 0}
 	var mass := 0
 	var thrust := 0
 	var capacity := 0

@@ -646,8 +646,8 @@ Plano: [`update-0.62-veio-de-uranio-na-dungeon.md`](update-0.62-veio-de-uranio-n
 
 Plano: [`update-0.63-porao-de-carga.md`](update-0.63-porao-de-carga.md).
 
-- **Estado:** documentado; implementação começa depois que o push deste plano passar no Actions.
-- **Escopo:** instalar módulos de carga conectados, armazenar itens na nave, transferir unidades entre inventário e porão, e incluir a carga na massa, empuxo e custo de combustível das rotas. Saves v43 existentes começam com porão vazio.
+- **Estado:** implementado e verificado localmente; código e Actions pendentes. Plano `524117d`, Actions #143 verde.
+- **Escopo:** instalar módulos de carga conectados, armazenar itens na nave, transferir unidades pelo painel da plataforma orbital antes ou durante voos, e incluir a carga na massa, empuxo e custo de combustível das rotas. Saves v43 existentes começam com porão vazio.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
