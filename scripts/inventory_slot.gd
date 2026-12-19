@@ -15,11 +15,11 @@ func bind(owner_ui: Control, index: int, stack: Dictionary, selected: bool, touc
 	var side := slot_side if slot_side > 0.0 else (37.0 if touch_enabled else 52.0)
 	custom_minimum_size = Vector2(side, side)
 	add_theme_font_size_override("font_size", 10)
-	var background := Color("a8c581") if selected else Color("dce9b8") if not stack.is_empty() else Color("8da76e")
-	var border := Color("f9d773") if selected else Color("688752")
+	var background := Color("c8eb91") if selected else Color("f1efc9") if not stack.is_empty() else Color("89ad66")
+	var border := Color("ffe174") if selected else Color("426b46")
 	add_theme_stylebox_override("normal", _slot_style(background, border))
-	add_theme_stylebox_override("hover", _slot_style(Color("b9d991"), Color("f3c966")))
-	add_theme_stylebox_override("pressed", _slot_style(Color("6ab59a"), Color("f5dd85")))
+	add_theme_stylebox_override("hover", _slot_style(Color("e6f4a9"), Color("f3c966")))
+	add_theme_stylebox_override("pressed", _slot_style(Color("78c49a"), Color("fff0a7")))
 	text = ""
 	if stack.is_empty():
 		icon = null

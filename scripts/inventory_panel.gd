@@ -13,6 +13,9 @@ var _game: Node
 var _touch_enabled := false
 var _grid: GridContainer
 var _hotbar_grid: GridContainer
+var _inventory_body: VBoxContainer
+var _recipe_page: VBoxContainer
+var _view_toggle: Button
 var _equipment_panel: Control
 var _summary: Label
 var _selection_hint: Label
@@ -28,7 +31,7 @@ var _selected_recipe_action := "craft_pickaxe"
 func setup(game: Node, touch_enabled: bool) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("cbd4cd", 0.99), Color("3d5144")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("dcebc9", 0.99), Color("315b43")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	for key in ["left", "top", "right", "bottom"]:
@@ -42,48 +45,70 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	var title := _label("MOCHILA", 19, Color("294b3d"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
+	_view_toggle = _button("Receitas")
+	_view_toggle.pressed.connect(_toggle_page)
+	heading.add_child(_view_toggle)
 	_summary = _label("0 tipos · 0 itens", 12, Color("526556"))
 	heading.add_child(_summary)
 	var close := _button("×")
 	close.custom_minimum_size = Vector2(38, 34)
 	close.pressed.connect(func(): action_requested.emit("close_inventory"))
 	heading.add_child(close)
+	_inventory_body = VBoxContainer.new()
+	_inventory_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inventory_body.add_theme_constant_override("separation", 8)
+	column.add_child(_inventory_body)
 	var upper := HBoxContainer.new()
 	upper.add_theme_constant_override("separation", 12)
-	column.add_child(upper)
+	_inventory_body.add_child(upper)
 	_build_equipment_preview(upper)
 	_build_crafting(upper)
-	column.add_child(_label("MOCHILA · 9 × 3 espaços · arraste, troque ou divida pilhas", 11, Color("394e42")))
+	_inventory_body.add_child(_label("MOCHILA · 9 × 3 espaços", 11, Color("315b43")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
+	_inventory_body.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 9
 	_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	_grid.add_theme_constant_override("v_separation", 3)
 	scroll.add_child(_grid)
 	var quick_heading := _label("BARRA RÁPIDA", 10, Color("526556"))
-	column.add_child(quick_heading)
+	_inventory_body.add_child(quick_heading)
 	var hotbar_scroll := ScrollContainer.new()
 	hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if touch_enabled else ScrollContainer.SCROLL_MODE_DISABLED
 	hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(hotbar_scroll)
+	_inventory_body.add_child(hotbar_scroll)
 	_hotbar_grid = GridContainer.new()
 	_hotbar_grid.columns = 9
 	_hotbar_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	hotbar_scroll.add_child(_hotbar_grid)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 5)
-	column.add_child(footer)
+	_inventory_body.add_child(footer)
 	_selection_hint = _label("Selecione um slot para dividir ou mover no toque.", 11, Color("526556"))
 	_selection_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_selection_hint)
 	_split_button = _button("Dividir")
 	_split_button.pressed.connect(func(): _split_stack(_selected_slot))
 	footer.add_child(_split_button)
-	build_recipe_buttons(column)
+	_recipe_page = VBoxContainer.new()
+	_recipe_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_recipe_page.add_theme_constant_override("separation", 10)
+	_recipe_page.add_child(_label("RECEITAS · escolha o item para ver os ingredientes", 14, Color("294b3d")))
+	_recipe_page.visible = false
+	column.add_child(_recipe_page)
+	build_recipe_buttons(_recipe_page)
 	refresh_inventory()
+
+
+func _toggle_page() -> void:
+	var show_recipes := not _recipe_page.visible
+	_recipe_page.visible = show_recipes
+	_inventory_body.visible = not show_recipes
+	_view_toggle.text = "Mochila" if show_recipes else "Receitas"
+	if not show_recipes:
+		refresh_inventory()
 
 
 func _build_equipment_preview(parent: Control) -> void:
@@ -196,6 +221,8 @@ func _recipe_item_id(action: String) -> String:
 
 func _on_recipe_pressed(action: String) -> void:
 	_select_recipe(action)
+	if _recipe_page.visible:
+		_toggle_page()
 	action_requested.emit(action)
 
 

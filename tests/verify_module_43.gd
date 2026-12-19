@@ -8,7 +8,7 @@ func _verify_core_13() -> bool:
 	var player_down := PixelActorArt.player_texture(0, 0, false).get_image()
 	var player_left := PixelActorArt.player_texture(1, 0, false).get_image()
 	var player_action := PixelActorArt.player_texture(0, 1, true).get_image()
-	if not _expect(player_down.get_size() == Vector2i(24, 36) and player_down.get_data() != player_left.get_data() and player_down.get_data() != player_action.get_data(), "Player art should have distinct facing and swing poses at a crisp sprite size."):
+	if not _expect(player_down.get_size() == Vector2i(32, 42) and player_down.get_data() != player_left.get_data() and player_down.get_data() != player_action.get_data(), "Player art should have distinct facing and swing poses at a crisp sprite size."):
 		return false
 	var item_ids: Array[String] = ["wood", "stone", "copper_ore", "stone_pickaxe", "belt", "circuit", "field_food"]
 	var item_signatures: Array[PackedByteArray] = []
@@ -36,7 +36,7 @@ func _verify_core_13() -> bool:
 	var skitter := PixelActorArt.creature_texture("skitter", 0, 2, 0, false).get_image()
 	var stalker := PixelActorArt.creature_texture("stalker", 0, 2, 0, false).get_image()
 	var hit_grazer := PixelActorArt.creature_texture("grazer", 0, 2, 0, true).get_image()
-	if not _expect(grazer.get_size() == Vector2i(24, 24) and grazer.get_data() != skitter.get_data() and grazer.get_data() != stalker.get_data() and grazer.get_data() != hit_grazer.get_data(), "Creatures should have separate silhouettes and a visible hit flash."):
+	if not _expect(grazer.get_size() == Vector2i(32, 32) and grazer.get_data() != skitter.get_data() and grazer.get_data() != stalker.get_data() and grazer.get_data() != hit_grazer.get_data(), "Creatures should have separate silhouettes and a visible hit flash."):
 		return false
 	var mobile_slot_side := InventoryPanelScript.slot_side_for_width(320.0, true)
 	if not _expect(mobile_slot_side >= 26.0 and mobile_slot_side * 9.0 + 16.0 <= 286.0 and InventoryPanelScript.slot_side_for_width(1280.0, false) == 52.0, "Nine-column drag slots should fit a narrow mobile inventory while keeping larger desktop slots."):

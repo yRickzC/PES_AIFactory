@@ -19,7 +19,7 @@ var _villager_id := ""
 
 func setup(touch_enabled: bool) -> void:
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("d5dfd0", 0.99), Color("3d5948")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("e5edce", 0.99), Color("315b43")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	for key in ["left", "top", "right", "bottom"]:
@@ -32,7 +32,7 @@ func setup(touch_enabled: bool) -> void:
 	column.add_child(heading)
 	var portrait_frame := PanelContainer.new()
 	portrait_frame.custom_minimum_size = Vector2(82, 98) if not touch_enabled else Vector2(66, 78)
-	portrait_frame.add_theme_stylebox_override("panel", PanelStyle.make(Color("2b3c34"), Color("e0c46e")))
+	portrait_frame.add_theme_stylebox_override("panel", PanelStyle.make(Color("244331"), Color("f0ca67")))
 	heading.add_child(portrait_frame)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(74, 90) if not touch_enabled else Vector2(58, 72)
@@ -71,7 +71,7 @@ func setup(touch_enabled: bool) -> void:
 	_market_button.pressed.connect(func(): action_requested.emit("npc_market"))
 	_work_button = _button("Contratar")
 	_work_button.pressed.connect(func(): action_requested.emit("npc_work"))
-	var close := _button("Voltar")
+	var close := _button("Fechar")
 	close.pressed.connect(func(): action_requested.emit("npc_close"))
 	for button in [_talk_button, _market_button, _work_button, close]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

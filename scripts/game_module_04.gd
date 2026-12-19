@@ -227,14 +227,17 @@ func _draw_creature_actor(position: Vector2, creature: Dictionary, is_companion:
 	var hit_timer := float(creature.get("hit_timer", 0.0))
 	var frame := posmod(floori(float(Time.get_ticks_msec()) / 170.0), 2)
 	var ticks := float(Time.get_ticks_msec())
-	var jitter := Vector2(sin(ticks * 0.27) * 5.5, cos(ticks * 0.18) * 2.0) * (hit_timer / 0.24) if hit_timer > 0.0 else Vector2.ZERO
+	var impact_strength := clampf(hit_timer / 0.24, 0.0, 1.0)
+	var jitter := Vector2(sin(ticks * 0.38) * 8.0, cos(ticks * 0.31) * 3.0) * impact_strength if hit_timer > 0.0 else Vector2.ZERO
 	var actor_position := position + jitter
-	draw_rect(Rect2(actor_position + Vector2(-19, 15), Vector2(38, 6)), Color(0.07, 0.13, 0.11, 0.32))
+	draw_rect(Rect2(actor_position + Vector2(-22, 18), Vector2(44, 7)), Color(0.07, 0.13, 0.11, 0.35))
 	var actor_texture := PixelActorArt.creature_texture(template, color_index, int(creature.get("species_seed", color_index)), frame, hit_timer > 0.12)
-	var actor_size := Vector2(58.0, 54.0) if template == "stalker" else Vector2(54.0, 50.0) if template == "skitter" else Vector2(52.0, 52.0)
-	var impact_scale := Vector2(1.08, 0.92) if hit_timer > 0.0 else Vector2.ONE
+	var actor_size := Vector2(70.0, 66.0) if template == "stalker" else Vector2(64.0, 60.0) if template == "skitter" else Vector2(62.0, 60.0)
+	var impact_scale := Vector2(1.14, 0.84) if hit_timer > 0.0 else Vector2.ONE
 	var rendered_size := actor_size * impact_scale
 	draw_texture_rect(actor_texture, Rect2(actor_position - rendered_size * 0.5 + Vector2(0, -2), rendered_size), false)
+	if hit_timer > 0.0:
+		_draw_creature_hit_sparkles(actor_position, impact_strength, ticks)
 	if is_companion:
 		draw_arc(actor_position, 22.0, 0.0, TAU, 20, Color("9fe8f2"), 2.0)
 	if int(creature.get("evolution_stage", 0)) > 0:
@@ -242,7 +245,17 @@ func _draw_creature_actor(position: Vector2, creature: Dictionary, is_companion:
 	var hp := int(creature.get("health", 1)) if displayed_health < 0 else displayed_health
 	var max_health := maxi(1, int(creature.get("max_health", 1)))
 	if hp < max_health or is_companion:
-		var bar := Rect2(actor_position + Vector2(-13.0, -24.0), Vector2(26.0, 4.0))
+		var bar := Rect2(actor_position + Vector2(-16.0, -31.0), Vector2(32.0, 5.0))
 		draw_rect(bar, Color("202127"))
 		if hp > 0:
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(hp) / float(max_health), bar.size.y)), Color("8ed17b") if is_companion else Color("e27b64"))
+
+
+func _draw_creature_hit_sparkles(position: Vector2, strength: float, ticks: float) -> void:
+	var orbit := ticks * 0.022
+	for index in range(4):
+		var angle := orbit + float(index) * TAU / 4.0
+		var radius := 23.0 + (1.0 - strength) * 8.0
+		var spark := position + Vector2(cos(angle), sin(angle)) * radius
+		var alpha := clampf(strength * 1.15, 0.0, 1.0)
+		draw_rect(Rect2(spark, Vector2(3.0, 3.0)), Color(1.0, 0.94, 0.63, alpha))

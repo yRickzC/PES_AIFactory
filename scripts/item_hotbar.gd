@@ -70,10 +70,10 @@ func _on_slot_selected(index: int) -> void:
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.16, 0.14, 0.82)
-	style.border_color = Color("9bc17b")
+	style.bg_color = Color(0.08, 0.2, 0.13, 0.92)
+	style.border_color = Color("b5db7a")
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(5)
+	style.set_corner_radius_all(0)
 	style.content_margin_left = 4.0
 	style.content_margin_top = 4.0
 	style.content_margin_right = 4.0

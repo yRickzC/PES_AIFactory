@@ -2,10 +2,11 @@ extends RefCounted
 
 static var _creature_cache: Dictionary = {}
 static var _villager_cache: Dictionary = {}
-static var _player_cache: Dictionary = {}
 static var _boss_cache: Dictionary = {}
 static var _portrait: Texture2D
 
+const PixelPlayerArt = preload("res://scripts/pixel_player_art.gd")
+const PixelCreatureDetailArt = preload("res://scripts/pixel_creature_detail_art.gd")
 const OUTLINE := Color("25342f")
 const PALETTES: Array[Color] = [
 	Color("83d05d"), Color("66c4bd"), Color("e1b95b"), Color("b98bd7"), Color("ed8c62"),
@@ -30,6 +31,10 @@ static func creature_texture(template: String, color_index: int, species_seed: i
 		_:
 			_draw_grazer(image, body, shade, light, species_seed, frame)
 	_draw_species_details(image, template, body, light, species_seed, frame)
+	image.resize(32, 32, Image.INTERPOLATE_NEAREST)
+	PixelCreatureDetailArt.draw_details(image, template, species_seed, frame, body, shade, light)
+	if hit:
+		_white_flash(image)
 	var texture := ImageTexture.create_from_image(image)
 	_creature_cache[key] = texture
 	return texture
@@ -84,14 +89,7 @@ static func player_portrait() -> Texture2D:
 
 
 static func player_texture(direction: int = 0, frame: int = 0, action: bool = false) -> Texture2D:
-	var key := "%d:%d:%s" % [posmod(direction, 4), posmod(frame, 2), str(action)]
-	if _player_cache.has(key):
-		return _player_cache[key]
-	var image := _blank_image(24, 36)
-	_draw_player(image, posmod(direction, 4), posmod(frame, 2), action)
-	var texture := ImageTexture.create_from_image(image)
-	_player_cache[key] = texture
-	return texture
+	return PixelPlayerArt.texture_for(direction, frame, action)
 
 
 static func boss_texture(frame: int = 0, hit: bool = false) -> Texture2D:
@@ -126,53 +124,6 @@ static func boss_texture(frame: int = 0, hit: bool = false) -> Texture2D:
 	return texture
 
 
-static func _draw_player(image: Image, direction: int, frame: int, action: bool) -> void:
-	var step := 1 if frame == 0 else -1
-	var left_step := step if frame == 0 else 0
-	var right_step := -step if frame == 1 else 0
-	var skin := Color("f0bd8b")
-	var jacket := Color("318f79")
-	_box(image, 5, 27 + left_step, 6, 7, OUTLINE)
-	_box(image, 13, 27 + right_step, 6, 7, OUTLINE)
-	_box(image, 6, 28 + left_step, 4, 5, Color("455463"))
-	_box(image, 14, 28 + right_step, 4, 5, Color("455463"))
-	_box(image, 4, 15, 16, 14, OUTLINE)
-	_box(image, 6, 16, 12, 11, jacket)
-	_box(image, 7, 16, 5, 3, Color("68c78f"))
-	_box(image, 13, 17, 4, 8, Color("28745f"))
-	_box(image, 5, 25, 14, 3, Color("e7c36b"))
-	_box(image, 10, 25, 4, 3, Color("a76543"))
-	var near_arm_y := 18 if not action else 14
-	_box(image, 2, near_arm_y, 5, 8, OUTLINE)
-	_box(image, 3, near_arm_y + 2, 3, 5, skin)
-	_box(image, 17, 17, 5, 8, OUTLINE)
-	_box(image, 18, 19, 3, 5, skin)
-	_box(image, 5, 3, 14, 14, OUTLINE)
-	_box(image, 7, 5, 10, 10, skin)
-	_box(image, 6, 4, 12, 5, Color("3c3436"))
-	_box(image, 7, 3, 10, 3, Color("377e54"))
-	_box(image, 6, 5, 4, 2, Color("83d653"))
-	_box(image, 14, 5, 3, 2, Color("83d653"))
-	if direction == 3:
-		_box(image, 6, 6, 12, 8, Color("293638"))
-		_box(image, 7, 8, 10, 6, Color("457a5c"))
-		_box(image, 8, 16, 8, 8, Color("286f62"))
-	elif direction == 1:
-		_box(image, 7, 10, 2, 3, Color("fff0ca"))
-		_box(image, 8, 11, 1, 2, Color("303a39"))
-		_box(image, 10, 14, 4, 1, Color("a9584b"))
-	elif direction == 2:
-		_box(image, 15, 10, 2, 3, Color("fff0ca"))
-		_box(image, 15, 11, 1, 2, Color("303a39"))
-		_box(image, 10, 14, 4, 1, Color("a9584b"))
-	else:
-		_box(image, 8, 10, 2, 3, Color("fff0ca"))
-		_box(image, 9, 11, 1, 2, Color("303a39"))
-		_box(image, 14, 10, 2, 3, Color("fff0ca"))
-		_box(image, 14, 11, 1, 2, Color("303a39"))
-		_box(image, 10, 14, 4, 1, Color("a9584b"))
-
-
 static func _draw_grazer(image: Image, body: Color, shade: Color, light: Color, seed: int, frame: int) -> void:
 	_box(image, 7, 5, 3, 6, OUTLINE)
 	_box(image, 14, 4, 3, 7, OUTLINE)
@@ -185,9 +136,9 @@ static func _draw_grazer(image: Image, body: Color, shade: Color, light: Color, 
 	_box(image, 14, 17 + 1 - posmod(frame, 2), 3, 5, shade)
 	_box(image, 4, 10, 3, 4, body)
 	_box(image, 17, 9, 3, 4, body)
-	_box(image, 9, 12, 2, 2, OUTLINE)
-	_box(image, 14, 12, 2, 2, OUTLINE)
-	_box(image, 10, 15, 5, 2, light)
+	_box(image, 9, 12 + posmod(frame, 2), 2, 2, OUTLINE)
+	_box(image, 14, 12 + posmod(frame, 2), 2, 2, OUTLINE)
+	_box(image, 10, 15 + posmod(frame, 2), 5, 2, light)
 	if posmod(seed, 3) == 0:
 		_box(image, 11, 6, 3, 3, Color("f1d275"))
 	else:
@@ -203,10 +154,10 @@ static func _draw_skitter(image: Image, body: Color, shade: Color, light: Color,
 	_box(image, 8, 6, 6, 4, light)
 	_box(image, 9, 3, 8, 6, OUTLINE)
 	_box(image, 10, 4, 6, 4, shade)
-	_box(image, 11, 5, 2, 2, Color("fff2b2"))
-	_box(image, 15, 5, 2, 2, Color("fff2b2"))
-	_box(image, 12, 6, 1, 2, OUTLINE)
-	_box(image, 16, 6, 1, 2, OUTLINE)
+	_box(image, 11, 5 + posmod(frame, 2), 2, 2, Color("fff2b2"))
+	_box(image, 15, 5 + posmod(frame, 2), 2, 2, Color("fff2b2"))
+	_box(image, 12, 6 + posmod(frame, 2), 1, 2, OUTLINE)
+	_box(image, 16, 6 + posmod(frame, 2), 1, 2, OUTLINE)
 	_box(image, 10, 11, 3, 3, body.lightened(0.18))
 	_box(image, 14, 14, 3, 3, shade)
 	if posmod(seed, 2) == 0:
@@ -224,7 +175,7 @@ static func _draw_stalker(image: Image, body: Color, shade: Color, light: Color,
 	_box(image, 15, 6, 8, 9, OUTLINE)
 	_box(image, 16, 7, 6, 7, body)
 	_box(image, 19, 9, 4, 3, light)
-	_box(image, 20, 9, 2, 2, Color("fff0a4"))
+	_box(image, 20, 9 + posmod(frame, 2), 2, 2, Color("fff0a4"))
 	_box(image, 7, 16 + posmod(frame, 2), 3, 6, shade)
 	_box(image, 13, 16 + 1 - posmod(frame, 2), 3, 6, shade)
 	_box(image, 17, 15 + posmod(frame, 2), 3, 6, OUTLINE)
@@ -291,6 +242,13 @@ static func _draw_species_mark(image: Image, form: String, color: Color) -> void
 		"frills":
 			_box(image, 3, 7, 3, 4, color)
 			_box(image, 14, 7, 3, 4, color)
+
+
+static func _white_flash(image: Image) -> void:
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			if image.get_pixel(x, y).a > 0.0:
+				image.set_pixel(x, y, Color("fff8e8"))
 
 
 static func _draw_role_hat(image: Image, role: String, seed: int) -> void:

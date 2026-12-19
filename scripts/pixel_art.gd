@@ -1,9 +1,9 @@
 extends RefCounted
 
 const PixelItemArt = preload("res://scripts/pixel_item_art.gd")
+const PixelResourceArt = preload("res://scripts/pixel_resource_art.gd")
 
 static var _tile_cache: Dictionary = {}
-static var _resource_cache: Dictionary = {}
 static var _tree_cache: Dictionary = {}
 
 
@@ -65,14 +65,19 @@ static func terrain_texture(kind: String, biome: String, variant: int = 0, secon
 					elif x % 8 == 0 and y % 8 == 0:
 						color = palette[2]
 				"grass":
-					if hash_value < 4:
+					var clump := posmod(int(x / 3.0) * 13 + int(y / 3.0) * 7 + variant * 11, 23)
+					if clump == 0 and posmod(x + y, 2) == 0:
+						color = palette[1]
+					elif clump == 7 and posmod(x * y + variant, 3) == 0:
+						color = palette[2]
+					elif hash_value < 4:
 						color = palette[1]
 					elif hash_value < 7:
 						color = palette[2]
 					if posmod(x + variant * 3, 11) == 0 and posmod(y + variant * 5, 9) == 0:
-						color = Color("f5d76e") if posmod(variant, 2) == 0 else Color("f0a18b")
+						color = [Color("f5d76e"), Color("f0a18b"), Color("eaf08a"), Color("e78d7d")][posmod(variant, 4)]
 					elif posmod(x + variant, 11) == 0 and posmod(y + variant * 5 + 1, 9) == 0:
-						color = Color("6cae4d")
+						color = Color("74c85d")
 				_:
 					if hash_value < 4:
 						color = palette[2]
@@ -85,57 +90,7 @@ static func terrain_texture(kind: String, biome: String, variant: int = 0, secon
 
 
 static func resource_texture(kind: String, variant: int = 0) -> Texture2D:
-	var cache_key := "%s:%d" % [kind, posmod(variant, 4)]
-	if _resource_cache.has(cache_key):
-		return _resource_cache[cache_key]
-	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	var body := Color("727a75")
-	var shade := Color("454b49")
-	var shine := Color("c5c9b7")
-	match kind:
-		"copper_ore":
-			body = Color("a95f3c")
-			shade = Color("593b36")
-			shine = Color("f0ad67")
-		"carbon_ore":
-			body = Color("343d43")
-			shade = Color("22282e")
-			shine = Color("93a8a8")
-		"iron_ore":
-			body = Color("788991")
-			shade = Color("454f59")
-			shine = Color("d0d8ca")
-		"silicon_ore":
-			body = Color("557f91")
-			shade = Color("364e66")
-			shine = Color("b5e0de")
-		"aluminum_ore":
-			body = Color("8b9ca6")
-			shade = Color("586771")
-			shine = Color("e1e8df")
-		"crude_oil":
-			body = Color("30292f")
-			shade = Color("211e27")
-			shine = Color("8d6553")
-		"stone":
-			body = Color("92978c")
-			shade = Color("555d5b")
-			shine = Color("d1d0bc")
-	for y in range(2, 15):
-		for x in range(1, 15):
-			var ridge := x * 3 + y * 5 + variant * 7
-			var inside := x > 2 and x < 13 and y > 3 and y < 13
-			if inside and ridge % 5 != 0:
-				var color := body
-				if ridge % 7 == 0:
-					color = shade
-				elif x < 7 and y < 8 and ridge % 4 == 0:
-					color = shine
-				image.set_pixel(x, y, color)
-	var texture := ImageTexture.create_from_image(image)
-	_resource_cache[cache_key] = texture
-	return texture
+	return PixelResourceArt.texture_for(kind, variant)
 
 
 static func tree_texture(variant: int = 0) -> Texture2D:
@@ -157,6 +112,10 @@ static func tree_texture(variant: int = 0) -> Texture2D:
 				color = Color("79c94e")
 			elif not edge and x < 14 and y < 17 and leaf_pattern % 4 == 0:
 				color = Color("9bdb5b")
+			elif not edge and leaf_pattern == 9:
+				color = Color("68b947")
+			elif not edge and y < 14 and leaf_pattern == 12:
+				color = Color("b1e76d")
 			if leaf_pattern == 11 and y > 19:
 				color = Color("28703d")
 			image.set_pixel(x, y, color)
@@ -169,10 +128,16 @@ static func tree_texture(variant: int = 0) -> Texture2D:
 	for x in range(10, 23):
 		image.set_pixel(x, 37, Color("4e392b"))
 		image.set_pixel(x, 38, Color("382f2a"))
+	for root_x in [9, 22]:
+		image.set_pixel(root_x, 36, Color("68432e"))
+		image.set_pixel(root_x - 1, 37, Color("805537"))
 	for offset in range(3):
 		var leaf_x := 8 + posmod(variant * 5 + offset * 7, 17)
 		var leaf_y := 7 + posmod(variant * 3 + offset * 5, 15)
-		image.set_pixel(leaf_x, leaf_y, Color("d8e879") if offset == 0 else Color("f4c76b"))
+		var fruit_color := Color("d8e879") if offset == 0 else Color("f4c76b") if variant % 2 == 0 else Color("f38b78")
+		image.set_pixel(leaf_x, leaf_y, fruit_color)
+		if offset == 1 and leaf_x + 1 < image.get_width():
+			image.set_pixel(leaf_x + 1, leaf_y, fruit_color.darkened(0.16))
 	var texture := ImageTexture.create_from_image(image)
 	_tree_cache[cache_key] = texture
 	return texture

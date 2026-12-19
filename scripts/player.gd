@@ -1,7 +1,7 @@
 extends Node2D
 
-const PixelArt = preload("res://scripts/pixel_art.gd")
 const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
+const PixelToolArt = preload("res://scripts/pixel_tool_art.gd")
 
 const MOVE_SPEED: float = 185.0
 const DODGE_DURATION: float = 0.24
@@ -123,11 +123,11 @@ func _selected_item_id() -> String:
 
 func _draw() -> void:
 	var bob := sin(walk_phase) * 1.6 if moving else sin(idle_phase) * 0.5
-	draw_rect(Rect2(Vector2(-13.0, 12.0), Vector2(26.0, 5.0)), Color(0.05, 0.1, 0.08, 0.34))
+	draw_rect(Rect2(Vector2(-16.0, 12.0), Vector2(32.0, 6.0)), Color(0.05, 0.1, 0.08, 0.34))
 	var frame := posmod(floori(walk_phase * 0.5), 2) if moving else 0
 	var sprite := PixelActorArt.player_texture(_facing_index(), frame, action_time_left > 0.0)
 	var tint := Color(0.82, 0.96, 0.9, 0.92) if dodge_remaining > 0.0 else Color.WHITE
-	draw_texture_rect(sprite, Rect2(Vector2(-12.0, -22.0 + bob), Vector2(24.0, 36.0)), false, tint)
+	draw_texture_rect(sprite, Rect2(Vector2(-16.0, -30.0 + bob), Vector2(32.0, 42.0)), false, tint)
 	_draw_held_item(bob)
 
 
@@ -155,13 +155,14 @@ func _draw_held_item(bob: float) -> void:
 		var progress := 1.0 - action_time_left / ACTION_SWING_SECONDS
 		swing = lerpf(-0.78, 0.78, clampf(progress, 0.0, 1.0))
 	var tool_direction := forward.rotated(swing)
-	var hand := Vector2(7.0, 2.0 + bob) + tool_direction * 3.0
+	var hand_offsets: Array[Vector2] = [Vector2(9.0, 1.0), Vector2(-10.0, -5.0), Vector2(10.0, -5.0), Vector2(-8.0, -14.0)]
+	var hand := hand_offsets[_facing_index()] + Vector2(0.0, bob) + tool_direction * 2.0
 	draw_rect(Rect2(hand - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), Color("293831"))
 	draw_rect(Rect2(hand - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), Color("f0bd8b"))
 	if holds_tool:
-		var icon := PixelArt.inventory_texture(item_id)
-		draw_set_transform(hand + tool_direction * 5.0, tool_direction.angle() + PI * 0.5, Vector2.ONE)
-		draw_texture_rect(icon, Rect2(Vector2(-7.0, -8.0), Vector2(14.0, 16.0)), false)
+		var held_tool := PixelToolArt.texture_for(item_id)
+		draw_set_transform(hand + tool_direction * 6.0, tool_direction.angle() + PI * 0.5, Vector2.ONE)
+		draw_texture_rect(held_tool, Rect2(Vector2(-9.0, -12.0), Vector2(18.0, 24.0)), false)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif action_active:
 		draw_circle(hand + tool_direction * 2.0, 4.0, Color("f0bd8b"))
