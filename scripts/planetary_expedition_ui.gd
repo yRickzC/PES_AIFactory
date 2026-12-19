@@ -8,6 +8,10 @@ var _game: Node
 var _panel: PanelContainer
 var _title: Label
 var _details: Label
+var _fauna_status: Label
+var _attack_button: Button
+var _capture_button: Button
+var _battle_button: Button
 var _return_button: Button
 
 
@@ -30,6 +34,16 @@ func setup(game: Node) -> void:
 	_details.add_theme_color_override("font_color", Color("f2f0df"))
 	_details.add_theme_font_size_override("font_size", 12)
 	column.add_child(_details)
+	_fauna_status = Label.new()
+	_fauna_status.add_theme_color_override("font_color", Color("b8e8a3"))
+	_fauna_status.add_theme_font_size_override("font_size", 11)
+	column.add_child(_fauna_status)
+	_attack_button = _action_button("Atacar criatura", "_player_attack")
+	column.add_child(_attack_button)
+	_capture_button = _action_button("Usar bio-selo", "_capture_nearest_creature")
+	column.add_child(_capture_button)
+	_battle_button = _action_button("Companheiro lutar", "_start_creature_battle")
+	column.add_child(_battle_button)
 	_return_button = Button.new()
 	_return_button.text = "Voltar à nave · 1 combustível"
 	_return_button.focus_mode = Control.FOCUS_NONE
@@ -40,6 +54,22 @@ func setup(game: Node) -> void:
 	column.add_child(_return_button)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+
+func _action_button(label: String, method: String) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("344b43"), Color("9cae83")))
+	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("496452"), Color("d2bb80")))
+	button.pressed.connect(func():
+		if _game != null:
+			_game.call(method)
+			refresh()
+	)
+	return button
 
 
 func open(body_id: String) -> void:
@@ -65,6 +95,7 @@ func refresh(body_id: String = "") -> void:
 			signatures.append(str(row_variant.get("symbol", "?")))
 	_title.text = "EXPEDIÇÃO · %s" % str(body.get("name", "corpo orbital"))
 	_details.text = "%s · %d °C\n%s\nClique ou E para minerar." % [str(report.get("habitability", "traje recomendado")), temperature, "Assinaturas: " + " · ".join(signatures)]
+	_fauna_status.text = str(_game.call("_expedition_fauna_summary"))
 	_return_button.disabled = int(_game.get("ship_fuel")) < 1
 	_layout()
 

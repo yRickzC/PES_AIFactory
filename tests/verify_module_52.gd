@@ -103,7 +103,7 @@ func _verify_core_22() -> bool:
 	if save_file != null:
 		save_file.close()
 	var saved_expedition: Dictionary = save_payload.get("planetary_expedition", {}) if save_payload is Dictionary else {}
-	var save_ok: bool = save_payload is Dictionary and int(save_payload.get("save_version", 0)) == 49 and bool(saved_expedition.get("active", false)) and str(saved_expedition.get("body_id", "")) == "moon_orbit"
+	var save_ok: bool = save_payload is Dictionary and int(save_payload.get("save_version", 0)) == 50 and bool(saved_expedition.get("active", false)) and str(saved_expedition.get("body_id", "")) == "moon_orbit"
 	game.call("_load_game")
 	var loaded_active: bool = bool(game.get("planetary_expedition_active")) and str(game.get("current_layer")) == "expedition" and game.get_node("Player").position == mission_player_position
 	var loaded_deposit_left := int((game.get("planetary_expedition_surface").get("resources", {}).get(mined_cell, {}) as Dictionary).get("remaining", -1))
@@ -122,18 +122,18 @@ func _verify_core_22() -> bool:
 	game.set("planetary_expedition_body_id", "")
 
 	var legacy_payload: Dictionary = save_payload.duplicate(true) if save_payload is Dictionary else {}
-	legacy_payload["save_version"] = 48
+	legacy_payload["save_version"] = 49
 	legacy_payload.erase("planetary_expedition")
 	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if legacy_file != null:
 		legacy_file.store_string(JSON.stringify(legacy_payload))
 		legacy_file.close()
 	game.call("_load_game")
-	var v48_ok := not bool(game.get("planetary_expedition_active")) and str(game.get("current_layer")) == "surface" and bool(game.get("ship_orbital")) and str(game.get("ship_current_body_id")) == "moon_orbit"
+	var v49_ok := not bool(game.get("planetary_expedition_active")) and str(game.get("current_layer")) == "surface" and bool(game.get("ship_orbital")) and str(game.get("ship_current_body_id")) == "moon_orbit"
 	_restore_city_test_save(old_save)
 	game.queue_free()
 	var status_guards := not bool(no_surface.get("ready", true)) and not bool(no_pickaxe.get("ready", true)) and not bool(insufficient_fuel.get("ready", true)) and bool(ready_status.get("ready", false))
-	return _expect(generation_stable and deposits_match_report and dock_opened and pod_installed and orbital_state_preserved and dock_closed and away_dock_blocked and status_guards and not bool(no_capsule.get("ready", true)) and route_action_ready and descended and descent_fuel_ok and water_is_blocked and mined_ok and save_ok and load_ok and returned and safe_return_fuel and depletion_persisted and v48_ok, "Update 0.81 should dock and refit only at home, descend to deterministic surveyed surfaces with a pickaxe and protected return fuel, persist mined deposits in v49, and restore v48 saves safely.")
+	return _expect(generation_stable and deposits_match_report and dock_opened and pod_installed and orbital_state_preserved and dock_closed and away_dock_blocked and status_guards and not bool(no_capsule.get("ready", true)) and route_action_ready and descended and descent_fuel_ok and water_is_blocked and mined_ok and save_ok and load_ok and returned and safe_return_fuel and depletion_persisted and v49_ok, "Update 0.81 should dock and refit only at home, descend to deterministic surveyed surfaces with a pickaxe and protected return fuel, persist mined deposits in v50, and restore v49 saves safely.")
 
 
 func _expedition_test_modules(include_pod: bool) -> Dictionary:

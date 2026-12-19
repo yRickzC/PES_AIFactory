@@ -1,18 +1,18 @@
 # Graph Report - workspace  (2026-12-19)
 
 ## Corpus Check
-- 88 files · ~91,044 words
+- 89 files · ~91,634 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 263 file(s) not represented in the graph (top: .gd 127, .uid 127, .import 5)
-- WARNING: 263 of 356 files seen (74%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 277 file(s) not represented in the graph (top: .gd 134, .uid 134, .import 5)
+- WARNING: 277 of 371 files seen (75%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1230 nodes · 1382 edges · 89 communities (88 shown, 1 thin omitted)
+- 1239 nodes · 1393 edges · 89 communities (88 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5f430327`
+- Built from commit: `1cc39ca4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - godot-build.yml
 - Update 0.7 — Veículo terrestre e combustível
 - with
-- Update 0.3 — Cavernas, combate e guardião
+- tarefas.md
 - Update 0.14 — Energia industrial básica
 - Caderno de sistemas
 - Update 0.19 — Montadora de circuitos
@@ -55,7 +55,7 @@
 - Update 0.45 — Frio ambiental e aquecedores
 - Update 0.33 — Biomas e recursos regionais
 - Update 0.34 — Habitats regionais da fauna
-- README.md
+- Visão do jogo
 - Update 0.30 — Liga de aço
 - Update 0.31 — Seleção de receita da fundidora
 - Update 0.35 — Trem de carga entre depósitos
@@ -87,13 +87,13 @@
 - Update 0.74 — Contratos pela janela de NPC
 - Update 0.70 — Reforma visual, interfaces e começo do zero
 - Update 0.75 — Acessórios equipáveis do jogador
-- Update 0.8 — Companheiros, equipamento e consumíveis
+- roteiro-de-versoes.md
 - Update 0.79 — Levantamento orbital procedural
 - Update 0.72 — Reforço de arte e interface
 - Update 0.73 — Cidade em expansão e novos moradores
 - Update 0.78 — Interceptação e saque de cargueiro
 - Update 0.71 — Eventos orgânicos e registros de ocorrência
-- Update 0.57 — Alerta térmico na HUD
+- Update 0.82 — Fauna viva nas expedições
 - Update 0.56 — Resfriamento industrial
 - Update 0.77 — Segundo ofício e hidroponia orbital
 - Update 0.76 — Tripulação e fundição orbital
@@ -101,13 +101,13 @@
 - Update 0.81 — Expedição de superfície por cápsula
 - Update 0.2 — Circuito e materiais equivalentes
 - Update 0.58 — Ferreiro abastece a fundidora
-- Update 0.59 — Marco urbano
-- Update 0.60 — Defesa dos distritos
-- Update 0.61 — Urânio como combustível
-- Update 0.55 — Rumor do explorador
+- Direção de arte e interface — decisão do Update 0.80
+- Brain do PES_AIFactory
+- Decisão de design: excursão sem pousar a nave
+- Decisão de design: levantamento orbital
 
 ## God Nodes (most connected - your core abstractions)
-1. `Roadmap de versões` - 74 edges
+1. `Roadmap de versões` - 75 edges
 2. `Propostas e riscos do assistente` - 22 edges
 3. `Quadro de tarefas` - 14 edges
 4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
@@ -145,9 +145,9 @@ Nodes (16): Combustível e leitura, Construção e direção, Critérios de saí
 Cohesion: 0.22
 Nodes (9): with, distribution, if-no-files-found, include-templates, java-version, name, path, use-dotnet (+1 more)
 
-### Community 3 - "Update 0.3 — Cavernas, combate e guardião"
-Cohesion: 0.18
-Nodes (11): Combate, Critérios de saída, Fora do escopo, Geração da caverna e dungeon, Interface e recursos, Loop do jogador, Objetivo, Persistência e compatibilidade (+3 more)
+### Community 3 - "tarefas.md"
+Cohesion: 0.05
+Nodes (34): Controles propostos, Critérios de saída, Depois da implementação, Escopo, Loop desta versão, Resultado entregue, Update 0.1 — Primeiro planeta jogável, Combate (+26 more)
 
 ### Community 4 - "Update 0.14 — Energia industrial básica"
 Cohesion: 0.12
@@ -171,7 +171,7 @@ Nodes (48): Arte e áudio, Backlog depois de 0.6, Design, Documentação, Docume
 
 ### Community 9 - "Roadmap de versões"
 Cohesion: 0.03
-Nodes (74): Escopo do usuário que precisa estar estável antes da 1.0, Regra de versão dada pelo usuário, Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica (+66 more)
+Nodes (75): Escopo do usuário que precisa estar estável antes da 1.0, Regra de versão dada pelo usuário, Roadmap de versões, Update 0.10 — Cultivo e comida de campo, Update 0.11 — Fazendeiro cooperativo, Update 0.12 — Mercado local, Update 0.13 — Petróleo e combustível refinado, Update 0.14 — Energia industrial básica (+67 more)
 
 ### Community 10 - "Update 0.28 — Saída automática do depósito"
 Cohesion: 0.17
@@ -285,9 +285,9 @@ Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pac
 Cohesion: 0.15
 Nodes (12): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem e escolha de escopo, Produção, Registro de execução (+4 more)
 
-### Community 38 - "README.md"
-Cohesion: 0.05
-Nodes (37): Decisões, Diagnóstico, Direção de arte e interface — decisão do Update 0.80, Pesquisa consultada, Próximo pacote, Decisão de design: excursão sem pousar a nave, Limites, Por que esta fatia (+29 more)
+### Community 38 - "Visão do jogo"
+Cohesion: 0.17
+Nodes (11): Arte, som e custo de produção, Criaturas, combate e eventos, Fantasia e ciclo geral, Indústria, assentamentos e logística, Mundo e exploração, Nave e espaço, Pilares, PvP e cooperação (+3 more)
 
 ### Community 39 - "Update 0.30 — Liga de aço"
 Cohesion: 0.17
@@ -413,9 +413,9 @@ Nodes (15): Agrupamento desta versão, Critérios de saída, Direção de arte, 
 Cohesion: 0.17
 Nodes (11): Critérios de saída, Escopo fechado, Fora deste pacote, Interface, Objetivo, Origem, Peças e efeitos, Regras de implementação (+3 more)
 
-### Community 70 - "Update 0.8 — Companheiros, equipamento e consumíveis"
-Cohesion: 0.12
-Nodes (16): Afinidades e progressão, Amuleto de vínculo, Critérios de saída, Documentação, Escopo fechado, Estado atual observado, Fora deste pacote, HUD, controles e save (+8 more)
+### Community 70 - "roteiro-de-versoes.md"
+Cohesion: 0.05
+Nodes (39): Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.55 — Rumor do explorador, Verificação e entrega, Critérios de saída (+31 more)
 
 ### Community 71 - "Update 0.79 — Levantamento orbital procedural"
 Cohesion: 0.18
@@ -437,12 +437,12 @@ Nodes (14): Combate e abordagem, Critérios de saída, Design e documentação, 
 Cohesion: 0.22
 Nodes (9): Critérios de saída, Escopo fechado, Fora deste pacote, Implementação local, Objetivo, Origem, Regras de implementação, Tarefas (+1 more)
 
-### Community 76 - "Update 0.57 — Alerta térmico na HUD"
+### Community 76 - "Update 0.82 — Fauna viva nas expedições"
 Cohesion: 0.25
-Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.57 — Alerta térmico na HUD, Verificação e entrega
+Nodes (7): Escopo, Fora deste pacote, Objetivo, Regras de geração e persistência, Update 0.82 — Fauna viva nas expedições, Verificação e critérios de saída, Visão do usuário aplicada
 
 ### Community 77 - "Update 0.56 — Resfriamento industrial"
-Cohesion: 0.25
+Cohesion: 0.22
 Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.56 — Resfriamento industrial, Verificação e entrega
 
 ### Community 78 - "Update 0.77 — Segundo ofício e hidroponia orbital"
@@ -469,41 +469,41 @@ Nodes (8): Controles adicionais propostos, Critérios de saída, Escopo, Fora do
 Cohesion: 0.22
 Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.58 — Ferreiro abastece a fundidora, Verificação e entrega
 
-### Community 85 - "Update 0.59 — Marco urbano"
-Cohesion: 0.25
-Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.59 — Marco urbano, Verificação e entrega
+### Community 85 - "Direção de arte e interface — decisão do Update 0.80"
+Cohesion: 0.33
+Nodes (5): Decisões, Diagnóstico, Direção de arte e interface — decisão do Update 0.80, Pesquisa consultada, Próximo pacote
 
-### Community 86 - "Update 0.60 — Defesa dos distritos"
-Cohesion: 0.25
-Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.60 — Defesa dos distritos, Verificação e entrega
+### Community 86 - "Brain do PES_AIFactory"
+Cohesion: 0.33
+Nodes (6): Brain do PES_AIFactory, Categorias, Ciclo de entrega, Como atualizar o Brain, Estado atual, Marco de versão 1.0
 
-### Community 87 - "Update 0.61 — Urânio como combustível"
-Cohesion: 0.25
-Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.61 — Urânio como combustível, Verificação e entrega
+### Community 87 - "Decisão de design: excursão sem pousar a nave"
+Cohesion: 0.40
+Nodes (4): Decisão de design: excursão sem pousar a nave, Limites, Por que esta fatia, Proposta
 
-### Community 88 - "Update 0.55 — Rumor do explorador"
-Cohesion: 0.29
-Nodes (7): Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.55 — Rumor do explorador, Verificação e entrega
+### Community 88 - "Decisão de design: levantamento orbital"
+Cohesion: 0.40
+Nodes (4): Decisão de design: levantamento orbital, Limites, Por que esta fatia, Proposta
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 926 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 933 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Roadmap de versões` connect `Roadmap de versões` to `tarefas.md`?**
-  _High betweenness centrality (0.098) - this node is a cross-community bridge._
+- **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Should `tarefas.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.05128205128205128 - nodes in this community are weakly interconnected._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Caderno de sistemas` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
-- **Should `Update 0.19 — Montadora de circuitos` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
