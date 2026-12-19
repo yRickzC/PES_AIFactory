@@ -47,7 +47,7 @@ Permitir ver e administrar um contrato de trabalho a partir da janela do morador
 - [x] Mostrar posto, estado do contrato e requisitos de contratação junto ao diálogo.
 - [x] Encaminhar o botão de desktop e mobile ao fluxo já usado por `P`.
 - [x] Verificar contratação e demissão, ausência de posto, hostilidade, requisitos sociais e demais profissões.
-- [ ] Aguardar exports Android/Web/Windows e Pages no Actions; importação e suíte completa passaram localmente. A sessão gráfica continua indisponível para inspeção visual.
+- [x] Importação e suíte completa passaram localmente; Actions #155 passou gameplay, exports Android/Web/Windows e Pages. A sessão gráfica continuou indisponível para inspeção visual.
 
 ## Critérios de saída
 

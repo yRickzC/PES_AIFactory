@@ -681,8 +681,15 @@ Plano: [`update-0.73-cidade-em-expansao.md`](update-0.73-cidade-em-expansao.md).
 
 Plano: [`update-0.74-contratos-painel-npc.md`](update-0.74-contratos-painel-npc.md).
 
-- **Estado:** implementação pronta; importação Godot e suíte completa passaram localmente. Exports Android/Web/Windows e Pages aguardam o Actions do push de código; controle gráfico indisponível nesta sessão.
+- **Estado:** estável em `master`; código `ed52ef4`, Actions #155 passou gameplay, exports Android/Web/Windows e Pages. Importação e suíte completa passaram localmente; controle gráfico indisponível nesta sessão.
 - **Escopo:** expor contratar/dispensar fazendeiros e ferreiros dentro da janela do morador, mostrar pré-requisitos e local de trabalho, e fazer o mesmo controle funcionar por mouse, toque e atalho existente.
+
+## Update 0.75 — Acessórios equipáveis do jogador
+
+Plano: [`update-0.75-acessorios-equipaveis.md`](update-0.75-acessorios-equipaveis.md).
+
+- **Estado:** plano publicado antes do código; implementação pendente.
+- **Escopo:** tornar os espaços de pernas e acessório da mochila funcionais, com botas que aumentam a velocidade e um broche que reduz golpes fortes; permitir equipar por arrastar no desktop e por toque no mobile, fabricar pela mochila e preservar os itens no save.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
