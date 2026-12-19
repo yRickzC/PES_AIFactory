@@ -9,8 +9,10 @@ const SHIP_PART_COSTS: Dictionary = {
 	"crew_quarters": {"steel_plate": 2, "wood": 2},
 	"orbital_foundry": {"steel_plate": 3, "circuit": 2},
 	"hydroponics": {"steel_plate": 2, "circuit": 1, "aluminum_plate": 1},
+	"ship_cannon": {"steel_plate": 2, "circuit": 1},
+	"boarding_pod": {"steel_plate": 1, "circuit": 1, "aluminum_plate": 1},
 }
-const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3, "cargo_hold": 4, "crew_quarters": 4, "orbital_foundry": 7, "hydroponics": 6}
+const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3, "cargo_hold": 4, "crew_quarters": 4, "orbital_foundry": 7, "hydroponics": 6, "ship_cannon": 5, "boarding_pod": 3}
 const SHIP_FINISH_COLORS: Array[Color] = [Color("55734d"), Color("8b6f4e"), Color("668d9d"), Color("a9a78c")]
 const SHIP_FUEL_PER_TANK: int = 4
 const SHIP_FOUNDRY_SECONDS_PER_BATCH: float = 3.0
@@ -223,6 +225,8 @@ func _ship_part_name(kind: String) -> String:
 		"crew_quarters": return "alojamento"
 		"orbital_foundry": return "fundição orbital"
 		"hydroponics": return "hidroponia orbital"
+		"ship_cannon": return "canhão orbital"
+		"boarding_pod": return "cápsula de abordagem"
 		"remove": return "modo de desmontagem"
 	return "peça"
 
@@ -243,7 +247,7 @@ func _ship_grid_bounds() -> Array[int]:
 
 
 func _ship_stats() -> Dictionary:
-	var counts: Dictionary = {"core": 0, "hull": 0, "engine": 0, "tank": 0, "cargo_hold": 0, "crew_quarters": 0, "orbital_foundry": 0, "hydroponics": 0}
+	var counts: Dictionary = {"core": 0, "hull": 0, "engine": 0, "tank": 0, "cargo_hold": 0, "crew_quarters": 0, "orbital_foundry": 0, "hydroponics": 0, "ship_cannon": 0, "boarding_pod": 0}
 	var mass := 0
 	var thrust := 0
 	var capacity := 0

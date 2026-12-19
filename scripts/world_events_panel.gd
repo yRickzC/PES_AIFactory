@@ -99,21 +99,48 @@ func _add_event_card(event: Dictionary) -> void:
 	_add_text(content, "Recompensa: %s" % str(event.get("reward", "")))
 	if not str(event.get("result", "")).is_empty():
 		_add_text(content, "Resultado: %s" % str(event.get("result", "")))
+	if not str(event.get("inspection_result", "")).is_empty():
+		_add_text(content, str(event.get("inspection_result", "")))
 	var manifest: Dictionary = event.get("manifest", {})
-	var inspect_button: Button
 	if str(event.get("type", "")) == "cargo_sighting" and str(event.get("state", "")) == "active":
-		inspect_button = Button.new()
+		var inspect_button := Button.new()
 		inspect_button.text = "Manifesto inspecionado" if bool(event.get("inspected", false)) else "Inspecionar manifesto"
 		inspect_button.disabled = bool(event.get("inspected", false))
 		_style_button(inspect_button)
 		inspect_button.pressed.connect(func(): _inspect_cargo_manifest())
 		content.add_child(inspect_button)
+		var shipment_id := str(event.get("shipment_id", ""))
+		var hull := int(event.get("combat_hull", 3))
+		if hull > 0:
+			var attack_status: Dictionary = _game.call("_cargo_interception_status", shipment_id)
+			_add_text(content, str(attack_status.get("message", "")))
+			var attack_button := Button.new()
+			attack_button.text = "Disparar canhão · casco %d/3" % hull
+			attack_button.disabled = not bool(attack_status.get("ready", false))
+			_style_button(attack_button)
+			attack_button.pressed.connect(func(): _attack_cargo_shipment(shipment_id))
+			content.add_child(attack_button)
+		else:
+			var boarding_status: Dictionary = _game.call("_cargo_boarding_status", shipment_id)
+			_add_text(content, str(boarding_status.get("message", "")))
+			var boarding_button := Button.new()
+			boarding_button.text = "Abordar e transferir carga"
+			boarding_button.disabled = not bool(boarding_status.get("ready", false))
+			_style_button(boarding_button)
+			boarding_button.pressed.connect(func(): _board_cargo_shipment(shipment_id))
+			content.add_child(boarding_button)
 	if bool(event.get("inspected", false)):
-		if not manifest.is_empty():
+		var original_manifest: Dictionary = event.get("original_manifest", manifest)
+		if not original_manifest.is_empty():
 			var cargo_rows: Array[String] = []
+			for item_id in original_manifest:
+				cargo_rows.append("%d %s" % [int(original_manifest[item_id]), str(_game.call("_item_name", str(item_id)))])
+			_add_text(content, "Manifesto original: %s" % ", ".join(PackedStringArray(cargo_rows)))
+		if not manifest.is_empty() and manifest != original_manifest:
+			var remaining_rows: Array[String] = []
 			for item_id in manifest:
-				cargo_rows.append("%d %s" % [int(manifest[item_id]), str(_game.call("_item_name", str(item_id)))])
-			_add_text(content, "Carga: %s" % ", ".join(PackedStringArray(cargo_rows)))
+				remaining_rows.append("%d %s" % [int(manifest[item_id]), str(_game.call("_item_name", str(item_id)))])
+			_add_text(content, "Restante no destroço: %s" % ", ".join(PackedStringArray(remaining_rows)))
 		var chain: Array = event.get("production_chain", [])
 		if not chain.is_empty():
 			_add_text(content, "Produção: %s" % " → ".join(PackedStringArray(chain)))
@@ -139,6 +166,16 @@ func _inspect_cargo_manifest() -> void:
 	if bool(_game.call("_inspect_active_cargo_ship")):
 		_game.call("_mark_active_cargo_event_inspected")
 		refresh(_game)
+
+
+func _attack_cargo_shipment(shipment_id: String) -> void:
+	_game.call("_attack_cargo_shipment", shipment_id)
+	refresh(_game)
+
+
+func _board_cargo_shipment(shipment_id: String) -> void:
+	_game.call("_board_cargo_shipment", shipment_id)
+	refresh(_game)
 
 
 func _add_text(parent: Node, text: String) -> void:

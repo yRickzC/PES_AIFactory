@@ -193,7 +193,11 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 	var manifest: Dictionary = vessel.get("manifest", {})
 	var quantity := int(manifest.get("iron_plate", 0))
 	var history := _cargo_history_text(vessel.get("history", []), bodies)
-	if loaded:
+	if bool(vessel.get("intercepted", false)):
+		_cargo_label.text = "%s interceptado · destino sem remessa\nOrigem: %s · destino: %s\nHistórico: %s" % [str(route["ship_name"]), str(route["origin_name"]), str(route["destination_name"]), history]
+	elif bool(vessel.get("disabled", false)):
+		_cargo_label.text = "%s desabilitado · %d placas no destroço\nOrigem: %s → destino: %s\nHistórico: %s" % [str(route["ship_name"]), quantity, str(route["origin_name"]), str(route["destination_name"]), history]
+	elif loaded:
 		_cargo_label.text = "%s · %d placas de ferro\n%s: %s → %s: %s\nDemanda: %s\nRota: %s" % [str(route["ship_name"]), quantity, str(route["origin_facility"]), str(route["origin_name"]), str(route["destination_facility"]), str(route["destination_name"]), str(route["demand_reason"]), history]
 	else:
 		_cargo_label.text = "%s vazio, retornando de %s\nHistórico: %s" % [str(route["ship_name"]), str(route["destination_name"]), history]
@@ -215,7 +219,12 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 	_cargo_label.text += "\n%s · %s em %s\n%s: %s → %s: %s · próxima entrega em %.2f dias" % [str(fuel_vessel["ship_name"]), fuel_status, str(bodies.get(str(fuel_vessel["body_id"]), {}).get("name", fuel_vessel["body_id"])), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_vessel["next_arrival_days"])]
 	var can_inspect := loaded and body_id == str(_game.get("ship_current_body_id"))
 	_inspect_cargo_button.disabled = not can_inspect
-	_inspect_cargo_button.text = "Ver carga" if can_inspect else "Cargueiro distante"
+	if bool(vessel.get("intercepted", false)):
+		_inspect_cargo_button.text = "Remessa interceptada"
+	elif bool(vessel.get("disabled", false)):
+		_inspect_cargo_button.text = "Carga no destroço"
+	else:
+		_inspect_cargo_button.text = "Ver carga" if can_inspect else "Cargueiro distante"
 	_map.queue_redraw()
 
 

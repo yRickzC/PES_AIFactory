@@ -239,6 +239,38 @@ func _transfer_item_from_ship(item: String) -> bool:
 	return true
 
 
+func _ship_safe_cargo_transfer_limit(manifest: Dictionary) -> Dictionary:
+	var original_cargo := ship_cargo.duplicate(true)
+	var free_space := maxi(0, int(_ship_stats().get("cargo_capacity", 0)) - _ship_cargo_unit_count())
+	if free_space <= 0:
+		return {"count": 0, "message": "Porão cheio; libere espaço antes de saquear."}
+	var item_ids: Array[String] = []
+	for item_variant in manifest.keys():
+		item_ids.append(str(item_variant))
+	item_ids.sort()
+	var safe_count := 0
+	for item_id in item_ids:
+		if not STORAGE_ITEM_KINDS.has(item_id):
+			continue
+		var quantity := maxi(0, int(manifest.get(item_id, 0)))
+		for _unit in range(quantity):
+			if safe_count >= free_space:
+				break
+			ship_cargo[item_id] = int(ship_cargo.get(item_id, 0)) + 1
+			var stats := _ship_stats()
+			if not bool(stats.get("ready", false)):
+				ship_cargo = original_cargo
+				return {"count": safe_count, "message": "A carga excederia o empuxo seguro da nave."}
+			if ship_current_body_id != SHIP_HOME_BODY_ID:
+				var return_fuel := _ship_minimum_return_fuel(ship_current_body_id)
+				if return_fuel < 0 or ship_fuel < return_fuel:
+					ship_cargo = original_cargo
+					return {"count": safe_count, "message": "A carga precisa caber sem consumir o combustível mínimo de retorno."}
+			safe_count += 1
+	ship_cargo = original_cargo
+	return {"count": safe_count, "message": "Porão e combustível de retorno preservados." if safe_count > 0 else "Nenhum item pode ser transferido com segurança."}
+
+
 func _remove_ship_module(cell: Vector2i) -> void:
 	if ship_modules.has(cell) and str(ship_modules[cell]) == "cargo_hold":
 		var capacity_after := maxi(0, int(_ship_stats()["counts"].get("cargo_hold", 0)) - 1) * SHIP_CARGO_HOLD_CAPACITY

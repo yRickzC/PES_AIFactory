@@ -14,11 +14,11 @@ Transformar o encontro com um cargueiro em uma escolha jogável: preparar armas 
 
 - Adicionar módulos conectáveis e com massa para canhão orbital e cápsula de abordagem. Fabricá-los com placas, circuitos e outros materiais que já existem, na oficina da nave.
 - Só habilitar interceptação enquanto o jogador estiver na mesma órbita de um cargueiro carregado e dentro da janela real da rota.
-- Exibir no diário se faltam módulos, placas de ferro como munição, combustível para manobra ou capacidade livre no porão.
+- Exibir no diário se faltam módulos, placas de ferro como munição, combustível além da reserva calculada de retorno ou capacidade livre no porão.
 
 ### Combate e abordagem
 
-- A interação é manual: cada disparo reduz um ponto de integridade do cargueiro, consome uma placa de ferro da carga do jogador e um combustível em manobra evasiva. O cargueiro precisa de três impactos para ser desabilitado; manter uma unidade de combustível reservada para o retorno.
+- A interação é manual: cada disparo reduz um ponto de integridade do cargueiro, consome uma placa de ferro da carga do jogador e um combustível em manobra evasiva. O cargueiro precisa de três impactos para ser desabilitado; o cálculo de cada disparo preserva o combustível mínimo de retorno da órbita atual ao planeta inicial.
 - A nave desabilitada continua sendo um evento ativo no diário e aceita abordagem apenas com a cápsula instalada.
 - Transferir itens do manifesto para o porão conforme a capacidade disponível. Se a carga não couber toda, deixar o saldo no destroço para nova tentativa enquanto ele permanecer na órbita.
 - Registrar ataques, manifesto restante e saque no mesmo evento. Ao recolher tudo, encerrar a remessa como interceptada e deixar claro que o destino não recebeu aquela entrega; não gerar uma segunda cópia do cargueiro nem do saque.
@@ -44,7 +44,7 @@ Transformar o encontro com um cargueiro em uma escolha jogável: preparar armas 
 ## Critérios de saída
 
 - Sem canhão/munição, nenhuma placa ou combustível é consumido; sem cápsula, não se pode abordar.
-- A reserva de combustível de retorno nunca é gasta no último disparo.
+- O combustível mínimo calculado para a rota de volta nunca é gasto no último disparo.
 - Saque parcial não perde nem duplica itens, e continua limitado à capacidade do porão.
 - Resultado e manifesto do cargueiro interceptado permanecem corretos após save/load e não aparecem como carga intacta ao retornar à órbita.
 - Importação, suíte e workflow completo ficam verdes.

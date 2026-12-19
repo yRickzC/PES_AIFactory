@@ -82,8 +82,9 @@ func _verify_core_12() -> bool:
 	var cargo_content: Node = cards.get_child(0).get_child(0)
 	var inspect_button: Button
 	for child in cargo_content.get_children():
-		if child is Button:
+		if child is Button and child.text == "Inspecionar manifesto":
 			inspect_button = child
+			break
 	if not _expect(inspect_button != null and inspect_button.text == "Inspecionar manifesto", "The active cargo card should offer a real manifest inspection."):
 		game.queue_free()
 		return false

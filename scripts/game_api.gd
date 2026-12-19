@@ -139,6 +139,10 @@ func _create_hud() -> void: pass
 func _local_cargo_route() -> Dictionary: return {}
 func _active_cargo_ship() -> Dictionary: return {}
 func _inspect_active_cargo_ship() -> bool: return false
+func _cargo_interception_status(shipment_id: String) -> Dictionary: return {}
+func _attack_cargo_shipment(shipment_id: String) -> bool: return false
+func _cargo_boarding_status(shipment_id: String) -> Dictionary: return {}
+func _board_cargo_shipment(shipment_id: String) -> bool: return false
 func _serialize_ship_cargo_log() -> Array[Dictionary]: return []
 func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> void: pass
 func _open_orbital_outpost() -> void: pass
