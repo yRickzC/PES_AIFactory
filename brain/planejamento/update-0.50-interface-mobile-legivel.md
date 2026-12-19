@@ -50,7 +50,8 @@ Não gerar imagens nem sons. Usar as texturas 16×16 feitas no projeto e ajustar
 - [x] Cobrir ações touch/desktop, mochila, hotbar, ajuda e liberação do joystick.
 - [x] Confirmar diferença visual de lava/rocha e leitura do tile em pixel art 16×16; confirmar copa/colisão da árvore.
 - [x] Rodar importação Godot, gameplay smoke em 320×480 e 480×320, inicialização headless 1280×720 e `graphify update .`.
-- [x] Fazer o segundo push de código em `master`; aguardar gameplay, exports Android/Web/Windows e Pages verdes.
+- [x] Fazer o segundo push de código em `master` (`59f030a`).
+- [x] Confirmar Actions #117: gameplay, exports Android/Web/Windows e Pages verdes.
 
 ## Critérios de saída
 
@@ -65,4 +66,5 @@ Não gerar imagens nem sons. Usar as texturas 16×16 feitas no projeto e ajustar
 
 - Plano publicado em `5367cff`; Actions #116 passou em gameplay, Android, Web, Windows e Pages. O Update 0.47 já havia entregue os recursos básicos de joystick, inventário/hotbar, debug opcional, pixel art 16×16 e copa ampliada; 0.50 trata da legibilidade e ergonomia restantes.
 - Gameplay completo passa em viewport 320×480 e 480×320; layout também cobre 1280×720. Os testes exercitam joystick/toque de ações, mochila, Ajuda, hotbar, pausa em painéis e diferença de textura lava/rocha 16×16.
-- Importação Godot, smoke desktop headless e `graphify update .` passam; todos os `.gd` alterados ficam em até 400 linhas. O segundo push contém a implementação; a matriz de exports/Pages roda em seguida.
+- Importação Godot, smoke desktop headless e `graphify update .` passam; todos os `.gd` alterados ficam em até 400 linhas.
+- Código publicado em `59f030a`; Actions #117 passou gameplay, exports Android/Web/Windows e deploy em Pages. Update 0.50 está estável.

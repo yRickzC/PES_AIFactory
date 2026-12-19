@@ -555,8 +555,15 @@ Plano: [`update-0.49-rotas-orbitais.md`](update-0.49-rotas-orbitais.md).
 
 Plano: [`update-0.50-interface-mobile-legivel.md`](update-0.50-interface-mobile-legivel.md).
 
-- **Estado:** implementação e verificações locais concluídas; este commit publica o segundo push de código. Aguardando workflow antes de 0.51.
+- **Estado:** estável em `master` (`59f030a`, Actions #117 verde); plano documental `5367cff`, Actions #116 verde.
 - **Escopo:** ajustar a UI touch existente para telas pequenas sem sobreposição, tornar mochila/ações e primeiro passo evidentes, recolher ajuda longa e debug na partida, e dar leitura distinta a montanha/rocha e lava com tiles pixel art 16×16. O joystick, inventário/hotbar, árvores de copa ampla e arte 16×16 já constam como entregues em 0.47; este update corrige gaps observáveis sem reconstruí-los.
+
+## Update 0.51 — Rede local de cargueiros
+
+Plano: [`update-0.51-rede-de-cargueiros.md`](update-0.51-rede-de-cargueiros.md).
+
+- **Estado:** planejamento documental; primeiro pacote de logística espacial orgânica após a melhoria da jogabilidade mobile.
+- **Escopo:** criar uma rota local seedada de carga ligada a uma cadeia produtora e a uma demanda real, mostrar a nave cargueira somente quando ela estiver na rota e permitir ler manifesto, histórico, origem e destino. Combate/saque e rede entre galáxias continuam em atualizações seguintes.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
