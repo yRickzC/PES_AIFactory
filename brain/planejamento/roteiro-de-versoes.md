@@ -639,8 +639,15 @@ Plano: [`update-0.61-uranio-combustivel.md`](update-0.61-uranio-combustivel.md).
 
 Plano: [`update-0.62-veio-de-uranio-na-dungeon.md`](update-0.62-veio-de-uranio-na-dungeon.md).
 
-- **Estado:** implementado e verificado localmente; código e Actions pendentes. Plano `fa14ab1`, Actions #141 verde.
+- **Estado:** estável. Plano `fa14ab1`/Actions #141 e código `1dd4205`/Actions #142 passaram em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** uma jazida subterrânea determinística de 6–10 minérios fica na câmara de saída da dungeon. O jogador a acessa após derrotar o guardião, minera urânio e usa a fundidora e o gerador já existentes; save v43 permanece compatível.
+
+## Update 0.63 — Porão de carga da nave
+
+Plano: [`update-0.63-porao-de-carga.md`](update-0.63-porao-de-carga.md).
+
+- **Estado:** documentado; implementação começa depois que o push deste plano passar no Actions.
+- **Escopo:** instalar módulos de carga conectados, armazenar itens na nave, transferir unidades entre inventário e porão, e incluir a carga na massa, empuxo e custo de combustível das rotas. Saves v43 existentes começam com porão vazio.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
