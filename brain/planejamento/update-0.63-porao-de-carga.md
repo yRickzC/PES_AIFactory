@@ -53,8 +53,8 @@ Dar à nave do jogador capacidade física para carregar materiais por rotas orbi
 - [x] Testar nave sem porão, porão vazio, capacidade cheia, transferência em ambas as direções e remoção de módulos.
 - [x] Verificar que carga aumenta massa e custo de rota, podendo tornar um motor insuficiente.
 - [x] Testar save/load novo e migração de save v43 sem campo de carga.
-- [x] Rodar importação Godot, suíte de gameplay e Graphify; exports Android/Web/Windows aguardam Actions.
-- [ ] Fazer o segundo push em `master` e confirmar Actions verde para gameplay, exports e Pages.
+- [x] Rodar importação Godot, suíte de gameplay e Graphify; confirmar exports Android/Web/Windows e Pages no Actions #144.
+- [x] Fazer o segundo push em `master` e confirmar Actions verde para gameplay, exports e Pages (`ef367be`, Actions #144).
 
 ## Critérios de saída
 
@@ -70,4 +70,4 @@ Dar à nave do jogador capacidade física para carregar materiais por rotas orbi
 - **Estado inicial:** Update 0.62 estável; plano `fa14ab1`/Actions #141 e código `1dd4205`/Actions #142 verdes.
 - **Push documental:** `524117d`; Actions #143 verde para gameplay, exports Android/Web/Windows e Pages.
 - **Verificação local:** importação Godot, suíte completa e Graphify passaram.
-- **Push de código e Actions:** pendente.
+- **Push de código:** `ef367be`; Actions #144 verde para gameplay, exports Android/Web/Windows e Pages.

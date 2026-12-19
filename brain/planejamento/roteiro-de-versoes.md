@@ -646,8 +646,15 @@ Plano: [`update-0.62-veio-de-uranio-na-dungeon.md`](update-0.62-veio-de-uranio-n
 
 Plano: [`update-0.63-porao-de-carga.md`](update-0.63-porao-de-carga.md).
 
-- **Estado:** implementado e verificado localmente; código e Actions pendentes. Plano `524117d`, Actions #143 verde.
+- **Estado:** estável em `master`; código `ef367be`, Actions #144 verdes em gameplay, exports Android/Web/Windows e Pages; importação Godot e suíte completa passaram. Plano `524117d`, Actions #143 verde.
 - **Escopo:** instalar módulos de carga conectados, armazenar itens na nave, transferir unidades pelo painel da plataforma orbital antes ou durante voos, e incluir a carga na massa, empuxo e custo de combustível das rotas. Saves v43 existentes começam com porão vazio.
+
+## Update 0.70 — Reforma visual, interfaces e começo do zero
+
+Plano: [`update-0.70-reforma-visual-e-jogabilidade.md`](update-0.70-reforma-visual-e-jogabilidade.md).
+
+- **Estado:** plano documental publicado antes do código; implementação pendente.
+- **Escopo:** pacote maior inspirado nas imagens do usuário e em referências pesquisadas. Refazer sprites e paleta, dar identidades a personagens/criaturas, animar ferramenta e reação ao impacto, reorganizar inventário/fabricação e diálogo de NPC, e iniciar mundos novos com inventário vazio sem apagar saves existentes.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
