@@ -625,8 +625,15 @@ Plano: [`update-0.59-marco-urbano.md`](update-0.59-marco-urbano.md).
 
 Plano: [`update-0.60-defesa-distritos.md`](update-0.60-defesa-distritos.md).
 
-- **Estado:** implementado e verificado localmente; aguardando push de código e Actions. Plano `cefd901`, Actions #137 verde.
+- **Estado:** estável. Plano `cefd901`/Actions #137 e código `baa7c9f`/Actions #138 verdes em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** uma dungeon próxima pode atacar o distrito urbano alcançável mais próximo; torres e muralhas locais passam a defender o alvo escolhido. Persistir o alvo em `village_raid` existente e manter compatibilidade com saves v43.
+
+## Update 0.61 — Urânio como combustível
+
+Plano: [`update-0.61-uranio-combustivel.md`](update-0.61-uranio-combustivel.md).
+
+- **Estado:** planejado; documentar antes de implementar.
+- **Escopo:** lingote de urânio refinado na fundidora fornece seis cargas ao gerador existente; uso manual e por correia respeita a capacidade e mantém carbono/combustível refinado como alternativas.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

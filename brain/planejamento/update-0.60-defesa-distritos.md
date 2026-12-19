@@ -45,4 +45,6 @@ Fazer um marco urbano próximo de uma dungeon funcionar como um alvo real: a ame
 - **Estado inicial:** Update 0.59 estável; plano `f2034df`/Actions #135 e código `a32891b`/Actions #136 verdes.
 - **Push documental:** `cefd901`; Actions #137 passou em gameplay, exports Android/Web/Windows e Pages.
 - **Verificação local:** passou em `godot --headless --editor --path . --quit` e na suíte completa `godot --headless --path . --script tests/verify_game.gd`.
-- **Push de código e Actions:** aguardando publicação do segundo push deste pacote.
+- **Push de código:** `baa7c9f`.
+- **Actions:** run #138 passou em gameplay, exports Android/Web/Windows e Pages.
+- **Resultado:** estável; o alvo da dungeon e as defesas locais persistem em v43.
