@@ -155,6 +155,8 @@ func _select_building(kind: String) -> void:
 		status_message = "Fundação refratária selecionada; só pode ser montada sobre lava."
 	elif kind == "heater":
 		status_message = "Aquecedor selecionado; conecte à rede para aquecer até 4 células em alcance ortogonal."
+	elif kind == "cooler":
+		status_message = "Resfriador selecionado; conecte à rede para resfriar até 4 células em alcance ortogonal."
 	elif kind == "orbital_launch_pad":
 		status_message = "Base orbital selecionada; instale em terreno livre para lançar o satélite."
 	else:

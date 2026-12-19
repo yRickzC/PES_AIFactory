@@ -137,6 +137,8 @@ const POWER_GENERATOR_SECONDS_PER_CHARGE: float = 60.0
 const POWER_POLE_RANGE: int = 4
 const POWER_CONSUMER_RANGE: int = 2
 const HEATER_RANGE: int = 4
+const FACTORY_MINIMUM_TEMPERATURE: float = 0.28
+const FACTORY_MAXIMUM_TEMPERATURE: float = 0.82
 const ORBITAL_SATELLITE_COST: Dictionary = {
 	"steel_plate": 2,
 	"circuit": 4,
@@ -149,6 +151,7 @@ const BUILDING_COSTS: Dictionary = {
 	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "nichrome_bar": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
 	"heater": {"steel_plate": 2, "circuit": 1},
+	"cooler": {"aluminum_plate": 2, "steel_plate": 1, "circuit": 1},
 	"orbital_launch_pad": {"steel_plate": 6, "circuit": 3, "aluminum_plate": 2},
 	"lava_foundation": {"steel_plate": 2, "nichrome_bar": 1},
 	"belt": {"wood": 1, "stone": 1},

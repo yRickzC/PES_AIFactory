@@ -244,6 +244,7 @@ func _build_quickbar() -> void:
 	_add_build_button("7 · Rover", "rover")
 	_add_build_button("8 · Horta", "farm_plot")
 	_add_build_button("9 · Bomba", "pumpjack")
+	_add_build_button("Shift+F2 · Resfriador", "cooler")
 
 
 func _build_touch_controls() -> void:

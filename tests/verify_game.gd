@@ -1,4 +1,4 @@
-extends "res://tests/verify_module_32.gd"
+extends "res://tests/verify_module_33.gd"
 
 
 func _initialize() -> void:

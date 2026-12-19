@@ -597,8 +597,8 @@ Plano: [`update-0.55-rumor-do-explorador.md`](update-0.55-rumor-do-explorador.md
 
 Plano: [`update-0.56-resfriamento-industrial.md`](update-0.56-resfriamento-industrial.md).
 
-- **Estado:** plano documental publicado; implementação pendente.
-- **Escopo:** em células com temperatura acima do limite industrial, máquinas e logística param até um cooler ligado cobrir seu alcance ortogonal de quatro células; pausas preservam carga e progresso. O cooler usa placas de alumínio, aço e circuito, consome uma vaga de energia e não para por temperatura. Sem novo formato de save; save v43 mantém compatibilidade.
+- **Estado:** implementação e gameplay locais concluídos; Actions do código aguardam o segundo push.
+- **Escopo:** em células com temperatura acima do limite industrial, máquinas e logística param até um cooler ligado cobrir seu alcance ortogonal de quatro células; pausas preservam carga e progresso. O cooler usa placas de alumínio, aço e circuito, consome uma vaga de energia e não para por temperatura. Acesso por Shift+F2 e hotbar touch; sem novo formato de save, mantendo v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

@@ -149,7 +149,7 @@ func _input(event: InputEvent) -> void:
 			KEY_F1:
 				_select_building("oil_tank")
 			KEY_F2:
-				_select_building("refinery")
+				_select_building("cooler" if event.shift_pressed else "refinery")
 			KEY_F4:
 				_select_building("power_pole")
 			KEY_F5:

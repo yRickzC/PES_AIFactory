@@ -154,7 +154,7 @@ func _refresh_hud() -> void:
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
-		action_controls += "\nShift+F3 gerador · F4 poste · Shift+4 aquecedor · Shift+F5 base orbital · E abastecer · F3 painel técnico"
+		action_controls += "\nShift+F3 gerador · Shift+F2 resfriador · F4 poste · Shift+4 aquecedor · Shift+F5 base orbital · E abastecer · F3 painel técnico"
 		action_controls += "\nDepósito: seta + esteira exporta · M filtra · E recolhe tudo"
 		action_controls += "\nTrem: Shift+5 trilho · Shift+6 locomotiva · E abastece perto"
 		action_controls += "\nF5 perfuradora elétrica · Shift+0 fundação refratária · Z mapa após satélite"
@@ -168,7 +168,7 @@ func _refresh_hud() -> void:
 	var processed_items := "bronze %d · placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("bronze_bar", 0)), int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var player_cell := _world_to_cell(player.global_position)
 	var biome_text := "Bioma: %s · T %.2f · U %.2f · célula %d,%d" % [_biome_name_at_cell(player_cell), float(biome_temperature_by_cell.get(player_cell, 0.5)), float(biome_moisture_by_cell.get(player_cell, 0.5)), player_cell.x, player_cell.y]
-	hud_label.text = "AIFactory | Dados do desenvolvedor 0.55\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "AIFactory | Dados do desenvolvedor 0.56\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -257,6 +257,8 @@ func _building_name(kind: String) -> String:
 			return "Perfuradora elétrica"
 		"heater":
 			return "Aquecedor"
+		"cooler":
+			return "Resfriador"
 		"orbital_launch_pad":
 			return "Base orbital"
 		"lava_foundation":

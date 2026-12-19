@@ -79,6 +79,12 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_circle(center, 7.0, Color("b44e32"))
 			draw_line(center + Vector2(-3.0, 4.0), center + Vector2(-1.0, -4.0), Color("ffd18a"), 2.0)
 			draw_line(center + Vector2(2.0, 4.0), center + Vector2(4.0, -3.0), Color("ffe1a5"), 2.0)
+		"cooler":
+			draw_rect(outer, Color("45646d"))
+			draw_rect(Rect2(center + Vector2(-9.0, -6.0), Vector2(18.0, 12.0)), Color("263e4a"))
+			for vent_y in [-3.0, 0.0, 3.0]:
+				draw_line(center + Vector2(-6.0, vent_y), center + Vector2(6.0, vent_y), Color("8ad2dc"), 1.5)
+			draw_circle(center + Vector2(11.0, -10.0), 3.0, Color("87c9df") if str(power_consumer_states.get(cell, "disconnected")) == "powered" else Color("788588"))
 		"belt", "fast_belt":
 			var belt_kind := str(building.get("kind", "belt"))
 			draw_rect(outer, Color("557e8d") if belt_kind == "fast_belt" else Color("a17645"))

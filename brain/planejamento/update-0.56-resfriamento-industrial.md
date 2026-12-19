@@ -13,7 +13,7 @@ Permitir que a fábrica opere nos extremos térmicos do primeiro planeta. Em uma
 ## Escopo fechado
 
 - Usar a temperatura ambiental determinística já atribuída a cada célula. Só células acima do limite industrial de calor exigem resfriamento; temperaturas moderadas continuam funcionando como hoje.
-- Adicionar `cooler` por Shift+F3 e pela hotbar de toque. O custo é 2 placas de alumínio, 1 placa de aço e 1 circuito.
+- Adicionar `cooler` por Shift+F2 e pela hotbar de toque. O custo é 2 placas de alumínio, 1 placa de aço e 1 circuito.
 - O cooler é infraestrutura térmica, requer a rede elétrica e consome uma vaga de capacidade, como o aquecedor. Ele cobre até quatro células em alcance ortogonal e não exige resfriamento próprio.
 - Máquinas, correias e trens cobertos por um cooler alimentado operam em áreas quentes. Sem cooler ou sem energia, pausam sem descartar carga, filas, combustível ou progresso parcial.
 - A regra de frio e aquecedores permanece igual. Áreas temperadas não exigem nenhum dos dispositivos.
@@ -36,7 +36,7 @@ Permitir que a fábrica opere nos extremos térmicos do primeiro planeta. Em uma
 
 ## Critérios de saída
 
-- Um cooler aparece na hotbar e pode ser selecionado por Shift+F3 no desktop.
+- Um cooler aparece na hotbar e pode ser selecionado por Shift+F2 no desktop.
 - Células com temperatura acima do limite pausam a produção e a logística sem um cooler ligado em alcance; o cooler usa uma vaga da rede.
 - Ao ligar o cooler, máquinas no alcance retomam exatamente o estado de carga e progresso que haviam preservado.
 - A área alcançada termina a quatro passos ortogonais, e células fora do alcance continuam quentes.
@@ -47,5 +47,6 @@ Permitir que a fábrica opere nos extremos térmicos do primeiro planeta. Em uma
 ## Registro de execução
 
 - **Estado inicial:** Update 0.55 estável; plano `4082775` e código `a679b22`, Actions #128 verdes.
-- **Push documental:** pendente.
-- **Implementação e verificação:** pendentes.
+- **Push documental:** `85a1260`; Actions #129 verde em gameplay, Android/Web/Windows e Pages.
+- **Verificação local:** importação Godot e suíte completa de gameplay passaram, incluindo pausa/retomada térmica e persistência do cooler.
+- **Push de código e Actions:** pendentes.
