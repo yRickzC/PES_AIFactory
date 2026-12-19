@@ -765,16 +765,24 @@ Plano: [`update-0.85-ruina-guardiao-orbital.md`](update-0.85-ruina-guardiao-orbi
 
 Plano: [`update-0.86-memoria-do-manifesto.md`](update-0.86-memoria-do-manifesto.md). Ideia: [`../ideias-assistente/minijogo-memoria-do-manifesto.md`](../ideias-assistente/minijogo-memoria-do-manifesto.md).
 
-- **Estado:** próximo pacote documental.
+- **Estado:** estável em `master`; código `21d9616`, save v53 e Actions run #181 passaram smoke test, exports Android/Web/Windows e Pages.
 - **Escopo:** minijogo de memória no entreposto, ligado somente a um cargueiro real; vitória revela manifesto/rota, concede combustível útil uma vez por remessa e persiste em v53.
+
+## Update 0.87 — Sessão PvP direta
+
+Plano: [`update-0.87-sessao-pvp-direta.md`](update-0.87-sessao-pvp-direta.md).
+
+- **Estado:** próximo pacote documental.
+- **Escopo:** provar uma sessão local de duas pessoas, com anfitrião autoritativo, conexão direta por endereço, mundo/seed identificados no handshake e presença/movimento remoto. Começar pela rede local; não incluir matchmaking ou serviço pago. Combate PvP, desconexão e retorno ficam para 0.88.
 
 ## Caminho restante até 1.0
 
 A 1.0 continua bloqueada por critérios da visão original que não têm implementação ou evidência de estabilidade. O catálogo atual contém os 118 elementos e testa identidade, fonte, produto processado, inventário, armazenamento e conversão genérica; mundo procedural, indústria, cidades, naves, expedições, fauna orbital e registro de eventos também têm entregas e testes anteriores. Os gaps observados para os próximos pacotes são:
 
 - **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
-- **0.86:** minijogo original em entreposto, com recompensa útil e vínculo a rumor/evento de exploração.
-- **0.87–0.88:** PvP jogável. Definir e validar transporte que funcione nos exports disponíveis, duas sessões, combate, desconexão e retorno; sem matchmaking ou serviço pago como requisito inicial.
+- **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
+- **0.87:** sessão direta de duas pessoas, movimento remoto e protocolo de sala; testar duas instâncias reais e exportar os alvos. A primeira implementação fica na rede local e não exige serviço pago.
+- **0.88:** combate PvP autoritativo, saída, desconexão e retorno da sessão; decidir a compatibilidade Web segura com evidência, sem anunciar conexão por HTTPS antes de testar o transporte real.
 - **0.89:** auditoria de cobertura: cadeias industriais dos 118 elementos, rotas morais e relações de NPC, variedade de eventos/dungeons e compatibilidade dos saves.
 - **0.90:** rodada de estabilidade e inspeção visual completa em desktop e mobile; só fechar em 1.0 quando cada critério solicitado tiver teste ou evidência reproduzível.
 

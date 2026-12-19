@@ -53,4 +53,4 @@ Adicionar outras mesas ou jogos, criar uma economia de apostas, trazer serviço 
 
 ## Registro de execução
 
-Planejado após o Update 0.85 estável. Código, migração e evidência de CI serão registrados neste bloco após a entrega.
+Estável em `master`. Código `21d9616` (save v53); plano documental `9cb5b9d`. A suíte completa local passou e Actions run #181 passou gameplay smoke, APK Android, export Web, Windows e deploy Pages. O estado do minijogo e a recompensa única por remessa são persistidos; saves v52 migram para v53.
