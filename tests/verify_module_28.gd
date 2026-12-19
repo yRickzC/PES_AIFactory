@@ -27,6 +27,14 @@ func _verify_core_05() -> bool:
 	vessel = game.call("_active_cargo_ship")
 	if not _expect(bool(vessel["loaded"]) and str(vessel["body_id"]) == "dry_orbit" and (vessel["history"] as Array).size() == 3, "The loaded ship should follow the connected route and expose each visited stop."):
 		return false
+	game.set("ship_modules", {
+		Vector2i.ZERO: "core",
+		Vector2i.UP: "hull",
+		Vector2i.RIGHT: "engine",
+		Vector2i.DOWN: "tank",
+		Vector2i.LEFT: "engine",
+		Vector2i(0, 2): "tank",
+	})
 	game.set("ship_orbital", true)
 	game.set("orbital_survey_unlocked", true)
 	game.set("shipyard_open", false)
@@ -79,7 +87,17 @@ func _verify_core_05() -> bool:
 	save_file.store_string(JSON.stringify(legacy))
 	save_file.close()
 	game.call("_load_game")
-	var migrated := _expect((game.get("ship_cargo_inspection_log") as Array).size() == 1 and str(game.get("ship_current_body_id")) == "dry_orbit" and int(game.get("ship_fuel")) == legacy_fuel and (game.get("inventory") as Dictionary) == legacy_inventory, "Loading v39 should retain cargo history, orbital navigation, fuel and inventory while initializing the new market state.")
+	var migrated_inventory: Dictionary = game.get("inventory")
+	var inventory_differences: Array[String] = []
+	for item_variant in legacy_inventory:
+		var item_id := str(item_variant)
+		if not migrated_inventory.has(item_id) or int(migrated_inventory.get(item_id, -1)) != int(legacy_inventory[item_variant]):
+			inventory_differences.append(item_id)
+	for item_variant in migrated_inventory:
+		var item_id := str(item_variant)
+		if not legacy_inventory.has(item_id):
+			inventory_differences.append("new:" + item_id)
+	var migrated := _expect((game.get("ship_cargo_inspection_log") as Array).size() == 1 and str(game.get("ship_current_body_id")) == "dry_orbit" and int(game.get("ship_fuel")) == legacy_fuel and inventory_differences.is_empty(), "Loading v39 should retain cargo history, orbital navigation, fuel and inventory while initializing the new market state.")
 	game.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))

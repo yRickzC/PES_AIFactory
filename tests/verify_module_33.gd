@@ -47,10 +47,13 @@ func _verify_update_056() -> bool:
 		biomes[cell] = "forest"
 	game.set("biomes", biomes)
 	var buildings: Dictionary = game.get("buildings")
-	buildings[cooler_cell] = {"kind": "cooler"}
-	buildings[belt_cell] = {"kind": "belt", "direction": 0, "timer": 0.55, "cargo": "copper_ore"}
-	buildings[output_cell] = {"kind": "belt", "direction": 0, "timer": 0.0, "cargo": ""}
-	buildings[generator_cell] = {"kind": "power_generator", "power_charge": 0, "power_timer": 0.0}
+	buildings[cooler_cell] = _test_factory_building("cooler")
+	var belt_building := _test_factory_building("belt")
+	belt_building["timer"] = 0.55
+	belt_building["cargo"] = "copper_ore"
+	buildings[belt_cell] = belt_building
+	buildings[output_cell] = _test_factory_building("belt")
+	buildings[generator_cell] = _test_factory_building("power_generator")
 	game.set("buildings", buildings)
 	if not _expect(bool(game.call("_is_cold_unheated", belt_cell)) and bool(game.call("_is_cold_unheated", outside_range_cell)) and not bool(game.call("_is_cold_unheated", spawn)) and bool(game.call("_is_cold_unheated", lower_cold_cell)) and not bool(game.call("_is_cold_unheated", lower_threshold_cell)) and not bool(game.call("_is_cold_unheated", upper_threshold_cell)) and bool(game.call("_is_cold_unheated", upper_hot_cell)), "Temperature limits should leave moderate cells active and pause cells just outside both industrial thresholds."):
 		game.queue_free()

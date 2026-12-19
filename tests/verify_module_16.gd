@@ -2,6 +2,8 @@ extends "res://tests/verify_module_15.gd"
 
 func _verify_storage_depot_output_filter(game: Node) -> bool:
 	var directions: Array = game.get("DIRECTIONS")
+	var storage_item_kinds: Array = game.get("STORAGE_ITEM_KINDS")
+	var iron_plate_next_index := (storage_item_kinds.find("iron_plate") + 1) % storage_item_kinds.size()
 	var east := directions.find(Vector2i(1, 0))
 	var north := directions.find(Vector2i(0, -1))
 	if not _expect(east >= 0 and north >= 0, "The depot filter should use the existing directions."):
@@ -64,7 +66,7 @@ func _verify_storage_depot_output_filter(game: Node) -> bool:
 	buildings = game.get("buildings")
 	depot = buildings[depot_cell]
 	output_belt = buildings[output_cell]
-	if not _expect(str(output_belt.get("cargo", "")) == "iron_plate" and int(depot.get("stored_items", {}).get("iron_plate", 0)) == 0 and int(depot.get("storage_output_next_item", -1)) == 7, "The next filter should export only its matching item and preserve circular progress."):
+	if not _expect(str(output_belt.get("cargo", "")) == "iron_plate" and int(depot.get("stored_items", {}).get("iron_plate", 0)) == 0 and int(depot.get("storage_output_next_item", -1)) == iron_plate_next_index, "The next filter should export only its matching item and preserve circular progress."):
 		return false
 	game.call("_input", filter_key)
 	buildings = game.get("buildings")
@@ -81,7 +83,7 @@ func _verify_storage_depot_output_filter(game: Node) -> bool:
 	var save_depot_cell := Vector2i(46, 35)
 	var save_depot := _test_factory_building("storage_depot", north)
 	save_depot["stored_items"] = {"wood": 2, "iron_plate": 1}
-	save_depot["storage_output_next_item"] = 7
+	save_depot["storage_output_next_item"] = iron_plate_next_index
 	save_depot["storage_output_filter"] = "copper_ore"
 	game.set("buildings", {save_depot_cell: save_depot})
 	game.call("_save_game")
@@ -95,11 +97,11 @@ func _verify_storage_depot_output_filter(game: Node) -> bool:
 		for row_variant in saved_payload.get("buildings", []):
 			if row_variant is Dictionary and Vector2i(int(row_variant.get("x", -1)), int(row_variant.get("y", -1))) == save_depot_cell:
 				saved_depot_row = row_variant
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(saved_depot_row.get("storage_output_filter", "")) == "copper_ore" and int(saved_depot_row.get("storage_output_next_item", -1)) == 7 and int(saved_depot_row.get("stored_items", {}).get("wood", 0)) == 2 and int(saved_depot_row.get("direction", -1)) == north, "Save v26 should persist the filter, stock, direction and circular preference."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(saved_depot_row.get("storage_output_filter", "")) == "copper_ore" and int(saved_depot_row.get("storage_output_next_item", -1)) == iron_plate_next_index and int(saved_depot_row.get("stored_items", {}).get("wood", 0)) == 2 and int(saved_depot_row.get("direction", -1)) == north, "Save v26 should persist the filter, stock, direction and circular preference."):
 		return false
 	game.call("_load_game")
 	var buildings_after_load: Dictionary = game.get("buildings")
-	if not _expect(str(buildings_after_load[save_depot_cell].get("storage_output_filter", "")) == "copper_ore" and int(buildings_after_load[save_depot_cell].get("stored_items", {}).get("wood", 0)) == 2 and int(buildings_after_load[save_depot_cell].get("storage_output_next_item", -1)) == 7 and int(buildings_after_load[save_depot_cell].get("direction", -1)) == north, "Loading v26 should restore the filter and preserve all existing depot state."):
+	if not _expect(str(buildings_after_load[save_depot_cell].get("storage_output_filter", "")) == "copper_ore" and int(buildings_after_load[save_depot_cell].get("stored_items", {}).get("wood", 0)) == 2 and int(buildings_after_load[save_depot_cell].get("storage_output_next_item", -1)) == iron_plate_next_index and int(buildings_after_load[save_depot_cell].get("direction", -1)) == north, "Loading v26 should restore the filter and preserve all existing depot state."):
 		return false
 	var legacy_payload: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 23
@@ -113,13 +115,15 @@ func _verify_storage_depot_output_filter(game: Node) -> bool:
 	legacy_file.close()
 	game.call("_load_game")
 	buildings_after_load = game.get("buildings")
-	if not _expect(str(buildings_after_load[save_depot_cell].get("storage_output_filter", "")) == "" and int(buildings_after_load[save_depot_cell].get("storage_output_next_item", -1)) == 7 and int(buildings_after_load[save_depot_cell].get("stored_items", {}).get("wood", 0)) == 2 and int(buildings_after_load[save_depot_cell].get("direction", -1)) == north, "Loading v23 should default to no filter and preserve the previous depot state."):
+	if not _expect(str(buildings_after_load[save_depot_cell].get("storage_output_filter", "")) == "" and int(buildings_after_load[save_depot_cell].get("storage_output_next_item", -1)) == iron_plate_next_index and int(buildings_after_load[save_depot_cell].get("stored_items", {}).get("wood", 0)) == 2 and int(buildings_after_load[save_depot_cell].get("direction", -1)) == north, "Loading v23 should default to no filter and preserve the previous depot state."):
 		return false
 	return true
 
 
 func _verify_rail_train(game: Node) -> bool:
 	var directions: Array = game.get("DIRECTIONS")
+	var storage_item_kinds: Array = game.get("STORAGE_ITEM_KINDS")
+	var iron_plate_next_index := (storage_item_kinds.find("iron_plate") + 1) % storage_item_kinds.size()
 	var east := directions.find(Vector2i(1, 0))
 	if not _expect(east >= 0, "The freight train should use the existing cardinal directions."):
 		return false
@@ -222,7 +226,7 @@ func _verify_rail_train(game: Node) -> bool:
 	game.call("_advance_rail_train", 0.66)
 	train = game.get("rail_train")
 	buildings = game.get("buildings")
-	if not _expect(str(train.get("phase", "")) == "waiting_fuel" and (train.get("cargo", []) as Array).size() == 8 and int(buildings[station_a].get("stored_items", {}).get("iron_plate", 0)) == 0 and int(buildings[station_a].get("stored_items", {}).get("copper_plate", 0)) == 2 and int(buildings[station_a].get("storage_output_next_item", -1)) == 7 and str(buildings[source_output_cell].get("cargo", "")) == "iron_plate", "The train and belt should share stock/cursor without loss, load up to eight filtered items, and leave other stock untouched."):
+	if not _expect(str(train.get("phase", "")) == "waiting_fuel" and (train.get("cargo", []) as Array).size() == 8 and int(buildings[station_a].get("stored_items", {}).get("iron_plate", 0)) == 0 and int(buildings[station_a].get("stored_items", {}).get("copper_plate", 0)) == 2 and int(buildings[station_a].get("storage_output_next_item", -1)) == iron_plate_next_index and str(buildings[source_output_cell].get("cargo", "")) == "iron_plate", "The train and belt should share stock/cursor without loss, load up to eight filtered items, and leave other stock untouched."):
 		return false
 	var refuel_key := InputEventKey.new()
 	refuel_key.pressed = true

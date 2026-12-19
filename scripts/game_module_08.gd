@@ -1,6 +1,7 @@
 extends "res://scripts/game_module_07.gd"
 
 func _player_attack() -> void:
+	player.play_action("stone_sword" if int(inventory.get("stone_sword", 0)) > 0 else "")
 	if current_layer == "surface":
 		if _attack_nearest_raid_unit():
 			return
@@ -16,7 +17,7 @@ func _player_attack() -> void:
 	if not _can_hit_boss(52.0):
 		status_message = "O golpe não alcançou o guardião; aproxime-se e mire nele."
 		return
-	_damage_boss(1)
+	_damage_boss(2 if int(inventory.get("stone_sword", 0)) > 0 else 1)
 	if not boss_defeated:
 		status_message = "Golpe acertou o Guardião de Veio (%d/%d)." % [boss_hp, BOSS_MAX_HP]
 
@@ -41,8 +42,9 @@ func _attack_nearest_wild_creature() -> void:
 		status_message = "%s está exausta; tente capturá-la com G." % str(creature.get("name", "A criatura"))
 		return
 	attack_cooldown = 0.42
-	var damage := 1 + melee_damage_bonus
+	var damage := (2 if int(inventory.get("stone_sword", 0)) > 0 else 1) + melee_damage_bonus
 	creature["health"] = maxi(0, int(creature.get("health", 1)) - damage)
+	creature["hit_timer"] = 0.24
 	creature["state"] = "fleeing" if str(creature.get("template", "")) != "stalker" else "hunting"
 	creature["target_position"] = creature.get("position", Vector2.ZERO) + (to_target.normalized() * -TILE_SIZE * 4.0)
 	if int(creature["health"]) <= 0:
@@ -68,6 +70,7 @@ func _advance_wildlife(delta: float) -> void:
 		if not wild_creatures.has(creature_id):
 			continue
 		var creature: Dictionary = wild_creatures[creature_id]
+		creature["hit_timer"] = maxf(0.0, float(creature.get("hit_timer", 0.0)) - delta)
 		var health := int(creature.get("health", 0))
 		var max_health := int(creature.get("max_health", 1))
 		if health <= 0:

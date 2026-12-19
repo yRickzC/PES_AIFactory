@@ -653,7 +653,7 @@ Plano: [`update-0.63-porao-de-carga.md`](update-0.63-porao-de-carga.md).
 
 Plano: [`update-0.70-reforma-visual-e-jogabilidade.md`](update-0.70-reforma-visual-e-jogabilidade.md).
 
-- **Estado:** plano documental publicado antes do código; implementação pendente.
+- **Estado:** implementação local concluída; suíte headless passou. Push de código e pipeline remoto ainda pendentes; inspeção visual aguarda uma sessão gráfica.
 - **Escopo:** pacote maior inspirado nas imagens do usuário e em referências pesquisadas. Refazer sprites e paleta, dar identidades a personagens/criaturas, animar ferramenta e reação ao impacto, reorganizar inventário/fabricação e diálogo de NPC, e iniciar mundos novos com inventário vazio sem apagar saves existentes.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

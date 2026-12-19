@@ -36,7 +36,7 @@ func _verify_update_057() -> bool:
 	game.set("scout_rumor_state", "accepted")
 	var full_alert := str(game.call("_factory_climate_alert_text", false))
 	var compact_alert := str(game.call("_factory_climate_alert_text", true))
-	if not _expect(full_alert.contains("1 no frio") and full_alert.contains("1 no calor") and full_alert.contains("aquecedor") and full_alert.contains("resfriador") and compact_alert.contains("Frio 1") and compact_alert.contains("calor 1"), "The thermal alert should count cold and hot structures separately and name the correct equipment in both HUD sizes."):
+	if not _expect(full_alert.contains("1 estrutura parada no frio") and full_alert.contains("1 estrutura parada no calor") and full_alert.contains("aquecedor") and full_alert.contains("resfriador") and compact_alert.contains("Frio 1") and compact_alert.contains("calor 1"), "The thermal alert should count cold and hot structures separately and name the correct equipment in both HUD sizes."):
 		game.queue_free()
 		return false
 	game.call("_refresh_hud")

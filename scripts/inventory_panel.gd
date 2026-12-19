@@ -4,147 +4,207 @@ signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const PixelArt = preload("res://scripts/pixel_art.gd")
-const MAX_STACK_SIZE := 64
-const MIN_SLOT_COUNT := 36
-
-
-class InventorySlot extends Button:
-	const PanelStyle = preload("res://scripts/ui_panel_style.gd")
-	const PixelArt = preload("res://scripts/pixel_art.gd")
-
-	var inventory_ui: Control
-	var slot_index: int = -1
-
-	func bind(owner_ui: Control, index: int, stack: Dictionary, selected: bool, touch_enabled: bool) -> void:
-		inventory_ui = owner_ui
-		slot_index = index
-		focus_mode = Control.FOCUS_NONE
-		mouse_filter = Control.MOUSE_FILTER_STOP
-		custom_minimum_size = Vector2(32.0, 36.0) if touch_enabled else Vector2(39.0, 42.0)
-		add_theme_font_size_override("font_size", 11)
-		var background := Color("69715b") if selected else Color("273432")
-		var border := Color("f4d58e") if selected else Color("748472")
-		add_theme_stylebox_override("normal", PanelStyle.make(background, border))
-		add_theme_stylebox_override("hover", PanelStyle.make(Color("3c5348"), Color("e1c783")))
-		add_theme_stylebox_override("pressed", PanelStyle.make(Color("806943"), Color("f4d58e")))
-		text = ""
-		if stack.is_empty():
-			tooltip_text = "Espaço vazio"
-		else:
-			var item_id := str(stack.get("item_id", ""))
-			var count := int(stack.get("count", 0))
-			var item_name := str(inventory_ui.call("_display_name", item_id))
-			var abbreviation := str(inventory_ui.call("_item_glyph", item_id))
-			text = abbreviation
-			tooltip_text = "%s × %d\nArraste para mover; selecione dois slots no toque." % [item_name, count]
-			icon = PixelArt.inventory_texture(item_id)
-			expand_icon = true
-			icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			var count_label := Label.new()
-			count_label.text = str(count)
-			count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			count_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-			count_label.add_theme_font_size_override("font_size", 10)
-			count_label.add_theme_color_override("font_color", Color("fff0c8"))
-			count_label.add_theme_color_override("font_shadow_color", Color("17211f"))
-			count_label.add_theme_constant_override("shadow_offset_x", 1)
-			count_label.add_theme_constant_override("shadow_offset_y", 1)
-			count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			count_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			count_label.offset_left = 3.0
-			count_label.offset_top = 2.0
-			count_label.offset_right = -4.0
-			count_label.offset_bottom = -2.0
-			add_child(count_label)
-		pressed.connect(Callable(inventory_ui, "_on_slot_pressed").bind(slot_index))
-
-	func _get_drag_data(_at_position: Vector2) -> Variant:
-		return inventory_ui.call("_get_drag_payload", slot_index)
-
-	func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-		return bool(inventory_ui.call("_can_drop", slot_index, data))
-
-	func _drop_data(_at_position: Vector2, data: Variant) -> void:
-		inventory_ui.call("_drop", slot_index, data)
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			inventory_ui.call("_split_stack", slot_index, true)
-			accept_event()
-
+const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
+const InventorySlotScript = preload("res://scripts/inventory_slot.gd")
+const LayoutOps = preload("res://scripts/inventory_layout_ops.gd")
 
 var _game: Node
-var _touch_enabled: bool = false
+var _touch_enabled := false
 var _grid: GridContainer
 var _hotbar_grid: GridContainer
 var _summary: Label
 var _selection_hint: Label
 var _split_button: Button
+var _recipe_buttons: Dictionary = {}
+var _craft_cells: Array[TextureRect] = []
+var _craft_result: TextureRect
 var _selected_slot: int = -1
 var _layout_signature: String = ""
+var _selected_recipe_action := "craft_pickaxe"
 
 
 func setup(game: Node, touch_enabled: bool) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("1d2a2b", 0.98), Color("d2bb80")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("d9ded5", 0.98), Color("596b5e")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 10)
-	margin.add_theme_constant_override("margin_top", 9)
-	margin.add_theme_constant_override("margin_right", 10)
-	margin.add_theme_constant_override("margin_bottom", 9)
+	for key in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + key, 12 if not touch_enabled else 7)
 	add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
-	var title := _label("MOCHILA", 18, Color("f0d69c"))
+	var title := _label("MOCHILA", 19, Color("294b3d"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
-	_summary = _label("Itens carregados", 12, Color("d6dfc3"))
+	_summary = _label("0 tipos · 0 itens", 12, Color("526556"))
 	heading.add_child(_summary)
-	column.add_child(_label("INVENTÁRIO", 10, Color("d6dfc3")))
+	var close := _button("×")
+	close.custom_minimum_size = Vector2(38, 34)
+	close.pressed.connect(func(): action_requested.emit("close_inventory"))
+	heading.add_child(close)
+	var upper := HBoxContainer.new()
+	upper.add_theme_constant_override("separation", 12)
+	column.add_child(upper)
+	_build_equipment_preview(upper)
+	_build_crafting(upper)
+	column.add_child(_label("MOCHILA · arraste para organizar · botão direito divide uma pilha", 11, Color("526556")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	_grid = GridContainer.new()
-	_grid.columns = 6 if _touch_enabled else 9
+	_grid.columns = 9
 	_grid.add_theme_constant_override("h_separation", 3)
 	_grid.add_theme_constant_override("v_separation", 3)
 	scroll.add_child(_grid)
-	column.add_child(_label("BARRA RÁPIDA", 10, Color("f0d69c")))
+	var quick_heading := _label("BARRA RÁPIDA", 10, Color("526556"))
+	column.add_child(quick_heading)
 	var hotbar_scroll := ScrollContainer.new()
-	hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if _touch_enabled else ScrollContainer.SCROLL_MODE_DISABLED
+	hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if touch_enabled else ScrollContainer.SCROLL_MODE_DISABLED
 	hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(hotbar_scroll)
 	_hotbar_grid = GridContainer.new()
 	_hotbar_grid.columns = 9
 	_hotbar_grid.add_theme_constant_override("h_separation", 3)
-	_hotbar_grid.add_theme_constant_override("v_separation", 3)
 	hotbar_scroll.add_child(_hotbar_grid)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 5)
 	column.add_child(footer)
-	_selection_hint = _label("Selecione um slot para dividir ou mover no toque.", 11, Color("d6dfc3"))
+	_selection_hint = _label("Selecione um slot para dividir ou mover no toque.", 11, Color("526556"))
 	_selection_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_selection_hint)
 	_split_button = _button("Dividir")
 	_split_button.pressed.connect(func(): _split_stack(_selected_slot))
 	footer.add_child(_split_button)
-	var craft_row := HBoxContainer.new()
-	craft_row.add_theme_constant_override("separation", 5)
-	column.add_child(craft_row)
-	_add_action_button(craft_row, "Fio Cu", "craft_wire")
-	_add_action_button(craft_row, "Circuito", "craft_circuit")
-	_add_action_button(craft_row, "Bio-selo", "craft_capsule")
-	var close_button := _button("Voltar ao jogo")
-	close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	close_button.pressed.connect(func(): action_requested.emit("close_inventory"))
-	column.add_child(close_button)
+	build_recipe_buttons(column)
 	refresh_inventory()
+
+
+func _build_equipment_preview(parent: Control) -> void:
+	var side := VBoxContainer.new()
+	side.custom_minimum_size = Vector2(106, 0) if not _touch_enabled else Vector2(75, 0)
+	side.add_theme_constant_override("separation", 4)
+	parent.add_child(side)
+	side.add_child(_label("EQUIPAMENTO", 9, Color("526556")))
+	var portrait := TextureRect.new()
+	portrait.texture = PixelActorArt.player_portrait()
+	portrait.custom_minimum_size = Vector2(74, 82) if not _touch_enabled else Vector2(50, 59)
+	portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	side.add_child(portrait)
+	var equipment := GridContainer.new()
+	equipment.columns = 2
+	equipment.add_theme_constant_override("h_separation", 3)
+	equipment.add_theme_constant_override("v_separation", 3)
+	side.add_child(equipment)
+	for slot_name in ["Cabeça", "Corpo", "Pernas", "Acessório"]:
+		var slot := _button("")
+		slot.custom_minimum_size = Vector2(35, 32) if not _touch_enabled else Vector2(31, 28)
+		slot.tooltip_text = slot_name
+		equipment.add_child(slot)
+
+
+func _build_crafting(parent: Control) -> void:
+	var craft := VBoxContainer.new()
+	craft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	craft.add_theme_constant_override("separation", 4)
+	parent.add_child(craft)
+	craft.add_child(_label("FABRICAÇÃO", 11, Color("294b3d")))
+	var recipe_layout := HBoxContainer.new()
+	recipe_layout.add_theme_constant_override("separation", 7)
+	craft.add_child(recipe_layout)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 2)
+	grid.add_theme_constant_override("v_separation", 2)
+	recipe_layout.add_child(grid)
+	for index in range(4):
+		var cell := Panel.new()
+		cell.custom_minimum_size = Vector2(34, 30) if _touch_enabled else Vector2(40, 34)
+		cell.add_theme_stylebox_override("panel", PanelStyle.make(Color("a8b1a5"), Color("6d796f")))
+		var icon := TextureRect.new()
+		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cell.add_child(icon)
+		_craft_cells.append(icon)
+		grid.add_child(cell)
+	var arrow := _label("➜", 23, Color("718373"))
+	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	recipe_layout.add_child(arrow)
+	var output := Panel.new()
+	output.custom_minimum_size = Vector2(47, 45)
+	output.add_theme_stylebox_override("panel", PanelStyle.make(Color("edf1df"), Color("788d6c")))
+	_craft_result = TextureRect.new()
+	_craft_result.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_craft_result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_craft_result.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	_craft_result.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_craft_result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	output.add_child(_craft_result)
+	recipe_layout.add_child(output)
+	var note := _label("2×2 · ferramentas e materiais básicos", 10, Color("607260"))
+	craft.add_child(note)
+	_select_recipe("craft_pickaxe")
+
+
+func build_recipe_buttons(parent: Control) -> void:
+	var recipes := GridContainer.new()
+	recipes.columns = 3 if not _touch_enabled else 2
+	recipes.add_theme_constant_override("h_separation", 4)
+	recipes.add_theme_constant_override("v_separation", 4)
+	parent.add_child(recipes)
+	_add_recipe(recipes, "Picareta", "craft_pickaxe", "2 madeira + 2 pedra")
+	_add_recipe(recipes, "Espada", "craft_sword", "2 madeira + 1 pedra")
+	_add_recipe(recipes, "Esteira", "craft_belt", "1 madeira + 1 pedra")
+	_add_recipe(recipes, "Fio Cu", "craft_wire", "1 placa de cobre")
+	_add_recipe(recipes, "Circuito", "craft_circuit", "2 fios + 1 placa de ferro")
+	_add_recipe(recipes, "Bio-selo", "craft_capsule", "madeira + pedra")
+
+
+func _add_recipe(parent: Control, title: String, action: String, recipe: String) -> void:
+	var button := _button(title)
+	button.custom_minimum_size = Vector2(82, 33) if not _touch_enabled else Vector2(72, 30)
+	button.tooltip_text = recipe
+	button.pressed.connect(_on_recipe_pressed.bind(action))
+	_recipe_buttons[action] = button
+	parent.add_child(button)
+	if action == _selected_recipe_action:
+		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("b8d88e"), Color("436a4c")))
+
+
+func _on_recipe_pressed(action: String) -> void:
+	_select_recipe(action)
+	action_requested.emit(action)
+
+
+func _select_recipe(action: String) -> void:
+	_selected_recipe_action = action
+	var ingredients: Array[String] = []
+	var result := ""
+	match action:
+		"craft_pickaxe": ingredients = ["wood", "wood", "stone", "stone"]; result = "stone_pickaxe"
+		"craft_sword": ingredients = ["wood", "wood", "stone"]; result = "stone_sword"
+		"craft_belt": ingredients = ["wood", "stone"]; result = "belt"
+		"craft_wire": ingredients = ["copper_plate"]; result = "copper_wire"
+		"craft_circuit": ingredients = ["copper_wire", "copper_wire", "iron_plate"]; result = "circuit"
+		"craft_capsule": ingredients = ["wood", "wood", "stone", "stone"]; result = "bio_capsule"
+	for index in range(_craft_cells.size()):
+		var item_id := ingredients[index] if index < ingredients.size() else ""
+		_craft_cells[index].texture = PixelArt.inventory_texture(item_id) if not item_id.is_empty() else null
+	_craft_result.texture = PixelArt.inventory_texture(result) if not result.is_empty() else null
+	for action_id in _recipe_buttons:
+		var button: Button = _recipe_buttons[action_id]
+		var selected := str(action_id) == action
+		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("b8d88e"), Color("436a4c")) if selected else PanelStyle.make(Color("e6eddb"), Color("778a72")))
 
 
 func open() -> void:
@@ -161,23 +221,23 @@ func refresh_inventory() -> void:
 	if layout != layout_source:
 		_game.set("inventory_layout", layout.duplicate(true))
 	var signature := "%d:%s" % [_selected_slot, JSON.stringify(layout)]
-	if signature == _layout_signature:
+	if signature != _layout_signature:
+		_layout_signature = signature
+		_selected_slot = clampi(_selected_slot, -1, layout.size() - 1)
 		_update_summary(inventory)
-		return
-	_layout_signature = signature
-	_selected_slot = clampi(_selected_slot, -1, layout.size() - 1)
-	_update_summary(inventory)
-	_selection_hint.text = "Slot %d · toque outro slot para mover" % (_selected_slot + 1) if _touch_enabled and _selected_slot >= 0 else "Selecione um slot para dividir ou mover no toque."
-	_split_button.disabled = _selected_slot < 0 or int(layout[_selected_slot].get("count", 0)) < 2
-	_clear_slots(_grid)
-	_clear_slots(_hotbar_grid)
-	for index in range(layout.size()):
-		_add_slot(_hotbar_grid if index < 9 else _grid, index, layout)
+		_selection_hint.text = "Slot %d · toque outro slot para mover" % (_selected_slot + 1) if _touch_enabled and _selected_slot >= 0 else "Clique e arraste · botão direito divide uma pilha"
+		_split_button.disabled = _selected_slot < 0 or int(layout[_selected_slot].get("count", 0)) < 2
+		_clear_slots(_grid)
+		_clear_slots(_hotbar_grid)
+		for index in range(layout.size()):
+			_add_slot(_hotbar_grid if index < 9 else _grid, index, layout)
+	else:
+		_update_summary(inventory)
 
 
 func _add_slot(parent_grid: GridContainer, index: int, layout: Array) -> void:
-	var slot := InventorySlot.new()
-	slot.bind(self, index, layout[index], index == _selected_slot, _touch_enabled)
+	var slot: Button = InventorySlotScript.new()
+	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled)
 	parent_grid.add_child(slot)
 
 
@@ -188,111 +248,19 @@ func _clear_slots(parent_grid: GridContainer) -> void:
 
 
 static func normalize_layout(saved_layout: Array, inventory: Dictionary) -> Array:
-	var remaining: Dictionary = {}
-	for item_variant in inventory.keys():
-		var item_id := str(item_variant)
-		var count := maxi(0, int(inventory.get(item_variant, 0)))
-		if count > 0:
-			remaining[item_id] = count
-	var layout: Array = []
-	for row_variant in saved_layout:
-		if not row_variant is Dictionary:
-			layout.append({})
-			continue
-		var row: Dictionary = row_variant
-		var item_id := str(row.get("item_id", ""))
-		var available := int(remaining.get(item_id, 0))
-		var count := mini(mini(MAX_STACK_SIZE, maxi(0, int(row.get("count", 0)))), available)
-		if item_id.is_empty() or count <= 0:
-			layout.append({})
-			continue
-		layout.append({"item_id": item_id, "count": count})
-		remaining[item_id] = available - count
-	var item_ids: Array = remaining.keys()
-	item_ids.sort()
-	for item_variant in item_ids:
-		var item_id := str(item_variant)
-		var count := maxi(0, int(remaining.get(item_id, 0)))
-		for index in range(layout.size()):
-			if count <= 0:
-				break
-			var existing: Dictionary = layout[index]
-			if existing.is_empty() or str(existing.get("item_id", "")) != item_id:
-				continue
-			var moved := mini(MAX_STACK_SIZE - int(existing.get("count", 0)), count)
-			if moved > 0:
-				existing["count"] = int(existing.get("count", 0)) + moved
-				layout[index] = existing
-				count -= moved
-		while count > 0:
-			var stack_size := mini(MAX_STACK_SIZE, count)
-			var placed := false
-			for index in range(layout.size()):
-				if (layout[index] as Dictionary).is_empty():
-					layout[index] = {"item_id": item_id, "count": stack_size}
-					placed = true
-					break
-			if not placed:
-				layout.append({"item_id": item_id, "count": stack_size})
-			count -= stack_size
-	while layout.size() < MIN_SLOT_COUNT:
-		layout.append({})
-	return layout
+	return LayoutOps.normalize_layout(saved_layout, inventory)
 
 
 static func move_stacks(saved_layout: Array, source_index: int, target_index: int) -> Array:
-	var layout := saved_layout.duplicate(true)
-	if source_index < 0 or target_index < 0 or source_index >= layout.size() or target_index >= layout.size() or source_index == target_index:
-		return layout
-	var source: Dictionary = layout[source_index]
-	var target: Dictionary = layout[target_index]
-	if source.is_empty():
-		return layout
-	if target.is_empty():
-		layout[target_index] = source.duplicate(true)
-		layout[source_index] = {}
-	elif str(source.get("item_id", "")) == str(target.get("item_id", "")):
-		var room := MAX_STACK_SIZE - int(target.get("count", 0))
-		var moved := mini(room, int(source.get("count", 0)))
-		if moved > 0:
-			target["count"] = int(target.get("count", 0)) + moved
-			source["count"] = int(source.get("count", 0)) - moved
-			layout[target_index] = target
-			layout[source_index] = {} if int(source["count"]) <= 0 else source
-	else:
-		layout[source_index] = target.duplicate(true)
-		layout[target_index] = source.duplicate(true)
-	return layout
+	return LayoutOps.move_stacks(saved_layout, source_index, target_index)
 
 
 static func split_stack(saved_layout: Array, slot_index: int) -> Array:
-	return split_stack_amount(saved_layout, slot_index, 0)
+	return LayoutOps.split_stack(saved_layout, slot_index)
 
 
-static func split_stack_amount(saved_layout: Array, slot_index: int, requested_amount: int) -> Array:
-	var layout := saved_layout.duplicate(true)
-	if slot_index < 0 or slot_index >= layout.size():
-		return layout
-	var source: Dictionary = layout[slot_index]
-	var count := int(source.get("count", 0))
-	if source.is_empty() or count < 2:
-		return layout
-	var target_index := -1
-	for index in range(layout.size()):
-		if (layout[index] as Dictionary).is_empty():
-			target_index = index
-			break
-	if target_index < 0:
-		target_index = layout.size()
-		layout.append({})
-	var split_count := floori(float(count) / 2.0) if requested_amount <= 0 else mini(count - 1, requested_amount)
-	if split_count <= 0:
-		return layout
-	source["count"] = count - split_count
-	layout[slot_index] = source
-	layout[target_index] = {"item_id": str(source["item_id"]), "count": split_count}
-	return layout
-
+static func split_stack_amount(saved_layout: Array, slot_index: int, requested_amount: int = 0) -> Array:
+	return LayoutOps.split_stack_amount(saved_layout, slot_index, requested_amount)
 
 func _get_drag_payload(index: int) -> Variant:
 	var layout: Array = _game.get("inventory_layout")
@@ -301,37 +269,29 @@ func _get_drag_payload(index: int) -> Variant:
 	_selected_slot = index
 	return {"source_index": index}
 
-
 func _can_drop(target_index: int, data: Variant) -> bool:
 	if not data is Dictionary or not data.has("source_index"):
 		return false
-	var source_index := int(data["source_index"])
 	var layout: Array = _game.get("inventory_layout")
+	var source_index := int(data["source_index"])
 	return source_index >= 0 and source_index < layout.size() and target_index >= 0 and target_index < layout.size() and source_index != target_index
 
-
 func _drop(target_index: int, data: Variant) -> void:
-	if not _can_drop(target_index, data):
-		return
-	var layout: Array = _game.get("inventory_layout")
-	_apply_layout(move_stacks(layout, int(data["source_index"]), target_index))
-
+	if _can_drop(target_index, data):
+		_apply_layout(move_stacks(_game.get("inventory_layout"), int(data["source_index"]), target_index))
 
 func _on_slot_pressed(index: int) -> void:
 	if not _touch_enabled:
 		_selected_slot = index
+		_layout_signature = ""
 		refresh_inventory()
 		return
-	if _selected_slot < 0:
-		_selected_slot = index
+	if _selected_slot < 0 or _selected_slot == index:
+		_selected_slot = index if _selected_slot < 0 else -1
+		_layout_signature = ""
 		refresh_inventory()
 		return
-	if _selected_slot == index:
-		_selected_slot = -1
-		refresh_inventory()
-		return
-	var layout: Array = _game.get("inventory_layout")
-	_apply_layout(move_stacks(layout, _selected_slot, index))
+	_apply_layout(move_stacks(_game.get("inventory_layout"), _selected_slot, index))
 	_selected_slot = -1
 	refresh_inventory()
 
@@ -339,9 +299,7 @@ func _on_slot_pressed(index: int) -> void:
 func _split_stack(index: int, one_item: bool = false) -> void:
 	if index < 0:
 		return
-	var layout: Array = _game.get("inventory_layout")
-	var updated := split_stack_amount(layout, index, 1) if one_item else split_stack(layout, index)
-	_apply_layout(updated)
+	_apply_layout(split_stack_amount(_game.get("inventory_layout"), index, 1 if one_item else 0))
 	refresh_inventory()
 
 
@@ -351,23 +309,17 @@ func _apply_layout(layout: Array) -> void:
 
 
 func _update_summary(inventory: Dictionary) -> void:
-	var item_types := 0
+	var kinds := 0
 	var total := 0
-	for amount_variant in inventory.values():
-		var amount := maxi(0, int(amount_variant))
-		if amount > 0:
-			item_types += 1
-			total += amount
-	_summary.text = "%d tipos · %d itens" % [item_types, total]
+	for amount in inventory.values():
+		if int(amount) > 0:
+			kinds += 1
+			total += int(amount)
+	_summary.text = "%d tipos · %d itens" % [kinds, total]
 
 
 func _display_name(item_id: String) -> String:
 	return str(_game.call("_item_name", item_id)) if _game != null else item_id
-
-
-func _item_glyph(item_id: String) -> String:
-	var item_name := _display_name(item_id)
-	return item_name.substr(0, 1).to_upper()
 
 
 func _label(value: String, font_size: int, color: Color) -> Label:
@@ -383,15 +335,8 @@ func _button(value: String) -> Button:
 	button.text = value
 	button.focus_mode = Control.FOCUS_NONE
 	button.add_theme_font_size_override("font_size", 12)
-	button.add_theme_color_override("font_color", Color("f6eed2"))
-	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("344b43"), Color("9cae83")))
-	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("496452"), Color("d2bb80")))
-	button.add_theme_stylebox_override("pressed", PanelStyle.make(Color("806943"), Color("eed18d")))
+	button.add_theme_color_override("font_color", Color("294333"))
+	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("e6eddb"), Color("778a72")))
+	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("f4e5aa"), Color("688e63")))
+	button.add_theme_stylebox_override("pressed", PanelStyle.make(Color("a9ce87"), Color("51745c")))
 	return button
-
-
-func _add_action_button(parent: Control, label: String, action: String) -> void:
-	var button := _button(label)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.pressed.connect(func(): action_requested.emit(action))
-	parent.add_child(button)

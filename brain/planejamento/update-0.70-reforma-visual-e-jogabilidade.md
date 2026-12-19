@@ -63,22 +63,28 @@ O salto de 0.63 para 0.70 agrupa um pacote grande de apresentação e início de
 
 ### Produção
 
-- [ ] Atualizar paletas e sprites próprios do mundo, itens, máquinas, personagem, NPCs e criaturas.
-- [ ] Animar caminhada e uso de ferramenta na mão do jogador, com retorno de dano em alvos e objetos.
-- [ ] Reorganizar o inventário com grade, fabricação 2×2, retrato/equipamento, drag-and-drop e controles touch.
-- [ ] Adicionar janela de conversa para NPCs conectada às interações existentes.
-- [ ] Começar mundos novos sem itens gratuitos e manter saves antigos intactos; verificar uma rota inicial de coleta até fabricar a primeira esteira.
-- [ ] Manter scripts editados abaixo de 400 linhas e atualizar Graphify.
+- [x] Atualizar paletas e sprites próprios do mundo, itens, máquinas, personagem, NPCs e criaturas.
+- [x] Animar caminhada e uso de ferramenta na mão do jogador, com retorno de dano em alvos e objetos.
+- [x] Reorganizar o inventário com grade, fabricação 2×2, retrato/equipamento, drag-and-drop e controles touch.
+- [x] Adicionar janela de conversa para NPCs conectada às interações existentes.
+- [x] Começar mundos novos sem itens gratuitos e manter saves antigos intactos; verificar uma rota inicial de coleta até fabricar a primeira esteira.
+- [x] Manter scripts editados abaixo de 400 linhas e atualizar Graphify.
 
 ### Verificação e entrega
 
-- [ ] Testar inventário vazio em mundo novo e preservação de itens em save existente.
-- [ ] Testar fabricação/coleta inicial, receita de esteira, movimentação de slots, divisão de pilhas e atalhos de hotbar em mouse e toque.
-- [ ] Testar que conversa de NPC expõe ações corretas e pode ser aberta/fechada sem travar movimento.
-- [ ] Testar reações de dano e coleta sem alterar dano, quantidades ou determinismo do mundo.
-- [ ] Rodar importação Godot, suíte completa e pipeline Android/Web/Windows/Pages.
-- [ ] Inspecionar o jogo visualmente no desktop e em viewport mobile; registrar evidência e limitações reais.
-- [ ] Corrigir falhas até o pipeline ficar estável e fazer o segundo push do update.
+- [x] Testar inventário vazio em mundo novo e preservação de itens em save existente.
+- [x] Cobrir em testes headless fabricação/coleta inicial, receita de esteira, movimentação de slots, divisão de pilhas e atalhos de hotbar.
+- [x] Testar que conversa de NPC expõe ações corretas e pode ser aberta/fechada sem travar movimento.
+- [x] Testar reações de dano e coleta sem alterar dano, quantidades ou determinismo do mundo.
+- [x] Rodar importação Godot e suíte completa (`tests/verify_game.gd`).
+- [ ] Inspecionar o jogo visualmente no desktop e em viewport mobile; este workspace não oferece sessão gráfica/display para abrir a janela do jogo.
+- [ ] Conferir o pipeline Android/Web/Windows/Pages depois do segundo push e corrigir falhas antes de avançar.
+
+### Registro de implementação
+
+- Implementação local concluída; importação Godot e suíte completa passaram em modo headless, incluindo os testes de 0.70.
+- Os testes cobrem operações de inventário e interfaces por código, mas a inspeção visual de mouse/touch ainda precisa de uma sessão gráfica.
+- O pipeline remoto fica pendente até o push do código.
 
 ## Critérios de saída
 

@@ -65,6 +65,7 @@ func _verify_update_060() -> bool:
 	raid["target_y"] = village_center.y
 	game.set("village_raid", raid)
 	game.call("_load_game")
+	game.set("dungeon_center", dungeon_cell)
 	raid = game.get("village_raid")
 	if not _expect(int(raid.get("target_x", -1)) == beacon_cell.x and int(raid.get("target_y", -1)) == beacon_cell.y, "Loading v43 should restore the fixed district target."):
 		game.queue_free()

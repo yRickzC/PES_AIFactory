@@ -296,6 +296,8 @@ func _mine_cell(cell: Vector2i) -> bool:
 	if kind == "crude_oil":
 		status_message = "Petróleo bruto exige uma bomba extratora."
 		return false
+	player.play_action("stone_pickaxe" if int(inventory.get("stone_pickaxe", 0)) > 0 else "")
+	world_impact_timers[source_cell] = 0.22
 	deposit["remaining"] = remaining - 1
 	resources[source_cell] = deposit
 	inventory[kind] = int(inventory.get(kind, 0)) + 1

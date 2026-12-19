@@ -7,80 +7,152 @@ static var _inventory_cache: Dictionary = {}
 
 
 static func inventory_texture(item_id: String) -> Texture2D:
-	if item_id == "wood":
-		return tree_texture(posmod(hash(item_id), 4))
-	if ["stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "crude_oil"].has(item_id):
-		return resource_texture(item_id)
 	if _inventory_cache.has(item_id):
 		return _inventory_cache[item_id]
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0, 0, 0, 0))
-	var base := Color("a98557")
-	var shade := Color("604b42")
-	var shine := Color("e2c689")
-	if item_id.contains("wire"):
-		base = Color("d28851") if item_id.contains("copper") else Color("b8c1ba")
-		shade = base.darkened(0.48)
-		shine = base.lightened(0.35)
-	elif item_id == "circuit":
-		base = Color("3d827c")
-		shade = Color("214c51")
-		shine = Color("afe0b4")
-	elif item_id == "crop_seed" or item_id == "field_food":
-		base = Color("82a94e") if item_id == "crop_seed" else Color("e08449")
-		shade = base.darkened(0.44)
-		shine = base.lightened(0.35)
-	elif item_id == "credits":
-		base = Color("d8b94f")
-		shade = Color("8b6635")
-		shine = Color("fff0a0")
-	elif item_id == "refined_fuel" or item_id == "crude_oil":
-		base = Color("845274")
-		shade = Color("47334f")
-		shine = Color("d5a1ba")
-	elif item_id.begins_with("element_"):
-		base = Color.from_hsv(fposmod(float(abs(hash(item_id))) * 0.0001, 1.0), 0.58, 0.76)
-		shade = base.darkened(0.48)
-		shine = base.lightened(0.42)
-	var item_shape := "ingot"
-	if item_id.contains("wire"):
-		item_shape = "wire"
-	elif item_id == "circuit":
-		item_shape = "circuit"
-	elif item_id == "crop_seed":
-		item_shape = "seed"
-	elif item_id == "field_food":
-		item_shape = "food"
-	elif item_id == "credits":
-		item_shape = "coin"
-	for y in range(3, 13):
-		for x in range(3, 13):
-			var edge := x == 3 or x == 12 or y == 3 or y == 12
-			var fill := true
-			match item_shape:
-				"wire":
-					fill = absi(x - y) <= 1 or absi(x + y - 15) <= 1
-				"circuit":
-					fill = (x >= 4 and x <= 11 and y >= 4 and y <= 11) or (x >= 1 and x <= 4 and y >= 6 and y <= 7) or (x >= 11 and x <= 14 and y >= 9 and y <= 10)
-				"seed":
-					fill = absi(x - 7) + absi(y - 8) <= 3
-				"food":
-					fill = Vector2(x - 8, y - 8).length_squared() <= 18.0
-				"coin":
-					fill = Vector2(x - 8, y - 8).length_squared() <= 25.0
-				_:
-					fill = x >= 4 and x <= 11 and y >= 5 and y <= 11
-			if not fill:
-				continue
-			var color := shade if edge else base
-			if x <= 6 and y <= 6 and (x + y) % 3 == 0:
-				color = shine
-			if item_shape == "circuit" and (x == 5 or x == 10 or y == 7):
-				color = shine
-			image.set_pixel(x, y, color)
+	var palette := _item_palette(item_id)
+	_draw_item_icon(image, item_id, palette[0], palette[1], palette[2])
 	var texture := ImageTexture.create_from_image(image)
 	_inventory_cache[item_id] = texture
 	return texture
+
+
+static func _item_palette(item_id: String) -> Array[Color]:
+	if item_id.contains("copper") or item_id == "bronze_bar":
+		return [Color("df8743"), Color("874b39"), Color("ffd08a")]
+	if item_id.contains("iron") or item_id.contains("steel") or item_id.contains("aluminum"):
+		return [Color("a9c5c9"), Color("556d78"), Color("ecf5db")]
+	if item_id.contains("carbon") or item_id.contains("coal"):
+		return [Color("454f5c"), Color("252d38"), Color("a8bdc2")]
+	if item_id.contains("silicon") or item_id.contains("quartz"):
+		return [Color("5bbbc5"), Color("3e647d"), Color("c8fcf0")]
+	if item_id.contains("wire"):
+		return [Color("e6a34f"), Color("8b5839"), Color("ffe18a")]
+	if item_id == "circuit":
+		return [Color("42a98e"), Color("235654"), Color("c9f5a2")]
+	if item_id == "field_food":
+		return [Color("f36d59"), Color("aa3d54"), Color("ffcf68")]
+	if item_id == "crop_seed":
+		return [Color("8cc75a"), Color("527a43"), Color("daec8d")]
+	if item_id == "credits":
+		return [Color("f1c44e"), Color("a86c31"), Color("fff4a4")]
+	if item_id.contains("fuel") or item_id == "crude_oil":
+		return [Color("bd6cba"), Color("60416f"), Color("f0b7e0")]
+	if item_id.contains("element_"):
+		var hue := fposmod(float(abs(hash(item_id))) * 0.0001, 1.0)
+		var gem := Color.from_hsv(hue, 0.68, 0.92)
+		return [gem, gem.darkened(0.48), gem.lightened(0.38)]
+	return [Color("bd8d57"), Color("634638"), Color("f4d28a")]
+
+
+static func _draw_item_icon(image: Image, item_id: String, body: Color, shade: Color, shine: Color) -> void:
+	match item_id:
+		"wood":
+			_draw_box(image, 3, 5, 10, 6, shade)
+			_draw_box(image, 4, 4, 10, 6, body)
+			_draw_box(image, 5, 5, 7, 2, shine)
+			_draw_box(image, 11, 4, 3, 6, shade)
+			_draw_box(image, 12, 5, 1, 4, body)
+			_draw_box(image, 5, 11, 9, 2, shade)
+		"stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "crude_oil":
+			_draw_crystal(image, body, shade, shine)
+		"stone_pickaxe":
+			_draw_box(image, 6, 6, 3, 9, shade)
+			_draw_box(image, 7, 7, 2, 7, Color("b9824d"))
+			_draw_box(image, 3, 4, 10, 3, OUTLINE_COLOR())
+			_draw_box(image, 4, 3, 8, 3, body)
+			_draw_box(image, 2, 5, 3, 2, shade)
+			_draw_box(image, 10, 4, 4, 2, shine)
+		"stone_sword":
+			_draw_box(image, 6, 3, 4, 9, OUTLINE_COLOR())
+			_draw_box(image, 7, 3, 2, 8, body)
+			_draw_box(image, 7, 4, 1, 5, shine)
+			_draw_box(image, 4, 10, 7, 2, Color("e0be72"))
+			_draw_box(image, 7, 12, 2, 3, shade)
+		"belt":
+			_draw_box(image, 3, 5, 10, 7, OUTLINE_COLOR())
+			_draw_box(image, 4, 6, 8, 5, body)
+			_draw_box(image, 6, 7, 4, 3, Color("e2bd70"))
+			_draw_box(image, 7, 7, 2, 3, shade)
+		"copper_wire", "nickel_wire":
+			_draw_box(image, 5, 4, 7, 9, shade)
+			_draw_box(image, 4, 3, 7, 9, body)
+			_draw_box(image, 5, 4, 5, 1, shine)
+			_draw_box(image, 5, 6, 5, 1, shine)
+			_draw_box(image, 5, 8, 5, 1, shine)
+			_draw_box(image, 5, 10, 5, 1, shine)
+			_draw_box(image, 10, 11, 3, 2, shade)
+		"circuit":
+			_draw_box(image, 3, 4, 10, 9, shade)
+			_draw_box(image, 4, 3, 9, 9, body)
+			_draw_box(image, 6, 5, 5, 5, shade)
+			_draw_box(image, 7, 6, 3, 3, shine)
+			_draw_box(image, 1, 5, 3, 2, shine)
+			_draw_box(image, 12, 9, 3, 2, shine)
+		"crop_seed":
+			_draw_box(image, 6, 5, 5, 8, shade)
+			_draw_box(image, 6, 4, 5, 7, body)
+			_draw_box(image, 7, 5, 2, 3, shine)
+		"field_food":
+			_draw_box(image, 5, 5, 7, 8, shade)
+			_draw_box(image, 4, 5, 8, 7, body)
+			_draw_box(image, 6, 4, 5, 7, shine)
+			_draw_box(image, 8, 2, 3, 3, Color("528b46"))
+		"credits":
+			_draw_box(image, 4, 4, 9, 9, shade)
+			_draw_box(image, 4, 3, 8, 9, body)
+			_draw_box(image, 6, 4, 4, 7, shine)
+			_draw_box(image, 7, 5, 2, 5, shade)
+		"bio_capsule":
+			_draw_box(image, 5, 3, 8, 11, shade)
+			_draw_box(image, 5, 3, 8, 9, Color("eff3dc"))
+			_draw_box(image, 6, 8, 6, 5, body)
+			_draw_box(image, 6, 7, 6, 2, Color("364c58"))
+			_draw_box(image, 7, 4, 2, 2, shine)
+		"bond_charm":
+			_draw_box(image, 7, 3, 3, 3, shine)
+			_draw_box(image, 4, 6, 9, 3, body)
+			_draw_box(image, 6, 9, 6, 3, shade)
+			_draw_box(image, 8, 11, 2, 2, shine)
+		"refined_fuel":
+			_draw_box(image, 6, 2, 5, 3, shine)
+			_draw_box(image, 5, 4, 7, 9, shade)
+			_draw_box(image, 6, 4, 5, 8, body)
+			_draw_box(image, 7, 5, 2, 4, shine)
+		_:
+			if item_id.begins_with("element_"):
+				_draw_crystal(image, body, shade, shine)
+			else:
+				_draw_ingot(image, body, shade, shine)
+
+
+static func _draw_crystal(image: Image, body: Color, shade: Color, shine: Color) -> void:
+	_draw_box(image, 4, 6, 8, 7, shade)
+	_draw_box(image, 5, 4, 6, 9, body)
+	_draw_box(image, 7, 2, 4, 3, shine)
+	_draw_box(image, 6, 7, 2, 4, shine)
+	_draw_box(image, 10, 6, 3, 6, body)
+	_draw_box(image, 5, 12, 7, 2, shade)
+	_draw_box(image, 8, 5, 1, 5, shine)
+
+
+static func _draw_ingot(image: Image, body: Color, shade: Color, shine: Color) -> void:
+	_draw_box(image, 3, 8, 11, 5, shade)
+	_draw_box(image, 4, 6, 10, 6, body)
+	_draw_box(image, 6, 4, 6, 3, shine)
+	_draw_box(image, 5, 7, 6, 2, shine)
+	_draw_box(image, 11, 7, 2, 4, shade)
+
+
+static func OUTLINE_COLOR() -> Color:
+	return Color("293831")
+
+
+static func _draw_box(image: Image, x: int, y: int, width: int, height: int, color: Color) -> void:
+	for py in range(maxi(0, y), mini(image.get_height(), y + height)):
+		for px in range(maxi(0, x), mini(image.get_width(), x + width)):
+			image.set_pixel(px, py, color)
 
 
 static func terrain_texture(kind: String, biome: String, variant: int = 0, secondary_biome: String = "", blend_weight: float = 0.0) -> Texture2D:
@@ -136,6 +208,15 @@ static func terrain_texture(kind: String, biome: String, variant: int = 0, secon
 						color = palette[1]
 					elif x % 8 == 0 and y % 8 == 0:
 						color = palette[2]
+				"grass":
+					if hash_value < 4:
+						color = palette[1]
+					elif hash_value < 7:
+						color = palette[2]
+					if posmod(x + variant * 3, 11) == 0 and posmod(y + variant * 5, 9) == 0:
+						color = Color("f5d76e") if posmod(variant, 2) == 0 else Color("f0a18b")
+					elif posmod(x + variant, 11) == 0 and posmod(y + variant * 5 + 1, 9) == 0:
+						color = Color("6cae4d")
 				_:
 					if hash_value < 4:
 						color = palette[2]
@@ -214,11 +295,11 @@ static func tree_texture(variant: int = 0) -> Texture2D:
 			var wobble := posmod(x * 7 + variant * 3, 3)
 			var radius := 6.5 if y < 10 else 5.0
 			if dx + dy * 0.43 <= radius + float(wobble) * 0.18:
-				var color := Color("315d3a")
+				var color := Color("347d43")
 				if x < 8 and y < 7 and (x * 3 + y + variant) % 4 == 0:
-					color = Color("80b958")
+					color = Color("91d75b")
 				elif (x + y + variant) % 6 == 0:
-					color = Color("4b8a49")
+					color = Color("55a64c")
 				image.set_pixel(x, y, color)
 		if y >= 9 and y <= 15:
 			image.set_pixel(7, y, Color("684529"))
@@ -233,22 +314,22 @@ static func tree_texture(variant: int = 0) -> Texture2D:
 
 static func _terrain_palette(kind: String, biome: String) -> Array[Color]:
 	if kind == "water":
-		return [Color("2a5877"), Color("39728a"), Color("72b0b1")]
+		return [Color("2878a8"), Color("3c9bc1"), Color("8de0d3"), Color("4ebad5")]
 	if kind == "lava":
-		return [Color("472e2b"), Color("a5422d"), Color("ffd06a")]
+		return [Color("553638"), Color("da5835"), Color("ffd06a"), Color("f29b43")]
 	if kind == "cave_wall":
-		return [Color("282d35"), Color("343a43"), Color("4d5660")]
+		return [Color("292f3b"), Color("3c4854"), Color("64727a"), Color("8b9584")]
 	if kind == "cave_floor":
-		return [Color("514b45"), Color("62594d"), Color("80735e")]
+		return [Color("62564b"), Color("786753"), Color("a08b66"), Color("4e6155")]
 	if kind == "rock":
 		match biome:
-			"frozen": return [Color("566d76"), Color("8ca2a7"), Color("dce8e3")]
-			"desert": return [Color("6e6251"), Color("a29172"), Color("d1bd8f")]
-			"volcanic": return [Color("403b3b"), Color("72615a"), Color("b59a82")]
-			_: return [Color("46534f"), Color("77857d"), Color("c3d0b0")]
+			"frozen": return [Color("617e88"), Color("98bbc0"), Color("e3f2df"), Color("b1d7d5")]
+			"desert": return [Color("79664f"), Color("b39262"), Color("e3c77e"), Color("d98b53")]
+			"volcanic": return [Color("493d42"), Color("846359"), Color("d49a68"), Color("ee7445")]
+			_: return [Color("53675d"), Color("829579"), Color("ced69a"), Color("a6c466")]
 	match biome:
-		"frozen": return [Color("b8cdcc"), Color("a9c0c2"), Color("dce6dc")]
-		"desert": return [Color("aa925c"), Color("967d4b"), Color("c3aa6c")]
-		"highlands": return [Color("657b5d"), Color("596e55"), Color("82906a")]
-		"volcanic": return [Color("514f45"), Color("45443f"), Color("666052")]
-		_: return [Color("507b50"), Color("456f49"), Color("6e9958")]
+		"frozen": return [Color("a9d2d3"), Color("8fbfc2"), Color("e5f3de"), Color("d4dcac")]
+		"desert": return [Color("ddbd73"), Color("c9a65e"), Color("f3dc94"), Color("ec9d5b")]
+		"highlands": return [Color("85a968"), Color("668d5d"), Color("bed47e"), Color("e2d178")]
+		"volcanic": return [Color("72624c"), Color("554c48"), Color("9b6b4c"), Color("d47b49")]
+		_: return [Color("5caa54"), Color("46904a"), Color("8cd45d"), Color("c6df72")]

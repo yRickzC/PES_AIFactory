@@ -350,6 +350,12 @@ func _item_name(kind: String) -> String:
 			return "comida de campo"
 		"bio_capsule":
 			return "bio-selo"
+		"stone_pickaxe":
+			return "picareta de pedra"
+		"stone_sword":
+			return "espada de pedra"
+		"belt":
+			return "esteira"
 	var element: Dictionary = _element_info_for_item(kind)
 	if not element.is_empty():
 		var element_name := str(element.get("name", "elemento")).to_lower()

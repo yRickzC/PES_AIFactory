@@ -26,10 +26,14 @@ func _verify_update_058() -> bool:
 		game.queue_free()
 		return false
 	var buildings: Dictionary = game.get("buildings")
-	buildings[smelter_cell] = {"kind": "smelter", "direction": 0, "cargo": "", "ore_buffer": {}, "timer": 0.0, "smelter_recipe_mode": "steel_plate"}
+	var smelter_fixture := _test_factory_building("smelter")
+	smelter_fixture["smelter_recipe_mode"] = "steel_plate"
+	buildings[smelter_cell] = smelter_fixture
 	var adjacent_cell := smelter_cell + Vector2i(1, 0)
 	var diagonal_cell := smelter_cell + Vector2i(1, 1)
-	buildings[diagonal_cell] = {"kind": "storage_depot", "stored_items": {"iron_ore": 1, "carbon_ore": 1}}
+	var diagonal_depot_fixture := _test_factory_building("storage_depot")
+	diagonal_depot_fixture["stored_items"] = {"iron_ore": 1, "carbon_ore": 1}
+	buildings[diagonal_cell] = diagonal_depot_fixture
 	game.set("buildings", buildings)
 	var blacksmith: Dictionary = villagers[blacksmith_id]
 	blacksmith["request_state"] = "complete"
@@ -64,7 +68,9 @@ func _verify_update_058() -> bool:
 		game.queue_free()
 		return false
 	buildings.erase(diagonal_cell)
-	buildings[adjacent_cell] = {"kind": "storage_depot", "stored_items": {"iron_ore": 1, "carbon_ore": 1}}
+	var adjacent_depot_fixture := _test_factory_building("storage_depot")
+	adjacent_depot_fixture["stored_items"] = {"iron_ore": 1, "carbon_ore": 1}
+	buildings[adjacent_cell] = adjacent_depot_fixture
 	game.set("buildings", buildings)
 	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
 	blacksmith["routine_state"] = "working"

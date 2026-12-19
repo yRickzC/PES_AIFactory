@@ -177,6 +177,9 @@ func _verify_storage_depot(game: Node) -> bool:
 
 func _verify_storage_depot_output(game: Node) -> bool:
 	var directions: Array = game.get("DIRECTIONS")
+	var storage_item_kinds: Array = game.get("STORAGE_ITEM_KINDS")
+	var iron_plate_index := storage_item_kinds.find("iron_plate")
+	var iron_plate_next_index := (iron_plate_index + 1) % storage_item_kinds.size()
 	var east := directions.find(Vector2i(1, 0))
 	var north := directions.find(Vector2i(0, -1))
 	var south := directions.find(Vector2i(0, 1))
@@ -208,7 +211,8 @@ func _verify_storage_depot_output(game: Node) -> bool:
 	depot = buildings[depot_cell]
 	output_belt = buildings[output_cell]
 	stored_items = depot.get("stored_items", {})
-	if not _expect(str(output_belt.get("cargo", "")) == "copper_ore" and int(stored_items.get("wood", 0)) == 1 and int(stored_items.get("copper_ore", 0)) == 0 and int(depot.get("storage_output_next_item", -1)) == 3, "Circular output should skip empty types and let a less frequent item pass a replenished wood stock."):
+	var copper_ore_next_index := (storage_item_kinds.find("copper_ore") + 1) % storage_item_kinds.size()
+	if not _expect(str(output_belt.get("cargo", "")) == "copper_ore" and int(stored_items.get("wood", 0)) == 1 and int(stored_items.get("copper_ore", 0)) == 0 and int(depot.get("storage_output_next_item", -1)) == copper_ore_next_index, "Circular output should skip empty types and let a less frequent item pass a replenished wood stock."):
 		return false
 	output_belt["cargo"] = ""
 	output_belt["timer"] = 0.0
@@ -236,17 +240,17 @@ func _verify_storage_depot_output(game: Node) -> bool:
 	var blocked_output_cell := blocked_cell + Vector2i(0, -1)
 	var blocked_depot := _test_factory_building("storage_depot", north)
 	blocked_depot["stored_items"] = {"iron_plate": 1}
-	blocked_depot["storage_output_next_item"] = 7
+	blocked_depot["storage_output_next_item"] = iron_plate_index
 	game.set("buildings", {blocked_cell: blocked_depot})
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 1 and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == 7, "A depot without an output belt should preserve stock and its circular preference."):
+	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 1 and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == iron_plate_index, "A depot without an output belt should preserve stock and its circular preference."):
 		return false
 	var misaligned_output := _test_factory_building("belt", south)
 	game.set("buildings", {blocked_cell: blocked_depot, blocked_output_cell: misaligned_output})
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 1 and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == 7 and str(game.call("_factory_status")) == "Depósito bloqueado: alinhe a esteira com a seta.", "A depot should keep its stock and report an output belt that faces the wrong way."):
+	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 1 and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == iron_plate_index and str(game.call("_factory_status")) == "Depósito bloqueado: alinhe a esteira com a seta.", "A depot should keep its stock and report an output belt that faces the wrong way."):
 		return false
 	var occupied_output: Dictionary = buildings[blocked_output_cell]
 	occupied_output["direction"] = north
@@ -255,7 +259,7 @@ func _verify_storage_depot_output(game: Node) -> bool:
 	game.set("buildings", buildings)
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 1 and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == 7 and str(game.call("_factory_status")).contains("aguardando espaço na saída"), "An occupied output belt should leave the depot stock and preference unchanged."):
+	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 1 and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == iron_plate_index and str(game.call("_factory_status")).contains("aguardando espaço na saída"), "An occupied output belt should leave the depot stock and preference unchanged."):
 		return false
 	occupied_output = buildings[blocked_output_cell]
 	occupied_output["cargo"] = ""
@@ -264,7 +268,7 @@ func _verify_storage_depot_output(game: Node) -> bool:
 	game.set("buildings", buildings)
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 0 and str(buildings[blocked_output_cell].get("cargo", "")) == "iron_plate" and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == 7, "Clearing the output should transfer exactly one item and then advance the preference."):
+	if not _expect(int(buildings[blocked_cell].get("stored_items", {}).get("iron_plate", 0)) == 0 and str(buildings[blocked_output_cell].get("cargo", "")) == "iron_plate" and int(buildings[blocked_cell].get("storage_output_next_item", -1)) == iron_plate_next_index, "Clearing the output should transfer exactly one item and then advance the preference."):
 		return false
 
 	var save_depot_cell := Vector2i(45, 30)
@@ -272,7 +276,7 @@ func _verify_storage_depot_output(game: Node) -> bool:
 	var save_merger_cell := Vector2i(48, 30)
 	var save_depot := _test_factory_building("storage_depot", north)
 	save_depot["stored_items"] = {"wood": 2, "iron_plate": 1}
-	save_depot["storage_output_next_item"] = 7
+	save_depot["storage_output_next_item"] = iron_plate_index
 	var save_crossing := _test_factory_building("belt_crossing", east)
 	save_crossing["cross_horizontal_cargo"] = "copper_ore"
 	save_crossing["cross_horizontal_direction"] = east
@@ -291,11 +295,11 @@ func _verify_storage_depot_output(game: Node) -> bool:
 		for row_variant in saved_payload.get("buildings", []):
 			if row_variant is Dictionary and Vector2i(int(row_variant.get("x", -1)), int(row_variant.get("y", -1))) == save_depot_cell:
 				saved_depot_row = row_variant
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_depot_row.get("direction", -1)) == north and int(saved_depot_row.get("storage_output_next_item", -1)) == 7 and int(saved_depot_row.get("stored_items", {}).get("wood", 0)) == 2 and int(saved_depot_row.get("stored_items", {}).get("iron_plate", 0)) == 1, "Save v26 should preserve depot stock, direction and the next circular item."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_depot_row.get("direction", -1)) == north and int(saved_depot_row.get("storage_output_next_item", -1)) == iron_plate_index and int(saved_depot_row.get("stored_items", {}).get("wood", 0)) == 2 and int(saved_depot_row.get("stored_items", {}).get("iron_plate", 0)) == 1, "Save v26 should preserve depot stock, direction and the next circular item."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(int(buildings[save_depot_cell].get("storage_output_next_item", -1)) == 7 and int(buildings[save_depot_cell].get("stored_items", {}).get("wood", 0)) == 2 and int(buildings[save_depot_cell].get("direction", -1)) == north and str(buildings[save_crossing_cell].get("cross_horizontal_cargo", "")) == "copper_ore" and int(buildings[save_merger_cell].get("merger_input_priority", -1)) == 2, "Loading v26 should restore the depot and preserve existing crossing and merger data."):
+	if not _expect(int(buildings[save_depot_cell].get("storage_output_next_item", -1)) == iron_plate_index and int(buildings[save_depot_cell].get("stored_items", {}).get("wood", 0)) == 2 and int(buildings[save_depot_cell].get("direction", -1)) == north and str(buildings[save_crossing_cell].get("cross_horizontal_cargo", "")) == "copper_ore" and int(buildings[save_merger_cell].get("merger_input_priority", -1)) == 2, "Loading v26 should restore the depot and preserve existing crossing and merger data."):
 		return false
 	var legacy_payload: Dictionary = (saved_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 22

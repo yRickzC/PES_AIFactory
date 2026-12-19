@@ -50,6 +50,10 @@ func _verify_update_061() -> bool:
 	if not _expect(int(buildings[generator_cell].get("power_charge", 0)) == 4 and int(inventory.get(uranium_ingot, -1)) == 1 and str(game.get("status_message")).contains("6 cargas livres"), "Manual uranium fueling should wait and explain rather than consume an ingot with fewer than six free charges."):
 		game.queue_free()
 		return false
+	var empty_generator: Dictionary = buildings[generator_cell]
+	empty_generator["power_charge"] = 0
+	buildings[generator_cell] = empty_generator
+	game.set("buildings", buildings)
 	game.call("_refuel_power_generator", generator_cell)
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")

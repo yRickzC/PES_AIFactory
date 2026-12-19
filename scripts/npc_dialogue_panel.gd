@@ -1,0 +1,117 @@
+extends PanelContainer
+
+signal action_requested(action: String)
+
+const PanelStyle = preload("res://scripts/ui_panel_style.gd")
+const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
+
+var _name_label: Label
+var _role_label: Label
+var _dialogue_label: Label
+var _portrait: TextureRect
+var _talk_button: Button
+var _market_button: Button
+var _touch_enabled := false
+
+
+func setup(touch_enabled: bool) -> void:
+	_touch_enabled = touch_enabled
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("e5e9dd", 0.99), Color("54765f")))
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var margin := MarginContainer.new()
+	for key in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + key, 18 if not touch_enabled else 10)
+	add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	margin.add_child(column)
+	var heading := HBoxContainer.new()
+	column.add_child(heading)
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(74, 90) if not touch_enabled else Vector2(58, 72)
+	_portrait.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	heading.add_child(_portrait)
+	var identity := VBoxContainer.new()
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.alignment = BoxContainer.ALIGNMENT_CENTER
+	heading.add_child(identity)
+	_name_label = _label("Morador", 21, Color("294b3d"))
+	identity.add_child(_name_label)
+	_role_label = _label("Aldeão", 12, Color("63735f"))
+	identity.add_child(_role_label)
+	var divider := HSeparator.new()
+	column.add_child(divider)
+	_dialogue_label = _label("O morador observa você.", 16, Color("38493e"))
+	_dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_dialogue_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_dialogue_label)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	column.add_child(actions)
+	_talk_button = _button("Conversar")
+	_talk_button.pressed.connect(func(): action_requested.emit("npc_talk"))
+	_market_button = _button("Abrir banca")
+	_market_button.pressed.connect(func(): action_requested.emit("npc_market"))
+	var close := _button("Voltar")
+	close.pressed.connect(func(): action_requested.emit("npc_close"))
+	for button in [_talk_button, _market_button, close]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.add_child(button)
+
+
+func open(villager: Dictionary) -> void:
+	_name_label.text = str(villager.get("name", "Morador"))
+	var role := str(villager.get("role", "farmer"))
+	var species := str(villager.get("species_name", "Espécie nativa"))
+	_role_label.text = "%s · %s · relação %d" % [species, _role_name(role), int(villager.get("relationship", 0))]
+	_portrait.texture = PixelActorArt.villager_texture(villager, posmod(floori(float(Time.get_ticks_msec()) / 220.0), 2))
+	_market_button.visible = role == "trader"
+	_dialogue_label.text = _dialogue_for(villager)
+	_talk_button.text = "Conversar / pedido"
+
+
+func _dialogue_for(villager: Dictionary) -> String:
+	if bool(villager.get("hostile", false)):
+		return "Está irritado com você e não quer conversar."
+	var state := str(villager.get("request_state", "available"))
+	match state:
+		"available":
+			return "Tenho um pedido que pode ajudar a nossa relação. Quer ouvir os detalhes?"
+		"accepted":
+			return "Ainda estou esperando %d %s." % [int(villager.get("request_quantity", 1)), str(villager.get("request_item", "recursos")).replace("_", " ")]
+		"complete":
+			return "Obrigado por me ajudar. A vila se lembra do que você fez."
+		"abandoned":
+			return "Prefiro manter distância depois do que aconteceu."
+		_:
+			return "A rotina do dia mantém a vila funcionando."
+
+
+func _role_name(role: String) -> String:
+	match role:
+		"blacksmith": return "Ferreiro"
+		"trader": return "Comerciante"
+		"scout": return "Batedor"
+		_: return "Morador"
+
+
+func _label(value: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+func _button(value: String) -> Button:
+	var button := Button.new()
+	button.text = value
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(92, 42) if not _touch_enabled else Vector2(76, 38)
+	button.add_theme_color_override("font_color", Color("284333"))
+	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("edf0e4"), Color("718970")))
+	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("f4e4a7"), Color("59865f")))
+	button.add_theme_stylebox_override("pressed", PanelStyle.make(Color("b9d48d"), Color("4b7354")))
+	return button

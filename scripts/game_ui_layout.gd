@@ -14,10 +14,13 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var inventory := Rect2(Vector2(width - margin - help_width - gap - inventory_width, margin), Vector2(inventory_width, widget_height))
 	var help := Rect2(Vector2(width - margin - help_width, margin), Vector2(help_width, widget_height))
-	var hotbar_y := status.end.y + 4.0
+	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
+	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
+	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, 42.0))
 	var hotbar_width := width - margin * 2.0 if touch_enabled else minf(470.0, width - margin * 2.0)
 	var hotbar_x := margin if touch_enabled else (width - hotbar_width) * 0.5
-	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 44.0))
+	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 178.0
+	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
 	var stick := Rect2()
 	var actions := Rect2()
 	if touch_enabled:
@@ -25,11 +28,15 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 		stick = Rect2(Vector2(margin, height - margin - stick_size), Vector2(stick_size, stick_size))
 		var action_size := Vector2(154.0, 126.0)
 		actions = Rect2(Vector2(width - margin - action_size.x, height - margin - action_size.y), action_size)
-	else:
-		hotbar.position.y = height - margin - hotbar.size.y
-	var panel_width := minf(440.0, width - margin * 2.0)
-	var panel_height := minf(540.0, height - margin * 2.0)
+	var panel_width := minf(780.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
+	var panel_height := minf(620.0, height - margin * 2.0)
 	var inventory_panel := Rect2(Vector2((width - panel_width) * 0.5, (height - panel_height) * 0.5), Vector2(panel_width, panel_height))
+	var npc_width := minf(520.0, width - margin * 2.0)
+	var npc_height := minf(340.0, height - margin * 2.0)
+	var npc_panel := Rect2(Vector2((width - npc_width) * 0.5, (height - npc_height) * 0.5), Vector2(npc_width, npc_height))
+	var market_width := minf(520.0, width - margin * 2.0)
+	var market_height := minf(560.0, height - margin * 2.0)
+	var market_panel := Rect2(Vector2((width - market_width) * 0.5, (height - market_height) * 0.5), Vector2(market_width, market_height))
 	var help_panel_width := minf(400.0, width - margin * 2.0)
 	var help_panel_height := minf(232.0, height - margin * 2.0)
 	var help_panel := Rect2(Vector2((width - help_panel_width) * 0.5, (height - help_panel_height) * 0.5), Vector2(help_panel_width, help_panel_height))
@@ -37,9 +44,12 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 		"status": status,
 		"inventory": inventory,
 		"help": help,
+		"buildbar": buildbar,
 		"hotbar": hotbar,
 		"stick": stick,
 		"actions": actions,
 		"inventory_panel": inventory_panel,
+		"npc_panel": npc_panel,
+		"market_panel": market_panel,
 		"help_panel": help_panel,
 	}

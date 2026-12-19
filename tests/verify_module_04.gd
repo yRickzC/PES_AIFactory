@@ -289,7 +289,6 @@ func _verify_core_04() -> bool:
 	check_context["dungeon_probe"].queue_free()
 	await process_frame
 	print("Gameplay check passed: orbital survey launch, full-planet view, modular ship workshop, procedural route map and save migration, frozen and volcanic biomes, environmental heaters, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
-	quit(0)
 
 
 	return true
@@ -306,6 +305,10 @@ func _expect(condition: bool, message: String) -> bool:
 func _build_line(game: Node, deposit_cell: Vector2i, direction_index: int = 0) -> bool:
 	var player: Node2D = game.get_node("Player")
 	player.position = Vector2(float(deposit_cell.x) * TILE_SIZE + TILE_SIZE * 0.5, float(deposit_cell.y) * TILE_SIZE + TILE_SIZE * 0.5)
+	if int(game.get("inventory").get("belt", 0)) <= 0:
+		game.call("_craft_belt")
+		if int(game.get("inventory").get("belt", 0)) <= 0:
+			return false
 	game.set("direction_index", direction_index)
 	var direction: Vector2i = (game.get("DIRECTIONS") as Array)[direction_index]
 	game.set("selected_building", "drill")

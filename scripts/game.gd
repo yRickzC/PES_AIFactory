@@ -18,6 +18,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_advance_visual_feedback(delta)
 	if market_open or element_catalog_open or orbital_outpost_open:
 		_update_orbital_camera()
 		_refresh_hud()
@@ -106,7 +107,7 @@ func _input(event: InputEvent) -> void:
 				game_ui.call("toggle_inventory")
 			KEY_E:
 				if current_layer == "surface":
-					_interact_surface_target()
+					_interact_surface_target_with_dialogue()
 				else:
 					_mine_at_mouse()
 			KEY_M:

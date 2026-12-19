@@ -24,7 +24,11 @@ func _factory_climate_alert_text(compact: bool = false) -> String:
 			return "Frio %d pausadas · aquecedor" % cold_paused
 		return "Calor %d pausadas · resfriador" % hot_paused
 	if cold_paused > 0 and hot_paused > 0:
-		return "Clima: %d estruturas no frio e %d no calor pausadas; ligue aquecedor e resfriador." % [cold_paused, hot_paused]
+		var cold_noun := "estrutura" if cold_paused == 1 else "estruturas"
+		var cold_state := "parada" if cold_paused == 1 else "paradas"
+		var hot_noun := "estrutura" if hot_paused == 1 else "estruturas"
+		var hot_state := "parada" if hot_paused == 1 else "paradas"
+		return "Clima: %d %s %s no frio e %d %s %s no calor; ligue aquecedor e resfriador." % [cold_paused, cold_noun, cold_state, hot_paused, hot_noun, hot_state]
 	if cold_paused > 0:
 		return "Frio: %d estruturas pausadas. Ligue um aquecedor." % cold_paused
 	return "Calor: %d estruturas pausadas. Ligue um resfriador." % hot_paused

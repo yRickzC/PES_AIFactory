@@ -229,6 +229,7 @@ func _damage_boss(amount: int) -> void:
 	if boss_defeated:
 		return
 	boss_hp = maxi(0, boss_hp - amount)
+	boss_hit_timer = 0.24
 	if boss_hp == 0:
 		boss_defeated = true
 		boss_state = "defeated"

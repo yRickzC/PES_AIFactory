@@ -127,7 +127,7 @@ const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
-const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate"]
+const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate", "stone_pickaxe", "stone_sword", "belt"]
 const REFINED_FUEL_VALUE: int = 3
 const RAIL_TRAIN_CAPACITY: int = 8
 const RAIL_TRAIN_FUEL_CAPACITY: int = 4
@@ -157,7 +157,7 @@ const BUILDING_COSTS: Dictionary = {
 	"cooler": {"aluminum_plate": 2, "steel_plate": 1, "circuit": 1},
 	"orbital_launch_pad": {"steel_plate": 6, "circuit": 3, "aluminum_plate": 2},
 	"lava_foundation": {"steel_plate": 2, "nichrome_bar": 1},
-	"belt": {"wood": 1, "stone": 1},
+	"belt": {"belt": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1, "aluminum_plate": 1},
 	"belt_splitter": {"iron_plate": 2, "circuit": 1},
 	"belt_merger": {"iron_plate": 2, "circuit": 1},
@@ -207,7 +207,7 @@ var current_layer: String = "surface"
 var selected_building: String = ""
 var direction_index: int = 0
 var goal_complete: bool = false
-var status_message: String = "Colha madeira e pedra; depois automatize o cobre."
+var status_message: String = "Colha madeira e pedra, fabrique ferramentas e monte sua primeira esteira."
 
 var terrain: Dictionary = {}
 var biomes: Dictionary = {}
@@ -234,19 +234,24 @@ var carbon_noise: FastNoiseLite
 var iron_noise: FastNoiseLite
 var cave_noise: FastNoiseLite
 var inventory: Dictionary = {
-	"wood": 4, "stone": 4,
+	"wood": 0, "stone": 0,
 	"copper_ore": 0, "carbon_ore": 0, "iron_ore": 0, "silicon_ore": 0, "aluminum_ore": 0,
 	"copper_plate": 0, "iron_plate": 0, "steel_plate": 0, "copper_wire": 0, "circuit": 0,
 	"silicon_wafer": 0, "aluminum_plate": 0,
 	"bio_capsule": 0,
+	"stone_pickaxe": 0, "stone_sword": 0,
+	"belt": 0,
 	"bond_charm": 0, "bond_tonic": 0,
-	"crop_seed": 1, "field_food": 0, "credits": 0,
+	"crop_seed": 0, "field_food": 0, "credits": 0,
 	"crude_oil": 0, "refined_fuel": 0,
 	"nichrome_bar": 0,
 	"nickel_wire": 0,
 	"bronze_bar": 0,
 }
 var inventory_layout: Array = []
+var selected_hotbar_index: int = 0
+var world_impact_timers: Dictionary = {}
+var boss_hit_timer: float = 0.0
 var market_open: bool = false
 var market_side: String = "buy"
 var market_selection: int = 0

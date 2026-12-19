@@ -6,76 +6,11 @@ const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
 const HelpUI = preload("res://scripts/game_ui_help.gd")
 const InventoryPanelScript = preload("res://scripts/inventory_panel.gd")
+const ItemHotbarScript = preload("res://scripts/item_hotbar.gd")
+const NpcDialogueScript = preload("res://scripts/npc_dialogue_panel.gd")
+const MarketPanelScript = preload("res://scripts/market_panel.gd")
+const VirtualStickScript = preload("res://scripts/virtual_stick.gd")
 const PLAYER_HP_MAX := 6
-
-class VirtualStick extends Control:
-	signal direction_changed(direction: Vector2)
-
-	var _active := false
-	var _direction := Vector2.ZERO
-	var _pointer := Vector2.ZERO
-	var _radius := 54.0
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_RESIZED:
-			_radius = maxf(32.0, minf(size.x, size.y) * 0.39)
-
-	func _ready() -> void:
-		mouse_filter = Control.MOUSE_FILTER_STOP
-		set_process_input(true)
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventScreenTouch:
-			_active = event.pressed
-			_update_direction_in_space(event.position if event.pressed else Vector2.ZERO, false)
-			accept_event()
-		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			_active = event.pressed
-			_update_direction_in_space(event.position if event.pressed else Vector2.ZERO, false)
-			accept_event()
-		elif event is InputEventScreenDrag or event is InputEventMouseMotion:
-			if _active:
-				_update_direction_in_space(event.position, false)
-				accept_event()
-
-	func _input(event: InputEvent) -> void:
-		if not _active:
-			return
-		if event is InputEventScreenDrag or event is InputEventMouseMotion:
-			_update_direction(event.position)
-		elif event is InputEventScreenTouch and not event.pressed:
-			_active = false
-			_update_direction(Vector2.ZERO)
-		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-			_active = false
-			_update_direction(Vector2.ZERO)
-
-	func _update_direction(pointer_position: Vector2) -> void:
-		_update_direction_in_space(pointer_position, true)
-
-	func _update_direction_in_space(pointer_position: Vector2, is_global: bool) -> void:
-		if not _active:
-			_direction = Vector2.ZERO
-			_pointer = size * 0.5
-		else:
-			var local := pointer_position
-			if is_global:
-				local = get_global_transform_with_canvas().affine_inverse() * pointer_position
-			var offset := local - size * 0.5
-			_direction = (offset / _radius).limit_length(1.0)
-			if _direction.length() < 0.12:
-				_direction = Vector2.ZERO
-			_pointer = size * 0.5 + _direction * _radius
-		direction_changed.emit(_direction)
-		queue_redraw()
-
-	func _draw() -> void:
-		var center := size * 0.5
-		draw_circle(center + Vector2(0.0, 3.0), _radius + 3.0, Color(0.02, 0.04, 0.05, 0.34))
-		draw_circle(center, _radius, Color(0.08, 0.13, 0.14, 0.7))
-		draw_arc(center, _radius - 1.0, 0.0, TAU, 32, Color("b9c49a"), 2.0, false)
-		draw_circle(_pointer, _radius * 0.39, Color("94bb76", 0.9))
-		draw_circle(_pointer + Vector2(-4.0, -5.0), 5.0, Color("e5e8c8", 0.8))
 
 
 var _game: Node
@@ -87,9 +22,12 @@ var _top_status: Label
 var _status_hint: Label
 var _status_panel: PanelContainer
 var _inventory_panel: Control
+var _npc_panel: Control
+var _market_panel: Control
 var _help_panel: PanelContainer
-var _stick: VirtualStick
+var _stick: Control
 var _hotbar_scroll: ScrollContainer
+var _item_hotbar: Control
 var _quickbar: HBoxContainer
 var _action_pad: GridContainer
 var _inventory_button: Button
@@ -108,6 +46,7 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_build_top_status()
 	_build_inventory()
 	_build_quickbar()
+	_build_item_hotbar()
 	if _touch_enabled:
 		_build_touch_controls()
 	_build_help()
@@ -139,6 +78,12 @@ func refresh(game: Node) -> void:
 	_status_hint.text = status
 	if _inventory_open:
 		_inventory_panel.call("refresh_inventory")
+	if _item_hotbar != null:
+		_item_hotbar.call("refresh", game)
+	if _market_panel != null:
+		_market_panel.visible = bool(game.get("market_open"))
+		if _market_panel.visible:
+			_market_panel.call("refresh", game)
 	_refresh_inventory_button()
 	_refresh_build_buttons()
 
@@ -148,13 +93,18 @@ func contains_screen_point(point: Vector2) -> bool:
 
 
 func is_modal_open() -> bool:
-	return _inventory_open or _help_open
+	return _inventory_open or _help_open or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible)
 
 func close_modal() -> void:
-	if _inventory_open:
+	if _market_panel != null and _market_panel.visible:
+		_game.call("_close_village_market", "Banca fechada.")
+	elif _inventory_open:
 		toggle_inventory()
 	elif _help_open:
 		toggle_help()
+	elif _npc_panel != null and _npc_panel.visible:
+		_npc_panel.visible = false
+		refresh(_game)
 
 func _contains_point(node: Node, point: Vector2) -> bool:
 	for child in node.get_children():
@@ -171,6 +121,8 @@ func _contains_point(node: Node, point: Vector2) -> bool:
 func toggle_inventory() -> void:
 	_inventory_open = not _inventory_open
 	_help_open = false
+	if _npc_panel != null:
+		_npc_panel.visible = false
 	_inventory_panel.visible = _inventory_open
 	_help_panel.visible = false
 	_on_move_direction(Vector2.ZERO)
@@ -184,12 +136,26 @@ func toggle_inventory() -> void:
 func toggle_help() -> void:
 	_help_open = not _help_open
 	_inventory_open = false
+	if _npc_panel != null:
+		_npc_panel.visible = false
 	_inventory_panel.visible = false
 	_help_panel.visible = _help_open
 	_on_move_direction(Vector2.ZERO)
 	if _help_open:
 		_root.move_child(_help_panel, _root.get_child_count() - 1)
 	HelpUI.update_button(_help_button, _help_open)
+	refresh(_game)
+
+
+func open_npc_dialogue(villager: Dictionary) -> void:
+	_inventory_open = false
+	_help_open = false
+	_inventory_panel.visible = false
+	_help_panel.visible = false
+	_npc_panel.visible = true
+	_npc_panel.call("open", villager)
+	_on_move_direction(Vector2.ZERO)
+	_root.move_child(_npc_panel, _root.get_child_count() - 1)
 	refresh(_game)
 
 
@@ -227,6 +193,15 @@ func _build_inventory() -> void:
 	_inventory_panel.action_requested.connect(_on_inventory_panel_action)
 	_inventory_panel.visible = false
 	_root.add_child(_inventory_panel)
+	_npc_panel = NpcDialogueScript.new()
+	_npc_panel.call("setup", _touch_enabled)
+	_npc_panel.action_requested.connect(_on_npc_action)
+	_npc_panel.visible = false
+	_root.add_child(_npc_panel)
+	_market_panel = MarketPanelScript.new()
+	_market_panel.call("setup", _game, _touch_enabled)
+	_market_panel.visible = false
+	_root.add_child(_market_panel)
 
 
 func _build_quickbar() -> void:
@@ -251,8 +226,21 @@ func _build_quickbar() -> void:
 	_add_build_button("Shift+F2 · Resfriador", "cooler")
 
 
+func _build_item_hotbar() -> void:
+	_item_hotbar = ItemHotbarScript.new()
+	_item_hotbar.call("setup", _game, _touch_enabled)
+	_root.add_child(_item_hotbar)
+
+
+func _on_npc_action(action: String) -> void:
+	_npc_panel.visible = false
+	if action != "npc_close":
+		action_requested.emit(action)
+	refresh(_game)
+
+
 func _build_touch_controls() -> void:
-	_stick = VirtualStick.new()
+	_stick = VirtualStickScript.new()
 	_stick.custom_minimum_size = Vector2(136.0, 136.0)
 	_stick.direction_changed.connect(_on_move_direction)
 	_root.add_child(_stick)
@@ -282,7 +270,8 @@ func _add_build_button(label: String, kind: String) -> void:
 	button.custom_minimum_size = Vector2(52.0, 40.0) if _touch_enabled else Vector2(48.0, 40.0)
 	button.pressed.connect(func(): _game.call("_select_building", kind))
 	button.text = label.substr(label.find("·") + 1).strip_edges() if _touch_enabled else label.replace(" · ", "\n")
-	button.tooltip_text = label
+	var cost_text := str(_game.call("_cost_text", _game.call("_building_cost", kind)))
+	button.tooltip_text = "%s\nCusto: %s" % [label, cost_text] if not cost_text.is_empty() else label
 	button.add_theme_font_size_override("font_size", 11)
 	_build_buttons[kind] = button
 	_quickbar.add_child(button)
@@ -362,8 +351,10 @@ func _layout() -> void:
 	_inventory_button.size = layout["inventory"].size
 	_help_button.position = layout["help"].position
 	_help_button.size = layout["help"].size
-	_hotbar_scroll.position = layout["hotbar"].position
-	_hotbar_scroll.size = layout["hotbar"].size
+	_hotbar_scroll.position = layout["buildbar"].position
+	_hotbar_scroll.size = layout["buildbar"].size
+	_item_hotbar.position = layout["hotbar"].position
+	_item_hotbar.size = layout["hotbar"].size
 	if _touch_enabled:
 		_stick.position = layout["stick"].position
 		_stick.size = layout["stick"].size
@@ -371,5 +362,9 @@ func _layout() -> void:
 		_action_pad.size = layout["actions"].size
 	_inventory_panel.position = layout["inventory_panel"].position
 	_inventory_panel.size = layout["inventory_panel"].size
+	_npc_panel.position = layout["npc_panel"].position
+	_npc_panel.size = layout["npc_panel"].size
+	_market_panel.position = layout["market_panel"].position
+	_market_panel.size = layout["market_panel"].size
 	_help_panel.position = layout["help_panel"].position
 	_help_panel.size = layout["help_panel"].size
