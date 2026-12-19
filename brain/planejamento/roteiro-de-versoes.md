@@ -716,8 +716,15 @@ Plano: [`update-0.78-interceptacao-cargueiro.md`](update-0.78-interceptacao-carg
 
 Plano: [`update-0.79-levantamento-orbital.md`](update-0.79-levantamento-orbital.md).
 
-- **Estado:** planejado depois da estabilidade do Update 0.78.
+- **Estado:** estável em `master`; código `b95ada5`, Actions #165 verde em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** instalar scanner na nave, reconhecer deterministicamente ambiente e assinaturas de recursos em cada corpo local, preservar a reserva de retorno e salvar descobertas em v48; nave continua em órbita.
+
+## Update 0.80 — Expedição de superfície por cápsula
+
+Plano: [`update-0.80-expedicao-de-superficie.md`](update-0.80-expedicao-de-superficie.md).
+
+- **Estado:** planejado depois da estabilidade do Update 0.79.
+- **Escopo:** retroajustar nave antiga na doca orbital inicial e descer por cápsula a três superfícies proceduralmente geradas, colher depósitos reconhecidos e retornar com combustível reservado; salvar jazidas por corpo em v49 e manter a nave principal na órbita.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
