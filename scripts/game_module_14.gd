@@ -53,6 +53,10 @@ func _storage_depot_output_choice(stored_items: Dictionary, start_index: int, ou
 	return {"item": output_filter, "next_index": (filter_index + 1) % STORAGE_ITEM_KINDS.size()}
 
 
+func _blacksmith_smelter_supply_note(_cell: Vector2i, _building: Dictionary) -> String:
+	return ""
+
+
 func _factory_status() -> String:
 	for cell_variant in buildings.keys():
 		var cell: Vector2i = cell_variant
@@ -227,7 +231,8 @@ func _factory_status() -> String:
 			var mode_name := _smelter_recipe_mode_name(recipe_mode)
 			var product_kind := _smelter_product(building.get("ore_buffer", {}), recipe_mode)
 			if product_kind.is_empty():
-				return "Fundidora (%s) aguardando minérios compatíveis; fila: %d." % [mode_name, count]
+				var supply_note := _blacksmith_smelter_supply_note(cell, building)
+				return "Fundidora (%s) aguardando minérios compatíveis; fila: %d. %s" % [mode_name, count, supply_note]
 			var product_name := _item_name(product_kind)
 			var output_cell := cell + DIRECTIONS[posmod(int(building.get("direction", 0)), DIRECTIONS.size())]
 			if float(building.get("timer", 0.0)) >= 2.2 and buildings.has(output_cell) and _is_belt_kind(str(buildings[output_cell].get("kind", ""))) and not str(buildings[output_cell].get("cargo", "")).is_empty():

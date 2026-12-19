@@ -339,7 +339,7 @@ func _toggle_villager_work_contract() -> void:
 		villager["routine_state"] = "walking"
 	villagers[villager_id] = villager
 	if role == "blacksmith":
-		status_message = "%s contratado para a fundidora: +50%% de velocidade quando estiver trabalhando." % str(villager.get("name", "O ferreiro"))
+		status_message = "%s contratado: +50%% de velocidade e abastece a fundidora com minérios de um depósito adjacente durante o expediente." % str(villager.get("name", "O ferreiro"))
 	else:
 		status_message = "%s contratado para cuidar do canteiro durante o expediente." % str(villager.get("name", "O fazendeiro"))
 

@@ -43,5 +43,6 @@ Deixar a fundidora contratada funcionar com menos abastecimento manual, sem cria
 ## Registro de execução
 
 - **Estado inicial:** Update 0.57 estável; documentação `dd9f439` e código `b139dee`, Actions #131/#132 verdes.
-- **Push documental:** publicado antes da implementação.
-- **Verificação local e push de código:** pendentes.
+- **Push documental:** `72d2a83`.
+- **Verificação local:** Godot 4.7.2 importou o projeto; suíte completa de gameplay passou, incluindo fornecedor ausente/diagonal, turno, receita automática/explícita, receita de aço, buffer cheio e save v43.
+- **Push de código e Actions:** pendentes.
