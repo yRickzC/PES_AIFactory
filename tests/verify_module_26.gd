@@ -111,15 +111,15 @@ func _verify_ship_routes(game: Node) -> bool:
 		return false
 	var saved_surface_inventory: Dictionary = (payload as Dictionary)["inventory"].duplicate(true)
 	game.call("_load_game")
-	if not _expect(str(game.get("ship_current_body_id")) == "moon_orbit" and bool((game.get("ship_visited_bodies") as Dictionary).get("moon_orbit", false)), "Loading v41 should restore the current orbital body and visited destinations."):
+	if not _expect(str(game.get("ship_current_body_id")) == "moon_orbit" and bool((game.get("ship_visited_bodies") as Dictionary).get("moon_orbit", false)), "Loading v42 should restore the current orbital body and visited destinations."):
 		return false
-	if not _expect((game.get("buildings") as Dictionary) == surface_buildings, "Loading v41 navigation should not change surface buildings."):
+	if not _expect((game.get("buildings") as Dictionary) == surface_buildings, "Loading v42 navigation should not change surface buildings."):
 		return false
 	var loaded_inventory: Dictionary = game.get("inventory")
 	for item in saved_surface_inventory:
-		if not _expect(int(loaded_inventory.get(item, -1)) == int(saved_surface_inventory[item]), "Loading v41 navigation should preserve every saved inventory count."):
+		if not _expect(int(loaded_inventory.get(item, -1)) == int(saved_surface_inventory[item]), "Loading v42 navigation should preserve every saved inventory count."):
 			return false
-	if not _expect(game.get_node("Player").position == surface_player_position, "Loading v41 navigation should not move the player from the home surface."):
+	if not _expect(game.get_node("Player").position == surface_player_position, "Loading v42 navigation should not move the player from the home surface."):
 		return false
 	var legacy_payload: Dictionary = (payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 37

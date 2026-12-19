@@ -1,5 +1,7 @@
 extends "res://scripts/game_state.gd"
 
+const BiomeClimate = preload("res://scripts/biome_climate.gd")
+
 func _initialize_element_catalog() -> void:
 	ORE_KINDS = LEGACY_ORE_KINDS.duplicate()
 	ORE_TO_PLATE = LEGACY_ORE_TO_PRODUCT.duplicate(true)
@@ -147,6 +149,9 @@ func _generate_world() -> void:
 		_close_village_market("Mercado fechado ao gerar um mundo.")
 	terrain.clear()
 	biomes.clear()
+	biome_temperature_by_cell.clear()
+	biome_moisture_by_cell.clear()
+	biome_blend_by_cell.clear()
 	lava_foundations.clear()
 	resources.clear()
 	cave_resource_pillars.clear()
@@ -187,6 +192,8 @@ func _generate_world() -> void:
 	biome_noise.seed = world_seed + 1307
 	biome_noise.frequency = 0.038
 	biome_noise.fractal_octaves = 2
+	var climate_generator = BiomeClimate.new()
+	climate_generator.configure(world_seed)
 	var lava_noise := FastNoiseLite.new()
 	lava_noise.seed = world_seed + 1789
 	lava_noise.frequency = 0.095
@@ -218,7 +225,12 @@ func _generate_world() -> void:
 				tile = TERRAIN_WATER
 			elif height > 0.34:
 				tile = TERRAIN_ROCK
-			var biome := _biome_from_signal(biome_noise.get_noise_2d(float(x), float(y)))
+			var climate: Dictionary = climate_generator.sample(cell, height, WORLD_SIZE)
+			var biome := str(climate["biome"])
+			biome_temperature_by_cell[cell] = float(climate["temperature"])
+			biome_moisture_by_cell[cell] = float(climate["moisture"])
+			if not str(climate["secondary_biome"]).is_empty():
+				biome_blend_by_cell[cell] = {"secondary_biome": str(climate["secondary_biome"]), "blend_weight": float(climate["blend_weight"])}
 			if tile != TERRAIN_WATER and biome == BIOME_VOLCANIC and lava_noise.get_noise_2d(float(x), float(y)) > 0.42:
 				tile = TERRAIN_LAVA
 			terrain[cell] = tile
@@ -245,7 +257,7 @@ func _generate_world() -> void:
 		for dx in range(-3, 4):
 			var safe_cell := spawn_cell + Vector2i(dx, dy)
 			terrain[safe_cell] = TERRAIN_GRASS
-			biomes[safe_cell] = BIOME_FOREST
+			_force_biome_climate(safe_cell, BIOME_FOREST)
 			if abs(dx) <= 1 and abs(dy) <= 1:
 				resources.erase(safe_cell)
 
@@ -256,7 +268,7 @@ func _generate_world() -> void:
 		for dy in range(-6, 7):
 			var starter_platform := spawn_cell + Vector2i(dx, dy)
 			terrain[starter_platform] = TERRAIN_GRASS
-			biomes[starter_platform] = BIOME_FOREST
+			_force_biome_climate(starter_platform, BIOME_FOREST)
 			resources.erase(starter_platform)
 	terrain[starter_ore] = TERRAIN_ROCK
 	_set_resource(starter_ore, "copper_ore", 24)
@@ -280,6 +292,7 @@ func _generate_world() -> void:
 	_rebuild_cave_resource_pillars()
 	_initialize_village_raid()
 	_sync_tree_canopies()
+	biome_blend_by_cell = BiomeClimate.visual_blends(biomes, biome_blend_by_cell, WORLD_SIZE, 3)
 
 func _ensure_lava_patch(noise: FastNoiseLite) -> void:
 	var best_score := -INF
@@ -304,7 +317,7 @@ func _ensure_lava_patch(noise: FastNoiseLite) -> void:
 	for offset in patch_offsets:
 		var cell: Vector2i = best_cell + offset
 		terrain[cell] = TERRAIN_LAVA
-		biomes[cell] = BIOME_VOLCANIC
+		_force_biome_climate(cell, BIOME_VOLCANIC)
 
 
 func _ensure_frozen_patch(noise: FastNoiseLite) -> void:
@@ -327,19 +340,21 @@ func _ensure_frozen_patch(noise: FastNoiseLite) -> void:
 	if best_cell.x < 0:
 		return
 	for offset in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-		biomes[best_cell + offset] = BIOME_FROZEN
+		_force_biome_climate(best_cell + offset, BIOME_FROZEN)
 
 
-func _biome_from_signal(signal_value: float) -> String:
-	if signal_value < -0.42:
-		return BIOME_FROZEN
-	if signal_value < -0.16:
-		return BIOME_DESERT
-	if signal_value > 0.36:
-		return BIOME_VOLCANIC
-	if signal_value > 0.16:
-		return BIOME_HIGHLANDS
-	return BIOME_FOREST
+func _force_biome_climate(cell: Vector2i, biome: String) -> void:
+	biomes[cell] = biome
+	biome_blend_by_cell.erase(cell)
+	var climate := Vector2(0.58, 0.62)
+	if biome == BIOME_FROZEN:
+		climate = Vector2(0.14, 0.48)
+	elif biome == BIOME_VOLCANIC:
+		climate = Vector2(0.94, 0.15)
+	elif biome == BIOME_DESERT:
+		climate = Vector2(0.72, 0.19)
+	biome_temperature_by_cell[cell] = climate.x
+	biome_moisture_by_cell[cell] = climate.y
 
 
 func _resource_spawn_multiplier(biome: String, resource_kind: String) -> float:

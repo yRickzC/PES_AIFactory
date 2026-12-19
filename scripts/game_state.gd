@@ -205,6 +205,9 @@ var status_message: String = "Colha madeira e pedra; depois automatize o cobre."
 
 var terrain: Dictionary = {}
 var biomes: Dictionary = {}
+var biome_temperature_by_cell: Dictionary = {}
+var biome_moisture_by_cell: Dictionary = {}
+var biome_blend_by_cell: Dictionary = {}
 var lava_foundations: Dictionary = {}
 var resources: Dictionary = {}
 var cave_resource_pillars: Dictionary = {}
@@ -237,6 +240,7 @@ var inventory: Dictionary = {
 	"nickel_wire": 0,
 	"bronze_bar": 0,
 }
+var inventory_layout: Array = []
 var market_open: bool = false
 var market_side: String = "buy"
 var market_selection: int = 0

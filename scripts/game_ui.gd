@@ -5,6 +5,7 @@ signal action_requested(action: String)
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
 const HelpUI = preload("res://scripts/game_ui_help.gd")
+const InventoryPanelScript = preload("res://scripts/inventory_panel.gd")
 const PLAYER_HP_MAX := 6
 
 class VirtualStick extends Control:
@@ -85,8 +86,7 @@ var _help_open := false
 var _top_status: Label
 var _status_hint: Label
 var _status_panel: PanelContainer
-var _inventory_panel: PanelContainer
-var _inventory_list: Label
+var _inventory_panel: Control
 var _help_panel: PanelContainer
 var _stick: VirtualStick
 var _hotbar_scroll: ScrollContainer
@@ -95,7 +95,6 @@ var _action_pad: GridContainer
 var _inventory_button: Button
 var _help_button: Button
 var _build_buttons: Dictionary = {}
-var _inventory_snapshot: Dictionary = {}
 var _last_selected_building := ""
 
 
@@ -133,7 +132,7 @@ func refresh(game: Node) -> void:
 		status = status.left(17) + "…"
 	_status_hint.text = status
 	if _inventory_open:
-		_refresh_inventory()
+		_inventory_panel.call("refresh_inventory")
 	_refresh_inventory_button()
 	_refresh_build_buttons()
 
@@ -171,7 +170,7 @@ func toggle_inventory() -> void:
 	_on_move_direction(Vector2.ZERO)
 	if _inventory_open:
 		_root.move_child(_inventory_panel, _root.get_child_count() - 1)
-		_refresh_inventory()
+		_inventory_panel.call("open")
 	HelpUI.update_button(_help_button, _help_open)
 	refresh(_game)
 
@@ -217,36 +216,11 @@ func _build_top_status() -> void:
 
 
 func _build_inventory() -> void:
-	_inventory_panel = PanelContainer.new()
+	_inventory_panel = InventoryPanelScript.new()
+	_inventory_panel.call("setup", _game, _touch_enabled)
+	_inventory_panel.action_requested.connect(_on_inventory_panel_action)
 	_inventory_panel.visible = false
-	_inventory_panel.add_theme_stylebox_override("panel", PanelStyle.make(Color("1d2a2b", 0.97), Color("d2bb80")))
-	_inventory_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_inventory_panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	_inventory_panel.add_child(column)
-	var title := Label.new()
-	title.text = "MOCHILA · itens carregados"
-	title.add_theme_color_override("font_color", Color("f0d69c"))
-	title.add_theme_font_size_override("font_size", 19)
-	column.add_child(title)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
-	_inventory_list = Label.new()
-	_inventory_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_inventory_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_inventory_list.add_theme_color_override("font_color", Color("f2f0df"))
-	_inventory_list.add_theme_font_size_override("font_size", 16)
-	scroll.add_child(_inventory_list)
-	var craft_row := HBoxContainer.new()
-	column.add_child(craft_row)
-	_add_action_button(craft_row, "Fio Cu", "craft_wire")
-	_add_action_button(craft_row, "Circuito", "craft_circuit")
-	_add_action_button(craft_row, "Bio-selo", "craft_capsule")
-	var close := _button("Voltar ao jogo")
-	close.pressed.connect(toggle_inventory)
-	column.add_child(close)
 
 
 func _build_quickbar() -> void:
@@ -256,13 +230,17 @@ func _build_quickbar() -> void:
 	_hotbar_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_hotbar_scroll)
 	_quickbar = HBoxContainer.new()
-	_quickbar.add_theme_constant_override("separation", 6)
+	_quickbar.add_theme_constant_override("separation", 3)
 	_hotbar_scroll.add_child(_quickbar)
 	_add_build_button("1 · Mina", "drill")
 	_add_build_button("2 · Esteira", "belt")
 	_add_build_button("3 · Fundidora", "smelter")
 	_add_build_button("4 · Mina+", "advanced_drill")
-	_add_build_button("5 · Cultivo", "farm_plot")
+	_add_build_button("5 · Muralha", "wall")
+	_add_build_button("6 · Torre", "watchtower")
+	_add_build_button("7 · Rover", "rover")
+	_add_build_button("8 · Horta", "farm_plot")
+	_add_build_button("9 · Bomba", "pumpjack")
 
 
 func _build_touch_controls() -> void:
@@ -293,10 +271,11 @@ func _add_action_button(parent: Control, label: String, action: String, button_s
 
 func _add_build_button(label: String, kind: String) -> void:
 	var button := _button(label)
-	button.custom_minimum_size = Vector2(82.0, 40.0)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(52.0, 40.0) if _touch_enabled else Vector2(48.0, 40.0)
 	button.pressed.connect(func(): _game.call("_select_building", kind))
-	button.text = label.substr(label.find("·") + 1).strip_edges() if _touch_enabled else label
+	button.text = label.substr(label.find("·") + 1).strip_edges() if _touch_enabled else label.replace(" · ", "\n")
+	button.tooltip_text = label
+	button.add_theme_font_size_override("font_size", 11)
 	_build_buttons[kind] = button
 	_quickbar.add_child(button)
 
@@ -320,23 +299,11 @@ func _build_help() -> void:
 	_help_panel = help["panel"]
 
 
-func _refresh_inventory() -> void:
-	var inventory: Dictionary = _game.get("inventory")
-	if inventory == _inventory_snapshot:
-		return
-	_inventory_snapshot = inventory.duplicate()
-	var keys: Array = inventory.keys()
-	keys.sort_custom(func(a: Variant, b: Variant) -> bool:
-		return str(_game.call("_item_name", str(a))) < str(_game.call("_item_name", str(b)))
-	)
-	var lines: Array[String] = []
-	for item_variant in keys:
-		var item := str(item_variant)
-		var count := int(inventory.get(item, 0))
-		if count > 0 or ["wood", "stone", "copper_ore", "iron_ore", "carbon_ore", "circuit"].has(item):
-			lines.append("%s   × %d" % [str(_game.call("_item_name", item)), count])
-	_inventory_list.text = "\n".join(lines) if not lines.is_empty() else "A mochila está vazia. Colha recursos pelo mundo."
-	_inventory_list.custom_minimum_size.y = maxf(220.0, float(lines.size()) * 26.0)
+func _on_inventory_panel_action(action: String) -> void:
+	if action == "close_inventory":
+		toggle_inventory()
+	else:
+		action_requested.emit(action)
 
 
 func _refresh_inventory_button() -> void:

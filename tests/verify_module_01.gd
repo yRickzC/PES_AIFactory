@@ -16,14 +16,24 @@ func _verify_core_01() -> bool:
 	if not _expect(check_context["ui"] != null and not check_context["game"].get("debug_hud_open") and not (check_context["game"].get("hud_panel") as Panel).visible, "The regular HUD should stay playable while the diagnostic panel starts closed."):
 		return false
 	check_context["ui"].call("toggle_inventory")
-	check_context["inventory_list"] = check_context["ui"].get("_inventory_list")
-	if not _expect((check_context["inventory_panel"] as Control).visible and str(check_context["inventory_list"].text).contains("madeira") and str(check_context["inventory_list"].text).contains("×"), "The inventory button should open a readable bag with live item counts."):
+	check_context["inventory_panel_ui"] = check_context["ui"].get("_inventory_panel")
+	check_context["inventory_summary"] = check_context["inventory_panel_ui"].get("_summary")
+	if not _expect((check_context["inventory_panel"] as Control).visible and check_context["inventory_panel_ui"].get("_grid").get_child_count() > 0 and str(check_context["inventory_summary"].text).contains("itens"), "The inventory button should open a slotted bag with item counts."):
 		return false
+	var summary_parts := str(check_context["inventory_summary"].text).split("·")
+	var item_total_before := int(str(summary_parts[1]).strip_edges().get_slice(" ", 0))
 	check_context["inventory"] = check_context["game"].get("inventory")
 	check_context["wood_count_before_ui_refresh"] = int(check_context["inventory"].get("wood", 0))
 	check_context["inventory"]["wood"] = check_context["wood_count_before_ui_refresh"] + 1
 	check_context["ui"].call("refresh", check_context["game"])
-	if not _expect(str(check_context["inventory_list"].text).contains("madeira   × %d" % (check_context["wood_count_before_ui_refresh"] + 1)), "Inventory counts should refresh after a resource is collected."):
+	var refreshed_total_parts := str(check_context["inventory_summary"].text).split("·")
+	var wood_slot_found := false
+	for grid_name in ["_hotbar_grid", "_grid"]:
+		for slot in check_context["inventory_panel_ui"].get(grid_name).get_children():
+			if str(slot.tooltip_text).begins_with("madeira × %d" % (check_context["wood_count_before_ui_refresh"] + 1)):
+				wood_slot_found = true
+	var refreshed_total := int(str(refreshed_total_parts[1]).strip_edges().get_slice(" ", 0))
+	if not _expect(refreshed_total == item_total_before + 1 and wood_slot_found, "Inventory refresh: total %d, expected %d, wood slot %s, summary %s." % [refreshed_total, item_total_before + 1, wood_slot_found, check_context["inventory_summary"].text]):
 		return false
 	check_context["inventory"]["wood"] = check_context["wood_count_before_ui_refresh"]
 	check_context["ui"].call("refresh", check_context["game"])
@@ -202,10 +212,30 @@ func _verify_core_01() -> bool:
 	if not _expect(str(check_context["resources"].get(check_context["iron_cell"], {}).get("kind", "")) == "iron_ore", "The starter iron deposit is missing."):
 		return false
 	check_context["silicon_cell"] = Vector2i(-1, -1)
+	check_context["silicon_direction"] = 0
+	var silicon_directions: Array = check_context["game"].get("DIRECTIONS")
 	for resource_cell_variant in check_context["resources"]:
 		var resource_cell: Vector2i = resource_cell_variant
-		if str(check_context["resources"][resource_cell].get("kind", "")) == "silicon_ore" and int(check_context["resources"][resource_cell].get("remaining", 0)) > 0:
-			check_context["silicon_cell"] = resource_cell
+		if str(check_context["resources"][resource_cell].get("kind", "")) != "silicon_ore" or int(check_context["resources"][resource_cell].get("remaining", 0)) <= 0:
+			continue
+		for direction_index in range(silicon_directions.size()):
+			var direction: Vector2i = silicon_directions[direction_index]
+			var clear_line := true
+			for offset in range(3):
+				var line_cell := resource_cell + direction * offset
+				var terrain: Dictionary = check_context["game"].get("terrain")
+				var line_terrain := int(terrain.get(line_cell, 0))
+				if not terrain.has(line_cell) or line_terrain == 0 or line_terrain == TERRAIN_LAVA or str((check_context["game"].get("biomes") as Dictionary).get(line_cell, "")) == BIOME_FROZEN:
+					clear_line = false
+					break
+				if offset > 0 and (check_context["resources"].has(line_cell) or (check_context["game"].get("city_buildings") as Dictionary).has(line_cell) or (check_context["game"].get("village_buildings") as Dictionary).has(line_cell)):
+					clear_line = false
+					break
+			if clear_line:
+				check_context["silicon_cell"] = resource_cell
+				check_context["silicon_direction"] = direction_index
+				break
+		if check_context["silicon_cell"].x >= 0:
 			break
 	if not _expect(check_context["silicon_cell"].x >= 0, "The default world should contain an accessible silicon deposit."):
 		return false
@@ -259,15 +289,18 @@ func _verify_core_01() -> bool:
 		return false
 	check_context["game"].set("buildings", check_context["buildings_before_alloy"])
 	check_context["buildings_before_silicon"] = (check_context["game"].get("buildings") as Dictionary).duplicate(true)
-	if not _build_line(check_context["game"], check_context["silicon_cell"]):
+	var silicon_line_built := _build_line(check_context["game"], check_context["silicon_cell"], int(check_context["silicon_direction"]))
+	if not silicon_line_built:
 		return false
 	check_context["silicon_line_buildings"] = {}
 	check_context["live_silicon_buildings"] = check_context["game"].get("buildings")
-	for line_cell in [check_context["silicon_cell"], check_context["silicon_cell"] + Vector2i(1, 0), check_context["silicon_cell"] + Vector2i(2, 0)]:
+	var silicon_direction: Vector2i = silicon_directions[int(check_context["silicon_direction"])]
+	for line_cell in [check_context["silicon_cell"], check_context["silicon_cell"] + silicon_direction, check_context["silicon_cell"] + silicon_direction * 2]:
 		if check_context["live_silicon_buildings"].has(line_cell):
 			check_context["silicon_line_buildings"][line_cell] = check_context["live_silicon_buildings"][line_cell]
 	check_context["game"].set("buildings", check_context["silicon_line_buildings"])
-	if not _wait_for_count(check_context["game"], "silicon_wafer", 1, 500):
+	var silicon_ready := _wait_for_count(check_context["game"], "silicon_wafer", 1, 500)
+	if not silicon_ready:
 		_expect(false, "The silicon line did not extract and smelt a wafer.")
 		return false
 	check_context["game"].set("buildings", check_context["buildings_before_silicon"])

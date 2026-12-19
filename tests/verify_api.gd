@@ -2,7 +2,7 @@ extends SceneTree
 
 func _initialize() -> void: pass
 func _run_checks() -> void: pass
-func _build_line(game: Node, deposit_cell: Vector2i) -> bool: return false
+func _build_line(game: Node, deposit_cell: Vector2i, direction_index: int = 0) -> bool: return false
 func _wait_for_count(game: Node, item: String, target: int, max_ticks: int) -> bool: return false
 func _cell_center(cell: Vector2i) -> Vector2: return Vector2.ZERO
 func _dungeon_layout_is_valid(game: Node) -> bool: return false

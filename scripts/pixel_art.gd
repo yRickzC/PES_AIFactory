@@ -3,14 +3,97 @@ extends RefCounted
 static var _tile_cache: Dictionary = {}
 static var _resource_cache: Dictionary = {}
 static var _tree_cache: Dictionary = {}
+static var _inventory_cache: Dictionary = {}
 
 
-static func terrain_texture(kind: String, biome: String, variant: int = 0) -> Texture2D:
-	var cache_key := "%s:%s:%d" % [kind, biome, posmod(variant, 4)]
+static func inventory_texture(item_id: String) -> Texture2D:
+	if item_id == "wood":
+		return tree_texture(posmod(hash(item_id), 4))
+	if ["stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "crude_oil"].has(item_id):
+		return resource_texture(item_id)
+	if _inventory_cache.has(item_id):
+		return _inventory_cache[item_id]
+	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var base := Color("a98557")
+	var shade := Color("604b42")
+	var shine := Color("e2c689")
+	if item_id.contains("wire"):
+		base = Color("d28851") if item_id.contains("copper") else Color("b8c1ba")
+		shade = base.darkened(0.48)
+		shine = base.lightened(0.35)
+	elif item_id == "circuit":
+		base = Color("3d827c")
+		shade = Color("214c51")
+		shine = Color("afe0b4")
+	elif item_id == "crop_seed" or item_id == "field_food":
+		base = Color("82a94e") if item_id == "crop_seed" else Color("e08449")
+		shade = base.darkened(0.44)
+		shine = base.lightened(0.35)
+	elif item_id == "credits":
+		base = Color("d8b94f")
+		shade = Color("8b6635")
+		shine = Color("fff0a0")
+	elif item_id == "refined_fuel" or item_id == "crude_oil":
+		base = Color("845274")
+		shade = Color("47334f")
+		shine = Color("d5a1ba")
+	elif item_id.begins_with("element_"):
+		base = Color.from_hsv(fposmod(float(abs(hash(item_id))) * 0.0001, 1.0), 0.58, 0.76)
+		shade = base.darkened(0.48)
+		shine = base.lightened(0.42)
+	var item_shape := "ingot"
+	if item_id.contains("wire"):
+		item_shape = "wire"
+	elif item_id == "circuit":
+		item_shape = "circuit"
+	elif item_id == "crop_seed":
+		item_shape = "seed"
+	elif item_id == "field_food":
+		item_shape = "food"
+	elif item_id == "credits":
+		item_shape = "coin"
+	for y in range(3, 13):
+		for x in range(3, 13):
+			var edge := x == 3 or x == 12 or y == 3 or y == 12
+			var fill := true
+			match item_shape:
+				"wire":
+					fill = absi(x - y) <= 1 or absi(x + y - 15) <= 1
+				"circuit":
+					fill = (x >= 4 and x <= 11 and y >= 4 and y <= 11) or (x >= 1 and x <= 4 and y >= 6 and y <= 7) or (x >= 11 and x <= 14 and y >= 9 and y <= 10)
+				"seed":
+					fill = absi(x - 7) + absi(y - 8) <= 3
+				"food":
+					fill = Vector2(x - 8, y - 8).length_squared() <= 18.0
+				"coin":
+					fill = Vector2(x - 8, y - 8).length_squared() <= 25.0
+				_:
+					fill = x >= 4 and x <= 11 and y >= 5 and y <= 11
+			if not fill:
+				continue
+			var color := shade if edge else base
+			if x <= 6 and y <= 6 and (x + y) % 3 == 0:
+				color = shine
+			if item_shape == "circuit" and (x == 5 or x == 10 or y == 7):
+				color = shine
+			image.set_pixel(x, y, color)
+	var texture := ImageTexture.create_from_image(image)
+	_inventory_cache[item_id] = texture
+	return texture
+
+
+static func terrain_texture(kind: String, biome: String, variant: int = 0, secondary_biome: String = "", blend_weight: float = 0.0) -> Texture2D:
+	var blend := roundf(clampf(blend_weight, 0.0, 0.5) * 10.0) / 10.0
+	var cache_key := "%s:%s:%d:%s:%.1f" % [kind, biome, posmod(variant, 4), secondary_biome, blend]
 	if _tile_cache.has(cache_key):
 		return _tile_cache[cache_key]
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	var palette := _terrain_palette(kind, biome)
+	if not secondary_biome.is_empty() and blend > 0.0:
+		var secondary_palette := _terrain_palette(kind, secondary_biome)
+		for palette_index in range(mini(palette.size(), secondary_palette.size())):
+			palette[palette_index] = palette[palette_index].lerp(secondary_palette[palette_index], blend)
 	image.fill(palette[0])
 	for y in range(16):
 		for x in range(16):

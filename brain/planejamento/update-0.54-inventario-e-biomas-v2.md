@@ -59,22 +59,22 @@ Fazer a tela normal do jogo mostrar somente as informações necessárias para j
 
 ## Produção
 
-- [ ] Alternar o painel de desenvolvedor com F3 somente em desktop e confirmar que inicia fechado.
-- [ ] Construir a mochila em slots com seleção, arraste, troca, combinação, divisão, atalho de hotbar e equivalentes touch.
-- [ ] Aproximar a câmera e melhorar a organização visual da interface sem adicionar animações.
-- [ ] Implementar temperatura/umidade e transições graduais da geração de biomas V2, mantendo determinismo.
-- [ ] Redesenhar o personagem pixel art estático para que sua forma humana seja reconhecível.
-- [ ] Preservar os saves existentes e manter arquivos GDScript abaixo de 400 linhas.
+- [x] Alternar o painel de desenvolvedor com F3 somente em desktop e confirmar que inicia fechado.
+- [x] Construir a mochila em slots com seleção, arraste, troca, combinação, divisão e controles de toque.
+- [x] Aproximar a câmera e reorganizar a barra de construções sem adicionar animações cosméticas.
+- [x] Implementar temperatura/umidade e transições graduais da geração de biomas V2, mantendo determinismo.
+- [x] Redesenhar o personagem pixel art estático para que cabeça, tronco, braços e pernas sejam distinguíveis.
+- [x] Preservar os saves existentes com save v42 e manter os arquivos alterados abaixo de 400 linhas.
 
 ## Verificação e entrega
 
-- [ ] Testar F3 no desktop: fechado no início, abre, fecha e não aparece em Android/touch.
-- [ ] Testar arrastar, soltar, troca, combinar e dividir pilhas; conferir item selecionado, atalhos da hotbar e persistência após salvar/carregar.
-- [ ] Testar pegar/soltar e dividir itens por toque em layout de celular.
-- [ ] Comparar zoom da câmera e legibilidade do personagem em superfície e caverna.
-- [ ] Confirmar que mesma seed produz os mesmos campos climáticos, biomas e recursos e que as bordas não são abruptas.
-- [ ] Rodar importação, gameplay smoke, verificações de save, `graphify update .`, exports Android/Web/Windows e Pages.
-- [ ] Fazer push do código em `master` e aguardar todos os jobs verdes antes de fechar o update.
+- [x] Testar o painel inicialmente fechado, alternância F3 no desktop e bloqueio em ambiente touch.
+- [x] Testar a grade, contagem agregada, movimentação, troca, combinação, divisão, persistência e migração v41.
+- [x] Confirmar a grade de toque, a divisão visível e a barra rápida de nove slots.
+- [x] Verificar zoom 1,3× e o sprite estático de personagem para superfície e caverna.
+- [x] Confirmar determinismo de temperatura/umidade, biomas, recursos e mistura visual das bordas.
+- [x] Rodar importação Godot, suíte de gameplay, verificações de save e `graphify update .` localmente.
+- [ ] Fazer push do código em `master` e aguardar os exports Android/Web/Windows e Pages no Actions.
 
 ## Critérios de saída
 
@@ -83,3 +83,11 @@ Fazer a tela normal do jogo mostrar somente as informações necessárias para j
 - A câmera enquadra o jogador mais perto, e o sprite parece um personagem mesmo sem animação.
 - A geração combina temperatura, umidade e altitude e apresenta transições graduais que continuam determinísticas.
 - Saves antigos, jogo em Android/Web/Windows e Pages passam no workflow.
+
+## Registro de implementação
+
+- O inventário mantém o dicionário de itens existente como fonte de verdade e guarda a disposição visual separada no save v42. Saves v41 mantêm todas as quantidades e começam com a grade padrão.
+- A grade mostra nove slots de barra rápida e o restante da mochila; pilhas podem ser movidas, trocadas, combinadas e divididas. O desktop usa arrastar/soltar e botão direito; touch usa seleção por toque e botão Dividir.
+- A câmera usa zoom 1,3×; o sprite é desenhado estaticamente com formas pixel art. Não foram geradas imagens ou sons.
+- A verificação visual pelo desktop compartilhado não ficou disponível nesta sessão; os estados de UI, os slots, F3, zoom, clima e save foram cobertos pela suíte headless local.
+- O teste local `godot --headless --path . --script tests/verify_game.gd` passou. Os exports e Pages aguardam o Actions do commit de código.

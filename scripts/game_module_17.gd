@@ -251,6 +251,17 @@ func _load_game() -> void:
 		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
 		inventory["crude_oil"] = maxi(0, int(inventory.get("crude_oil", 0)))
 		inventory["refined_fuel"] = maxi(0, int(inventory.get("refined_fuel", 0)))
+	var saved_inventory_layout: Variant = payload.get("inventory_layout", [])
+	inventory_layout.clear()
+	if saved_version >= 42 and saved_inventory_layout is Array:
+		for row_variant in saved_inventory_layout:
+			if not row_variant is Dictionary:
+				inventory_layout.append({})
+				continue
+			var row: Dictionary = row_variant
+			var item_id := str(row.get("item_id", ""))
+			var count := maxi(0, int(row.get("count", 0)))
+			inventory_layout.append({"item_id": item_id, "count": count} if not item_id.is_empty() and count > 0 else {})
 	discovered_elements.clear()
 	var saved_element_discoveries: Variant = payload.get("element_discoveries", [])
 	if saved_version >= 31 and saved_element_discoveries is Array:

@@ -303,18 +303,19 @@ func _expect(condition: bool, message: String) -> bool:
 	return true
 
 
-func _build_line(game: Node, deposit_cell: Vector2i) -> bool:
+func _build_line(game: Node, deposit_cell: Vector2i, direction_index: int = 0) -> bool:
 	var player: Node2D = game.get_node("Player")
 	player.position = Vector2(float(deposit_cell.x) * TILE_SIZE + TILE_SIZE * 0.5, float(deposit_cell.y) * TILE_SIZE + TILE_SIZE * 0.5)
-	game.set("direction_index", 0)
+	game.set("direction_index", direction_index)
+	var direction: Vector2i = (game.get("DIRECTIONS") as Array)[direction_index]
 	game.set("selected_building", "drill")
 	game.call("_place_building", deposit_cell)
 	game.set("selected_building", "belt")
-	game.call("_place_building", deposit_cell + Vector2i(1, 0))
+	game.call("_place_building", deposit_cell + direction)
 	game.set("selected_building", "smelter")
-	game.call("_place_building", deposit_cell + Vector2i(2, 0))
+	game.call("_place_building", deposit_cell + direction * 2)
 	var buildings: Dictionary = game.get("buildings")
-	return buildings.has(deposit_cell) and buildings.has(deposit_cell + Vector2i(1, 0)) and buildings.has(deposit_cell + Vector2i(2, 0))
+	return buildings.has(deposit_cell) and buildings.has(deposit_cell + direction) and buildings.has(deposit_cell + direction * 2)
 
 
 func _wait_for_count(game: Node, item: String, target: int, max_ticks: int) -> bool:

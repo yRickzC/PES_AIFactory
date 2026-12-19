@@ -6,7 +6,8 @@ func _ready() -> void:
 	_initialize_element_catalog()
 	_generate_world()
 	player.position = _cell_center(spawn_cell)
-	normal_camera_zoom = camera.zoom
+	normal_camera_zoom = camera.zoom * 1.3
+	camera.zoom = normal_camera_zoom
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	_create_hud()
@@ -30,6 +31,13 @@ func _process(delta: float) -> void:
 	_update_orbital_camera()
 	_refresh_hud()
 	queue_redraw()
+
+
+func _toggle_debug_hud() -> void:
+	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or hud_panel == null:
+		return
+	debug_hud_open = not debug_hud_open
+	hud_panel.visible = debug_hud_open
 
 
 func _input(event: InputEvent) -> void:
@@ -78,9 +86,13 @@ func _input(event: InputEvent) -> void:
 			game_ui.call("close_modal")
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_F3 and event.shift_pressed:
-			debug_hud_open = not debug_hud_open
-			hud_panel.visible = debug_hud_open
+		if event.keycode == KEY_F3:
+			if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+				return
+			if event.shift_pressed:
+				_select_building("power_generator")
+			else:
+				_toggle_debug_hud()
 			return
 		if _vehicle_is_mounted() and not [KEY_V, KEY_E, KEY_F, KEY_ESCAPE, KEY_F6, KEY_F7].has(event.keycode):
 			_toggle_vehicle()
@@ -138,8 +150,6 @@ func _input(event: InputEvent) -> void:
 				_select_building("oil_tank")
 			KEY_F2:
 				_select_building("refinery")
-			KEY_F3:
-				_select_building("power_generator")
 			KEY_F4:
 				_select_building("power_pole")
 			KEY_F5:
@@ -232,7 +242,10 @@ func _draw() -> void:
 			var tile_rect := Rect2(Vector2(cell) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))
 			var biome := str(biomes.get(cell, BIOME_FOREST))
 			var pattern_variant := posmod(cell.x * 17 + cell.y * 31 + world_seed, 4)
-			var ground := PixelArt.terrain_texture(_pixel_terrain_kind(cell), biome, pattern_variant)
+			var biome_blend: Dictionary = biome_blend_by_cell.get(cell, {})
+			var secondary_biome := str(biome_blend.get("secondary_biome", ""))
+			var blend_weight := float(biome_blend.get("blend_weight", 0.0))
+			var ground := PixelArt.terrain_texture(_pixel_terrain_kind(cell), biome, pattern_variant, secondary_biome, blend_weight)
 			draw_texture_rect(ground, tile_rect, false)
 			var grid_alpha := 0.025 if selected_building.is_empty() else 0.07
 			draw_rect(tile_rect, Color(0.015, 0.025, 0.035, grid_alpha), false, 1.0)

@@ -80,11 +80,11 @@ func _verify_core_07() -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("orbital_outpost", {}).get("fuel_stock", -1)) == 8 and int(payload.get("orbital_outpost", {}).get("last_fuel_delivery_cycle", -1)) == 10, "Save v41 should persist the fuel balance and last processed shipment."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("orbital_outpost", {}).get("fuel_stock", -1)) == 8 and int(payload.get("orbital_outpost", {}).get("last_fuel_delivery_cycle", -1)) == 10, "Save v42 should persist the fuel balance and last processed shipment."):
 		return false
 	game.call("_load_game")
 	data = game.call("_orbital_outpost_data")
-	if not _expect(int(data["fuel_stock"]) == 8 and int(orbital_state(game)["last_fuel_delivery_cycle"]) == 10, "Loading v41 should restore the cargo cursor without duplicating the delivery."):
+	if not _expect(int(data["fuel_stock"]) == 8 and int(orbital_state(game)["last_fuel_delivery_cycle"]) == 10, "Loading v42 should restore the cargo cursor without duplicating the delivery."):
 		return false
 	var legacy: Dictionary = (payload as Dictionary).duplicate(true)
 	legacy["save_version"] = 40

@@ -16,13 +16,13 @@ func set_touch_direction(direction: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	var previous_look_direction := look_direction
 	dodge_remaining = maxf(0.0, dodge_remaining - delta)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
 	var game := get_parent()
 	var game_ui: Node = game.get("game_ui")
 	if game_ui != null and bool(game_ui.call("is_modal_open")):
 		touch_direction = Vector2.ZERO
-		queue_redraw()
 		return
 	var keyboard_direction := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_A):
@@ -61,7 +61,8 @@ func _process(delta: float) -> void:
 		position.y += movement.y
 	game.call("_advance_vehicle_fuel", delta, starting_position.distance_to(global_position) > 0.1)
 
-	queue_redraw()
+	if previous_look_direction != look_direction:
+		queue_redraw()
 
 
 func try_dodge() -> bool:
@@ -78,9 +79,28 @@ func is_dodging() -> bool:
 
 
 func _draw() -> void:
-	if dodge_remaining > 0.0:
-		draw_circle(Vector2.ZERO, 16.0, Color(0.39, 0.78, 0.93, 0.35))
-	draw_circle(Vector2.ZERO, 11.0, Color("e8c67a"))
-	draw_circle(Vector2.ZERO, 7.0, Color("456c91"))
-	draw_line(Vector2.ZERO, look_direction * 14.0, Color("f2f4f8"), 3.0, true)
-	draw_circle(look_direction * 14.0, 3.0, Color("f2f4f8"))
+	var outline := Color("272d36")
+	draw_rect(Rect2(Vector2(-12.0, 14.0), Vector2(24.0, 4.0)), Color("243039"))
+	draw_rect(Rect2(Vector2(-8.0, 10.0), Vector2(7.0, 7.0)), outline)
+	draw_rect(Rect2(Vector2(1.0, 10.0), Vector2(7.0, 7.0)), outline)
+	draw_rect(Rect2(Vector2(-7.0, 8.0), Vector2(6.0, 8.0)), Color("52688d"))
+	draw_rect(Rect2(Vector2(1.0, 8.0), Vector2(6.0, 8.0)), Color("52688d"))
+	draw_rect(Rect2(Vector2(-8.0, 14.0), Vector2(7.0, 3.0)), Color("343944"))
+	draw_rect(Rect2(Vector2(1.0, 14.0), Vector2(7.0, 3.0)), Color("343944"))
+	draw_rect(Rect2(Vector2(-10.0, -5.0), Vector2(20.0, 15.0)), outline)
+	draw_rect(Rect2(Vector2(-7.0, -3.0), Vector2(14.0, 11.0)), Color("4b9992"))
+	draw_rect(Rect2(Vector2(-7.0, -3.0), Vector2(14.0, 3.0)), Color("71c6ae"))
+	draw_rect(Rect2(Vector2(-8.0, 5.0), Vector2(16.0, 3.0)), Color("d0a85f"))
+	draw_rect(Rect2(Vector2(-13.0, -2.0), Vector2(5.0, 11.0)), outline)
+	draw_rect(Rect2(Vector2(8.0, -2.0), Vector2(5.0, 11.0)), outline)
+	draw_rect(Rect2(Vector2(-12.0, -1.0), Vector2(3.0, 8.0)), Color("c78f67"))
+	draw_rect(Rect2(Vector2(9.0, -1.0), Vector2(3.0, 8.0)), Color("c78f67"))
+	draw_rect(Rect2(Vector2(-8.0, -18.0), Vector2(16.0, 15.0)), outline)
+	draw_rect(Rect2(Vector2(-6.0, -16.0), Vector2(12.0, 11.0)), Color("d3a078"))
+	draw_rect(Rect2(Vector2(-8.0, -18.0), Vector2(16.0, 6.0)), Color("3c2d2b"))
+	draw_rect(Rect2(Vector2(-6.0, -16.0), Vector2(8.0, 2.0)), Color("755044"))
+	var eye_x := 2.0 if look_direction.x >= 0.0 else -4.0
+	if absf(look_direction.y) > 0.7:
+		eye_x = 2.0
+	var eye_y := -8.0 if look_direction.y >= 0.0 else -12.0
+	draw_rect(Rect2(Vector2(eye_x, eye_y), Vector2(2.0, 2.0)), Color("292f38"))

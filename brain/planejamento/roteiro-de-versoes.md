@@ -583,8 +583,8 @@ Plano: [`update-0.53-rede-de-abastecimento-orbital.md`](update-0.53-rede-de-abas
 
 Plano: [`update-0.54-inventario-e-biomas-v2.md`](update-0.54-inventario-e-biomas-v2.md).
 
-- **Estado:** plano documental publicado antes do código.
-- **Escopo:** inventário em grade com arrastar, dividir e combinar pilhas; painel de dados escondido e alternado por F3 apenas no desktop; câmera mais próxima; transições de biomas guiadas por temperatura; personagem estático mais legível em pixel art; UI refinada sem novas animações.
+- **Estado:** implementação e suíte local concluídas; Actions de Android/Web/Windows e Pages aguardam o push de código.
+- **Escopo:** inventário em grade com arrastar, trocar, combinar e dividir pilhas em save v42; painel de dados escondido e alternado por F3 apenas em desktop sem touch; câmera 1,3× mais próxima; transições de biomas guiadas por temperatura/umidade; personagem estático mais legível em pixel art; UI refinada sem novas animações.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

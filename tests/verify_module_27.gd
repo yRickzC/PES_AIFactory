@@ -43,7 +43,7 @@ func _verify_mobile_interface(game: Node) -> bool:
 	if not _expect(not bool(game.get("hud_panel").visible), "The long debug panel should start closed."):
 		return false
 	game.call("_refresh_hud")
-	if not _expect((game.get("hud_label") as Label).text.contains("0.52"), "The optional debug panel should show the current 0.52 build number."):
+	if not _expect((game.get("hud_label") as Label).text.contains("0.54"), "The optional debug panel should show the current 0.54 build number."):
 		return false
 	ui.call("_on_move_direction", Vector2(0.7, 0.7))
 	var inventory_button: Button = ui.get("_inventory_button")
