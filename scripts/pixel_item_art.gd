@@ -1,6 +1,7 @@
 extends RefCounted
 
 static var _cache: Dictionary = {}
+const PixelItemDetailArt = preload("res://scripts/pixel_item_detail_art.gd")
 
 const OUTLINE := Color("302e36")
 const WOOD := Color("bd7544")
@@ -45,6 +46,7 @@ static func texture_for(item_id: String) -> Texture2D:
 		_draw_ingot(image, palette)
 	else:
 		_draw_gear(image, palette)
+	PixelItemDetailArt.decorate(image, item_id)
 	var texture := ImageTexture.create_from_image(image)
 	_cache[item_id] = texture
 	return texture

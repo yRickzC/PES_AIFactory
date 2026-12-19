@@ -69,11 +69,11 @@ func _draw_villager(position: Vector2, villager: Dictionary) -> void:
 	var frame := posmod(floori(float(Time.get_ticks_msec()) / 220.0), 2)
 	draw_rect(Rect2(position + Vector2(-12, 11), Vector2(24, 4)), Color(0.08, 0.14, 0.1, 0.25))
 	var sprite := PixelActorArt.villager_texture(villager, frame)
-	draw_texture_rect(sprite, Rect2(position + Vector2(-14, -28), Vector2(28, 39)), false)
+	draw_texture_rect(sprite, Rect2(position + Vector2(-18, -34), Vector2(36, 46)), false)
 	if int(villager.get("relationship", 0)) >= 20:
-		draw_rect(Rect2(position + Vector2(-2, -34), Vector2(4, 4)), Color("9ee49b"))
+		draw_rect(Rect2(position + Vector2(-2, -40), Vector2(4, 4)), Color("9ee49b"))
 	elif bool(villager.get("hostile", false)):
-		draw_rect(Rect2(position + Vector2(-2, -34), Vector2(4, 4)), Color("ed726c"))
+		draw_rect(Rect2(position + Vector2(-2, -40), Vector2(4, 4)), Color("ed726c"))
 
 
 func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
@@ -91,7 +91,7 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 	var impact := float(world_impact_timers.get(source_cell, 0.0))
 	if impact > 0.0:
 		var ticks := float(Time.get_ticks_msec())
-		center += Vector2(sin(ticks * 0.14 + source_cell.x) * 3.5, cos(ticks * 0.1 + source_cell.y) * 1.4) * (impact / 0.22)
+		center += Vector2(sin(ticks * 0.014 + source_cell.x) * 3.5, cos(ticks * 0.01 + source_cell.y) * 1.4) * (impact / 0.22)
 	if is_cave_pillar:
 		_draw_cave_ore_pillar(center, str(entry.get("kind", "")))
 		return
@@ -228,24 +228,24 @@ func _draw_creature_actor(position: Vector2, creature: Dictionary, is_companion:
 	var frame := posmod(floori(float(Time.get_ticks_msec()) / 170.0), 2)
 	var ticks := float(Time.get_ticks_msec())
 	var impact_strength := clampf(hit_timer / 0.24, 0.0, 1.0)
-	var jitter := Vector2(sin(ticks * 0.38) * 8.0, cos(ticks * 0.31) * 3.0) * impact_strength if hit_timer > 0.0 else Vector2.ZERO
+	var jitter := Vector2(sin(ticks * 0.024) * 9.0, cos(ticks * 0.017) * 4.0) * impact_strength if hit_timer > 0.0 else Vector2.ZERO
 	var actor_position := position + jitter
-	draw_rect(Rect2(actor_position + Vector2(-22, 18), Vector2(44, 7)), Color(0.07, 0.13, 0.11, 0.35))
+	draw_rect(Rect2(actor_position + Vector2(-28, 23), Vector2(56, 8)), Color(0.07, 0.13, 0.11, 0.35))
 	var actor_texture := PixelActorArt.creature_texture(template, color_index, int(creature.get("species_seed", color_index)), frame, hit_timer > 0.12)
-	var actor_size := Vector2(70.0, 66.0) if template == "stalker" else Vector2(64.0, 60.0) if template == "skitter" else Vector2(62.0, 60.0)
-	var impact_scale := Vector2(1.14, 0.84) if hit_timer > 0.0 else Vector2.ONE
+	var actor_size := Vector2(82.0, 78.0) if template == "stalker" else Vector2(76.0, 72.0) if template == "skitter" else Vector2(74.0, 70.0)
+	var impact_scale := Vector2(1.18, 0.82) if hit_timer > 0.0 else Vector2.ONE
 	var rendered_size := actor_size * impact_scale
 	draw_texture_rect(actor_texture, Rect2(actor_position - rendered_size * 0.5 + Vector2(0, -2), rendered_size), false)
 	if hit_timer > 0.0:
 		_draw_creature_hit_sparkles(actor_position, impact_strength, ticks)
 	if is_companion:
-		draw_arc(actor_position, 22.0, 0.0, TAU, 20, Color("9fe8f2"), 2.0)
+		draw_arc(actor_position, 30.0, 0.0, TAU, 20, Color("9fe8f2"), 2.5)
 	if int(creature.get("evolution_stage", 0)) > 0:
-		draw_arc(actor_position, 24.0, 0.0, TAU, 24, Color("f3d278"), 2.5)
+		draw_arc(actor_position, 32.0, 0.0, TAU, 24, Color("f3d278"), 3.0)
 	var hp := int(creature.get("health", 1)) if displayed_health < 0 else displayed_health
 	var max_health := maxi(1, int(creature.get("max_health", 1)))
 	if hp < max_health or is_companion:
-		var bar := Rect2(actor_position + Vector2(-16.0, -31.0), Vector2(32.0, 5.0))
+		var bar := Rect2(actor_position + Vector2(-22.0, -42.0), Vector2(44.0, 6.0))
 		draw_rect(bar, Color("202127"))
 		if hp > 0:
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * float(hp) / float(max_health), bar.size.y)), Color("8ed17b") if is_companion else Color("e27b64"))
@@ -255,7 +255,7 @@ func _draw_creature_hit_sparkles(position: Vector2, strength: float, ticks: floa
 	var orbit := ticks * 0.022
 	for index in range(4):
 		var angle := orbit + float(index) * TAU / 4.0
-		var radius := 23.0 + (1.0 - strength) * 8.0
+		var radius := 31.0 + (1.0 - strength) * 10.0
 		var spark := position + Vector2(cos(angle), sin(angle)) * radius
 		var alpha := clampf(strength * 1.15, 0.0, 1.0)
 		draw_rect(Rect2(spark, Vector2(3.0, 3.0)), Color(1.0, 0.94, 0.63, alpha))

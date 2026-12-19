@@ -47,7 +47,7 @@ func _verify_pixel_art_assets() -> bool:
 	var grazer := ArtSnapshotActor.creature_texture("grazer", 0, 2, 0, false)
 	var grazer_hit := ArtSnapshotActor.creature_texture("grazer", 0, 2, 0, true)
 	var stalker := ArtSnapshotActor.creature_texture("stalker", 2, 8, 1, false)
-	var player_dimensions := player_front.get_size() == Vector2(32.0, 42.0)
+	var player_dimensions := player_front.get_size() == Vector2(40.0, 52.0)
 	var actor_art_distinct := _textures_differ(player_front, player_back) and _textures_differ(player_front, player_walk) and _textures_differ(pickaxe, sword) and _textures_differ(grazer, stalker)
 	var flash_image := grazer_hit.get_image()
 	var white_pixels := 0

@@ -19,7 +19,7 @@ var _villager_id := ""
 
 func setup(touch_enabled: bool) -> void:
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("e5edce", 0.99), Color("315b43")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("e1d9b9", 0.99), Color("263c32")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	for key in ["left", "top", "right", "bottom"]:
@@ -66,6 +66,7 @@ func setup(touch_enabled: bool) -> void:
 	actions.add_theme_constant_override("separation", 8)
 	column.add_child(actions)
 	_talk_button = _button("Conversar")
+	_talk_button.add_theme_stylebox_override("normal", PanelStyle.make(Color("f3d27b"), Color("765b39")))
 	_talk_button.pressed.connect(func(): action_requested.emit("npc_talk"))
 	_market_button = _button("Abrir banca")
 	_market_button.pressed.connect(func(): action_requested.emit("npc_market"))

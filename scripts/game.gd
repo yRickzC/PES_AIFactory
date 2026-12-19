@@ -259,7 +259,7 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			var tile_rect := Rect2(Vector2(cell) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))
 			var biome := str(biomes.get(cell, BIOME_FOREST))
-			var pattern_variant := posmod(cell.x * 17 + cell.y * 31 + world_seed, 4)
+			var pattern_variant := posmod(cell.x * 17 + cell.y * 31 + world_seed, 16)
 			var biome_blend: Dictionary = biome_blend_by_cell.get(cell, {})
 			var secondary_biome := str(biome_blend.get("secondary_biome", ""))
 			var blend_weight := float(biome_blend.get("blend_weight", 0.0))

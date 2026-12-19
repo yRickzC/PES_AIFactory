@@ -32,7 +32,7 @@ static func creature_texture(template: String, color_index: int, species_seed: i
 			_draw_grazer(image, body, shade, light, species_seed, frame)
 	_draw_species_details(image, template, body, light, species_seed, frame)
 	image.resize(32, 32, Image.INTERPOLATE_NEAREST)
-	PixelCreatureDetailArt.draw_details(image, template, species_seed, frame, body, shade, light)
+	PixelCreatureDetailArt.draw_details(image, template, species_seed, frame, body, shade, light, hit)
 	if hit:
 		_white_flash(image)
 	var texture := ImageTexture.create_from_image(image)

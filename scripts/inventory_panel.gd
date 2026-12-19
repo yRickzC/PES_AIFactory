@@ -31,7 +31,7 @@ var _selected_recipe_action := "craft_pickaxe"
 func setup(game: Node, touch_enabled: bool) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
-	add_theme_stylebox_override("panel", PanelStyle.make(Color("dcebc9", 0.99), Color("315b43")))
+	add_theme_stylebox_override("panel", PanelStyle.make(Color("e1d9b9", 0.99), Color("263c32")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
 	for key in ["left", "top", "right", "bottom"]:
@@ -147,7 +147,7 @@ func _build_crafting(parent: Control) -> void:
 	for index in range(4):
 		var cell := Panel.new()
 		cell.custom_minimum_size = Vector2(34, 30) if _touch_enabled else Vector2(40, 34)
-		cell.add_theme_stylebox_override("panel", PanelStyle.make(Color("a8b1a5"), Color("6d796f")))
+		cell.add_theme_stylebox_override("panel", PanelStyle.make(Color("b9b9a2"), Color("43594a")))
 		var icon := TextureRect.new()
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -162,7 +162,7 @@ func _build_crafting(parent: Control) -> void:
 	recipe_layout.add_child(arrow)
 	var output := Panel.new()
 	output.custom_minimum_size = Vector2(47, 45)
-	output.add_theme_stylebox_override("panel", PanelStyle.make(Color("edf1df"), Color("788d6c")))
+	output.add_theme_stylebox_override("panel", PanelStyle.make(Color("f5e7ae"), Color("6f793e")))
 	_craft_result = TextureRect.new()
 	_craft_result.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_craft_result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -203,7 +203,7 @@ func _add_recipe(parent: Control, title: String, action: String, recipe: String)
 	_recipe_buttons[action] = button
 	parent.add_child(button)
 	if action == _selected_recipe_action:
-		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("b8d88e"), Color("436a4c")))
+		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("c9e58d"), Color("41684a")))
 
 
 func _recipe_item_id(action: String) -> String:
@@ -246,7 +246,7 @@ func _select_recipe(action: String) -> void:
 	for action_id in _recipe_buttons:
 		var button: Button = _recipe_buttons[action_id]
 		var selected := str(action_id) == action
-		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("b8d88e"), Color("436a4c")) if selected else PanelStyle.make(Color("e6eddb"), Color("778a72")))
+		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("c9e58d"), Color("41684a")) if selected else PanelStyle.make(Color("f0e8cb"), Color("60755d")))
 
 
 func open() -> void:

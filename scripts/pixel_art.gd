@@ -13,7 +13,7 @@ static func inventory_texture(item_id: String) -> Texture2D:
 
 static func terrain_texture(kind: String, biome: String, variant: int = 0, secondary_biome: String = "", blend_weight: float = 0.0) -> Texture2D:
 	var blend := roundf(clampf(blend_weight, 0.0, 0.5) * 10.0) / 10.0
-	var cache_key := "%s:%s:%d:%s:%.1f" % [kind, biome, posmod(variant, 4), secondary_biome, blend]
+	var cache_key := "%s:%s:%d:%s:%.1f" % [kind, biome, posmod(variant, 16), secondary_biome, blend]
 	if _tile_cache.has(cache_key):
 		return _tile_cache[cache_key]
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
@@ -84,6 +84,8 @@ static func terrain_texture(kind: String, biome: String, variant: int = 0, secon
 					elif hash_value < 8:
 						color = palette[1]
 			image.set_pixel(x, y, color)
+	if kind == "grass":
+		_add_grass_sprig(image, variant)
 	var texture := ImageTexture.create_from_image(image)
 	_tile_cache[cache_key] = texture
 	return texture
@@ -94,7 +96,7 @@ static func resource_texture(kind: String, variant: int = 0) -> Texture2D:
 
 
 static func tree_texture(variant: int = 0) -> Texture2D:
-	var cache_key := str(posmod(variant, 4))
+	var cache_key := str(posmod(variant, 8))
 	if _tree_cache.has(cache_key):
 		return _tree_cache[cache_key]
 	var image := Image.create(32, 40, false, Image.FORMAT_RGBA8)
@@ -143,6 +145,23 @@ static func tree_texture(variant: int = 0) -> Texture2D:
 	return texture
 
 
+static func _add_grass_sprig(image: Image, variant: int) -> void:
+	var x := 2 + posmod(variant * 7, 11)
+	var y := 3 + posmod(variant * 5, 9)
+	var shade := Color("34844a")
+	var blade := Color("9add65")
+	image.set_pixel(x, y + 1, shade)
+	image.set_pixel(x + 1, y, blade)
+	image.set_pixel(x + 1, y + 1, Color("5fac4e"))
+	image.set_pixel(x + 2, y + 1, shade)
+	image.set_pixel(x + 3, y + 2, blade)
+	if posmod(variant, 3) == 0:
+		var flower_x := 4 + posmod(variant * 3, 8)
+		var flower_y := 4 + posmod(variant * 7, 8)
+		image.set_pixel(flower_x, flower_y, [Color("fff09a"), Color("f08c8a"), Color("cda0ea")][posmod(variant, 3)])
+		image.set_pixel(flower_x, flower_y + 1, Color("4f9c4d"))
+
+
 static func _tree_canopy_contains(x: int, y: int) -> bool:
 	var dx := float(x - 16)
 	var dy := float(y - 15)
@@ -173,4 +192,4 @@ static func _terrain_palette(kind: String, biome: String) -> Array[Color]:
 		"desert": return [Color("ddbd73"), Color("c9a65e"), Color("f3dc94"), Color("ec9d5b")]
 		"highlands": return [Color("85a968"), Color("668d5d"), Color("bed47e"), Color("e2d178")]
 		"volcanic": return [Color("72624c"), Color("554c48"), Color("9b6b4c"), Color("d47b49")]
-		_: return [Color("5caa54"), Color("46904a"), Color("8cd45d"), Color("c6df72")]
+		_: return [Color("61bd57"), Color("438f45"), Color("9ad866"), Color("d7eb7d")]

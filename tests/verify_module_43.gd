@@ -8,7 +8,7 @@ func _verify_core_13() -> bool:
 	var player_down := PixelActorArt.player_texture(0, 0, false).get_image()
 	var player_left := PixelActorArt.player_texture(1, 0, false).get_image()
 	var player_action := PixelActorArt.player_texture(0, 1, true).get_image()
-	if not _expect(player_down.get_size() == Vector2i(32, 42) and player_down.get_data() != player_left.get_data() and player_down.get_data() != player_action.get_data(), "Player art should have distinct facing and swing poses at a crisp sprite size."):
+	if not _expect(player_down.get_size() == Vector2i(40, 52) and player_down.get_data() != player_left.get_data() and player_down.get_data() != player_action.get_data(), "Player art should have distinct facing and swing poses at a readable sprite size."):
 		return false
 	var item_ids: Array[String] = ["wood", "stone", "copper_ore", "stone_pickaxe", "belt", "circuit", "field_food"]
 	var item_signatures: Array[PackedByteArray] = []

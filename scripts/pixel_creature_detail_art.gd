@@ -3,15 +3,15 @@ extends RefCounted
 const OUTLINE := Color("25342f")
 
 
-static func draw_details(image: Image, template: String, seed: int, frame: int, body: Color, shade: Color, light: Color) -> void:
+static func draw_details(image: Image, template: String, seed: int, frame: int, body: Color, shade: Color, light: Color, hit: bool = false) -> void:
 	match template:
-		"skitter": _draw_skitter_details(image, seed, frame, body, shade, light)
-		"stalker": _draw_stalker_details(image, seed, frame, body, shade, light)
-		_: _draw_grazer_details(image, seed, frame, body, shade, light)
+		"skitter": _draw_skitter_details(image, seed, frame, body, shade, light, hit)
+		"stalker": _draw_stalker_details(image, seed, frame, body, shade, light, hit)
+		_: _draw_grazer_details(image, seed, frame, body, shade, light, hit)
 
 
-static func _draw_grazer_details(image: Image, seed: int, frame: int, body: Color, shade: Color, light: Color) -> void:
-	var head_y := 9 + posmod(frame, 2)
+static func _draw_grazer_details(image: Image, seed: int, frame: int, body: Color, shade: Color, light: Color, hit: bool) -> void:
+	var head_y := 9 + posmod(frame, 2) + (2 if hit else 0)
 	_box(image, 11, head_y, 12, 12, OUTLINE)
 	_box(image, 13, head_y + 2, 9, 8, body.lightened(0.1))
 	_box(image, 14, head_y + 4, 2, 3, Color("fff2cf"))
@@ -45,7 +45,8 @@ static func _draw_grazer_details(image: Image, seed: int, frame: int, body: Colo
 			_box(image, 20, 7, 4, 4, Color("f08a7a"))
 
 
-static func _draw_skitter_details(image: Image, seed: int, frame: int, body: Color, shade: Color, light: Color) -> void:
+static func _draw_skitter_details(image: Image, seed: int, frame: int, body: Color, shade: Color, light: Color, hit: bool) -> void:
+	var head_recoil := 2 if hit else 0
 	for leg_y in [12, 18, 24]:
 		_box(image, 0, leg_y, 8, 3, OUTLINE)
 		_box(image, 1, leg_y + 1, 6, 1, shade)
@@ -56,13 +57,13 @@ static func _draw_skitter_details(image: Image, seed: int, frame: int, body: Col
 	_box(image, 11, 12, 8, 4, light)
 	_box(image, 13, 16, 10, 2, shade)
 	_box(image, 12, 19, 10, 2, body.lightened(0.18))
-	_box(image, 10, 7, 4, 7, OUTLINE)
-	_box(image, 11, 8, 2, 5, Color("fff2b2"))
-	_box(image, 19, 7, 4, 7, OUTLINE)
-	_box(image, 20, 8, 2, 5, Color("fff2b2"))
-	_box(image, 12, 9, 1, 3, OUTLINE)
-	_box(image, 21, 9, 1, 3, OUTLINE)
-	_box(image, 14, 14 + posmod(frame, 2), 5, 2, OUTLINE)
+	_box(image, 10, 7 + head_recoil, 4, 7, OUTLINE)
+	_box(image, 11, 8 + head_recoil, 2, 5, Color("fff2b2"))
+	_box(image, 19, 7 + head_recoil, 4, 7, OUTLINE)
+	_box(image, 20, 8 + head_recoil, 2, 5, Color("fff2b2"))
+	_box(image, 12, 9 + head_recoil, 1, 3, OUTLINE)
+	_box(image, 21, 9 + head_recoil, 1, 3, OUTLINE)
+	_box(image, 14, 14 + posmod(frame, 2) + head_recoil, 5, 2, OUTLINE)
 	match posmod(seed, 5):
 		0:
 			_box(image, 10, 2, 2, 8, OUTLINE)
@@ -83,7 +84,8 @@ static func _draw_skitter_details(image: Image, seed: int, frame: int, body: Col
 			_box(image, 6, 17, 4, 4, Color("e9b8dc"))
 
 
-static func _draw_stalker_details(image: Image, seed: int, frame: int, body: Color, shade: Color, light: Color) -> void:
+static func _draw_stalker_details(image: Image, seed: int, frame: int, body: Color, shade: Color, light: Color, hit: bool) -> void:
+	var head_recoil := 2 if hit else 0
 	_box(image, 0, 15 + posmod(frame, 2), 10, 5, OUTLINE)
 	_box(image, 1, 16 + posmod(frame, 2), 8, 3, shade)
 	_box(image, 6, 12, 19, 13, OUTLINE)
@@ -93,12 +95,12 @@ static func _draw_stalker_details(image: Image, seed: int, frame: int, body: Col
 	_box(image, 8, 23, 3, 6, shade)
 	_box(image, 20, 22, 5, 8, OUTLINE)
 	_box(image, 21, 23, 3, 6, shade)
-	_box(image, 19, 7 + posmod(frame, 2), 11, 12, OUTLINE)
-	_box(image, 21, 8 + posmod(frame, 2), 9, 9, body)
-	_box(image, 25, 11 + posmod(frame, 2), 7, 5, light)
-	_box(image, 24, 10 + posmod(frame, 2), 2, 3, Color("fff0a4"))
-	_box(image, 25, 11 + posmod(frame, 2), 1, 2, OUTLINE)
-	_box(image, 29, 14 + posmod(frame, 2), 2, 1, shade)
+	_box(image, 19, 7 + posmod(frame, 2) + head_recoil, 11, 12, OUTLINE)
+	_box(image, 21, 8 + posmod(frame, 2) + head_recoil, 9, 9, body)
+	_box(image, 25, 11 + posmod(frame, 2) + head_recoil, 7, 5, light)
+	_box(image, 24, 10 + posmod(frame, 2) + head_recoil, 2, 3, Color("fff0a4"))
+	_box(image, 25, 11 + posmod(frame, 2) + head_recoil, 1, 2, OUTLINE)
+	_box(image, 29, 14 + posmod(frame, 2) + head_recoil, 2, 1, shade)
 	match posmod(seed, 5):
 		0:
 			_box(image, 21, 4, 3, 6, OUTLINE)

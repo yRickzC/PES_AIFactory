@@ -17,7 +17,7 @@ func _draw() -> void:
 	draw_circle(Vector2(0.0, -1.0), 7.0, Color(0.025, 0.055, 0.035, 0.12))
 	var texture := PixelArt.tree_texture(variant)
 	var ticks := float(Time.get_ticks_msec())
-	var shake := Vector2(sin(ticks * 0.16) * 5.0, cos(ticks * 0.11) * 1.5) * (impact_timer / 0.22)
+	var shake := Vector2(sin(ticks * 0.016) * 5.0, cos(ticks * 0.011) * 1.5) * (impact_timer / 0.22)
 	var tint := Color("fff8e4") if impact_timer > 0.13 else Color.WHITE
 	draw_texture_rect(texture, Rect2(Vector2(-40.0, -80.0) + shake, Vector2(80.0, 82.0)), false, tint)
 	if impact_timer > 0.0:

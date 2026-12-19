@@ -140,7 +140,7 @@ func _sync_tree_canopies() -> void:
 		tree.add_to_group("world_tree_canopy")
 		tree.position = _cell_center(cell) + Vector2(0.0, TILE_SIZE * 0.5)
 		tree.set("cell", cell)
-		tree.set("variant", posmod(world_seed + cell.x * 31 + cell.y * 17, 4))
+		tree.set("variant", posmod(world_seed + cell.x * 31 + cell.y * 17, 8))
 		add_child(tree)
 
 
