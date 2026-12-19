@@ -438,56 +438,39 @@ Plano: [`update-0.34-habitats-regionais.md`](update-0.34-habitats-regionais.md).
 
 - **Status:** estável. Documentação `b1282d7`/Actions #82 e código `52e6786`/Actions #83 passaram gameplay, exports Android/Web/Windows e deploy Pages, sem migração de save.
 
-## Update 0.35 — Trem de carga entre depósitos
+## Regra de versão dada pelo usuário
 
-**Objetivo:** dar transporte automatizado de volume a duas fábricas locais sem remover a utilidade do rastreador de exploração.
+Os números 0.x continuam enquanto qualquer item da visão original do usuário estiver faltando. **A 1.0 só fecha quando todo esse escopo estiver implementado e estável**, incluindo exploração espacial, logística entre planetas, catálogo químico completo, eventos e PvP. O antigo corte “planeta em 1.0, espaço em 2.0” não vale mais. As ideias próprias do assistente só começam depois de fechar a 1.0.
 
-- Usar dois depósitos existentes como terminais e trilhos contíguos para definir uma rota reta de uma única locomotiva.
-- Carregar até oito itens do depósito de origem e entregá-los ao depósito de destino, respeitando filtros, buffers e capacidade. A rota funciona nos dois sentidos.
-- Fazer o trem consumir carbono ou combustível refinado de uma reserva de quatro unidades; a falta de combustível ou espaço interrompe a viagem mantendo carga e progresso.
-- Usar recursos e receitas existentes; sem item novo nem assets gerados. O rastreador permanece rápido e livre para explorar sem trilhos.
-- Limitar esta fatia a uma linha horizontal ou vertical entre exatamente dois depósitos. Curvas, ramificações, sinais e frotas ficam para versões posteriores.
-- Persistir trilhos, rota, carga, combustível e progresso em save v27, migrando partidas v26 com estado de trem vazio.
+## Updates 0.35–0.39 — entregues
 
-Plano: [`update-0.35-trem-de-carga.md`](update-0.35-trem-de-carga.md).
+- **0.35 — Trem de carga entre depósitos:** linha reta entre dois depósitos, carga filtrada, combustível finito, persistência e migração v26→v27. Estável: documentação `39001ce`/Actions #84; código `d6f4ca2`/Actions #85. Plano: [`update-0.35-trem-de-carga.md`](update-0.35-trem-de-carga.md).
+- **0.36 — Espécies inteligentes:** moradores com espécie, identidade por seed, aparência simples e save v28. Estável: documentação `481f1c0`/Actions #86; código `d63ffd1`/Actions #87. Plano: [`update-0.36-especies-inteligentes.md`](update-0.36-especies-inteligentes.md).
+- **0.37 — Silício e wafer:** recurso por seed/bioma, processamento, logística e uso na perfuradora avançada; save v29. Estável: documentação `764526a`/Actions #88; código `cdec09e`/Actions #89. Plano: [`update-0.37-silicio-e-wafer.md`](update-0.37-silicio-e-wafer.md).
+- **0.38 — Alumínio industrial:** minério, placa, logística e uso na esteira rápida; save v30. Estável: documentação `d20c7b2`/Actions #90; código `74ec3ea`/Actions #91. Plano: [`update-0.38-aluminio-industrial.md`](update-0.38-aluminio-industrial.md).
+- **0.39 — Pilares sincronizados:** depósitos superficiais e pilares de caverna compartilham identidade e reserva; save v30 reconstrói os vínculos. Estável: documentação `ac4ce92`/Actions #92; código `d828432`/Actions #93. Plano: [`update-0.39-pilares-sincronizados.md`](update-0.39-pilares-sincronizados.md).
 
-- **Status:** plano documental publicado; código não iniciado.
+## Update 0.40 — Catálogo periódico de recursos
 
-## Update 1.0 — Era planetária
+**Objetivo:** estabelecer a base de dados e a representação jogável de todos os 118 elementos químicos pedidos pelo usuário, preservando as cadeias existentes.
 
-**Objetivo:** fechar uma experiência pre-space completa e estável.
+- Cada elemento recebe número atômico, símbolo, nome em português, classe/origem e ID persistente; o catálogo não depende de nomes traduzidos para salvar partidas.
+- IDs atuais de cobre, carbono, ferro, silício e alumínio permanecem compatíveis com saves, construções, filtros e receitas já publicadas.
+- A interface do catálogo permite consultar identidade, descoberta e origem dos recursos sem listar 118 entradas no HUD principal.
+- Recursos e produtos químicos usam os sistemas existentes de inventário, mineração, esteira, depósito, fundidora e mercado; nenhum novo item fica sem uso inicial.
+- A geração continua seedada e limitada por origem, região e abundância. Elementos que exigem síntese avançada ficam identificados como tais e recebem uma rota de obtenção planejada antes da 1.0.
+- Saves atuais migram sem perda de recursos, cargas, receitas, construções ou descoberta; manter verificação de gameplay e exports Android/Web/Windows/Pages.
 
-- Várias regiões/biomas de um planeta inicial, dungeons, eventos e rota de chefes.
-- Automação, exploração, criaturas e assentamentos combinados em uma progressão coerente.
-- Um encerramento de ato na conquista ou preparação da primeira nave, sem revelar o espaço cedo demais.
-- Meta aspiracional de 8–10 horas de progressão; validar por teste de jogo, não por suposição.
-- Conteúdo e receitas têm uso; atualizações do save são tratadas.
-- PvP é um pilar do jogo. Formato e custos precisam ser decididos e uma fatia demonstrada antes de afirmar que a versão o entrega.
+Plano: [`update-0.40-catalogo-periodico.md`](update-0.40-catalogo-periodico.md).
 
-## Update 1.x — Expansão e estabilidade planetária
+## Escopo do usuário que precisa estar estável antes da 1.0
 
-- Expandir famílias de recursos, química, subprodutos e petróleo em doses compreensíveis.
-- Ampliar catálogo procedural de espécies, NPCs, missões, eventos, dungeons e chefes.
-- Adicionar agricultura, trabalho de NPC, robôs e trens conforme evidência de uso.
-- Usar pesquisa de referência para sistemas específicos; não copiar código ou ativos de terceiros sem licença compatível.
+- Planetas, luas e regiões procedurais habitáveis ou hostis; superfície e caverna com recursos relacionados; progressão de exploração e movimento.
+- Tabela periódica completa com fontes de obtenção, receitas úteis, alternativas de recursos, subprodutos e cadeias industriais sem itens inúteis.
+- Combate em tempo real com armas, defesa, esquiva e habilidades; dungeons, chefes difíceis com padrões e adaptação limitada; criaturas procedurais, ecologia, captura e batalhas automáticas em tempo real.
+- Espécies inteligentes, vilas, NPCs com rotinas/profissões/relações, comércio, trabalho em fábricas e nave, construção/expansão de cidades, conquista, coerção e defesa.
+- Logística terrestre com veículos e trem, lançamentos industriais de foguetes, naves modulares com camadas lógica/visual, peso, propulsão, tripulação e combustível finito.
+- Universo com galáxias, planetas e luas, postos/comunidades gerados, cargueiros com rotas justificadas e manifestos, comércio, abordagem, combate espacial, dungeons e eventos que tenham causa e destino coerentes.
+- Eventos dinâmicos, minijogos, progressão por rotas de indústria/exploração/cidade/criaturas e PvP funcional.
 
-## Update 2.0 — Era espacial
-
-**Objetivo:** abrir a segunda escala do jogo e triplicar o espaço de descoberta.
-
-- Obter nave por construção, comércio, resgate ou recompensa.
-- Nave modular com lógica/decoração, motor/peso, combustível e tripulação que pode operar postos de trabalho.
-- Rota industrial de construção: instalação planetária lança os módulos da nave por foguete; rotas de aventura e comércio também podem dar acesso a uma nave.
-- Múltiplos planetas e luas, postos e comunidades procedurais.
-- Rotas de cargueiros justificadas por oferta/demanda e manifestos rastreáveis.
-- Comércio, venda de excedente, captura/abordagem e combate entre naves.
-- Dungeons espaciais, eventos e estruturas de mundo raras.
-- Buracos negros podem ligar escalas ou regiões distantes, com regras de combustível e risco a validar.
-- Expansão das fábricas para conectar planetas sem tornar a construção de fábrica obrigatória para quem prefere aventura.
-
-## Updates 2.x+ — Universo vivo
-
-- Mais facções, espécies inteligentes, galáxias e economias.
-- Eventos interplanetários e naves que viajam entre locais reais.
-- PvP e possível cooperação em formato decidido; consistência da simulação e segurança passam a requisitos centrais.
-- Catálogo químico completo conforme receitas e descoberta criem uso para os elementos adicionais.
+Só iniciar a etapa seguinte depois de a etapa atual passar no workflow. As entregas continuam em 0.x até todos os itens acima terem evidência de implementação e estabilidade; então o fechamento da 1.0 publica uma revisão de cobertura e os testes finais.
