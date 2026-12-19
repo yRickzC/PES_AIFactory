@@ -1,0 +1,201 @@
+extends CanvasLayer
+
+signal action_requested(action: String)
+
+const PanelStyle = preload("res://scripts/ui_panel_style.gd")
+
+class RouteMap extends Control:
+	var game: Node
+	var selected_body_id: String = ""
+
+	func _draw() -> void:
+		if game == null:
+			return
+		var system: Dictionary = game.call("_local_star_system")
+		var bodies: Dictionary = system["bodies"]
+		var center := size * 0.5
+		var map_radius := minf(size.x, size.y) * 0.44
+		for orbit_radius in [0.12, 0.2, 0.29, 0.39, 0.47]:
+			draw_arc(center, map_radius * float(orbit_radius) / 0.47, 0.0, TAU, 48, Color("96a99c", 0.25), 1.0, true)
+		for route_variant in system["routes"]:
+			var route: Dictionary = route_variant
+			var from_id := str(route["from"])
+			var to_id := str(route["to"])
+			var from_point := _body_point(bodies[from_id])
+			var to_point := _body_point(bodies[to_id])
+			draw_line(from_point, to_point, Color("c3b47e", 0.38), 2.0, true)
+		draw_circle(center, 10.0, Color("efd184"))
+		draw_circle(center, 5.0, Color("fff0bd"))
+		for body_id_variant in bodies.keys():
+			var body_id := str(body_id_variant)
+			var point := _body_point(bodies[body_id])
+			var color := Color("9abb86") if body_id == str(game.get("ship_current_body_id")) else Color("80aeb9")
+			var radius := 7.0 if body_id == selected_body_id else 5.0
+			if bool((game.get("ship_visited_bodies") as Dictionary).get(body_id, false)):
+				color = Color("d5bd82")
+			draw_circle(point, radius + 3.0 if body_id == selected_body_id else radius + 1.0, Color("14201f"))
+			draw_circle(point, radius, color)
+
+	func _body_point(body: Dictionary) -> Vector2:
+		var normalized: Vector2 = body["map_position"]
+		return Vector2(normalized.x * size.x, normalized.y * size.y)
+
+
+var _game: Node
+var _root: Control
+var _panel: PanelContainer
+var _body_scroll: ScrollContainer
+var _body: VBoxContainer
+var _current_label: Label
+var _preview_label: Label
+var _map: RouteMap
+var _destination_grid: GridContainer
+var _destination_buttons: Dictionary = {}
+var _travel_button: Button
+
+
+func setup(game: Node) -> void:
+	_game = game
+	layer = 11
+	visible = false
+	_root = Control.new()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_root)
+	var veil := ColorRect.new()
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.color = Color(0.025, 0.04, 0.05, 0.88)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	_root.add_child(veil)
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", PanelStyle.make(Color("1c2928", 0.98), Color("d2bb80")))
+	_root.add_child(_panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 7)
+	_panel.add_child(column)
+	var title := _label("MAPA DE ROTAS", 21)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color("f0d69c"))
+	column.add_child(title)
+	_current_label = _label("Nave em órbita", 15)
+	column.add_child(_current_label)
+	_body_scroll = ScrollContainer.new()
+	_body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_body_scroll)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 5)
+	_body_scroll.add_child(_body)
+	_preview_label = _label("Escolha um corpo para ver a estimativa de viagem.", 14)
+	_preview_label.custom_minimum_size.y = 42.0
+	_body.add_child(_preview_label)
+	_map = RouteMap.new()
+	_map.game = game
+	_map.custom_minimum_size = Vector2(0.0, 145.0)
+	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(_map)
+	var destination_title := _label("Destinos do sistema local", 15)
+	_body.add_child(destination_title)
+	_destination_grid = GridContainer.new()
+	_destination_grid.columns = 2
+	_destination_grid.add_theme_constant_override("h_separation", 5)
+	_destination_grid.add_theme_constant_override("v_separation", 5)
+	_body.add_child(_destination_grid)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 6)
+	column.add_child(footer)
+	_travel_button = _button("Viajar")
+	_travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_travel_button.pressed.connect(func(): action_requested.emit("travel"))
+	footer.add_child(_travel_button)
+	var close_button := _button("Voltar")
+	close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close_button.pressed.connect(func(): action_requested.emit("close"))
+	footer.add_child(close_button)
+	for body_variant in (game.call("_local_star_system") as Dictionary)["bodies"].values():
+		_add_destination_button(body_variant)
+	action_requested.connect(Callable(game, "_on_ship_route_action"))
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+
+
+func open() -> void:
+	visible = true
+	refresh()
+
+
+func close() -> void:
+	visible = false
+
+
+func refresh() -> void:
+	if _game == null or _current_label == null:
+		return
+	var system: Dictionary = _game.call("_local_star_system")
+	var bodies: Dictionary = system["bodies"]
+	var current_id := str(_game.get("ship_current_body_id"))
+	var current: Dictionary = bodies.get(current_id, bodies["home_orbit"])
+	_current_label.text = "Sistema %s · órbita de %s · combustível %d/%d" % [str(system["star_name"]), str(current["name"]), int(_game.get("ship_fuel")), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
+	for body_id_variant in _destination_buttons.keys():
+		var body_id := str(body_id_variant)
+		if not bodies.has(body_id):
+			continue
+		var body: Dictionary = bodies[body_id]
+		var button: Button = _destination_buttons[body_id]
+		var visited := bool((_game.get("ship_visited_bodies") as Dictionary).get(body_id, false))
+		button.text = "%s\n%s · %.2f UA\n%s" % [str(body["name"]), str(body["kind"]), float(body["distance"]), "visitado" if visited else "novo"]
+		button.button_pressed = body_id == str(_game.get("ship_route_selected_body_id"))
+	var selected_id := str(_game.get("ship_route_selected_body_id"))
+	_map.selected_body_id = selected_id
+	_map.queue_redraw()
+	var preview: Dictionary = _game.call("_ship_route_preview", selected_id)
+	var preview_reason := str(preview["reason"])
+	if int(preview["cost"]) >= 0:
+		_preview_label.text = "Rota %.2f · ida %d · volta %d · chegada %d/%d" % [float(preview["distance"]), int(preview["cost"]), int(preview["return_fuel"]), maxi(0, int(preview["fuel_after"])), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
+		if not preview_reason.is_empty():
+			_preview_label.text += "\n" + preview_reason
+	else:
+		_preview_label.text = preview_reason
+	_travel_button.disabled = not bool(preview["can_travel"])
+
+
+func _add_destination_button(body: Dictionary) -> void:
+	var body_id := str(body["id"])
+	var button := _button("Destino")
+	button.custom_minimum_size = Vector2(118.0, 58.0)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.toggle_mode = true
+	button.pressed.connect(func(): _game.call("_select_ship_route_destination", body_id))
+	_destination_grid.add_child(button)
+	_destination_buttons[body_id] = button
+
+
+func _button(label: String) -> Button:
+	var button := Button.new()
+	button.text = label
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_color_override("font_color", Color("f6eed2"))
+	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("344b43"), Color("9cae83")))
+	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("496452"), Color("d2bb80")))
+	button.add_theme_stylebox_override("pressed", PanelStyle.make(Color("806943"), Color("eed18d")))
+	return button
+
+
+func _label(value: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color("f2f0df"))
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+
+func _layout() -> void:
+	if _panel == null:
+		return
+	var viewport := get_viewport().get_visible_rect().size
+	var panel_size := Vector2(minf(820.0, viewport.x - 18.0), minf(760.0, viewport.y - 18.0))
+	_panel.position = (viewport - panel_size) * 0.5
+	_panel.size = panel_size
+	_map.custom_minimum_size.y = clampf(viewport.y * 0.32, 110.0, 230.0)

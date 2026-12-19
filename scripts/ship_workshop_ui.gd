@@ -29,6 +29,7 @@ var _remove_button: Button
 var _refuel_button: Button
 var _launch_button: Button
 var _map_button: Button
+var _route_button: Button
 var _logic_button: Button
 var _visual_button: Button
 
@@ -95,6 +96,7 @@ func setup(game: Node) -> void:
 	_refuel_button = _add_action_button(action_row, "Abastecer", "refuel")
 	_launch_button = _add_action_button(action_row, "Lançar", "launch")
 	_map_button = _add_action_button(action_row, "Mapa", "map")
+	_route_button = _add_action_button(action_row, "Rotas", "routes")
 	_add_action_button(action_row, "Voltar", "close")
 	_board_scroll = ScrollContainer.new()
 	_board_scroll.custom_minimum_size = Vector2(0.0, 190.0)
@@ -143,6 +145,8 @@ func refresh() -> void:
 	_refuel_button.disabled = read_only
 	_launch_button.disabled = read_only or bool(_game.get("ship_orbital"))
 	_map_button.disabled = not bool(_game.get("orbital_survey_unlocked"))
+	_route_button.visible = bool(_game.get("ship_orbital"))
+	_route_button.disabled = not bool(_game.get("ship_orbital"))
 	_refresh_board()
 
 

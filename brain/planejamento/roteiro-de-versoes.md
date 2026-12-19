@@ -548,7 +548,7 @@ Plano: [`update-0.48-nave-modular.md`](update-0.48-nave-modular.md).
 
 Plano: [`update-0.49-rotas-orbitais.md`](update-0.49-rotas-orbitais.md).
 
-- **Estado:** documentação pronta para o primeiro push; escopo segue a exploração espacial e o combustível finito pedidos pelo usuário.
+- **Estado:** implementação e gameplay local concluídos; este commit publica o segundo push de código. O workflow valida gameplay, exports e Pages após a publicação.
 - **Escopo:** mapa local seedado, viagens entre órbitas procedurais, custo de combustível pela massa/empuxo, retorno sem encalhe e migração de save v37→v38; sem pouso em superfície.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

@@ -1,10 +1,10 @@
 # Graph Report - workspace  (2026-12-19)
 
 ## Corpus Check
-- 58 files · ~64,459 words
+- 58 files · ~64,556 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 125 file(s) not represented in the graph (top: .gd 60, .uid 60, (none) 1)
-- WARNING: 125 of 184 files seen (68%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 131 file(s) not represented in the graph (top: .gd 63, .uid 63, (none) 1)
+- WARNING: 131 of 190 files seen (69%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 876 nodes · 967 edges · 59 communities
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6a93002a`
+- Built from commit: `598a4996`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

@@ -11,6 +11,7 @@ func _ready() -> void:
 	camera.position_smoothing_speed = 7.0
 	_create_hud()
 	_ensure_ship_workshop_ui()
+	_ensure_ship_route_ui()
 	_refresh_hud()
 	queue_redraw()
 
@@ -32,6 +33,14 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if ship_routes_open:
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_ESCAPE:
+					_close_ship_routes()
+				KEY_ENTER, KEY_KP_ENTER:
+					_travel_to_selected_ship_route()
+		return
 	if shipyard_open:
 		if event is InputEventKey and event.pressed and not event.echo:
 			match event.keycode:
@@ -43,6 +52,8 @@ func _input(event: InputEvent) -> void:
 					_launch_player_ship()
 				KEY_Z:
 					_on_ship_workshop_action("map")
+				KEY_N:
+					_ensure_ship_routes_open()
 		return
 	if event is InputEventMouseButton and game_ui != null and bool(game_ui.call("contains_screen_point", event.position)):
 		return

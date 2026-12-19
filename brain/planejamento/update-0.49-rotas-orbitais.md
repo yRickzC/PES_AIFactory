@@ -38,22 +38,23 @@ Para não criar um sistema de galáxias sem conteúdo jogável, esta fatia entre
 
 ### Produção
 
-- [ ] Criar dados de sistema local determinísticos, IDs de corpos e grafo pequeno de rotas.
-- [ ] Criar mapa touch/desktop com corpo atual, destinos, conexões, estimativa e reserva de retorno.
-- [ ] Implementar cálculo de combustível pela massa, empuxo e distância e bloqueio atômico de rota sem combustível.
-- [ ] Atualizar a órbita da nave e guardar corpos visitados sem mover o jogador nem alterar a superfície.
-- [ ] Persistir corpo atual e visitas em save v38; migrar save v37 preservando nave, combustível e planeta.
-- [ ] Manter todos os scripts e testes `.gd` em até 400 linhas, dividindo módulos se necessário.
+- [x] Criar dados de sistema local determinísticos, IDs de corpos e grafo pequeno de rotas.
+- [x] Criar mapa touch/desktop com corpo atual, destinos, conexões, estimativa e reserva de retorno.
+- [x] Implementar cálculo de combustível pela massa, empuxo e distância e bloqueio atômico de rota sem combustível.
+- [x] Atualizar a órbita da nave e guardar corpos visitados sem mover o jogador nem alterar a superfície.
+- [x] Persistir corpo atual e visitas em save v38; migrar save v37 preservando nave, combustível e planeta.
+- [x] Manter todos os scripts e testes `.gd` em até 400 linhas, dividindo módulos se necessário.
 
 ### Verificação e entrega
 
-- [ ] Testar determinismo por seed, IDs, nomes, corpo inicial e grafo de rotas.
-- [ ] Testar fórmula com designs de massas/empuxos diferentes; confirmar estimativa, consumo exato e combustível restante.
-- [ ] Testar ida e volta com reserva, rota sem combustível, rota inválida, dados corrompidos e ausência de débito em falhas.
-- [ ] Testar botões touch, tecla desktop, atualização de destino no mapa, save/load v38 e migração v37→v38.
-- [ ] Confirmar que o jogador, fábricas e terreno continuam no planeta inicial e que nenhum fluxo pousa em outro planeta.
-- [ ] Rodar importação Godot, teste de gameplay, smoke headless e `graphify update .`.
-- [ ] Fazer segundo push de código em `master`; confirmar gameplay, exports Android/Web/Windows e Pages verdes antes de 0.50.
+- [x] Testar determinismo por seed, IDs, nomes, corpo inicial e grafo de rotas.
+- [x] Testar fórmula com designs de massas/empuxos diferentes; confirmar estimativa, consumo exato e combustível restante.
+- [x] Testar ida e volta com reserva, rota sem combustível, rota inválida, dados corrompidos e ausência de débito em falhas.
+- [x] Testar botões touch, tecla desktop, atualização de destino no mapa, save/load v38 e migração v37→v38.
+- [x] Confirmar que o jogador, fábricas e terreno continuam no planeta inicial e que nenhum fluxo pousa em outro planeta.
+- [x] Rodar importação Godot, teste de gameplay em viewport 480×320 e smoke headless.
+- [x] Fazer o segundo push de código em `master` após a verificação local.
+- [ ] Confirmar o workflow do push: gameplay, exports Android/Web/Windows e Pages verdes antes de 0.50.
 
 ## Critérios de saída
 
@@ -65,4 +66,6 @@ Para não criar um sistema de galáxias sem conteúdo jogável, esta fatia entre
 
 ## Registro de execução
 
-- Plano preparado depois de 0.48 estável (`6a93002`, Actions #112 verde); este commit publica o primeiro push documental de 0.49.
+- Plano publicado em `598a499`; Actions #113 passou em gameplay, Android, Web, Windows e Pages.
+- Gameplay local cobre sistema seedado, viagem de ida e volta com reserva, bloqueio sem combustível, estimativas para motores diferentes, UI touch/teclado, save v38, migração v37 e dados de navegação corrompidos.
+- Importação Godot, teste em viewport 480×320 e smoke headless passam; todos os `.gd` novos ou alterados ficam em até 400 linhas. O segundo push é este commit; a matriz de exports/Pages roda na sequência.

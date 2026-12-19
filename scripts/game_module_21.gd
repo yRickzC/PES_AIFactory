@@ -56,6 +56,8 @@ func _on_ship_workshop_action(action: String) -> void:
 			_refuel_ship()
 		"launch":
 			_launch_player_ship()
+		"routes":
+			call("_ensure_ship_routes_open")
 		"map":
 			_close_ship_workshop()
 			_toggle_orbital_map()

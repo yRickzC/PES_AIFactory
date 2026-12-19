@@ -184,6 +184,11 @@ var shipyard_deck: String = "logic"
 var shipyard_selected_module: String = "core"
 var shipyard_selected_finish: int = 0
 var ship_workshop_ui: CanvasLayer
+var ship_current_body_id: String = "home_orbit"
+var ship_visited_bodies: Dictionary = {"home_orbit": true}
+var ship_route_selected_body_id: String = "home_orbit"
+var ship_routes_open: bool = false
+var ship_route_ui: CanvasLayer
 
 var world_seed: int = DEFAULT_SEED
 var spawn_cell: Vector2i = Vector2i(40, 40)

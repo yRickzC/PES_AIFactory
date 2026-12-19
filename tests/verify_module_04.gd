@@ -278,13 +278,15 @@ func _verify_core_04() -> bool:
 		return false
 	if not call("_verify_ship_workshop", check_context["dungeon_probe"]):
 		return false
+	if not call("_verify_ship_routes", check_context["dungeon_probe"]):
+		return false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	(check_context["game"].get("raid_alarm_player") as AudioStreamPlayer).stop()
 	(check_context["dungeon_probe"].get("raid_alarm_player") as AudioStreamPlayer).stop()
 	check_context["game"].queue_free()
 	check_context["dungeon_probe"].queue_free()
 	await process_frame
-	print("Gameplay check passed: orbital survey launch, full-planet view, modular ship workshop and save migration, frozen and volcanic biomes, environmental heaters, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
+	print("Gameplay check passed: orbital survey launch, full-planet view, modular ship workshop, procedural route map and save migration, frozen and volcanic biomes, environmental heaters, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
 	quit(0)
 
 

@@ -23,6 +23,7 @@ func _load_game() -> void:
 	camera.position_smoothing_enabled = true
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world()
+	call("_deserialize_ship_navigation", payload, saved_version)
 	if saved_version >= 35:
 		var saved_foundations: Variant = payload.get("lava_foundations", [])
 		if saved_foundations is Array:

@@ -81,7 +81,7 @@ func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
 
 
 func _draw_ship_orbit() -> void:
-	if not orbital_map_active or not ship_orbital or current_layer != "surface":
+	if not orbital_map_active or not ship_orbital or str(ship_current_body_id) != "home_orbit" or current_layer != "surface":
 		return
 	var world_pixels := float(WORLD_SIZE) * TILE_SIZE
 	var center := Vector2(world_pixels * 0.5, world_pixels * 0.5)
