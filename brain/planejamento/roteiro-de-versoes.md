@@ -597,8 +597,15 @@ Plano: [`update-0.55-rumor-do-explorador.md`](update-0.55-rumor-do-explorador.md
 
 Plano: [`update-0.56-resfriamento-industrial.md`](update-0.56-resfriamento-industrial.md).
 
-- **Estado:** implementação e gameplay locais concluídos; Actions do código aguardam o segundo push.
+- **Estado:** estável. Código `5e81287`; Actions #130 passou em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** em células com temperatura acima do limite industrial, máquinas e logística param até um cooler ligado cobrir seu alcance ortogonal de quatro células; pausas preservam carga e progresso. O cooler usa placas de alumínio, aço e circuito, consome uma vaga de energia e não para por temperatura. Acesso por Shift+F2 e hotbar touch; sem novo formato de save, mantendo v43.
+
+## Update 0.57 — Alerta térmico na HUD
+
+Plano: [`update-0.57-alerta-termico-hud.md`](update-0.57-alerta-termico-hud.md).
+
+- **Estado:** plano documental publicado; implementação pendente.
+- **Escopo:** a HUD normal mostra um alerta curto só quando uma máquina ou carga está pausada por frio/calor, informa a quantidade de estruturas e a solução correta. Desktop e touch usam a mesma informação; o painel F3 continua reservado aos detalhes de desenvolvimento.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

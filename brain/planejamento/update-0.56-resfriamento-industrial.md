@@ -49,4 +49,5 @@ Permitir que a fábrica opere nos extremos térmicos do primeiro planeta. Em uma
 - **Estado inicial:** Update 0.55 estável; plano `4082775` e código `a679b22`, Actions #128 verdes.
 - **Push documental:** `85a1260`; Actions #129 verde em gameplay, Android/Web/Windows e Pages.
 - **Verificação local:** importação Godot e suíte completa de gameplay passaram, incluindo pausa/retomada térmica e persistência do cooler.
-- **Push de código e Actions:** pendentes.
+- **Push de código:** `5e81287`.
+- **Actions:** #130 passou em gameplay, exports Android/Web/Windows e Pages; Update 0.56 estável.
