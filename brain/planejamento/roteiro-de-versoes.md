@@ -583,8 +583,15 @@ Plano: [`update-0.53-rede-de-abastecimento-orbital.md`](update-0.53-rede-de-abas
 
 Plano: [`update-0.54-inventario-e-biomas-v2.md`](update-0.54-inventario-e-biomas-v2.md).
 
-- **Estado:** implementação e suíte local concluídas; Actions de Android/Web/Windows e Pages aguardam o push de código.
+- **Estado:** estável. Código `dd3c1ac`; Actions #126 passou em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** inventário em grade com arrastar, trocar, combinar e dividir pilhas em save v42; painel de dados escondido e alternado por F3 apenas em desktop sem touch; câmera 1,3× mais próxima; transições de biomas guiadas por temperatura/umidade; personagem estático mais legível em pixel art; UI refinada sem novas animações.
+
+## Update 0.55 — Rumor do explorador
+
+Plano: [`update-0.55-rumor-do-explorador.md`](update-0.55-rumor-do-explorador.md).
+
+- **Estado:** plano documental publicado; implementação pendente.
+- **Escopo:** após concluir o pedido do explorador, aceitar uma pista determinística de bioma/direção/distância até a dungeon real, derrotar o guardião e voltar por créditos e reputação, com estado no save v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
