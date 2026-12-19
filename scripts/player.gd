@@ -18,6 +18,12 @@ func set_touch_direction(direction: Vector2) -> void:
 func _process(delta: float) -> void:
 	dodge_remaining = maxf(0.0, dodge_remaining - delta)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+	var game := get_parent()
+	var game_ui: Node = game.get("game_ui")
+	if game_ui != null and bool(game_ui.call("is_modal_open")):
+		touch_direction = Vector2.ZERO
+		queue_redraw()
+		return
 	var keyboard_direction := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_A):
 		keyboard_direction.x -= 1.0
@@ -43,7 +49,6 @@ func _process(delta: float) -> void:
 		if aim_direction.length_squared() > 4.0:
 			look_direction = aim_direction.normalized()
 
-	var game := get_parent()
 	var speed_multiplier := 2.4 if dodge_remaining > 0.0 else 1.0
 	speed_multiplier *= float(game.call("_vehicle_movement_multiplier"))
 	var movement := direction * MOVE_SPEED * speed_multiplier * delta

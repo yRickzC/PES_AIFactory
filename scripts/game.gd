@@ -65,6 +65,10 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and not event.echo:
 			_handle_element_catalog_input(event.keycode)
 		return
+	if game_ui != null and bool(game_ui.call("is_modal_open")):
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+			game_ui.call("close_modal")
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F3 and event.shift_pressed:
 			debug_hud_open = not debug_hud_open
@@ -222,7 +226,8 @@ func _draw() -> void:
 			var pattern_variant := posmod(cell.x * 17 + cell.y * 31 + world_seed, 4)
 			var ground := PixelArt.terrain_texture(_pixel_terrain_kind(cell), biome, pattern_variant)
 			draw_texture_rect(ground, tile_rect, false)
-			draw_rect(tile_rect, Color(0.015, 0.025, 0.035, 0.12), false, 1.0)
+			var grid_alpha := 0.025 if selected_building.is_empty() else 0.07
+			draw_rect(tile_rect, Color(0.015, 0.025, 0.035, grid_alpha), false, 1.0)
 			if current_layer == "surface" and lava_foundations.has(cell):
 				_draw_lava_foundation(tile_rect)
 

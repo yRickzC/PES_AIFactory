@@ -278,6 +278,8 @@ func _verify_core_04() -> bool:
 		return false
 	if not call("_verify_ship_workshop", check_context["dungeon_probe"]):
 		return false
+	if not call("_verify_mobile_interface", check_context["dungeon_probe"]):
+		return false
 	if not call("_verify_ship_routes", check_context["dungeon_probe"]):
 		return false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))

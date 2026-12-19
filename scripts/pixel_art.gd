@@ -23,12 +23,26 @@ static func terrain_texture(kind: String, biome: String, variant: int = 0) -> Te
 					elif hash_value < 4:
 						color = palette[1]
 				"lava":
-					var seam := posmod(x + variant * 2, 6) == posmod(y, 6)
-					if seam or (x + 2 * y + variant) % 11 < 2:
+					var crack_a := posmod(y * 3 + variant * 5, 16)
+					var crack_b := posmod(15 - y * 2 + variant * 3, 16)
+					var crack_distance := mini(absi(x - crack_a), absi(x - crack_b))
+					if crack_distance == 0:
 						color = palette[2]
-					elif hash_value < 7:
+					elif crack_distance == 1 or hash_value < 3:
 						color = palette[1]
-				"rock", "cave_wall":
+				"rock":
+					var peak_a := 3 + absi(x - (4 + posmod(variant, 3))) / 2
+					var peak_b := 4 + absi(x - (12 - posmod(variant * 2, 3))) / 3
+					var ridge := mini(peak_a, peak_b)
+					if y == ridge:
+						color = palette[2]
+					elif y < ridge + 3:
+						color = palette[1]
+					elif (x + y * 3 + variant) % 13 == 0:
+						color = palette[2]
+					elif hash_value < 4:
+						color = palette[1]
+				"cave_wall":
 					var ridge := posmod(x + y * 2 + variant * 4, 9)
 					if ridge < 2 and y < 12:
 						color = palette[2]
@@ -138,17 +152,17 @@ static func _terrain_palette(kind: String, biome: String) -> Array[Color]:
 	if kind == "water":
 		return [Color("2a5877"), Color("39728a"), Color("72b0b1")]
 	if kind == "lava":
-		return [Color("762d28"), Color("d64e2f"), Color("f39b48")]
+		return [Color("472e2b"), Color("a5422d"), Color("ffd06a")]
 	if kind == "cave_wall":
 		return [Color("282d35"), Color("343a43"), Color("4d5660")]
 	if kind == "cave_floor":
 		return [Color("514b45"), Color("62594d"), Color("80735e")]
 	if kind == "rock":
 		match biome:
-			"frozen": return [Color("788b92"), Color("657881"), Color("a7b6b8")]
-			"desert": return [Color("887c69"), Color("736958"), Color("afa18a")]
-			"volcanic": return [Color("554d49"), Color("47413e"), Color("71625a")]
-			_: return [Color("68716f"), Color("596261"), Color("89918c")]
+			"frozen": return [Color("566d76"), Color("8ca2a7"), Color("dce8e3")]
+			"desert": return [Color("6e6251"), Color("a29172"), Color("d1bd8f")]
+			"volcanic": return [Color("403b3b"), Color("72615a"), Color("b59a82")]
+			_: return [Color("46534f"), Color("77857d"), Color("c3d0b0")]
 	match biome:
 		"frozen": return [Color("b8cdcc"), Color("a9c0c2"), Color("dce6dc")]
 		"desert": return [Color("aa925c"), Color("967d4b"), Color("c3aa6c")]

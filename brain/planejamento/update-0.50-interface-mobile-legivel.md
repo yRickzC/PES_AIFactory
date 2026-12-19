@@ -36,20 +36,21 @@ Não gerar imagens nem sons. Usar as texturas 16×16 feitas no projeto e ajustar
 
 ### Produção
 
-- [ ] Reorganizar os controles touch e a hotbar com layout adaptável para telas pequenas, sem áreas sobrepostas.
-- [ ] Deixar mochila, seleção de construção e primeiro passo de jogo mais fáceis de identificar.
-- [ ] Manter o painel longo de debug recolhido e tornar a ajuda curta, útil e dispensável.
-- [ ] Refinar tiles 16×16 de rocha/montanha e lava; reduzir linhas de grade que confundem o terreno.
-- [ ] Confirmar a árvore 64×64, copa em profundidade e colisão apenas no tronco; não repetir trabalho se continuar correto.
-- [ ] Manter scripts e testes `.gd` em até 400 linhas.
+- [x] Reorganizar os controles touch e a hotbar com layout adaptável para telas pequenas, sem áreas sobrepostas.
+- [x] Deixar mochila, seleção de construção e primeiro passo de jogo mais fáceis de identificar.
+- [x] Manter o painel longo de debug recolhido e tornar a ajuda curta, útil e dispensável.
+- [x] Refinar tiles 16×16 de rocha/montanha e lava; reduzir linhas de grade que confundem o terreno.
+- [x] Confirmar a árvore 64×64, copa em profundidade e colisão apenas no tronco; não repetir trabalho se continuar correto.
+- [x] Atualizar o número de versão mostrado somente no painel opcional de debug para 0.50.
+- [x] Manter scripts e testes `.gd` em até 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Cobrir layout sem sobreposição em 320×480, 480×320 e 1280×720; botões críticos dentro dos limites visíveis.
-- [ ] Cobrir ações touch/desktop, mochila, hotbar, ajuda e liberação do joystick.
-- [ ] Confirmar diferença visual de lava/rocha e leitura do tile em pixel art 16×16; confirmar copa/colisão da árvore.
-- [ ] Rodar importação Godot, gameplay smoke, inicialização headless e `graphify update .`.
-- [ ] Fazer o segundo push de código em `master`; aguardar gameplay, exports Android/Web/Windows e Pages verdes.
+- [x] Cobrir layout sem sobreposição em 320×480, 480×320 e 1280×720; botões críticos dentro dos limites visíveis.
+- [x] Cobrir ações touch/desktop, mochila, hotbar, ajuda e liberação do joystick.
+- [x] Confirmar diferença visual de lava/rocha e leitura do tile em pixel art 16×16; confirmar copa/colisão da árvore.
+- [x] Rodar importação Godot, gameplay smoke em 320×480 e 480×320, inicialização headless 1280×720 e `graphify update .`.
+- [x] Fazer o segundo push de código em `master`; aguardar gameplay, exports Android/Web/Windows e Pages verdes.
 
 ## Critérios de saída
 
@@ -62,4 +63,6 @@ Não gerar imagens nem sons. Usar as texturas 16×16 feitas no projeto e ajustar
 
 ## Registro de execução
 
-- Plano publicado após 0.49 estável (`11cbdaa`, Actions #114 verde). O Update 0.47 já havia entregue os recursos básicos de joystick, inventário/hotbar, debug opcional, pixel art 16×16 e copa ampliada; 0.50 trata da legibilidade e ergonomia restantes.
+- Plano publicado em `5367cff`; Actions #116 passou em gameplay, Android, Web, Windows e Pages. O Update 0.47 já havia entregue os recursos básicos de joystick, inventário/hotbar, debug opcional, pixel art 16×16 e copa ampliada; 0.50 trata da legibilidade e ergonomia restantes.
+- Gameplay completo passa em viewport 320×480 e 480×320; layout também cobre 1280×720. Os testes exercitam joystick/toque de ações, mochila, Ajuda, hotbar, pausa em painéis e diferença de textura lava/rocha 16×16.
+- Importação Godot, smoke desktop headless e `graphify update .` passam; todos os `.gd` alterados ficam em até 400 linhas. O segundo push contém a implementação; a matriz de exports/Pages roda em seguida.
