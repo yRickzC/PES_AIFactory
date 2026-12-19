@@ -507,7 +507,7 @@ Plano: [`update-0.42-fio-de-niquel-e-circuitos.md`](update-0.42-fio-de-niquel-e-
 
 Plano: [`update-0.43-bronze-para-locomotivas.md`](update-0.43-bronze-para-locomotivas.md).
 
-- **Estado:** documentação pronta para publicação; implementação começa após o workflow documental.
+- **Estado:** plano `6d86d49`/Actions #100 verde; implementação local concluída, gameplay smoke e inicialização headless passaram; aguardando push de código e Actions.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

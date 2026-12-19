@@ -35,7 +35,9 @@ const LEGACY_ELEMENT_PRODUCT_IDS: Dictionary = {"C": "copper_plate", "Al": "alum
 const NICKEL_ORE_ID: String = "element_028_ni_ore"
 const NICKEL_INGOT_ID: String = "element_028_ni_ingot"
 const CHROMIUM_ORE_ID: String = "element_024_cr_ore"
-const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar"]
+const TIN_ORE_ID: String = "element_050_sn_ore"
+const BRONZE_BAR_ID: String = "bronze_bar"
+const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "bronze_bar"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
 const CREATURE_NAME_PREFIXES: Array[String] = ["va", "mo", "ki", "ra", "zu", "te", "lo", "shi"]
@@ -77,6 +79,7 @@ const MARKET_BUY_OFFERS: Array[Dictionary] = [
 	{"item": "field_food", "price": 4},
 	{"item": "nichrome_bar", "price": 30},
 	{"item": "nickel_wire", "price": 18},
+	{"item": "bronze_bar", "price": 24},
 ]
 const MARKET_SELL_OFFERS: Array[Dictionary] = [
 	{"item": "field_food", "price": 2},
@@ -85,6 +88,7 @@ const MARKET_SELL_OFFERS: Array[Dictionary] = [
 	{"item": "circuit", "price": 16},
 	{"item": "nichrome_bar", "price": 20},
 	{"item": "nickel_wire", "price": 12},
+	{"item": "bronze_bar", "price": 16},
 ]
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
@@ -92,7 +96,7 @@ const CITY_BUILDING_COSTS: Dictionary = {
 }
 const VEHICLE_COSTS: Dictionary = {
 	"rover": {"iron_plate": 6, "circuit": 2, "wood": 4},
-	"rail_locomotive": {"steel_plate": 4, "circuit": 2},
+	"rail_locomotive": {"steel_plate": 4, "circuit": 2, "bronze_bar": 2},
 }
 const VILLAGE_BUILD_RADIUS_TILES: int = 10
 const VILLAGE_RAID_RADIUS_TILES: int = 16
@@ -190,6 +194,7 @@ var inventory: Dictionary = {
 	"crude_oil": 0, "refined_fuel": 0,
 	"nichrome_bar": 0,
 	"nickel_wire": 0,
+	"bronze_bar": 0,
 }
 var market_open: bool = false
 var market_side: String = "buy"
@@ -304,6 +309,8 @@ func _initialize_element_catalog() -> void:
 		STORAGE_ITEM_KINDS.append("nichrome_bar")
 	if not STORAGE_ITEM_KINDS.has("nickel_wire"):
 		STORAGE_ITEM_KINDS.append("nickel_wire")
+	if not STORAGE_ITEM_KINDS.has(BRONZE_BAR_ID):
+		STORAGE_ITEM_KINDS.append(BRONZE_BAR_ID)
 	discovered_elements.clear()
 	element_catalog_selection = 0
 
@@ -5253,10 +5260,14 @@ func _smelter_product(ore_buffer: Dictionary, mode: String = "automatic") -> Str
 			return "aluminum_plate" if int(ore_buffer.get("aluminum_ore", 0)) > 0 else ""
 		"nichrome_bar":
 			return "nichrome_bar" if int(ore_buffer.get(NICKEL_ORE_ID, 0)) >= 2 and int(ore_buffer.get(CHROMIUM_ORE_ID, 0)) >= 2 else ""
+		"bronze_bar":
+			return BRONZE_BAR_ID if int(ore_buffer.get("copper_ore", 0)) >= 2 and int(ore_buffer.get(TIN_ORE_ID, 0)) >= 1 else ""
 	if int(ore_buffer.get(NICKEL_ORE_ID, 0)) >= 2 and int(ore_buffer.get(CHROMIUM_ORE_ID, 0)) >= 2:
 		return "nichrome_bar"
 	if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0:
 		return "steel_plate"
+	if int(ore_buffer.get("copper_ore", 0)) >= 2 and int(ore_buffer.get(TIN_ORE_ID, 0)) >= 1:
+		return BRONZE_BAR_ID
 	var ore_kind := _first_buffered_ore(ore_buffer)
 	return str(ORE_TO_PLATE.get(ore_kind, ""))
 
@@ -5265,6 +5276,8 @@ func _smelter_input_ores(ore_buffer: Dictionary, product_kind: String) -> Array:
 	match product_kind:
 		"nichrome_bar":
 			return [NICKEL_ORE_ID, NICKEL_ORE_ID, CHROMIUM_ORE_ID, CHROMIUM_ORE_ID] if int(ore_buffer.get(NICKEL_ORE_ID, 0)) >= 2 and int(ore_buffer.get(CHROMIUM_ORE_ID, 0)) >= 2 else []
+		"bronze_bar":
+			return ["copper_ore", "copper_ore", TIN_ORE_ID] if int(ore_buffer.get("copper_ore", 0)) >= 2 and int(ore_buffer.get(TIN_ORE_ID, 0)) >= 1 else []
 		"steel_plate":
 			return ["iron_ore", "carbon_ore"] if int(ore_buffer.get("iron_ore", 0)) > 0 and int(ore_buffer.get("carbon_ore", 0)) > 0 else []
 		"iron_plate":
@@ -5302,6 +5315,8 @@ func _smelter_recipe_mode_name(mode: String) -> String:
 			return "Placa de alumínio"
 		"nichrome_bar":
 			return "Liga de níquel-cromo"
+		"bronze_bar":
+			return "Bronze"
 	return "Automático"
 
 
@@ -5319,6 +5334,8 @@ func _smelter_recipe_badge_text(mode: String) -> String:
 			return "Al"
 		"nichrome_bar":
 			return "NiCr"
+		"bronze_bar":
+			return "BR"
 	return "AUTO"
 
 
@@ -6160,7 +6177,7 @@ func _save_game() -> void:
 		if discovered_elements.has(item_id):
 			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 33,
+		"save_version": 34,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
@@ -6405,7 +6422,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar", "bronze_bar"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		for element in periodic_elements:
@@ -6680,7 +6697,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nE perto do distribuidor: definir/limpar filtro"
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\nE perto do combinador: alternar/priorizar entradas"
-		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr"
+		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR"
 		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
@@ -6696,9 +6713,9 @@ func _refresh_hud() -> void:
 		hud_panel.size = Vector2(660.0, 744.0)
 		hud_label.size = Vector2(630.0, 724.0)
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
-	var processed_items := "placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
+	var processed_items := "bronze %d · placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("bronze_bar", 0)), int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.42\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.43\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -6856,6 +6873,8 @@ func _item_name(kind: String) -> String:
 			return "placa de alumínio"
 		"nichrome_bar":
 			return "barra de nicromo"
+		"bronze_bar":
+			return "barra de bronze"
 		"copper_wire":
 			return "fio de cobre"
 		"nickel_wire":

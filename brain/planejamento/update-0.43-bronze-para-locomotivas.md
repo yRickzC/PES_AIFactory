@@ -37,22 +37,23 @@ Dar uma aplicação prática ao estanho do catálogo periódico e ampliar a cade
 
 - [x] Registrar uso do estanho, receita, custo da locomotiva e critérios antes do código.
 - [x] Atualizar o Brain com o estado estável 0.42 e este próximo pacote.
-- [ ] Publicar o plano em `master` e confirmar Actions antes de alterar código.
+- [x] Publicar o plano em `master` (`6d86d49`) e confirmar Actions #100 verde antes de alterar código.
 
 ### Produção
 
-- [ ] Adicionar bronze à receita automática e manual da fundidora, incluindo badge e nome.
-- [ ] Integrar `bronze_bar` à locomotiva, inventário, mercado e logística existente.
-- [ ] Manter os índices dos depósitos e migrar saves v33 para v34.
-- [ ] Atualizar Graphify e revisar o diff.
+- [x] Adicionar bronze à receita automática e manual da fundidora, incluindo badge e nome.
+- [x] Integrar `bronze_bar` à locomotiva, inventário, mercado e logística existente.
+- [x] Manter os índices dos depósitos e migrar saves v33 para v34.
+- [x] Atualizar Graphify e revisar o diff.
 
 ### Verificação e entrega
 
-- [ ] Testar lote completo/incompleto, seleção manual/automática e saída bloqueada da fundidora.
-- [ ] Testar transporte, armazenamento, filtros, trem e comércio para barras de bronze.
-- [ ] Testar custo de locomotiva e garantir que uma rota inválida não consuma bronze nem os demais materiais.
-- [ ] Cobrir save v34 e migração v33, sem alterar receitas ou trens já existentes.
-- [ ] Rodar gameplay smoke, inicialização headless e exports Android/Web/Windows/Pages.
+- [x] Testar lote completo/incompleto, seleção manual/automática e saída bloqueada da fundidora.
+- [x] Testar transporte, armazenamento, filtros, trem e comércio para barras de bronze.
+- [x] Testar custo de locomotiva e garantir que uma rota inválida não consuma bronze nem os demais materiais.
+- [x] Cobrir save v34 e migração v33, sem alterar receitas ou trens já existentes.
+- [x] Rodar gameplay smoke e inicialização headless.
+- [ ] Confirmar exports Android/Web/Windows e Pages no GitHub Actions.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde.
 
 ## Critérios de saída
@@ -67,7 +68,7 @@ Dar uma aplicação prática ao estanho do catálogo periódico e ampliar a cade
 ## Registro de execução
 
 - **Estado anterior:** Update 0.42 estável; código `8eafb16`/Actions #99.
-- **Push documental:** pendente.
-- **Actions documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `6d86d49`.
+- **Actions documental:** run #100 verde para exports Android/Web/Windows e Pages.
+- **Verificação local:** gameplay smoke, migração v33/v34, `git diff --check` e inicialização headless passaram.
 - **Push de código e Actions:** pendentes.

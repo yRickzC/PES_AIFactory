@@ -6,7 +6,7 @@ const TILE_SIZE: float = 32.0
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 33
+const CURRENT_SAVE_VERSION: int = 34
 
 
 func _initialize() -> void:
@@ -1175,6 +1175,8 @@ func _run_checks() -> void:
 		return
 	if not _verify_nichrome_alloy(dungeon_probe):
 		return
+	if not _verify_bronze_locomotive(dungeon_probe):
+		return
 	if not _verify_silicon_save_migration(dungeon_probe):
 		return
 	if not _verify_aluminum_save_migration(dungeon_probe):
@@ -1187,7 +1189,7 @@ func _run_checks() -> void:
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: rail route validation, depot freight, fuel, save migration, smelter recipes, steel alloy, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
+	print("Gameplay check passed: rail route validation, depot freight, fuel, locomotive materials, save migration, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming, local market and save migrations.")
 	quit(0)
 
 
@@ -2401,7 +2403,7 @@ func _verify_local_market(game: Node) -> bool:
 		return false
 	market_event.keycode = KEY_UP
 	game.call("_input", market_event)
-	if not _expect(int(game.get("market_selection")) == 5, "The market selection should wrap upward through the expanded offer list."):
+	if not _expect(int(game.get("market_selection")) == 6, "The market selection should wrap upward through the expanded offer list."):
 		return false
 	market_event.keycode = KEY_DOWN
 	game.call("_input", market_event)
@@ -4018,11 +4020,11 @@ func _verify_nickel_wire_and_circuit(game: Node) -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == save_cell.x and int(row_variant.get("y", -1)) == save_cell.y:
 				saved_mill_row = row_variant
 				break
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 33 and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "Save v33 should preserve nickel-wire inventory and queued wire type."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 34 and str(saved_mill_row.get("wire_output_kind", "")) == "nickel_wire" and int(current_payload.get("inventory", {}).get("nickel_wire", -1)) == 4, "Save v34 should preserve nickel-wire inventory and queued wire type."):
 		return false
 	game.call("_load_game")
 	buildings = game.get("buildings")
-	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading v33 should restore the nickel-wire queue and inventory."):
+	if not _expect(str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire" and int((game.get("inventory") as Dictionary).get("nickel_wire", -1)) == 4, "Loading v34 should restore the nickel-wire queue and inventory."):
 		return false
 
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
@@ -4041,10 +4043,28 @@ func _verify_nickel_wire_and_circuit(game: Node) -> bool:
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	inventory = game.get("inventory")
-	if not _expect(int(inventory.get("nickel_wire", -1)) == 0 and int(buildings[save_cell].get("wire_output", 0)) == 1 and str(buildings[save_cell].get("wire_output_kind", "")) == "copper_wire", "Loading v32 should default the new inventory to zero and interpret old pending wires as copper."):
+	if not _expect(int(inventory.get("nickel_wire", -1)) == 0 and int(inventory.get("bronze_bar", -1)) == 0 and int(buildings[save_cell].get("wire_output", 0)) == 1 and str(buildings[save_cell].get("wire_output_kind", "")) == "copper_wire", "Loading v32 should default new stock to zero and treat old queued wires as copper."):
+		return false
+
+	var v33_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
+	v33_payload["save_version"] = 33
+	var v33_inventory: Dictionary = (v33_payload.get("inventory", {}) as Dictionary).duplicate(true)
+	v33_inventory.erase("bronze_bar")
+	v33_payload["inventory"] = v33_inventory
+	var v33_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(v33_file != null, "Could not write the v33 bronze migration fixture."):
+		return false
+	v33_file.store_string(JSON.stringify(v33_payload))
+	v33_file.close()
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	inventory = game.get("inventory")
+	if not _expect(int(inventory.get("bronze_bar", -1)) == 0 and int(inventory.get("nickel_wire", -1)) == 4 and str(buildings[save_cell].get("wire_output_kind", "")) == "nickel_wire", "Loading v33 should initialize bronze without changing nickel stock or a typed wire queue."):
 		return false
 
 	game.set("buildings", {save_cell: save_mill})
+	inventory = inventory.duplicate(true)
+	inventory["nickel_wire"] = 0
 	game.set("inventory", inventory)
 	player.position = _cell_center(save_cell)
 	game.call("_remove_building", save_cell)
@@ -4662,7 +4682,7 @@ func _verify_rail_train(game: Node) -> bool:
 	shift_six.shift_pressed = true
 	game.call("_input", shift_six)
 	game.set("direction_index", east)
-	if not _expect(str(game.get("selected_building")) == "rail_locomotive" and game.call("_building_cost", "rail_locomotive") == {"steel_plate": 4, "circuit": 2}, "Shift+6 should select the locomotive and show its steel/circuit cost."):
+	if not _expect(str(game.get("selected_building")) == "rail_locomotive" and game.call("_building_cost", "rail_locomotive") == {"steel_plate": 4, "circuit": 2, "bronze_bar": 2}, "Shift+6 should select the locomotive and show its steel/circuit/bronze cost."):
 		return false
 	var route: Dictionary = game.call("_build_rail_route", locomotive_cell, east)
 	if not _expect(bool(route.get("valid", false)) and route.get("route", []).size() == 4 and route.get("station_a") == station_a and route.get("station_b") == station_b, "A straight line with two depot endpoints should produce a complete four-tile route."):
@@ -4693,13 +4713,14 @@ func _verify_rail_train(game: Node) -> bool:
 	var inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
 	inventory["steel_plate"] = 4
 	inventory["circuit"] = 2
+	inventory["bronze_bar"] = 2
 	inventory["refined_fuel"] = 1
 	inventory["carbon_ore"] = 4
 	game.set("inventory", inventory)
 	game.set("buildings", broken)
 	game.call("_place_building", locomotive_cell)
 	inventory = game.get("inventory")
-	if not _expect(int(inventory.get("steel_plate", 0)) == 4 and int(inventory.get("circuit", 0)) == 2 and not bool(game.get("rail_train").get("exists", false)), "Rejecting a broken route should neither install the train nor charge its materials."):
+	if not _expect(int(inventory.get("steel_plate", 0)) == 4 and int(inventory.get("circuit", 0)) == 2 and int(inventory.get("bronze_bar", 0)) == 2 and not bool(game.get("rail_train").get("exists", false)), "Rejecting a broken route should neither install the train nor charge its materials."):
 		return false
 	game.set("buildings", buildings)
 	var source: Dictionary = buildings[station_a]
@@ -4716,7 +4737,7 @@ func _verify_rail_train(game: Node) -> bool:
 	game.call("_place_building", locomotive_cell)
 	var train: Dictionary = game.get("rail_train")
 	inventory = game.get("inventory")
-	if not _expect(bool(train.get("exists", false)) and str(train.get("phase", "")) == "loading" and int(inventory.get("steel_plate", -1)) == 0 and int(inventory.get("circuit", -1)) == 0, "A valid route should install the locomotive and charge its materials once."):
+	if not _expect(bool(train.get("exists", false)) and str(train.get("phase", "")) == "loading" and int(inventory.get("steel_plate", -1)) == 0 and int(inventory.get("circuit", -1)) == 0 and int(inventory.get("bronze_bar", -1)) == 0, "A valid route should install the locomotive and charge its materials once."):
 		return false
 	game.call("_remove_building", Vector2i(22, 20))
 	if not _expect(str((game.get("buildings") as Dictionary)[Vector2i(22, 20)].get("kind", "")) == "rail_track", "Removing a track used by an installed train should leave its route intact."):
@@ -5925,7 +5946,7 @@ func _ore_buffer_count_for_test(ore_buffer: Dictionary) -> int:
 
 
 func _verify_smelter_recipe_modes(game: Node) -> bool:
-	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"], ["silicon_wafer", "Si"], ["aluminum_plate", "Al"], ["nichrome_bar", "NiCr"]]
+	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"], ["silicon_wafer", "Si"], ["aluminum_plate", "Al"], ["nichrome_bar", "NiCr"], ["bronze_bar", "BR"]]
 	for badge_case in badge_cases:
 		if not _expect(str(game.call("_smelter_recipe_badge_text", str(badge_case[0]))) == str(badge_case[1]), "Each smelter mode should have its explicit short map label."):
 			return false
@@ -5961,7 +5982,7 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 	game.set("vehicle_state", distant_vehicle)
 	game.set("buildings", {near_cell: near_smelter, other_cell: other_smelter})
 	player.position = _cell_center(near_cell)
-	for expected_mode in ["copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "automatic"]:
+	for expected_mode in ["copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "bronze_bar", "automatic"]:
 		var interact_key := InputEventKey.new()
 		interact_key.pressed = true
 		interact_key.keycode = KEY_E
@@ -5974,7 +5995,7 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 			return false
 	game.call("_refresh_hud")
 	var hud_label: Label = game.get("hud_label")
-	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr") and hud_label.text.contains("placa Al"), "The surface HUD should explain the aluminum and nichrome recipes and show processed stock."):
+	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR") and hud_label.text.contains("placa Al"), "The surface HUD should explain the aluminum, nichrome and bronze recipes and show processed stock."):
 		return false
 
 	var recipe_cell := Vector2i(50, 50)
@@ -6203,7 +6224,7 @@ func _verify_nichrome_alloy(game: Node) -> bool:
 		return false
 	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 33 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v33."):
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 34 and int(current_payload.get("inventory", {}).get("nichrome_bar", -1)) == 3, "The alloy should persist in save v34."):
 		return false
 	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 31
@@ -6228,6 +6249,161 @@ func _verify_nichrome_alloy(game: Node) -> bool:
 	game.set("rail_train", original_rail_train)
 	game.set("inventory", original_inventory)
 	game.set("villagers", original_villagers)
+	player.position = original_player_position
+	return true
+
+
+func _verify_bronze_locomotive(game: Node) -> bool:
+	var player: Node2D = game.get("player") as Node2D
+	var original_player_position := player.position
+	var tin_ore := str(game.call("_element_item_id", 50, "Sn"))
+	var original_buildings: Dictionary = (game.get("buildings") as Dictionary).duplicate(true)
+	var original_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	var original_train: Dictionary = (game.get("rail_train") as Dictionary).duplicate(true)
+	var original_layer := str(game.get("current_layer"))
+	var original_market_side := str(game.get("market_side"))
+	var original_market_selection := int(game.get("market_selection"))
+	var east := (game.get("DIRECTIONS") as Array).find(Vector2i(1, 0))
+	if not _expect(east >= 0, "Bronze production should use the established east-facing direction."):
+		return false
+	if not _expect(str(game.call("_smelter_product", {"copper_ore": 2, tin_ore: 1}, "bronze_bar")) == "bronze_bar" and (game.call("_smelter_input_ores", {"copper_ore": 2, tin_ore: 1}, "bronze_bar") as Array) == ["copper_ore", "copper_ore", tin_ore] and str(game.call("_smelter_product", {"copper_ore": 1, tin_ore: 1}, "bronze_bar")).is_empty(), "Bronze should require exactly two copper ores and one tin ore, and wait for a full manual batch."):
+		return false
+	var storage_kinds: Array = game.get("STORAGE_ITEM_KINDS")
+	var bronze_stock: Dictionary = game.call("_normalize_storage_buffer", {"bronze_bar": 2})
+	var bronze_filter: Dictionary = game.call("_storage_depot_output_choice", bronze_stock, 0, "bronze_bar")
+	if not _expect(storage_kinds.has("bronze_bar") and int(bronze_stock.get("bronze_bar", 0)) == 2 and str(bronze_filter.get("item", "")) == "bronze_bar" and str(game.call("_item_name", "bronze_bar")) == "barra de bronze", "Bronze should have a localized name and work with storage and filtered output."):
+		return false
+	var buy_found := false
+	var sell_found := false
+	game.set("market_side", "buy")
+	for offer_variant in game.call("_market_offers"):
+		var offer: Dictionary = offer_variant
+		if str(offer.get("item", "")) == "bronze_bar" and int(offer.get("price", 0)) == 24:
+			buy_found = true
+	game.set("market_side", "sell")
+	var market_inventory: Dictionary = original_inventory.duplicate(true)
+	market_inventory["bronze_bar"] = 1
+	game.set("inventory", market_inventory)
+	for offer_variant in game.call("_market_offers"):
+		var offer: Dictionary = offer_variant
+		if str(offer.get("item", "")) == "bronze_bar" and int(offer.get("price", 0)) == 16:
+			sell_found = true
+	if not _expect(buy_found and sell_found, "The market should buy and sell bronze bars."):
+		return false
+
+	game.set("current_layer", "surface")
+	var smelter_cell := Vector2i(70, 70)
+	var output_cell := smelter_cell + Vector2i(1, 0)
+	var smelter := _test_factory_building("smelter", east)
+	smelter["smelter_recipe_mode"] = "bronze_bar"
+	smelter["ore_buffer"] = {"copper_ore": 2, tin_ore: 1, "iron_ore": 1}
+	smelter["timer"] = 2.19
+	var output_belt := _test_factory_building("belt", east)
+	var inventory: Dictionary = original_inventory.duplicate(true)
+	inventory["bronze_bar"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", {smelter_cell: smelter, output_cell: output_belt})
+	game.call("_advance_factory", 0.02)
+	var buildings: Dictionary = game.get("buildings")
+	var ore_buffer: Dictionary = buildings[smelter_cell].get("ore_buffer", {})
+	if not _expect(str(buildings[output_cell].get("cargo", "")) == "bronze_bar" and int(ore_buffer.get("copper_ore", 0)) == 0 and int(ore_buffer.get(tin_ore, 0)) == 0 and int(ore_buffer.get("iron_ore", 0)) == 1 and int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 0, "Manual bronze smelting should send one bar to the belt and consume only its copper and tin inputs."):
+		return false
+
+	smelter = _test_factory_building("smelter", east)
+	smelter["smelter_recipe_mode"] = "bronze_bar"
+	smelter["ore_buffer"] = {"copper_ore": 1, tin_ore: 1}
+	smelter["timer"] = 1.7
+	game.set("buildings", {smelter_cell: smelter})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	ore_buffer = buildings[smelter_cell].get("ore_buffer", {})
+	if not _expect(int(ore_buffer.get("copper_ore", 0)) == 1 and int(ore_buffer.get(tin_ore, 0)) == 1 and is_zero_approx(float(buildings[smelter_cell].get("timer", -1.0))) and int((game.get("inventory") as Dictionary).get("bronze_bar", 0)) == 0, "An incomplete manual bronze batch should keep its ores and reset partial progress."):
+		return false
+
+	smelter = _test_factory_building("smelter", east)
+	smelter["smelter_recipe_mode"] = "bronze_bar"
+	smelter["ore_buffer"] = {"copper_ore": 2, tin_ore: 1}
+	smelter["timer"] = 2.19
+	output_belt = _test_factory_building("belt", east)
+	output_belt["cargo"] = "iron_plate"
+	game.set("buildings", {smelter_cell: smelter, output_cell: output_belt, output_cell + Vector2i(1, 0): _test_factory_building("belt", east)})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	ore_buffer = buildings[smelter_cell].get("ore_buffer", {})
+	if not _expect(int(ore_buffer.get("copper_ore", 0)) == 2 and int(ore_buffer.get(tin_ore, 0)) == 1 and str(buildings[output_cell].get("cargo", "")) == "iron_plate", "A blocked output belt should preserve the full bronze batch."):
+		return false
+
+	smelter = _test_factory_building("smelter", east)
+	smelter["ore_buffer"] = {"copper_ore": 2, tin_ore: 1}
+	smelter["timer"] = 2.19
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["bronze_bar"] = 0
+	game.set("inventory", inventory)
+	game.set("buildings", {smelter_cell: smelter})
+	game.call("_advance_factory", 0.02)
+	buildings = game.get("buildings")
+	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", 0)) == 1 and (buildings[smelter_cell].get("ore_buffer", {}) as Dictionary).is_empty(), "Automatic smelting should prioritize one complete bronze batch."):
+		return false
+
+	var station_a := Vector2i(18, 18)
+	var station_b := Vector2i(20, 18)
+	var source_depot := _test_factory_building("storage_depot", east)
+	source_depot["stored_items"] = {"bronze_bar": 1}
+	source_depot["storage_output_filter"] = "bronze_bar"
+	var destination_depot := _test_factory_building("storage_depot", east)
+	game.set("buildings", {station_a: source_depot, station_b: destination_depot})
+	game.set("rail_train", {"exists": true, "route": [station_a, Vector2i(19, 18), station_b], "station_a": station_a, "station_b": station_b, "track_index": 0, "target_index": 2, "travel_direction": 1, "travel_progress": 0.0, "phase": "loading", "timer": 0.0, "cargo": [], "fuel": 1})
+	game.call("_advance_rail_train", 0.66)
+	game.call("_advance_rail_train", 0.66)
+	var train: Dictionary = game.get("rail_train")
+	if not _expect(str(train.get("phase", "")) == "moving" and (train.get("cargo", []) as Array).has("bronze_bar"), "The freight train should load filtered bronze from a depot."):
+		return false
+	game.call("_advance_rail_train", 2.0)
+	game.call("_advance_rail_train", 0.66)
+	buildings = game.get("buildings")
+	if not _expect(int(buildings[station_b].get("stored_items", {}).get("bronze_bar", 0)) == 1, "The freight train should deliver bronze to the destination depot."):
+		return false
+
+	var save_cell := Vector2i(100, 70)
+	var save_smelter := _test_factory_building("smelter", east)
+	save_smelter["smelter_recipe_mode"] = "steel_plate"
+	inventory = (game.get("inventory") as Dictionary).duplicate(true)
+	inventory["bronze_bar"] = 3
+	inventory["steel_plate"] = 7
+	game.set("inventory", inventory)
+	game.set("buildings", {save_cell: save_smelter})
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the bronze save."):
+		return false
+	var current_payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(current_payload is Dictionary and int(current_payload.get("save_version", 0)) == 34 and int(current_payload.get("inventory", {}).get("bronze_bar", -1)) == 3 and str(current_payload.get("buildings", [])[0].get("smelter_recipe_mode", "")) == "steel_plate", "Save v34 should preserve bronze stock and existing smelter mode."):
+		return false
+	game.call("_load_game")
+	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 3 and str((game.get("buildings") as Dictionary)[save_cell].get("smelter_recipe_mode", "")) == "steel_plate", "Loading v34 should restore bronze stock and the smelter mode."):
+		return false
+	var legacy_payload: Dictionary = (current_payload as Dictionary).duplicate(true)
+	legacy_payload["save_version"] = 33
+	var legacy_inventory: Dictionary = (legacy_payload.get("inventory", {}) as Dictionary).duplicate(true)
+	legacy_inventory.erase("bronze_bar")
+	legacy_inventory["iron_plate"] = 5
+	legacy_payload["inventory"] = legacy_inventory
+	var legacy_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_file != null, "Could not write the v33 bronze migration fixture."):
+		return false
+	legacy_file.store_string(JSON.stringify(legacy_payload))
+	legacy_file.close()
+	game.call("_load_game")
+	if not _expect(int((game.get("inventory") as Dictionary).get("bronze_bar", -1)) == 0 and int((game.get("inventory") as Dictionary).get("iron_plate", -1)) == 5, "Loading v33 should add zero bronze without changing existing inventory."):
+		return false
+
+	game.set("buildings", original_buildings)
+	game.set("inventory", original_inventory)
+	game.set("rail_train", original_train)
+	game.set("current_layer", original_layer)
+	game.set("market_side", original_market_side)
+	game.set("market_selection", original_market_selection)
 	player.position = original_player_position
 	return true
 
