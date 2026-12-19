@@ -85,7 +85,7 @@ func _advance_ship_foundry(delta: float) -> void:
 	if not ship_orbital or ship_crew.is_empty():
 		return
 	var counts: Dictionary = _ship_stats()["counts"]
-	if int(counts.get("orbital_foundry", 0)) < 1 or str(ship_crew[0].get("role", "")) != "blacksmith":
+	if int(counts.get("orbital_foundry", 0)) < 1 or not _ship_has_crew_role("blacksmith"):
 		return
 	var stats := _ship_stats()
 	if _ship_cargo_unit_count() > int(stats.get("cargo_capacity", 0)):
@@ -125,21 +125,71 @@ func _ship_foundry_work_summary() -> String:
 	var counts: Dictionary = _ship_stats()["counts"]
 	var names: Array[String] = []
 	for member in ship_crew:
-		names.append(str(member.get("name", "Ferreiro")))
+		names.append("%s (%s)" % [str(member.get("name", "Tripulante")), _ship_crew_role_name(str(member.get("role", "")))])
 	var crew_text := ", ".join(names) if not names.is_empty() else "sem tripulante"
-	var work_text := "sem fundição instalada"
+	var foundry_text := "sem módulo"
 	if int(counts.get("orbital_foundry", 0)) > 0:
-		if ship_crew.is_empty():
-			work_text = "aguardando ferreiro"
+		if not _ship_has_crew_role("blacksmith"):
+			foundry_text = "aguardando ferreiro"
 		elif not ship_orbital:
-			work_text = "aguardando lançamento"
+			foundry_text = "aguardando lançamento"
 		elif _ship_cargo_unit_count() > int(_ship_stats().get("cargo_capacity", 0)):
-			work_text = "porão excede a capacidade"
+			foundry_text = "porão excede a capacidade"
 		elif int(ship_cargo.get("iron_ore", 0)) < 1 or int(ship_cargo.get("carbon_ore", 0)) < 1:
-			work_text = "aguardando minério de ferro e carbono no porão"
+			foundry_text = "aguardando ferro e carbono no porão"
 		else:
-			work_text = "fundindo %.1f/%.1f s" % [ship_foundry_progress, SHIP_FOUNDRY_SECONDS_PER_BATCH]
-	return "Tripulação %d/%d · %s\nFundição orbital · %s" % [ship_crew.size(), int(counts.get("crew_quarters", 0)), crew_text, work_text]
+			foundry_text = "fundindo %.1f/%.1f s" % [ship_foundry_progress, SHIP_FOUNDRY_SECONDS_PER_BATCH]
+	var hydroponics_text := "sem módulo"
+	if int(counts.get("hydroponics", 0)) > 0:
+		if not _ship_has_crew_role("farmer"):
+			hydroponics_text = "aguardando fazendeiro"
+		elif not ship_orbital:
+			hydroponics_text = "aguardando lançamento"
+		elif not _ship_hydroponics_has_recipe():
+			hydroponics_text = "aguardando semente ou espaço no porão"
+		else:
+			hydroponics_text = "cultivando %.1f/%.1f s" % [ship_hydroponics_progress, SHIP_HYDROPONICS_SECONDS_PER_BATCH]
+	return "Tripulação %d/%d · %s\nFundição orbital · %s\nHidroponia · %s" % [ship_crew.size(), int(counts.get("crew_quarters", 0)), crew_text, foundry_text, hydroponics_text]
+
+
+func _advance_ship_hydroponics(delta: float) -> void:
+	if not ship_orbital or not _ship_has_crew_role("farmer"):
+		return
+	var counts: Dictionary = _ship_stats()["counts"]
+	if int(counts.get("hydroponics", 0)) < 1:
+		return
+	var time_remaining := maxf(delta, 0.0)
+	var produced := false
+	while time_remaining > 0.0 and _ship_hydroponics_has_recipe():
+		var time_to_batch := SHIP_HYDROPONICS_SECONDS_PER_BATCH - ship_hydroponics_progress
+		var elapsed := minf(time_remaining, time_to_batch)
+		ship_hydroponics_progress += elapsed
+		time_remaining -= elapsed
+		if ship_hydroponics_progress >= SHIP_HYDROPONICS_SECONDS_PER_BATCH:
+			_consume_ship_cargo("crop_seed")
+			ship_cargo["crop_seed"] = int(ship_cargo.get("crop_seed", 0)) + 1
+			ship_cargo["field_food"] = int(ship_cargo.get("field_food", 0)) + 2
+			ship_hydroponics_progress = 0.0
+			produced = true
+			status_message = "Hidroponia orbital: +2 frutas solares e 1 semente no porão."
+	if produced and shipyard_open and is_instance_valid(ship_workshop_ui):
+		ship_workshop_ui.call("refresh")
+
+
+func _ship_hydroponics_has_recipe() -> bool:
+	if int(ship_cargo.get("crop_seed", 0)) < 1:
+		return false
+	var stats := _ship_stats()
+	var used := _ship_cargo_unit_count()
+	var capacity := int(stats.get("cargo_capacity", 0))
+	return used <= capacity and used - 1 + 3 <= capacity
+
+
+func _ship_crew_role_name(role: String) -> String:
+	match role:
+		"blacksmith": return "ferreiro"
+		"farmer": return "fazendeiro"
+	return "tripulante"
 
 
 func _on_ship_workshop_action(action: String) -> void:

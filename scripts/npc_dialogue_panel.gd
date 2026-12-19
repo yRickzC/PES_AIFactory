@@ -87,7 +87,7 @@ func open(villager: Dictionary, work_status: String = "", crew_status: String = 
 	_portrait.texture = PixelActorArt.villager_texture(villager, posmod(floori(float(Time.get_ticks_msec()) / 220.0), 2))
 	_market_button.visible = role == "trader"
 	_work_button.visible = ["blacksmith", "farmer"].has(role)
-	_crew_button.visible = role == "blacksmith"
+	_crew_button.visible = ["blacksmith", "farmer"].has(role)
 	_crew_button.disabled = not crew_status.begins_with("Pronto:")
 	_crew_button.tooltip_text = crew_status
 	var job_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))

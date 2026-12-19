@@ -22,7 +22,7 @@ func _serialize_ship_design() -> Dictionary:
 		var cell: Vector2i = cell_variant
 		if ship_modules.has(cell):
 			finish_rows.append({"x": cell.x, "y": cell.y, "finish": clampi(int(ship_finishes[cell]), 0, SHIP_FINISH_COLORS.size() - 1)})
-	return {"modules": module_rows, "finishes": finish_rows, "crew": ship_crew.duplicate(true), "foundry_progress": clampf(ship_foundry_progress, 0.0, 2.999), "fuel": ship_fuel, "orbital": ship_orbital, "deck": shipyard_deck, "selected_finish": shipyard_selected_finish}
+	return {"modules": module_rows, "finishes": finish_rows, "crew": ship_crew.duplicate(true), "foundry_progress": clampf(ship_foundry_progress, 0.0, 2.999), "hydroponics_progress": clampf(ship_hydroponics_progress, 0.0, 89.999), "fuel": ship_fuel, "orbital": ship_orbital, "deck": shipyard_deck, "selected_finish": shipyard_selected_finish}
 
 
 func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
@@ -30,6 +30,7 @@ func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
 	ship_finishes.clear()
 	ship_crew.clear()
 	ship_foundry_progress = 0.0
+	ship_hydroponics_progress = 0.0
 	ship_fuel = 0
 	ship_orbital = false
 	shipyard_open = false
@@ -82,17 +83,26 @@ func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
 					continue
 				var crew_row: Dictionary = row_variant
 				var crew_id := str(crew_row.get("id", ""))
-				if crew_id.is_empty() or str(crew_row.get("role", "")) != "blacksmith":
+				var role := str(crew_row.get("role", ""))
+				if crew_id.is_empty() or not ["blacksmith", "farmer"].has(role):
+					continue
+				if role == "blacksmith" and int(counts.get("orbital_foundry", 0)) < 1:
+					continue
+				if role == "farmer" and int(counts.get("hydroponics", 0)) < 1:
 					continue
 				var duplicate_id := false
+				var duplicate_role := false
 				for saved_member in ship_crew:
 					if str(saved_member.get("id", "")) == crew_id:
 						duplicate_id = true
-						break
-				if not duplicate_id:
-					ship_crew.append({"id": crew_id, "name": str(crew_row.get("name", "Ferreiro")), "role": "blacksmith", "species_name": str(crew_row.get("species_name", "Espécie nativa"))})
-	if not ship_crew.is_empty():
+					if str(saved_member.get("role", "")) == role:
+						duplicate_role = true
+				if not duplicate_id and not duplicate_role:
+					ship_crew.append({"id": crew_id, "name": str(crew_row.get("name", "Tripulante")), "role": role, "species_name": str(crew_row.get("species_name", "Espécie nativa"))})
+	if _ship_has_crew_role("blacksmith"):
 		ship_foundry_progress = clampf(float(saved_ship.get("foundry_progress", 0.0)), 0.0, 2.999)
+	if _ship_has_crew_role("farmer"):
+		ship_hydroponics_progress = clampf(float(saved_ship.get("hydroponics_progress", 0.0)), 0.0, 89.999)
 	var saved_deck := str(saved_ship.get("deck", "logic"))
 	shipyard_deck = saved_deck if ["logic", "visual"].has(saved_deck) else "logic"
 	shipyard_selected_finish = clampi(int(saved_ship.get("selected_finish", 0)), 0, SHIP_FINISH_COLORS.size() - 1)

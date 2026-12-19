@@ -8,17 +8,20 @@ const SHIP_PART_COSTS: Dictionary = {
 	"cargo_hold": {"steel_plate": 2, "circuit": 1},
 	"crew_quarters": {"steel_plate": 2, "wood": 2},
 	"orbital_foundry": {"steel_plate": 3, "circuit": 2},
+	"hydroponics": {"steel_plate": 2, "circuit": 1, "aluminum_plate": 1},
 }
-const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3, "cargo_hold": 4, "crew_quarters": 4, "orbital_foundry": 7}
+const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3, "cargo_hold": 4, "crew_quarters": 4, "orbital_foundry": 7, "hydroponics": 6}
 const SHIP_FINISH_COLORS: Array[Color] = [Color("55734d"), Color("8b6f4e"), Color("668d9d"), Color("a9a78c")]
 const SHIP_FUEL_PER_TANK: int = 4
 const SHIP_FOUNDRY_SECONDS_PER_BATCH: float = 3.0
-const MAX_SHIP_CREW: int = 1
+const SHIP_HYDROPONICS_SECONDS_PER_BATCH: float = 90.0
+const MAX_SHIP_CREW: int = 2
 const MAX_SHIP_MODULES: int = 128
 const MAX_SHIP_COORDINATE: int = 16
 
 var ship_crew: Array[Dictionary] = []
 var ship_foundry_progress: float = 0.0
+var ship_hydroponics_progress: float = 0.0
 
 
 func _ensure_ship_workshop_ui() -> void:
@@ -165,8 +168,11 @@ func _remove_ship_module(cell: Vector2i) -> void:
 	if kind == "crew_quarters" and int(current_counts.get("crew_quarters", 0)) <= ship_crew.size():
 		status_message = "Adicione outro alojamento antes de remover o usado pela tripulação."
 		return
-	if kind == "orbital_foundry" and ship_crew.size() > 0 and int(current_counts.get("orbital_foundry", 0)) <= 1:
+	if kind == "orbital_foundry" and _ship_has_crew_role("blacksmith") and int(current_counts.get("orbital_foundry", 0)) <= 1:
 		status_message = "A tripulação precisa da fundição orbital para continuar trabalhando."
+		return
+	if kind == "hydroponics" and _ship_has_crew_role("farmer") and int(current_counts.get("hydroponics", 0)) <= 1:
+		status_message = "O fazendeiro precisa da hidroponia orbital para continuar trabalhando."
 		return
 	remaining.erase(cell)
 	if not _ship_layout_connected(remaining):
@@ -216,6 +222,7 @@ func _ship_part_name(kind: String) -> String:
 		"cargo_hold": return "porão de carga"
 		"crew_quarters": return "alojamento"
 		"orbital_foundry": return "fundição orbital"
+		"hydroponics": return "hidroponia orbital"
 		"remove": return "modo de desmontagem"
 	return "peça"
 
@@ -236,7 +243,7 @@ func _ship_grid_bounds() -> Array[int]:
 
 
 func _ship_stats() -> Dictionary:
-	var counts: Dictionary = {"core": 0, "hull": 0, "engine": 0, "tank": 0, "cargo_hold": 0, "crew_quarters": 0, "orbital_foundry": 0}
+	var counts: Dictionary = {"core": 0, "hull": 0, "engine": 0, "tank": 0, "cargo_hold": 0, "crew_quarters": 0, "orbital_foundry": 0, "hydroponics": 0}
 	var mass := 0
 	var thrust := 0
 	var capacity := 0
@@ -260,8 +267,10 @@ func _ship_stats() -> Dictionary:
 		reasons.append("1 tanque")
 	if ship_crew.size() > int(counts["crew_quarters"]):
 		reasons.append("alojamento para a tripulação")
-	if not ship_crew.is_empty() and int(counts["orbital_foundry"]) < 1:
+	if _ship_has_crew_role("blacksmith") and int(counts["orbital_foundry"]) < 1:
 		reasons.append("fundição para o ferreiro")
+	if _ship_has_crew_role("farmer") and int(counts["hydroponics"]) < 1:
+		reasons.append("hidroponia para o fazendeiro")
 	if thrust < mass:
 		reasons.append("empuxo %d/%d" % [thrust, mass])
 	return {
@@ -273,6 +282,13 @@ func _ship_stats() -> Dictionary:
 		"ready": reasons.is_empty(),
 		"reasons": reasons,
 	}
+
+
+func _ship_has_crew_role(role: String) -> bool:
+	for member in ship_crew:
+		if str(member.get("role", "")) == role:
+			return true
+	return false
 
 
 func _refuel_ship() -> void:

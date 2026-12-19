@@ -19,12 +19,13 @@ func _villager_ship_crew_status(villager_id: String) -> String:
 	if not villagers.has(villager_id):
 		return "Morador não encontrado."
 	var villager: Dictionary = villagers[villager_id]
-	if str(villager.get("role", "")) != "blacksmith":
-		return "Somente o ferreiro tem posto orbital nesta versão."
+	var role := str(villager.get("role", ""))
+	if not ["blacksmith", "farmer"].has(role):
+		return "Este ofício ainda não tem um posto orbital."
 	if bool(villager.get("hostile", false)) or bool(villager.get("threatened", false)):
-		return "O ferreiro não aceita embarcar enquanto estiver hostil ou ameaçado."
+		return "O morador não aceita embarcar enquanto estiver hostil ou ameaçado."
 	if str(villager.get("request_state", "")) != "complete" or int(villager.get("relationship", 0)) < 20:
-		return "Complete o pedido do ferreiro e alcance relação 20 antes de convidá-lo."
+		return "Complete o pedido e alcance relação 20 antes de convidar este morador."
 	if ship_orbital:
 		return "Convide a tripulação antes de lançar a nave."
 	if not orbital_survey_unlocked:
@@ -32,13 +33,20 @@ func _villager_ship_crew_status(villager_id: String) -> String:
 	var counts: Dictionary = _ship_stats()["counts"]
 	if int(counts.get("crew_quarters", 0)) < 1:
 		return "Instale um alojamento na nave para abrir uma vaga."
-	if int(counts.get("orbital_foundry", 0)) < 1:
+	if role == "blacksmith" and int(counts.get("orbital_foundry", 0)) < 1:
 		return "Instale uma fundição orbital para o ferreiro trabalhar."
+	if role == "farmer" and int(counts.get("hydroponics", 0)) < 1:
+		return "Instale hidroponia orbital para o fazendeiro trabalhar."
 	if int(counts.get("cargo_hold", 0)) < 1:
-		return "Instale um porão de carga para guardar minério e placas."
+		return "Instale um porão de carga para guardar os materiais e produtos."
 	if ship_crew.size() >= mini(MAX_SHIP_CREW, int(counts.get("crew_quarters", 0))):
 		return "A tripulação e as vagas de alojamento estão completas."
-	return "Pronto: o ferreiro pode embarcar e operar a fundição orbital."
+	for member in ship_crew:
+		if str(member.get("id", "")) == villager_id:
+			return "Este morador já está na tripulação."
+		if str(member.get("role", "")) == role:
+			return "A nave já tem um %s para este posto." % ("ferreiro" if role == "blacksmith" else "fazendeiro")
+	return "Pronto: este morador pode embarcar e operar seu posto orbital."
 
 
 func _recruit_ship_crew(villager_id: String) -> void:
@@ -47,7 +55,8 @@ func _recruit_ship_crew(villager_id: String) -> void:
 		status_message = crew_status
 		return
 	var villager: Dictionary = villagers[villager_id]
-	ship_crew.append({"id": villager_id, "name": str(villager.get("name", "Ferreiro")), "role": "blacksmith", "species_name": str(villager.get("species_name", "Espécie nativa"))})
+	var role := str(villager.get("role", "blacksmith"))
+	ship_crew.append({"id": villager_id, "name": str(villager.get("name", "Tripulante")), "role": role, "species_name": str(villager.get("species_name", "Espécie nativa"))})
 	villagers.erase(villager_id)
 	for cell_variant in city_buildings.keys():
 		var cell: Vector2i = cell_variant
@@ -56,7 +65,7 @@ func _recruit_ship_crew(villager_id: String) -> void:
 			home["resident_id"] = ""
 			home["vacant_since_day"] = world_day_count
 			city_buildings[cell] = home
-	status_message = "%s embarcou para operar a fundição orbital." % str(villager.get("name", "O ferreiro"))
+	status_message = "%s embarcou para operar a %s orbital." % [str(villager.get("name", "O morador")), "fundição" if role == "blacksmith" else "hidroponia"]
 	if is_instance_valid(ship_workshop_ui):
 		ship_workshop_ui.call("refresh")
 
