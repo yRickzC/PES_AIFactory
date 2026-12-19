@@ -463,6 +463,8 @@ Os números 0.x continuam enquanto qualquer item da visão original do usuário 
 
 Plano: [`update-0.40-catalogo-periodico.md`](update-0.40-catalogo-periodico.md).
 
+- **Estado local:** catálogo, depósitos seedados, fundição genérica, tela, comércio e migração v30→v31 implementados; gameplay, smoke, Graphify e diff check passaram. Plano documental em `8a9264b`/Actions #94 verde; código e Actions ainda pendentes.
+
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
 - Planetas, luas e regiões procedurais habitáveis ou hostis; superfície e caverna com recursos relacionados; progressão de exploração e movimento.

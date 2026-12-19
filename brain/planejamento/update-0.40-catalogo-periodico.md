@@ -40,18 +40,19 @@ Preparar uma representação consistente e expansível dos 118 elementos químic
 
 ### Produção
 
-- [ ] Implementar e validar o catálogo canônico dos 118 elementos.
-- [ ] Migrar IDs antigos sem renomear recursos persistidos.
-- [ ] Integrar catálogo, descoberta e origem à interface sem sobrecarregar o HUD.
-- [ ] Permitir a circulação/venda dos recursos cadastrados e manter utilidade para cada item disponibilizado.
-- [ ] Migrar saves v30 para a nova estrutura sem perda de estado.
+- [x] Implementar e validar o catálogo canônico dos 118 elementos.
+- [x] Migrar IDs antigos sem renomear recursos persistidos.
+- [x] Integrar catálogo, descoberta e origem à interface sem sobrecarregar o HUD.
+- [x] Permitir a circulação/venda dos recursos cadastrados e manter utilidade para cada item disponibilizado.
+- [x] Migrar saves v30 para a nova estrutura sem perda de estado.
 
 ### Verificação e entrega
 
-- [ ] Testar quantidade e unicidade dos 118 registros, aliases antigos e distribuição determinística.
-- [ ] Testar consulta do catálogo, comércio e transporte dos elementos adicionados.
-- [ ] Cobrir save/load e migração v30, incluindo inventário e cargas já existentes.
-- [ ] Rodar gameplay smoke e exports Android/Web/Windows com deploy Pages pelo Actions.
+- [x] Testar quantidade e unicidade dos 118 registros, aliases antigos e distribuição determinística.
+- [x] Testar consulta do catálogo, comércio e transporte dos elementos adicionados.
+- [x] Cobrir save/load e migração v30, incluindo inventário e cargas já existentes.
+- [x] Rodar gameplay smoke local e smoke de inicialização.
+- [ ] Confirmar exports Android/Web/Windows e deploy Pages pelo Actions.
 - [ ] Fazer o push de código depois de o push documental e seu workflow passarem.
 
 ## Critérios de saída
@@ -64,7 +65,7 @@ Preparar uma representação consistente e expansível dos 118 elementos químic
 
 ## Registro de execução
 
-- **Push documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** commit `8a9264b` em `master`; Actions run #94 verde.
+- **Verificação local:** `godot --headless --path . --script tests/verify_game.gd`, `godot --headless --path . --quit-after 2`, `graphify update .` e `git diff --check` aprovados.
 - **Push de código:** pendente.
 - **Actions do código:** pendente.

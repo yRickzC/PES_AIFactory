@@ -3,6 +3,7 @@ extends Node2D
 const TILE_SIZE: float = 32.0
 const WORLD_SIZE: int = 80
 const DEFAULT_SEED: int = 73421
+const PERIODIC_ELEMENT_DATA_PATH: String = "res://data/periodic_elements.json"
 const PLAYER_MAX_HP: int = 6
 const BOSS_MAX_HP: int = 8
 const TERRAIN_GRASS: int = 0
@@ -21,14 +22,16 @@ const BIOME_RESOURCE_MULTIPLIERS: Dictionary = {
 	BIOME_DESERT: {"wood": 0.35, "stone": 1.1, "copper_ore": 1.55, "carbon_ore": 1.55, "iron_ore": 0.85, "silicon_ore": 1.5, "aluminum_ore": 1.45},
 	BIOME_HIGHLANDS: {"wood": 0.65, "stone": 1.45, "copper_ore": 0.85, "carbon_ore": 0.85, "iron_ore": 1.6, "silicon_ore": 1.15, "aluminum_ore": 1.0},
 }
-const ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore"]
-const ORE_TO_PLATE: Dictionary = {
+const LEGACY_ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore"]
+const LEGACY_ORE_TO_PRODUCT: Dictionary = {
 	"copper_ore": "copper_plate",
 	"carbon_ore": "copper_plate",
 	"iron_ore": "iron_plate",
 	"silicon_ore": "silicon_wafer",
 	"aluminum_ore": "aluminum_plate",
 }
+const LEGACY_ELEMENT_ITEM_IDS: Dictionary = {"C": "carbon_ore", "Al": "aluminum_ore", "Si": "silicon_ore", "Fe": "iron_ore", "Cu": "copper_ore"}
+const LEGACY_ELEMENT_PRODUCT_IDS: Dictionary = {"C": "copper_plate", "Al": "aluminum_plate", "Si": "silicon_wafer", "Fe": "iron_plate", "Cu": "copper_plate"}
 const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
@@ -103,7 +106,7 @@ const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
-const STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate"]
+const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate"]
 const REFINED_FUEL_VALUE: int = 3
 const RAIL_TRAIN_CAPACITY: int = 8
 const RAIL_TRAIN_FUEL_CAPACITY: int = 4
@@ -154,6 +157,15 @@ var biomes: Dictionary = {}
 var resources: Dictionary = {}
 var cave_resource_pillars: Dictionary = {}
 var buildings: Dictionary = {}
+var ORE_KINDS: Array[String] = []
+var ORE_TO_PLATE: Dictionary = {}
+var STORAGE_ITEM_KINDS: Array = []
+var periodic_elements: Array[Dictionary] = []
+var periodic_element_by_id: Dictionary = {}
+var periodic_element_by_product_id: Dictionary = {}
+var discovered_elements: Dictionary = {}
+var element_catalog_open: bool = false
+var element_catalog_selection: int = 0
 var rail_train: Dictionary = {"exists": false, "route": [], "cargo": [], "fuel": 0}
 var terrain_noise: FastNoiseLite
 var copper_noise: FastNoiseLite
@@ -228,6 +240,7 @@ var melee_damage_bonus: int = 0
 
 
 func _ready() -> void:
+	_initialize_element_catalog()
 	_generate_world()
 	player.position = _cell_center(spawn_cell)
 	camera.position_smoothing_enabled = true
@@ -237,8 +250,114 @@ func _ready() -> void:
 	queue_redraw()
 
 
+func _initialize_element_catalog() -> void:
+	ORE_KINDS = LEGACY_ORE_KINDS.duplicate()
+	ORE_TO_PLATE = LEGACY_ORE_TO_PRODUCT.duplicate(true)
+	STORAGE_ITEM_KINDS = BASE_STORAGE_ITEM_KINDS.duplicate()
+	periodic_elements.clear()
+	periodic_element_by_id.clear()
+	periodic_element_by_product_id.clear()
+	var file := FileAccess.open(PERIODIC_ELEMENT_DATA_PATH, FileAccess.READ)
+	if file == null:
+		push_error("Não foi possível abrir o catálogo periódico de elementos.")
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if not parsed is Array:
+		push_error("O catálogo periódico não contém uma lista válida.")
+		return
+	for row_variant in parsed:
+		if not row_variant is Dictionary:
+			continue
+		var element: Dictionary = row_variant.duplicate(true)
+		var atomic_number := int(element.get("z", 0))
+		var symbol := str(element.get("symbol", ""))
+		if atomic_number < 1 or atomic_number > 118 or symbol.is_empty():
+			continue
+		var item_id := _element_item_id(atomic_number, symbol)
+		var product_id := _element_product_id(atomic_number, symbol)
+		element["item_id"] = item_id
+		element["product_id"] = product_id
+		periodic_elements.append(element)
+		periodic_element_by_id[item_id] = element
+		periodic_element_by_product_id[product_id] = element
+		if not ORE_KINDS.has(item_id):
+			ORE_KINDS.append(item_id)
+		ORE_TO_PLATE[item_id] = product_id
+		if not STORAGE_ITEM_KINDS.has(item_id):
+			STORAGE_ITEM_KINDS.append(item_id)
+		if not STORAGE_ITEM_KINDS.has(product_id):
+			STORAGE_ITEM_KINDS.append(product_id)
+		if not inventory.has(item_id):
+			inventory[item_id] = 0
+		if not inventory.has(product_id):
+			inventory[product_id] = 0
+	discovered_elements.clear()
+	element_catalog_selection = 0
+
+
+func _element_item_id(atomic_number: int, symbol: String) -> String:
+	if LEGACY_ELEMENT_ITEM_IDS.has(symbol):
+		return str(LEGACY_ELEMENT_ITEM_IDS[symbol])
+	return "element_%03d_%s_ore" % [atomic_number, symbol.to_lower()]
+
+
+func _element_product_id(atomic_number: int, symbol: String) -> String:
+	if LEGACY_ELEMENT_PRODUCT_IDS.has(symbol):
+		return str(LEGACY_ELEMENT_PRODUCT_IDS[symbol])
+	return "element_%03d_%s_ingot" % [atomic_number, symbol.to_lower()]
+
+
+func _element_source_name(source: String) -> String:
+	match source:
+		"volatile":
+			return "volátil"
+		"radioactive":
+			return "radioativo"
+		"anomaly":
+			return "anomalia"
+	return "mineral"
+
+
+func _element_info_for_item(item_id: String) -> Dictionary:
+	if periodic_element_by_id.has(item_id):
+		return periodic_element_by_id[item_id]
+	return periodic_element_by_product_id.get(item_id, {})
+
+
+func _element_trade_price(item_id: String) -> int:
+	var element: Dictionary = _element_info_for_item(item_id)
+	if element.is_empty():
+		return 0
+	var atomic_number := int(element.get("z", 1))
+	var source := str(element.get("source", "mineral"))
+	var price := 2 + floori(float(atomic_number) / 8.0)
+	if source == "volatile":
+		price = maxi(2, price - 1)
+	elif source == "radioactive":
+		price += 5
+	elif source == "anomaly":
+		price += 10
+	if periodic_element_by_product_id.has(item_id):
+		price *= 2
+	return clampi(price, 2, 99)
+
+
+func _mark_element_discovered(item_id: String) -> void:
+	if periodic_element_by_product_id.has(item_id):
+		for element in periodic_elements:
+			if str(element.get("product_id", "")) == item_id:
+				discovered_elements[str(element.get("item_id", ""))] = true
+		return
+	if periodic_element_by_id.has(item_id):
+		discovered_elements[item_id] = true
+
+
+func _element_catalog_discovery_count() -> int:
+	return discovered_elements.size()
+
+
 func _process(delta: float) -> void:
-	if market_open:
+	if market_open or element_catalog_open:
 		_refresh_hud()
 		queue_redraw()
 		return
@@ -255,6 +374,10 @@ func _input(event: InputEvent) -> void:
 	if market_open:
 		if event is InputEventKey and event.pressed and not event.echo:
 			_handle_market_input(event.keycode)
+		return
+	if element_catalog_open:
+		if event is InputEventKey and event.pressed and not event.echo:
+			_handle_element_catalog_input(event.keycode)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if _vehicle_is_mounted() and not [KEY_V, KEY_E, KEY_F, KEY_ESCAPE, KEY_F6, KEY_F7].has(event.keycode):
@@ -276,6 +399,8 @@ func _input(event: InputEvent) -> void:
 				_intimidate_nearest_villager()
 			KEY_O:
 				_toggle_village_market()
+			KEY_I:
+				_toggle_element_catalog()
 			KEY_P:
 				_toggle_villager_work_contract()
 			KEY_F:
@@ -506,6 +631,7 @@ func _generate_world() -> void:
 	_generate_wildlife()
 	_generate_silicon_deposits()
 	_generate_aluminum_deposits()
+	_generate_periodic_element_deposits()
 	_rebuild_cave_resource_pillars()
 	_initialize_village_raid()
 
@@ -657,6 +783,77 @@ func _is_valid_aluminum_spawn(cell: Vector2i) -> bool:
 	if cell.x < 5 or cell.y < 5 or cell.x >= WORLD_SIZE - 5 or cell.y >= WORLD_SIZE - 5:
 		return false
 	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or resources.has(cell) or buildings.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+		return false
+	var world_position := _cell_center(cell)
+	if world_position.distance_to(_cell_center(spawn_cell)) < TILE_SIZE * 12.0:
+		return false
+	if world_position.distance_to(_cell_center(village_center)) < TILE_SIZE * 9.0:
+		return false
+	if world_position.distance_to(_cell_center(dungeon_center)) < TILE_SIZE * 7.0:
+		return false
+	for creature_variant in wild_creatures.values():
+		if world_position.distance_to(Vector2(creature_variant.get("position", Vector2.ZERO))) < TILE_SIZE * 1.5:
+			return false
+	return true
+
+
+func _generate_periodic_element_deposits() -> void:
+	var available_cells: Array[Vector2i] = []
+	for y in range(5, WORLD_SIZE - 5):
+		for x in range(5, WORLD_SIZE - 5):
+			var cell := Vector2i(x, y)
+			if _is_valid_periodic_element_spawn(cell):
+				available_cells.append(cell)
+	for element in periodic_elements:
+		var item_id := str(element.get("item_id", ""))
+		if item_id.is_empty() or LEGACY_ORE_KINDS.has(item_id):
+			continue
+		var atomic_number := int(element.get("z", 1))
+		var source := str(element.get("source", "mineral"))
+		var deposit_count := 2 if source == "mineral" and atomic_number <= 20 else 1
+		var preferred_biome := _periodic_element_biome_affinity(element)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = world_seed + atomic_number * 104729 + 401
+		if rng.seed == 0:
+			rng.seed = atomic_number + 1
+		for _deposit_index in range(deposit_count):
+			if available_cells.is_empty():
+				return
+			var regional_cells: Array[Vector2i] = []
+			for candidate_cell in available_cells:
+				if str(biomes.get(candidate_cell, BIOME_FOREST)) == preferred_biome:
+					regional_cells.append(candidate_cell)
+			var candidate_pool: Array[Vector2i] = regional_cells if not regional_cells.is_empty() else available_cells
+			var available_index := rng.randi_range(0, candidate_pool.size() - 1)
+			var cell: Vector2i = candidate_pool[available_index]
+			available_cells.erase(cell)
+			var amount := rng.randi_range(12, 18)
+			if source == "volatile":
+				amount = rng.randi_range(8, 14)
+			elif source == "radioactive":
+				amount = rng.randi_range(5, 9)
+			elif source == "anomaly":
+				amount = rng.randi_range(2, 5)
+			_set_resource(cell, item_id, amount)
+			terrain[cell] = TERRAIN_GRASS if source == "volatile" else TERRAIN_ROCK
+
+
+func _periodic_element_biome_affinity(element: Dictionary) -> String:
+	var source := str(element.get("source", "mineral"))
+	if source == "volatile":
+		return BIOME_DESERT
+	if source == "radioactive" or source == "anomaly":
+		return BIOME_HIGHLANDS
+	match posmod(int(element.get("z", 1)), 3):
+		0:
+			return BIOME_FOREST
+		1:
+			return BIOME_DESERT
+	return BIOME_HIGHLANDS
+
+
+func _is_valid_periodic_element_spawn(cell: Vector2i) -> bool:
+	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or resources.has(cell):
 		return false
 	var world_position := _cell_center(cell)
 	if world_position.distance_to(_cell_center(spawn_cell)) < TILE_SIZE * 12.0:
@@ -1385,6 +1582,10 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 	if is_cave_pillar:
 		_draw_cave_ore_pillar(center, str(entry.get("kind", "")))
 		return
+	var resource_kind := str(entry.get("kind", ""))
+	if periodic_element_by_id.has(resource_kind) and not LEGACY_ORE_KINDS.has(resource_kind):
+		_draw_periodic_element_deposit(center, periodic_element_by_id[resource_kind])
+		return
 	match str(entry.get("kind", "")):
 		"wood":
 			draw_rect(Rect2(center + Vector2(-3, 4), Vector2(6, 11)), Color("805638"))
@@ -1414,6 +1615,17 @@ func _draw_resource(cell: Vector2i, tile_rect: Rect2) -> void:
 		"crude_oil":
 			draw_colored_polygon(PackedVector2Array([center + Vector2(-11, 0), center + Vector2(-7, -6), center + Vector2(1, -7), center + Vector2(9, -3), center + Vector2(11, 2), center + Vector2(4, 7), center + Vector2(-7, 6)]), Color("302b30"))
 			draw_circle(center + Vector2(-3, -1), 2.5, Color("62534b"))
+
+
+func _draw_periodic_element_deposit(center: Vector2, element: Dictionary) -> void:
+	var atomic_number := int(element.get("z", 1))
+	var tint := Color.from_hsv(fposmod(float(atomic_number) * 0.618034, 1.0), 0.58, 0.78)
+	draw_colored_polygon(PackedVector2Array([
+		center + Vector2(-11, 5), center + Vector2(-8, -7), center + Vector2(0, -11),
+		center + Vector2(9, -5), center + Vector2(10, 6), center + Vector2(1, 10),
+	]), tint)
+	draw_circle(center + Vector2(-4, -2), 2.0, tint.lightened(0.32))
+	draw_string(ThemeDB.fallback_font, center + Vector2(-10, 4), str(element.get("symbol", "?")), HORIZONTAL_ALIGNMENT_CENTER, 20.0, 9, Color("f7f3dd"))
 
 
 func _draw_cave_ore_pillar(center: Vector2, kind: String) -> void:
@@ -2475,6 +2687,7 @@ func _mine_cell(cell: Vector2i) -> bool:
 	deposit["remaining"] = remaining - 1
 	resources[source_cell] = deposit
 	inventory[kind] = int(inventory.get(kind, 0)) + 1
+	_mark_element_discovered(kind)
 	status_message = "+1 %s (%d restantes na jazida)." % [_item_name(kind), remaining - 1]
 	queue_redraw()
 	return true
@@ -3397,8 +3610,66 @@ func _handle_market_input(keycode: int) -> void:
 	_refresh_hud()
 
 
+func _toggle_element_catalog() -> void:
+	element_catalog_open = not element_catalog_open
+	if element_catalog_open:
+		market_open = false
+		selected_building = ""
+		status_message = "O catálogo acompanha os elementos já descobertos."
+	else:
+		status_message = "Catálogo fechado."
+	_refresh_hud()
+	queue_redraw()
+
+
+func _handle_element_catalog_input(keycode: int) -> void:
+	match keycode:
+		KEY_I, KEY_ESCAPE:
+			element_catalog_open = false
+			status_message = "Catálogo fechado."
+		KEY_UP:
+			element_catalog_selection = posmod(element_catalog_selection - 1, maxi(1, periodic_elements.size()))
+		KEY_DOWN:
+			element_catalog_selection = posmod(element_catalog_selection + 1, maxi(1, periodic_elements.size()))
+	_refresh_hud()
+
+
+func _element_catalog_hud_text() -> String:
+	if periodic_elements.is_empty():
+		return "Tabela periódica indisponível.\n%s" % status_message
+	element_catalog_selection = clampi(element_catalog_selection, 0, periodic_elements.size() - 1)
+	var selected: Dictionary = periodic_elements[element_catalog_selection]
+	var first_visible := clampi(element_catalog_selection - 4, 0, maxi(0, periodic_elements.size() - 9))
+	var lines: Array[String] = ["Tabela periódica · %d/%d descobertos" % [_element_catalog_discovery_count(), periodic_elements.size()]]
+	lines.append("Origem: %s · Produto: %s" % [_element_source_name(str(selected.get("source", "mineral"))).capitalize(), _item_name(str(selected.get("product_id", "")))])
+	for element_index in range(first_visible, mini(periodic_elements.size(), first_visible + 9)):
+		var element: Dictionary = periodic_elements[element_index]
+		var item_id := str(element.get("item_id", ""))
+		var marker := ">" if element_index == element_catalog_selection else " "
+		var discovery := "descoberto" if discovered_elements.has(item_id) else "não encontrado"
+		lines.append("%s %03d %s  %s · %s" % [marker, int(element.get("z", 0)), str(element.get("symbol", "")), str(element.get("name", "")), discovery])
+	lines.append("↑/↓ navegar · I/Esc fechar · depósito e barra são itens comerciáveis")
+	lines.append(status_message)
+	return "\n".join(lines)
+
+
 func _market_offers() -> Array[Dictionary]:
-	return MARKET_SELL_OFFERS if market_side == "sell" else MARKET_BUY_OFFERS
+	var offers: Array[Dictionary] = (MARKET_SELL_OFFERS if market_side == "sell" else MARKET_BUY_OFFERS).duplicate(true)
+	var seen_items: Dictionary = {}
+	for offer in offers:
+		seen_items[str(offer.get("item", ""))] = true
+	for element in periodic_elements:
+		var item_id := str(element.get("item_id", ""))
+		var product_id := str(element.get("product_id", ""))
+		var can_offer_for_sale := market_side != "sell" or int(inventory.get(item_id, 0)) > 0
+		if can_offer_for_sale and not seen_items.has(item_id):
+			offers.append({"item": item_id, "price": _element_trade_price(item_id)})
+			seen_items[item_id] = true
+		can_offer_for_sale = market_side != "sell" or int(inventory.get(product_id, 0)) > 0
+		if can_offer_for_sale and not seen_items.has(product_id):
+			offers.append({"item": product_id, "price": _element_trade_price(product_id)})
+			seen_items[product_id] = true
+	return offers
 
 
 func _trade_market_offer() -> bool:
@@ -3427,6 +3698,7 @@ func _trade_market_offer() -> bool:
 			return false
 		inventory["credits"] = credits - price
 		inventory[item] = current_amount + 1
+		_mark_element_discovered(item)
 		status_message = "Comprou 1 %s por %d créditos." % [_item_name(item), price]
 		return true
 	if current_amount <= 0:
@@ -3434,6 +3706,7 @@ func _trade_market_offer() -> bool:
 		return false
 	inventory[item] = current_amount - 1
 	inventory["credits"] = credits + price
+	_mark_element_discovered(item)
 	status_message = "Vendeu 1 %s por %d créditos." % [_item_name(item), price]
 	return true
 
@@ -3444,11 +3717,12 @@ func _market_hud_text() -> String:
 	var offers := _market_offers()
 	var side_name := "Comprar" if market_side == "buy" else "Vender"
 	market_selection = clampi(market_selection, 0, offers.size() - 1)
-	var lines: Array[String] = ["Mercado local · %s" % trader_name, "Créditos: %d" % int(inventory.get("credits", 0)), "%s · Tab alterna a lista" % side_name]
-	for offer_index in range(offers.size()):
+	var first_visible := clampi(market_selection - 3, 0, maxi(0, offers.size() - 7))
+	var lines: Array[String] = ["Mercado local · %s" % trader_name, "Créditos: %d" % int(inventory.get("credits", 0)), "%s · Tab alterna a lista · %d ofertas" % [side_name, offers.size()]]
+	for offer_index in range(first_visible, mini(offers.size(), first_visible + 7)):
 		var offer: Dictionary = offers[offer_index]
 		var marker := ">" if offer_index == market_selection else " "
-		lines.append("%s %d. %s · %d cr" % [marker, offer_index + 1, _item_name(str(offer.get("item", ""))), int(offer.get("price", 0))])
+		lines.append("%s %d/%d. %s · %d cr" % [marker, offer_index + 1, offers.size(), _item_name(str(offer.get("item", ""))), int(offer.get("price", 0))])
 	lines.append("↑/↓ escolher · Enter trocar 1")
 	lines.append("O / Esc fechar · jogo pausado")
 	lines.append(status_message)
@@ -4524,6 +4798,7 @@ func _advance_factory(delta: float) -> void:
 				if buildings.has(belt_cell) and _is_belt_kind(str(buildings[belt_cell].get("kind", ""))) and str(buildings[belt_cell].get("cargo", "")).is_empty() and ORE_KINDS.has(ore_kind) and int(deposit.get("remaining", 0)) > 0:
 					deposit["remaining"] = int(deposit["remaining"]) - 1
 					resources[cell] = deposit
+					_mark_element_discovered(ore_kind)
 					var belt: Dictionary = buildings[belt_cell]
 					belt["cargo"] = ore_kind
 					belt["timer"] = 0.0
@@ -4543,6 +4818,7 @@ func _advance_factory(delta: float) -> void:
 				if output_ready and float(building["timer"]) >= ELECTRIC_DRILL_SECONDS:
 					deposit["remaining"] = int(deposit["remaining"]) - 1
 					resources[cell] = deposit
+					_mark_element_discovered(ore_kind)
 					var output_belt: Dictionary = buildings[output_cell]
 					output_belt["cargo"] = ore_kind
 					output_belt["timer"] = 0.0
@@ -4963,6 +5239,9 @@ func _smelter_input_ores(ore_buffer: Dictionary, product_kind: String) -> Array:
 			return ["silicon_ore"] if int(ore_buffer.get("silicon_ore", 0)) > 0 else []
 		"aluminum_plate":
 			return ["aluminum_ore"] if int(ore_buffer.get("aluminum_ore", 0)) > 0 else []
+	for ore_kind in ORE_KINDS:
+		if str(ORE_TO_PLATE.get(ore_kind, "")) == product_kind and int(ore_buffer.get(ore_kind, 0)) > 0:
+			return [ore_kind]
 	return []
 
 
@@ -5813,13 +6092,19 @@ func _save_game() -> void:
 	var raid_unit_rows: Array = []
 	for unit_id in raid_units:
 		raid_unit_rows.append(_serialize_raid_unit(raid_units[unit_id]))
+	var element_discoveries: Array[String] = []
+	for element in periodic_elements:
+		var item_id := str(element.get("item_id", ""))
+		if discovered_elements.has(item_id):
+			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 30,
+		"save_version": 31,
 		"seed": world_seed,
 		"layer": current_layer,
 		"player": [player.position.x, player.position.y],
 		"player_hp": player_hp,
 		"inventory": inventory.duplicate(true),
+		"element_discoveries": element_discoveries,
 		"resources": resource_rows,
 		"buildings": building_rows,
 		"rail_train": _serialize_rail_train(),
@@ -5879,6 +6164,7 @@ func _load_game() -> void:
 	var generated_oil_resources: Dictionary = {}
 	var generated_silicon_resources: Dictionary = {}
 	var generated_aluminum_resources: Dictionary = {}
+	var generated_periodic_resources: Dictionary = {}
 	for cell_variant in resources.keys():
 		var cell: Vector2i = cell_variant
 		var resource_kind := str(resources[cell].get("kind", ""))
@@ -5888,6 +6174,8 @@ func _load_game() -> void:
 			generated_silicon_resources[cell] = (resources[cell] as Dictionary).duplicate(true)
 		elif resource_kind == "aluminum_ore":
 			generated_aluminum_resources[cell] = (resources[cell] as Dictionary).duplicate(true)
+		elif periodic_element_by_id.has(resource_kind) and not LEGACY_ORE_KINDS.has(resource_kind):
+			generated_periodic_resources[cell] = (resources[cell] as Dictionary).duplicate(true)
 	if saved_version >= 5:
 		world_clock = fposmod(float(payload.get("world_clock", 0.0)), VILLAGE_DAY_LENGTH)
 		village_reputation = clampi(int(payload.get("village_reputation", 0)), -100, 100)
@@ -5966,6 +6254,12 @@ func _load_game() -> void:
 			if resources.has(cell) or saved_building_cells.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
 				continue
 			resources[cell] = generated_aluminum_resources[cell]
+	if saved_version < 31:
+		for cell_variant in generated_periodic_resources:
+			var cell: Vector2i = cell_variant
+			if resources.has(cell) or saved_building_cells.has(cell) or city_buildings.has(cell) or village_buildings.has(cell):
+				continue
+			resources[cell] = generated_periodic_resources[cell]
 	_rebuild_cave_resource_pillars()
 	buildings.clear()
 	for row_variant in payload.get("buildings", []):
@@ -6049,9 +6343,27 @@ func _load_game() -> void:
 		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
+		for element in periodic_elements:
+			var element_item_id := str(element.get("item_id", ""))
+			var element_product_id := str(element.get("product_id", ""))
+			if not inventory.has(element_item_id):
+				inventory[element_item_id] = 0
+			if not inventory.has(element_product_id):
+				inventory[element_product_id] = 0
 		inventory["credits"] = maxi(0, int(inventory.get("credits", 0)))
 		inventory["crude_oil"] = maxi(0, int(inventory.get("crude_oil", 0)))
 		inventory["refined_fuel"] = maxi(0, int(inventory.get("refined_fuel", 0)))
+	discovered_elements.clear()
+	var saved_element_discoveries: Variant = payload.get("element_discoveries", [])
+	if saved_version >= 31 and saved_element_discoveries is Array:
+		for item_id_variant in saved_element_discoveries:
+			var item_id := str(item_id_variant)
+			if periodic_element_by_id.has(item_id):
+				discovered_elements[item_id] = true
+	for element in periodic_elements:
+		var discovered_item_id := str(element.get("item_id", ""))
+		if int(inventory.get(discovered_item_id, 0)) > 0:
+			discovered_elements[discovered_item_id] = true
 	rail_train = _deserialize_rail_train(payload.get("rail_train", {})) if saved_version >= 27 else _default_rail_train_state()
 	creature_catalog.clear()
 	var saved_catalog: Variant = payload.get("creature_catalog", [])
@@ -6267,6 +6579,11 @@ func _farm_plot_hud_text() -> String:
 func _refresh_hud() -> void:
 	if hud_label == null:
 		return
+	if element_catalog_open:
+		hud_panel.size = Vector2(660.0, 340.0)
+		hud_label.size = Vector2(630.0, 320.0)
+		hud_label.text = _element_catalog_hud_text()
+		return
 	if market_open:
 		hud_panel.size = Vector2(460.0, 300.0)
 		hud_label.size = Vector2(430.0, 280.0)
@@ -6309,14 +6626,14 @@ func _refresh_hud() -> void:
 		action_controls += "\nF5 perfuradora elétrica (requer rede)"
 		action_controls += "\nT bio-selo · G capturar · B batalha · Tab companheiro · K intimidar · atacar"
 		action_controls += "\nJ amuleto · U equipar · Y tônico · H usar em batalha"
-		action_controls += "\nP contratar/dispensar · O mercado do comerciante"
+		action_controls += "\nP contratar/dispensar · O mercado · I catálogo periódico"
 		combat_text = _wildlife_hud_text() + _village_hud_text() + _vehicle_hud_text() + _farm_plot_hud_text() + _power_grid_hud_text() + _fuel_logistics_hud_text() + "\n" + _rail_train_hud_text()
 		hud_panel.size = Vector2(660.0, 744.0)
 		hud_label.size = Vector2(630.0, 724.0)
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio %d · circuito %d · combustível %d" % [int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.39\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.40\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -6482,6 +6799,12 @@ func _item_name(kind: String) -> String:
 			return "comida de campo"
 		"bio_capsule":
 			return "bio-selo"
+	var element: Dictionary = _element_info_for_item(kind)
+	if not element.is_empty():
+		var element_name := str(element.get("name", "elemento")).to_lower()
+		if periodic_element_by_product_id.has(kind):
+			return "barra de %s" % element_name
+		return "recurso bruto de %s" % element_name
 	return kind
 
 
