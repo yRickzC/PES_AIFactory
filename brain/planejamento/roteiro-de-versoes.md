@@ -507,7 +507,14 @@ Plano: [`update-0.42-fio-de-niquel-e-circuitos.md`](update-0.42-fio-de-niquel-e-
 
 Plano: [`update-0.43-bronze-para-locomotivas.md`](update-0.43-bronze-para-locomotivas.md).
 
-- **Estado:** plano `6d86d49`/Actions #100 verde; implementação local concluída, gameplay smoke e inicialização headless passaram; aguardando push de código e Actions.
+- **Estado:** estável; plano `6d86d49`/Actions #100 e código `49167b4`/Actions #101 verdes, gameplay, exports Android/Web/Windows e Pages passaram.
+
+## Update 0.44 — Bioma vulcânico e fundação refratária
+
+Plano: [`update-0.44-bioma-vulcanico-fundacao.md`](update-0.44-bioma-vulcanico-fundacao.md).
+
+- **Estado:** documentação preparada; publicar o plano e esperar Actions verde antes de alterar código.
+- **Escopo:** gerar terreno vulcânico por seed; lava bloqueia caminhada e máquinas até a construção de uma fundação refratária; fundações persistem sob máquinas e em saves v35.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
