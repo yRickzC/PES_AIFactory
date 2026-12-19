@@ -709,8 +709,15 @@ Plano: [`update-0.77-hidroponia-e-tripulacao.md`](update-0.77-hidroponia-e-tripu
 
 Plano: [`update-0.78-interceptacao-cargueiro.md`](update-0.78-interceptacao-cargueiro.md).
 
-- **Estado:** planejado; iniciar depois da estabilidade do Update 0.77.
+- **Estado:** estável em `master`; código `cab4ca7`, Actions #163 verde em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** preparar canhão e cápsula de abordagem, desabilitar o cargueiro carregado da rota local com munição/combustível e recolher o manifesto respeitando o porão; registrar a perda no destino e salvar combate/saque em v47.
+
+## Update 0.79 — Levantamento orbital procedural
+
+Plano: [`update-0.79-levantamento-orbital.md`](update-0.79-levantamento-orbital.md).
+
+- **Estado:** planejado depois da estabilidade do Update 0.78.
+- **Escopo:** instalar scanner na nave, reconhecer deterministicamente ambiente e assinaturas de recursos em cada corpo local, preservar a reserva de retorno e salvar descobertas em v48; nave continua em órbita.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
