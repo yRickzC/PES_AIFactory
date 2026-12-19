@@ -67,5 +67,5 @@ Preparar uma representação consistente e expansível dos 118 elementos químic
 
 - **Push documental:** commit `8a9264b` em `master`; Actions run #94 verde.
 - **Verificação local:** `godot --headless --path . --script tests/verify_game.gd`, `godot --headless --path . --quit-after 2`, `graphify update .` e `git diff --check` aprovados.
-- **Push de código:** pendente.
-- **Actions do código:** pendente.
+- **Push de código:** commit `a10a51d` em `master`.
+- **Actions do código:** run #95 verde para gameplay smoke, exports Android/Web/Windows, uploads e deploy Pages; Update 0.40 estável.

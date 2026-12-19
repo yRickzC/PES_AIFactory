@@ -50,9 +50,11 @@ Receitas futuras podem aceitar grupos de insumos com função semelhante. Exempl
 
 A visão pede todos os elementos da tabela periódica no jogo e admite que minérios e materiais variem entre planetas.
 
-### Decisão provisória de escopo
+### Estado e direção
 
-Tratar os 118 elementos como uma meta do catálogo completo, não como 118 minérios soltos da primeira versão. Alguns aparecem em minérios ou ligas, outros como gás, composto, subproduto, material raro ou apenas dado de composição. Cada inclusão precisa servir à progressão, fabricação, mundo ou descoberta. A primeira versão usa um conjunto pequeno e coerente de recursos substituíveis.
+O Update 0.40 já entrega um catálogo jogável de 118 elementos, com depósitos seedados, IDs persistentes, itens de minério e produtos de fundição, descoberta, logística e comércio. As próximas versões 0.x devem ampliar as receitas e aplicações úteis: elementos podem surgir como minério, gás, liga, composto ou subproduto conforme a química e a geração do planeta. Cada item obtido precisa ter função na fabricação, exploração, comércio ou progressão antes da 1.0; não deixar o catálogo como decoração. A complexidade deve vir de escolhas logísticas e alternativas compreensíveis, sem cadeias excessivas de subprodutos.
+
+O Update 0.41 planeja a liga de níquel-cromo: os dois minérios entram na fundidora e produzem nichrome para a perfuradora avançada. O modo automático deve reconhecer a receita quando houver ambos os insumos, sem alterar as receitas anteriores.
 
 ## 5. Criaturas e espécies
 

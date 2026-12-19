@@ -463,7 +463,23 @@ Os números 0.x continuam enquanto qualquer item da visão original do usuário 
 
 Plano: [`update-0.40-catalogo-periodico.md`](update-0.40-catalogo-periodico.md).
 
-- **Estado local:** catálogo, depósitos seedados, fundição genérica, tela, comércio e migração v30→v31 implementados; gameplay, smoke, Graphify e diff check passaram. Plano documental em `8a9264b`/Actions #94 verde; código e Actions ainda pendentes.
+- **Estável:** catálogo jogável dos 118 elementos, depósitos seedados, fundição genérica, tela, comércio e migração v30→v31; gameplay, exports Android/Web/Windows e Pages passaram. Plano documental `8a9264b`/Actions #94; código `a10a51d`/Actions #95.
+
+## Update 0.41 — Liga de níquel e cromo
+
+**Objetivo:** transformar dois elementos do catálogo periódico em uma liga industrial com uso claro, expandindo a cadeia química e a logística sem criar uma receita longa.
+
+- Usar 2 minérios de níquel e 2 minérios de cromo como insumos da fundidora para produzir 1 barra de nichrome (liga de níquel-cromo).
+- Integrar a receita à seleção manual e automática da fundidora, preservando os modos e saves existentes.
+- Dar à liga uma função prática como requisito unitário para construir uma perfuradora avançada nova, e permitir que ela percorra esteiras, depósitos, trens e mercado já existentes.
+- No modo automático, escolher nichrome apenas quando ambos os minérios estiverem disponíveis; manter a saída e o buffer bloqueados sem perda se a receita não puder concluir.
+- Manter buffers quando qualquer insumo ou saída estiver bloqueado; não consumir parcialmente materiais em uma tentativa sem espaço.
+- Migrar saves v31 para v32 sem apagar inventário, receitas, cargas, construções ou progresso.
+- Verificar gameplay e exports Android/Web/Windows/Pages.
+
+Plano: [`update-0.41-liga-de-niquel-cromo.md`](update-0.41-liga-de-niquel-cromo.md).
+
+- **Estado:** documentação pronta para publicação; implementação começa depois que seu workflow documental passar.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
