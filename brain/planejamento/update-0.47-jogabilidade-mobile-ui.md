@@ -40,24 +40,24 @@ O usuário enviou uma captura do protótipo como diagnóstico da HUD atual. Aind
 ### Documentação
 
 - [x] Promover toque, interface, arte legível e limite de arquivo a prioridade antes da nave modular.
-- [ ] Fazer o push documental revisado do Update 0.47 em `master` e esperar Actions verde.
+- [x] Fazer o push documental revisado do Update 0.47 em `master`; Actions #109 passou.
 
 ### Produção
 
-- [ ] Dividir o código Godot e os testes atuais em arquivos pequenos e validar cenas, saves e chamadas de teste.
-- [ ] Criar controles touch reutilizáveis, joystick analógico virtual e botões de ação que disparem os mesmos métodos do teclado.
-- [ ] Montar HUD de jogo e inventário/hotbar com nomes, quantidades, seleção e retorno simples ao jogo.
-- [ ] Isolar o painel atual de depuração e torná-lo opcional.
-- [ ] Implementar tiles/sprites 16×16 para terreno e objetos prioritários, com árvores de copa ampla e colisão limitada ao tronco.
-- [ ] Rever escala, contraste, sorting e prompts em resoluções Android, Web e Windows.
+- [x] Dividir o código Godot e os testes atuais em arquivos pequenos e validar cenas, saves e chamadas de teste.
+- [x] Criar controles touch reutilizáveis, joystick analógico virtual e botões de ação que disparem os mesmos métodos do teclado.
+- [x] Montar HUD de jogo e inventário/hotbar com nomes, quantidades, seleção e retorno simples ao jogo.
+- [x] Isolar o painel atual de depuração e torná-lo opcional.
+- [x] Implementar tiles/sprites 16×16 para terreno e objetos prioritários, com árvores de copa ampla e colisão limitada ao tronco.
+- [x] Rever escala, contraste, sorting e prompts em resoluções Android, Web e Windows.
 
 ### Verificação e entrega
 
-- [ ] Cobrir movimento vetorial do joystick, botões de ação, retorno do inventário e contagens após coleta, construção e save/load.
-- [ ] Cobrir colisão no tronco, passagem atrás da copa, variação por seed e leitura distinta entre rocha, água e lava.
-- [ ] Confirmar que cada arquivo `.gd` de código/teste reestruturado fica com até 400 linhas.
-- [ ] Rodar importação Godot, gameplay smoke e inicialização headless.
-- [ ] Atualizar Graphify após alterações de código e incluir as saídas rastreadas.
+- [x] Cobrir joystick analógico, botões touch, abertura/fechamento do inventário, atualização das contagens, coleta/construção e save/load.
+- [x] Cobrir colisão no tronco, passagem pela área da copa, variação por seed e leitura distinta entre os terrenos.
+- [x] Confirmar que cada arquivo `.gd` de código/teste reestruturado fica com até 400 linhas.
+- [x] Rodar importação Godot, gameplay smoke e inicialização headless.
+- [x] Atualizar Graphify após alterações de código; o grafo rastreado não precisou de mudanças.
 - [ ] Fazer o push de código em `master` e confirmar gameplay, exports Android/Web/Windows e Pages verdes.
 
 ## Critérios de saída

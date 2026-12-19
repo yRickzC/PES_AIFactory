@@ -8,20 +8,26 @@ var look_direction: Vector2 = Vector2.RIGHT
 var dodge_direction: Vector2 = Vector2.RIGHT
 var dodge_remaining: float = 0.0
 var dodge_cooldown: float = 0.0
+var touch_direction: Vector2 = Vector2.ZERO
+
+
+func set_touch_direction(direction: Vector2) -> void:
+	touch_direction = direction.limit_length(1.0)
 
 
 func _process(delta: float) -> void:
 	dodge_remaining = maxf(0.0, dodge_remaining - delta)
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
-	var direction := Vector2.ZERO
+	var keyboard_direction := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_A):
-		direction.x -= 1.0
+		keyboard_direction.x -= 1.0
 	if Input.is_physical_key_pressed(KEY_D):
-		direction.x += 1.0
+		keyboard_direction.x += 1.0
 	if Input.is_physical_key_pressed(KEY_W):
-		direction.y -= 1.0
+		keyboard_direction.y -= 1.0
 	if Input.is_physical_key_pressed(KEY_S):
-		direction.y += 1.0
+		keyboard_direction.y += 1.0
+	var direction := keyboard_direction if keyboard_direction.length_squared() > 0.0 else touch_direction
 
 	if direction.length_squared() > 0.0:
 		direction = direction.normalized()
@@ -30,9 +36,12 @@ func _process(delta: float) -> void:
 	elif dodge_remaining > 0.0:
 		direction = dodge_direction
 
-	var aim_direction := get_global_mouse_position() - global_position
-	if aim_direction.length_squared() > 4.0:
-		look_direction = aim_direction.normalized()
+	if keyboard_direction.length_squared() > 0.0 or touch_direction.length_squared() > 0.0:
+		look_direction = direction.normalized()
+	elif not OS.has_feature("mobile") and not DisplayServer.is_touchscreen_available():
+		var aim_direction := get_global_mouse_position() - global_position
+		if aim_direction.length_squared() > 4.0:
+			look_direction = aim_direction.normalized()
 
 	var game := get_parent()
 	var speed_multiplier := 2.4 if dodge_remaining > 0.0 else 1.0
