@@ -513,8 +513,15 @@ Plano: [`update-0.43-bronze-para-locomotivas.md`](update-0.43-bronze-para-locomo
 
 Plano: [`update-0.44-bioma-vulcanico-fundacao.md`](update-0.44-bioma-vulcanico-fundacao.md).
 
-- **Estado:** plano `2c12bbd`/Actions #102 verde; implementação e verificações locais passaram; exports e Pages aguardam o push de código.
+- **Estado:** estável; plano `2c12bbd`/Actions #102 e código `363594b`/Actions #103 verdes, gameplay, exports Android/Web/Windows e Pages passaram.
 - **Escopo:** gerar terreno vulcânico por seed; lava bloqueia caminhada e máquinas até a construção de uma fundação refratária; fundações persistem sob máquinas e em saves v35.
+
+## Update 0.45 — Frio ambiental e aquecedores
+
+Plano: [`update-0.45-frio-e-aquecedores.md`](update-0.45-frio-e-aquecedores.md).
+
+- **Estado:** documentação preparada; publicar o plano e esperar Actions verde antes de alterar código.
+- **Escopo:** região congelada procedural; aquecedores usam a rede elétrica existente e mantêm máquinas e logística ativas dentro do seu alcance.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
