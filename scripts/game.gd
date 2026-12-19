@@ -14,17 +14,20 @@ const BIOME_FOREST: String = "forest"
 const BIOME_DESERT: String = "desert"
 const BIOME_HIGHLANDS: String = "highlands"
 const BIOME_VOLCANIC: String = "volcanic"
+const BIOME_FROZEN: String = "frozen"
 const BIOME_NAMES: Dictionary = {
 	BIOME_FOREST: "Floresta",
 	BIOME_DESERT: "Deserto",
 	BIOME_HIGHLANDS: "Terras altas",
 	BIOME_VOLCANIC: "Vulcânico",
+	BIOME_FROZEN: "Congelado",
 }
 const BIOME_RESOURCE_MULTIPLIERS: Dictionary = {
 	BIOME_FOREST: {"wood": 1.7, "stone": 0.8, "copper_ore": 0.8, "carbon_ore": 0.8, "iron_ore": 0.7, "silicon_ore": 0.35, "aluminum_ore": 0.7},
 	BIOME_DESERT: {"wood": 0.35, "stone": 1.1, "copper_ore": 1.55, "carbon_ore": 1.55, "iron_ore": 0.85, "silicon_ore": 1.5, "aluminum_ore": 1.45},
 	BIOME_HIGHLANDS: {"wood": 0.65, "stone": 1.45, "copper_ore": 0.85, "carbon_ore": 0.85, "iron_ore": 1.6, "silicon_ore": 1.15, "aluminum_ore": 1.0},
 	BIOME_VOLCANIC: {"wood": 0.1, "stone": 1.8, "copper_ore": 1.15, "carbon_ore": 1.2, "iron_ore": 1.4, "silicon_ore": 0.8, "aluminum_ore": 1.25},
+	BIOME_FROZEN: {"wood": 0.35, "stone": 1.2, "copper_ore": 0.9, "carbon_ore": 1.2, "iron_ore": 1.1, "silicon_ore": 1.35, "aluminum_ore": 0.9},
 }
 const LEGACY_ORE_KINDS: Array[String] = ["copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore"]
 const LEGACY_ORE_TO_PRODUCT: Dictionary = {
@@ -56,9 +59,9 @@ const CREATURE_TONIC_HEAL: int = 2
 const VILLAGE_DAY_LENGTH: float = 240.0
 const VILLAGE_NPC_ROLES: Array[String] = ["farmer", "blacksmith", "trader", "scout"]
 const WILDLIFE_HABITAT_WEIGHTS: Dictionary = {
-	"grazer": {BIOME_FOREST: 1.0, BIOME_DESERT: 0.18, BIOME_HIGHLANDS: 0.78, BIOME_VOLCANIC: 0.28},
-	"skitter": {BIOME_FOREST: 0.42, BIOME_DESERT: 1.0, BIOME_HIGHLANDS: 0.25, BIOME_VOLCANIC: 0.18},
-	"stalker": {BIOME_FOREST: 0.84, BIOME_DESERT: 0.32, BIOME_HIGHLANDS: 0.84, BIOME_VOLCANIC: 0.24},
+	"grazer": {BIOME_FOREST: 1.0, BIOME_DESERT: 0.18, BIOME_HIGHLANDS: 0.78, BIOME_VOLCANIC: 0.28, BIOME_FROZEN: 0.62},
+	"skitter": {BIOME_FOREST: 0.42, BIOME_DESERT: 1.0, BIOME_HIGHLANDS: 0.25, BIOME_VOLCANIC: 0.18, BIOME_FROZEN: 0.44},
+	"stalker": {BIOME_FOREST: 0.84, BIOME_DESERT: 0.32, BIOME_HIGHLANDS: 0.84, BIOME_VOLCANIC: 0.24, BIOME_FROZEN: 0.7},
 }
 const VILLAGER_NAME_PREFIXES: Array[String] = ["Aru", "Bel", "Cai", "Daro", "Ena", "Feli", "Gora", "Ivo", "Luma", "Miri"]
 const VILLAGER_NAME_SUFFIXES: Array[String] = ["nari", "veth", "lora", "dun", "savi", "melo", "rune", "tali", "voren", "kesh"]
@@ -132,10 +135,12 @@ const POWER_GENERATOR_CHARGE_CAPACITY: int = 6
 const POWER_GENERATOR_SECONDS_PER_CHARGE: float = 60.0
 const POWER_POLE_RANGE: int = 4
 const POWER_CONSUMER_RANGE: int = 2
+const HEATER_RANGE: int = 4
 const BUILDING_COSTS: Dictionary = {
 	"drill": {"wood": 3, "stone": 4},
 	"advanced_drill": {"circuit": 1, "iron_plate": 1, "steel_plate": 1, "silicon_wafer": 1, "nichrome_bar": 1, "stone": 4},
 	"electric_drill": {"iron_plate": 3, "circuit": 2},
+	"heater": {"steel_plate": 2, "circuit": 1},
 	"lava_foundation": {"steel_plate": 2, "nichrome_bar": 1},
 	"belt": {"wood": 1, "stone": 1},
 	"fast_belt": {"iron_plate": 2, "circuit": 1, "aluminum_plate": 1},
@@ -441,7 +446,7 @@ func _input(event: InputEvent) -> void:
 			KEY_3:
 				_select_building("belt_crossing" if event.shift_pressed else "smelter")
 			KEY_4:
-				_select_building("advanced_drill")
+				_select_building("heater" if event.shift_pressed else "advanced_drill")
 			KEY_5:
 				_select_building("rail_track" if event.shift_pressed else "wall")
 			KEY_6:
@@ -657,6 +662,7 @@ func _generate_world() -> void:
 	_set_resource(starter_carbon, "carbon_ore", 24)
 	_set_resource(starter_iron, "iron_ore", 24)
 	_ensure_lava_patch(lava_noise)
+	_ensure_frozen_patch(biome_noise)
 	terrain[cave_entrance] = TERRAIN_GRASS
 	resources.erase(cave_entrance)
 	_generate_dungeon()
@@ -696,7 +702,32 @@ func _ensure_lava_patch(noise: FastNoiseLite) -> void:
 		biomes[cell] = BIOME_VOLCANIC
 
 
+func _ensure_frozen_patch(noise: FastNoiseLite) -> void:
+	var best_score := INF
+	var best_cell := Vector2i(-1, -1)
+	for y in range(3, WORLD_SIZE - 3):
+		for x in range(3, WORLD_SIZE - 3):
+			var origin := Vector2i(x, y)
+			var cells: Array[Vector2i] = [origin, origin + Vector2i(1, 0), origin + Vector2i(0, 1), origin + Vector2i(1, 1)]
+			var score := 0.0
+			var valid := true
+			for cell in cells:
+				if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER or int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA or str(biomes.get(cell, BIOME_FOREST)) == BIOME_VOLCANIC or Vector2(cell).distance_to(Vector2(spawn_cell)) <= 14.0:
+					valid = false
+					break
+				score += noise.get_noise_2d(float(cell.x), float(cell.y))
+			if valid and score < best_score:
+				best_score = score
+				best_cell = origin
+	if best_cell.x < 0:
+		return
+	for offset in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		biomes[best_cell + offset] = BIOME_FROZEN
+
+
 func _biome_from_signal(signal_value: float) -> String:
+	if signal_value < -0.42:
+		return BIOME_FROZEN
 	if signal_value < -0.16:
 		return BIOME_DESERT
 	if signal_value > 0.36:
@@ -714,6 +745,18 @@ func _resource_spawn_multiplier(biome: String, resource_kind: String) -> float:
 func _biome_name_at_cell(cell: Vector2i) -> String:
 	var biome := str(biomes.get(cell, BIOME_FOREST))
 	return str(BIOME_NAMES.get(biome, BIOME_NAMES[BIOME_FOREST]))
+
+
+func _is_cold_unheated(cell: Vector2i) -> bool:
+	if str(biomes.get(cell, "")) != BIOME_FROZEN:
+		return false
+	for heater_cell_variant in buildings.keys():
+		var heater_cell: Vector2i = heater_cell_variant
+		if str(buildings[heater_cell].get("kind", "")) != "heater" or str(power_consumer_states.get(heater_cell, "disconnected")) != "powered":
+			continue
+		if absi(heater_cell.x - cell.x) + absi(heater_cell.y - cell.y) <= HEATER_RANGE:
+			return false
+	return true
 
 
 func _initialize_village_raid() -> void:
@@ -1488,6 +1531,8 @@ func _tile_color(cell: Vector2i) -> Color:
 		match int(terrain.get(cell, TERRAIN_WATER)):
 			TERRAIN_GRASS:
 				match biome:
+					BIOME_FROZEN:
+						return Color("c5d7d8") if (cell.x + cell.y) % 2 == 0 else Color("b7cbce")
 					BIOME_DESERT:
 						return Color("9a8351") if (cell.x + cell.y) % 2 == 0 else Color("90784b")
 					BIOME_HIGHLANDS:
@@ -1498,6 +1543,8 @@ func _tile_color(cell: Vector2i) -> Color:
 						return Color("527c52") if (cell.x + cell.y) % 2 == 0 else Color("4d754d")
 			TERRAIN_ROCK:
 				match biome:
+					BIOME_FROZEN:
+						return Color("768c96") if (cell.x + cell.y) % 2 == 0 else Color("6c828d")
 					BIOME_DESERT:
 						return Color("9c8b70") if (cell.x + cell.y) % 2 == 0 else Color("8f8067")
 					BIOME_HIGHLANDS:
@@ -1924,6 +1971,11 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 			draw_rect(outer, Color("485257"))
 			draw_line(center + Vector2(0, -10), center + Vector2(0, 10), Color("d1bd87"), 3.0)
 			draw_line(center + Vector2(-8, -5), center + Vector2(8, -5), Color("d1bd87"), 3.0)
+		"heater":
+			draw_rect(outer, Color("53636a"))
+			draw_circle(center, 7.0, Color("b44e32"))
+			draw_line(center + Vector2(-3.0, 4.0), center + Vector2(-1.0, -4.0), Color("ffd18a"), 2.0)
+			draw_line(center + Vector2(2.0, 4.0), center + Vector2(4.0, -3.0), Color("ffe1a5"), 2.0)
 		"belt", "fast_belt":
 			var belt_kind := str(building.get("kind", "belt"))
 			draw_rect(outer, Color("557e8d") if belt_kind == "fast_belt" else Color("a17645"))
@@ -2032,7 +2084,7 @@ func _draw_building(cell: Vector2i, tile_rect: Rect2, building: Dictionary) -> v
 				draw_circle(center + Vector2(5.0, -2.0), 4.0, Color("f4be58"))
 			else:
 				draw_circle(center, 3.0, Color("d2ba85"))
-	if kind == "pumpjack" or kind == "refinery":
+	if kind == "pumpjack" or kind == "refinery" or kind == "heater":
 		var consumer_state := str(power_consumer_states.get(cell, "disconnected"))
 		var state_color := Color("87c879") if consumer_state == "powered" else Color("e3a65f") if consumer_state == "unpowered" else Color("858b8d")
 		draw_circle(center + Vector2(10, -10), 3.0, state_color)
@@ -2224,6 +2276,16 @@ func _advance_rail_train(delta: float) -> void:
 	var route: Array = rail_train.get("route", [])
 	if route.size() < 2:
 		return
+	var checked_track_index := clampi(int(rail_train.get("track_index", 0)), 0, route.size() - 1)
+	if phase == "approach" or phase == "moving":
+		var current_cell: Vector2i = route[checked_track_index]
+		var next_index := checked_track_index + int(rail_train.get("travel_direction", 1))
+		if _is_cold_unheated(current_cell) or (next_index >= 0 and next_index < route.size() and _is_cold_unheated(route[next_index])):
+			return
+	else:
+		var station_cell := _rail_train_station_at_index(checked_track_index)
+		if _is_cold_unheated(station_cell):
+			return
 	if phase == "approach" or phase == "moving":
 		var progress := clampf(float(rail_train.get("travel_progress", 0.0)) + delta / RAIL_TRAIN_MOVE_SECONDS, 0.0, float(route.size()))
 		var travel_direction := int(rail_train.get("travel_direction", 1))
@@ -2360,6 +2422,8 @@ func _select_building(kind: String) -> void:
 		status_message = "Trilho selecionado; conecte dois depósitos com uma linha reta."
 	elif kind == "lava_foundation":
 		status_message = "Fundação refratária selecionada; só pode ser montada sobre lava."
+	elif kind == "heater":
+		status_message = "Aquecedor selecionado; conecte à rede para aquecer até 4 células em alcance ortogonal."
 	else:
 		status_message = "%s selecionada; R gira e clique coloca." % _building_name(kind)
 
@@ -4791,7 +4855,11 @@ func _power_cell_before(a: Vector2i, b: Vector2i) -> bool:
 
 
 func _is_power_consumer(kind: String) -> bool:
-	return kind == "pumpjack" or kind == "refinery" or kind == "electric_drill"
+	return kind == "pumpjack" or kind == "refinery" or kind == "electric_drill" or kind == "heater"
+
+
+func _building_needs_heat(kind: String) -> bool:
+	return not ["power_generator", "power_pole", "heater"].has(kind)
 
 
 func _advance_power_grid(delta: float) -> Dictionary:
@@ -4953,6 +5021,8 @@ func _advance_factory(delta: float) -> void:
 			continue
 		var building: Dictionary = buildings[cell]
 		var kind := str(building.get("kind", ""))
+		if _building_needs_heat(kind) and _is_cold_unheated(cell):
+			continue
 		if kind == "drill" or kind == "advanced_drill":
 			building["timer"] = float(building.get("timer", 0.0)) + delta
 			var drill_rate := 1.7 if kind == "drill" else 0.85
@@ -6871,7 +6941,7 @@ func _refresh_hud() -> void:
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
-		action_controls += "\nF3 gerador · F4 poste · E abastecer gerador"
+		action_controls += "\nF3 gerador · F4 poste · Shift+4 aquecedor · E abastecer gerador"
 		action_controls += "\nDepósito: seta + esteira exporta · M filtra · E recolhe tudo"
 		action_controls += "\nTrem: Shift+5 trilho · Shift+6 locomotiva · E abastece perto"
 		action_controls += "\nF5 perfuradora elétrica (requer rede) · Shift+0 fundação refratária"
@@ -6884,7 +6954,7 @@ func _refresh_hud() -> void:
 	var raw_items := "Cu %d · C %d · Fe %d · Si %d · Al %d · petróleo %d" % [int(inventory.get("copper_ore", 0)), int(inventory.get("carbon_ore", 0)), int(inventory.get("iron_ore", 0)), int(inventory.get("silicon_ore", 0)), int(inventory.get("aluminum_ore", 0)), int(inventory.get("crude_oil", 0))]
 	var processed_items := "bronze %d · placa Cu %d · placa Fe %d · aço %d · wafer Si %d · placa Al %d · fio Cu %d · fio Ni %d · circuito %d · combustível %d" % [int(inventory.get("bronze_bar", 0)), int(inventory.get("copper_plate", 0)), int(inventory.get("iron_plate", 0)), int(inventory.get("steel_plate", 0)), int(inventory.get("silicon_wafer", 0)), int(inventory.get("aluminum_plate", 0)), int(inventory.get("copper_wire", 0)), int(inventory.get("nickel_wire", 0)), int(inventory.get("circuit", 0)), int(inventory.get("refined_fuel", 0))]
 	var biome_text := "Bioma: %s" % _biome_name_at_cell(_world_to_cell(player.global_position))
-	hud_label.text = "PES_AIFactory | Primeiro planeta 0.44\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
+	hud_label.text = "PES_AIFactory | Primeiro planeta 0.45\nSeed %d · %s · %s\n%s\n%s%s\nClique construir · direito desmontar · F6 salvar · F7 carregar · Esc cancelar\nMadeira %d · pedra %d · créditos %d · minério: %s\nProcessados: %s · bio-selos %d\nProdução: %s\nFluidos: %s\nFábrica: %s\nConstrução: %s\n%s" % [world_seed, _layer_name(), biome_text, movement_controls, action_controls, combat_text, int(inventory.get("wood", 0)), int(inventory.get("stone", 0)), int(inventory.get("credits", 0)), raw_items, processed_items, int(inventory.get("bio_capsule", 0)), _factory_status(), _fluid_factory_status(), selected_text, goal_text, status_message]
 
 
 func _fluid_factory_status() -> String:
@@ -6971,6 +7041,8 @@ func _building_name(kind: String) -> String:
 			return "Mineradora avançada"
 		"electric_drill":
 			return "Perfuradora elétrica"
+		"heater":
+			return "Aquecedor"
 		"lava_foundation":
 			return "Fundação refratária"
 		"belt":

@@ -520,7 +520,7 @@ Plano: [`update-0.44-bioma-vulcanico-fundacao.md`](update-0.44-bioma-vulcanico-f
 
 Plano: [`update-0.45-frio-e-aquecedores.md`](update-0.45-frio-e-aquecedores.md).
 
-- **Estado:** documentação preparada; publicar o plano e esperar Actions verde antes de alterar código.
+- **Estado:** plano `c5270de`/Actions #104 verde; implementação e verificações locais passaram; exports e Pages do código aguardam o segundo push.
 - **Escopo:** região congelada procedural; aquecedores usam a rede elétrica existente e mantêm máquinas e logística ativas dentro do seu alcance.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

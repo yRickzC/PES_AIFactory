@@ -4,6 +4,7 @@ const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const SAVE_PATH: String = "user://pes_aifactory_save.json"
 const TILE_SIZE: float = 32.0
 const TERRAIN_LAVA: int = 3
+const BIOME_FROZEN: String = "frozen"
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
@@ -29,9 +30,9 @@ func _run_checks() -> void:
 	root.add_child(dungeon_probe)
 	await process_frame
 	var habitat_counts: Dictionary = {
-		"grazer": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0},
-		"skitter": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0},
-		"stalker": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0},
+		"grazer": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0, "frozen": 0},
+		"skitter": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0, "frozen": 0},
+		"stalker": {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0, "frozen": 0},
 	}
 	for seed in [12345, 12346, 12347]:
 		dungeon_probe.set("world_seed", seed)
@@ -72,14 +73,14 @@ func _run_checks() -> void:
 				return
 		if not _expect(first_cave_pillars.size() == expected_pillar_count, "The cave should contain exactly one derived pillar link per surface ore deposit."):
 			return
-		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0}
+		var land_biome_counts: Dictionary = {"forest": 0, "desert": 0, "highlands": 0, "volcanic": 0, "frozen": 0}
 		var generated_terrain: Dictionary = dungeon_probe.get("terrain")
 		for cell_variant in first_biomes:
 			var cell: Vector2i = cell_variant
 			if int(generated_terrain.get(cell, 1)) != 1:
 				var biome_id := str(first_biomes[cell])
 				land_biome_counts[biome_id] = int(land_biome_counts.get(biome_id, 0)) + 1
-		if not _expect(int(land_biome_counts.get("forest", 0)) > 0 and int(land_biome_counts.get("desert", 0)) > 0 and int(land_biome_counts.get("highlands", 0)) > 0 and int(land_biome_counts.get("volcanic", 0)) > 0, "Each tested seed should generate land in all four biomes."):
+		if not _expect(int(land_biome_counts.get("forest", 0)) > 0 and int(land_biome_counts.get("desert", 0)) > 0 and int(land_biome_counts.get("highlands", 0)) > 0 and int(land_biome_counts.get("volcanic", 0)) > 0 and int(land_biome_counts.get("frozen", 0)) >= 4, "Each tested seed should generate land in all five biomes, including a frozen patch."):
 			return
 		var spawn_cell: Vector2i = dungeon_probe.get("spawn_cell")
 		if not _expect(str(first_biomes.get(spawn_cell, "")) == "forest", "The starter clearing should remain in a forest for every seed."):
@@ -152,11 +153,11 @@ func _run_checks() -> void:
 	var grazer_habitats: Dictionary = habitat_counts.get("grazer", {})
 	var skitter_habitats: Dictionary = habitat_counts.get("skitter", {})
 	var stalker_habitats: Dictionary = habitat_counts.get("stalker", {})
-	if not _expect(int(grazer_habitats.get("forest", 0)) + int(grazer_habitats.get("highlands", 0)) + int(grazer_habitats.get("volcanic", 0)) > int(grazer_habitats.get("desert", 0)), "Seeded herbivores should favor forest, highland and volcanic habitats."):
+	if not _expect(int(grazer_habitats.get("forest", 0)) + int(grazer_habitats.get("highlands", 0)) + int(grazer_habitats.get("volcanic", 0)) + int(grazer_habitats.get("frozen", 0)) > int(grazer_habitats.get("desert", 0)), "Seeded herbivores should favor forest, highland, volcanic and frozen habitats."):
 		return
-	if not _expect(int(skitter_habitats.get("forest", 0)) + int(skitter_habitats.get("desert", 0)) > int(skitter_habitats.get("highlands", 0)) + int(skitter_habitats.get("volcanic", 0)), "Seeded small wildlife should favor deserts and forest borders."):
+	if not _expect(int(skitter_habitats.get("forest", 0)) + int(skitter_habitats.get("desert", 0)) + int(skitter_habitats.get("frozen", 0)) > int(skitter_habitats.get("highlands", 0)) + int(skitter_habitats.get("volcanic", 0)), "Seeded small wildlife should favor deserts, forest borders and some cold regions."):
 		return
-	if not _expect(int(stalker_habitats.get("forest", 0)) + int(stalker_habitats.get("highlands", 0)) + int(stalker_habitats.get("volcanic", 0)) > int(stalker_habitats.get("desert", 0)), "Seeded predators should favor regions where herbivores also appear."):
+	if not _expect(int(stalker_habitats.get("forest", 0)) + int(stalker_habitats.get("highlands", 0)) + int(stalker_habitats.get("volcanic", 0)) + int(stalker_habitats.get("frozen", 0)) > int(stalker_habitats.get("desert", 0)), "Seeded predators should favor regions where herbivores also appear."):
 		return
 	var copper_cell := Vector2i(45, 40)
 	var carbon_cell := Vector2i(45, 36)
@@ -1180,6 +1181,8 @@ func _run_checks() -> void:
 		return
 	if not _verify_lava_foundations(dungeon_probe):
 		return
+	if not _verify_environmental_heaters(dungeon_probe):
+		return
 	if not _verify_silicon_save_migration(dungeon_probe):
 		return
 	if not _verify_aluminum_save_migration(dungeon_probe):
@@ -1192,7 +1195,7 @@ func _run_checks() -> void:
 	game.queue_free()
 	dungeon_probe.queue_free()
 	await process_frame
-	print("Gameplay check passed: volcanic terrain, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
+	print("Gameplay check passed: frozen and volcanic biomes, environmental heaters, lava foundations, rail route validation, depot freight, fuel, locomotive materials, save migrations, smelter recipes, steel, nichrome and bronze alloys, silicon, aluminum and nickel chains, oil and power networks, fuel-belt logistics, electric drilling, wire milling, mixed-wire circuit assembly, storage depots, filtered splitter, belt merger priorities, crossing belts, fast belts, cave combat, wildlife, creatures, village defense, employment, farming and local market.")
 	quit(0)
 
 
@@ -1659,6 +1662,7 @@ func _verify_villager_employment(game: Node) -> bool:
 	var work_position: Vector2 = blacksmith.get("work_position", blacksmith.get("position", Vector2.ZERO))
 	var origin_cell: Vector2i = game.call("_world_to_cell", work_position)
 	var terrain: Dictionary = game.get("terrain")
+	var biomes: Dictionary = game.get("biomes")
 	var resources: Dictionary = game.get("resources")
 	var buildings: Dictionary = game.get("buildings")
 	var village_buildings: Dictionary = game.get("village_buildings")
@@ -1670,7 +1674,7 @@ func _verify_villager_employment(game: Node) -> bool:
 			var candidate := origin_cell + Vector2i(x_offset, y_offset)
 			if candidate.x < 1 or candidate.y < 1 or candidate.x >= 79 or candidate.y >= 79:
 				continue
-			if int(terrain.get(candidate, 0)) != 0 or resources.has(candidate) or buildings.has(candidate) or village_buildings.has(candidate) or city_buildings.has(candidate):
+			if int(terrain.get(candidate, 0)) != 0 or str(biomes.get(candidate, "")) == BIOME_FROZEN or resources.has(candidate) or buildings.has(candidate) or village_buildings.has(candidate) or city_buildings.has(candidate):
 				continue
 			var distance := work_position.distance_to(Vector2(game.call("_cell_center", candidate)))
 			if distance <= TILE_SIZE * 10.0 and distance < nearest_distance:
@@ -2995,6 +2999,11 @@ func _verify_fuel_belt_logistics(game: Node) -> bool:
 	var refinery_cell := Vector2i(10, 10)
 	var belt_cell := Vector2i(11, 10)
 	var generator_cell := Vector2i(12, 10)
+	var biomes: Dictionary = game.get("biomes")
+	for y in range(8, 13):
+		for x in range(8, 15):
+			biomes[Vector2i(x, y)] = "forest"
+	game.set("biomes", biomes)
 	var refinery := _test_factory_building("refinery", east)
 	refinery["timer"] = 5.5
 	var belt := _test_factory_building("belt", east)
@@ -3137,6 +3146,11 @@ func _verify_fuel_belt_logistics(game: Node) -> bool:
 	inventory = game.get("inventory")
 	if not _expect(str(buildings.get(belt_cell, {}).get("cargo", "")) == "carbon_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) >= 5.99 and float(buildings.get(refinery_cell, {}).get("timer", 0.0)) < 6.0 and int(inventory.get("crude_oil", -1)) == 2 and int(buildings.get(generator_cell, {}).get("power_charge", -1)) == 5, "Save/load should preserve a blocked belt, the refinery's near-complete progress, inputs and generator charge in v26."):
 		return false
+	biomes = game.get("biomes")
+	for y in range(8, 13):
+		for x in range(8, 15):
+			biomes[Vector2i(x, y)] = "forest"
+	game.set("biomes", biomes)
 	game.call("_advance_factory", 0.01)
 	buildings = game.get("buildings")
 	if not _expect(str(buildings[belt_cell].get("cargo", "")) == "" and int(buildings[generator_cell].get("power_charge", -1)) == 6 and int((game.get("inventory") as Dictionary).get("crude_oil", -1)) == 2, "A loaded blocked fuel route should let the belt feed the generator and preserve the refinery batch."):
@@ -3155,6 +3169,11 @@ func _verify_electric_drilling(game: Node) -> bool:
 	var drill_cell := Vector2i(10, 10)
 	var belt_cell := Vector2i(11, 10)
 	var generator_cell := Vector2i(12, 10)
+	var biomes: Dictionary = game.get("biomes")
+	for y in range(8, 34):
+		for x in range(8, 35):
+			biomes[Vector2i(x, y)] = "forest"
+	game.set("biomes", biomes)
 	var resources: Dictionary = (game.get("resources") as Dictionary).duplicate(true)
 	resources[drill_cell] = {"kind": "copper_ore", "remaining": 3, "deposit_id": "electric-drill-test"}
 	game.set("resources", resources)
@@ -3316,6 +3335,11 @@ func _verify_electric_drilling(game: Node) -> bool:
 	resources = game.get("resources")
 	if not _expect(str(buildings.get(drill_cell, {}).get("kind", "")) == "electric_drill" and is_equal_approx(float(buildings.get(drill_cell, {}).get("timer", -1.0)), 0.549) and str(buildings.get(belt_cell, {}).get("cargo", "")) == "copper_ore" and is_equal_approx(float(buildings.get(belt_cell, {}).get("timer", -1.0)), 0.64) and int(buildings.get(save_generator_cell, {}).get("power_charge", -1)) == 3 and int(resources.get(drill_cell, {}).get("remaining", -1)) == 3, "Save/load should preserve the electric drill, its near-complete cycle, moving ore, deposit and generator charge in v26."):
 		return false
+	biomes = game.get("biomes")
+	for y in range(8, 34):
+		for x in range(8, 35):
+			biomes[Vector2i(x, y)] = "forest"
+	game.set("biomes", biomes)
 	game.call("_advance_factory", 0.02)
 	buildings = game.get("buildings")
 	resources = game.get("resources")
@@ -4543,6 +4567,10 @@ func _verify_storage_depot_output_filter(game: Node) -> bool:
 	var player: Node2D = game.get_node("Player")
 	var depot_cell := Vector2i(26, 35)
 	var output_cell := depot_cell + Vector2i(1, 0)
+	var biomes: Dictionary = game.get("biomes")
+	biomes[depot_cell] = "forest"
+	biomes[output_cell] = "forest"
+	game.set("biomes", biomes)
 	player.position = _cell_center(depot_cell)
 	var depot := _test_factory_building("storage_depot", east)
 	depot["stored_items"] = {"wood": 1, "iron_plate": 1}
@@ -6537,6 +6565,131 @@ func _verify_lava_foundations(game: Node) -> bool:
 	legacy_file.close()
 	game.call("_load_game")
 	if not _expect((game.get("lava_foundations") as Dictionary).is_empty() and int((game.get("inventory") as Dictionary).get("nichrome_bar", -1)) == 0, "Loading v34 without legacy structures on lava should not invent foundations or change inventory."):
+		return false
+	game.set("world_seed", original_seed)
+	game.call("_generate_world")
+	game.set("inventory", original_inventory)
+	game.set("current_layer", original_layer)
+	player.position = original_position
+	return true
+
+
+func _verify_environmental_heaters(game: Node) -> bool:
+	var player: Node2D = game.get("player") as Node2D
+	var original_seed := int(game.get("world_seed"))
+	var original_position := player.position
+	var original_layer := str(game.get("current_layer"))
+	var original_inventory: Dictionary = (game.get("inventory") as Dictionary).duplicate(true)
+	game.set("world_seed", 24681)
+	game.call("_generate_world")
+	var generated_biomes: Dictionary = (game.get("biomes") as Dictionary).duplicate(true)
+	var frozen_cells: Array[Vector2i] = []
+	for cell_variant in generated_biomes:
+		var cell: Vector2i = cell_variant
+		if str(generated_biomes[cell]) == BIOME_FROZEN and int((game.get("terrain") as Dictionary).get(cell, 1)) != 1:
+			frozen_cells.append(cell)
+	var spawn_cell: Vector2i = game.get("spawn_cell")
+	if not _expect(frozen_cells.size() >= 4 and str(generated_biomes.get(spawn_cell, "")) == "forest", "Each seeded world should contain a frozen land patch while leaving the starter clearing safe."):
+		return false
+	game.call("_generate_world")
+	if not _expect((game.get("biomes") as Dictionary) == generated_biomes, "The same seed should reproduce frozen regions and biome boundaries."):
+		return false
+	var cold_cell := Vector2i(-1, -1)
+	var resources: Dictionary = game.get("resources")
+	var buildings: Dictionary = game.get("buildings")
+	var city_buildings: Dictionary = game.get("city_buildings")
+	var village_buildings: Dictionary = game.get("village_buildings")
+	var terrain: Dictionary = game.get("terrain")
+	for cell in frozen_cells:
+		if cell.x >= 2 and cell.x <= 73 and cell.y >= 2 and cell.y <= 73 and int(terrain.get(cell, 1)) != 1 and int(terrain.get(cell, 1)) != 3 and not resources.has(cell) and not buildings.has(cell) and not city_buildings.has(cell) and not village_buildings.has(cell):
+			cold_cell = cell
+			break
+	if not _expect(cold_cell.x >= 2, "The generated frozen region should have an empty cell for a heater."):
+		return false
+	var heater_cell := cold_cell
+	var belt_cell := heater_cell + Vector2i(1, 0)
+	var output_cell := heater_cell + Vector2i(2, 0)
+	var range_edge_cell := heater_cell + Vector2i(4, 0)
+	var outside_range_cell := heater_cell + Vector2i(5, 0)
+	var biomes: Dictionary = game.get("biomes")
+	for cell in [heater_cell, belt_cell, output_cell, range_edge_cell, outside_range_cell]:
+		biomes[cell] = BIOME_FROZEN
+	game.set("biomes", biomes)
+	game.set("current_layer", "surface")
+	player.position = _cell_center(heater_cell)
+	var inventory: Dictionary = original_inventory.duplicate(true)
+	inventory["steel_plate"] = 2
+	inventory["circuit"] = 1
+	game.set("inventory", inventory)
+	var heater_key := InputEventKey.new()
+	heater_key.pressed = true
+	heater_key.keycode = KEY_4
+	heater_key.shift_pressed = true
+	game.call("_input", heater_key)
+	if not _expect(str(game.get("selected_building")) == "heater" and game.call("_building_cost", "heater") == {"steel_plate": 2, "circuit": 1}, "Shift+4 should select an electric heater with its planned steel-and-circuit cost."):
+		return false
+	game.call("_place_building", heater_cell)
+	buildings = game.get("buildings")
+	if not _expect(str(buildings.get(heater_cell, {}).get("kind", "")) == "heater" and int((game.get("inventory") as Dictionary).get("steel_plate", -1)) == 0 and int((game.get("inventory") as Dictionary).get("circuit", -1)) == 0, "Placing a heater should consume two steel plates and one circuit."):
+		return false
+	var generator_cell := heater_cell + Vector2i(-1, 0)
+	var belt := _test_factory_building("belt", 0)
+	belt["cargo"] = "copper_ore"
+	belt["timer"] = 0.55
+	buildings[belt_cell] = belt
+	buildings[output_cell] = _test_factory_building("belt", 0)
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.1)
+	var power_states: Dictionary = game.get("power_consumer_states")
+	buildings = game.get("buildings")
+	if not _expect(str(power_states.get(heater_cell, "")) == "disconnected" and is_equal_approx(float(buildings[belt_cell].get("timer", -1.0)), 0.55) and str(buildings[belt_cell].get("cargo", "")) == "copper_ore", "A heater outside the network should leave cold logistics paused without losing cargo or progress."):
+		return false
+	var generator := _test_factory_building("power_generator")
+	generator["power_charge"] = 0
+	buildings[generator_cell] = generator
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.1)
+	power_states = game.get("power_consumer_states")
+	buildings = game.get("buildings")
+	if not _expect(str(power_states.get(heater_cell, "")) == "unpowered" and is_equal_approx(float(buildings[belt_cell].get("timer", -1.0)), 0.55) and str(buildings[belt_cell].get("cargo", "")) == "copper_ore", "A heater connected to an empty generator should remain cold and preserve a belt's cargo and progress."):
+		return false
+	generator = buildings[generator_cell]
+	generator["power_charge"] = 1
+	buildings[generator_cell] = generator
+	game.set("buildings", buildings)
+	game.call("_advance_factory", 0.1)
+	power_states = game.get("power_consumer_states")
+	buildings = game.get("buildings")
+	if not _expect(str(power_states.get(heater_cell, "")) == "powered" and str(buildings[belt_cell].get("cargo", "")) == "" and str(buildings[output_cell].get("cargo", "")) == "copper_ore", "A powered heater should warm nearby logistics and let the waiting belt resume."):
+		return false
+	if not _expect(not bool(game.call("_is_cold_unheated", range_edge_cell)) and bool(game.call("_is_cold_unheated", outside_range_cell)), "A powered heater should cover four orthogonal cells and leave the fifth cold."):
+		return false
+	game.call("_refresh_hud")
+	var hud_label: Label = game.get("hud_label") as Label
+	if not _expect(hud_label != null and hud_label.text.contains("Bioma: Congelado"), "The HUD should identify the frozen biome."):
+		return false
+	game.call("_save_game")
+	var save_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(save_file != null, "Could not read the heater save."):
+		return false
+	var payload: Variant = JSON.parse_string(save_file.get_as_text())
+	save_file.close()
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The heater should use the existing compatible save version."):
+		return false
+	var saved_heater := false
+	for row_variant in payload.get("buildings", []):
+		if row_variant is Dictionary and int(row_variant.get("x", -1)) == heater_cell.x and int(row_variant.get("y", -1)) == heater_cell.y and str(row_variant.get("kind", "")) == "heater":
+			saved_heater = true
+			break
+	if not _expect(saved_heater, "Save v35 should serialize an installed heater as a normal building."):
+		return false
+	game.call("_load_game")
+	buildings = game.get("buildings")
+	if not _expect(str(buildings.get(heater_cell, {}).get("kind", "")) == "heater", "Loading an existing-version save should restore the heater."):
+		return false
+	game.call("_advance_power_grid", 0.0)
+	power_states = game.get("power_consumer_states")
+	if not _expect(str(power_states.get(heater_cell, "")) == "powered", "A loaded heater should reconnect to its saved generator and network."):
 		return false
 	game.set("world_seed", original_seed)
 	game.call("_generate_world")

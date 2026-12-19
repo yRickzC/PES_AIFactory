@@ -30,24 +30,24 @@ O usuário pediu planetas em que máquinas possam deixar de funcionar por causa 
 
 - [x] Registrar a regra de frio e aquecimento solicitada antes do código.
 - [x] Atualizar o Brain com o estado estável 0.44 e este próximo pacote.
-- [ ] Publicar o plano em `master` e confirmar Actions verde antes de alterar código.
+- [x] Publicar o plano em `master` (`c5270de`) e confirmar Actions #104 verde antes de alterar código.
 
 ### Produção
 
-- [ ] Gerar bioma congelado por seed, sem cobrir a área inicial.
-- [ ] Adicionar o aquecedor e integrá-lo à rede elétrica existente.
-- [ ] Parar e retomar produção e logística conforme o alcance de aquecimento.
-- [ ] Atualizar preview, HUD e nomes do novo bioma e aquecedor.
-- [ ] Atualizar Graphify e revisar o diff.
+- [x] Gerar bioma congelado por seed, sem cobrir a área inicial.
+- [x] Adicionar o aquecedor e integrá-lo à rede elétrica existente.
+- [x] Parar e retomar produção e logística conforme o alcance de aquecimento.
+- [x] Atualizar preview, HUD e nomes do novo bioma e aquecedor.
+- [x] Atualizar Graphify e revisar o diff.
 
 ### Verificação e entrega
 
-- [ ] Verificar bioma congelado reproduzível, área inicial segura e seeds testados.
-- [ ] Verificar aquecedor sem energia/fora da rede, aquecedor ligado e o limite do alcance.
-- [ ] Verificar que máquinas frias preservam fila e retomam; máquinas fora do frio não param.
-- [ ] Verificar que saves existentes preservam máquinas, aquecedores, energia e cargas.
-- [ ] Rodar gameplay smoke e inicialização headless.
-- [ ] Confirmar exports Android/Web/Windows e Pages no GitHub Actions.
+- [x] Verificar bioma congelado reproduzível, área inicial segura e seeds testados.
+- [x] Verificar aquecedor sem energia/fora da rede, aquecedor ligado e o limite do alcance.
+- [x] Verificar que máquinas frias preservam fila e retomam; máquinas fora do frio não param.
+- [x] Verificar que saves v35 preservam aquecedores, máquinas, energia e cargas.
+- [x] Rodar gameplay smoke e inicialização headless.
+- [ ] Confirmar exports Android/Web/Windows e Pages do código no GitHub Actions.
 - [ ] Fazer o segundo push de código em `master` e aguardar Actions verde.
 
 ## Critérios de saída
@@ -63,7 +63,7 @@ O usuário pediu planetas em que máquinas possam deixar de funcionar por causa 
 ## Registro de execução
 
 - **Estado anterior:** Update 0.44 estável; documentação `2c12bbd`/Actions #102 e código `363594b`/Actions #103.
-- **Push documental:** pendente.
-- **Actions documental:** pendente.
-- **Verificação local:** pendente.
+- **Push documental:** `c5270de`.
+- **Actions documental:** #104 verde, incluindo smoke baseline, exports Android/Web/Windows e Pages.
+- **Verificação local:** gameplay smoke e inicialização headless passaram para o código 0.45.
 - **Push de código e Actions:** pendentes.
