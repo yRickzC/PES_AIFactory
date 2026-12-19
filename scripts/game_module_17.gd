@@ -27,7 +27,7 @@ func _load_game() -> void:
 	camera.position = Vector2.ZERO
 	camera.position_smoothing_enabled = true
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
-	_generate_world()
+	_generate_world(); player_equipment = call("_deserialize_player_equipment", payload, saved_version)
 	call("_deserialize_ship_navigation", payload, saved_version)
 	call("_deserialize_ship_cargo_log", payload, saved_version)
 	call("_deserialize_world_events", payload)
@@ -239,7 +239,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar", "bronze_bar", "stone_pickaxe", "stone_sword", "belt"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "field_boots", "guard_brooch", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar", "bronze_bar", "stone_pickaxe", "stone_sword", "belt"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		for element in periodic_elements:

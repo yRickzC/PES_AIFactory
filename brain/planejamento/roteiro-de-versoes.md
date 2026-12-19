@@ -688,7 +688,7 @@ Plano: [`update-0.74-contratos-painel-npc.md`](update-0.74-contratos-painel-npc.
 
 Plano: [`update-0.75-acessorios-equipaveis.md`](update-0.75-acessorios-equipaveis.md).
 
-- **Estado:** plano publicado antes do código; implementação pendente.
+- **Estado:** implementação pronta; importação Godot e suíte completa passaram localmente. Exports Android/Web/Windows e Pages aguardam o Actions do push de código; controle gráfico indisponível nesta sessão.
 - **Escopo:** tornar os espaços de pernas e acessório da mochila funcionais, com botas que aumentam a velocidade e um broche que reduz golpes fortes; permitir equipar por arrastar no desktop e por toque no mobile, fabricar pela mochila e preservar os itens no save.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

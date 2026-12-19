@@ -64,12 +64,12 @@ func _verify_update_055() -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43 and str(payload.get("scout_rumor_state", "")) == "complete", "Save v43 should persist the completed rumor state."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(payload.get("scout_rumor_state", "")) == "complete", "The current save should persist the completed rumor state."):
 		game.queue_free()
 		return false
 	game.set("scout_rumor_state", "available")
 	game.call("_load_game")
-	if not _expect(str(game.get("scout_rumor_state")) == "complete", "Loading v43 should restore the scout's completed rumor."):
+	if not _expect(str(game.get("scout_rumor_state")) == "complete", "Loading the current save should restore the scout's completed rumor."):
 		game.queue_free()
 		return false
 	var legacy: Dictionary = payload.duplicate(true)

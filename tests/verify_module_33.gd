@@ -89,7 +89,7 @@ func _verify_update_056() -> bool:
 			if row_variant is Dictionary and int(row_variant.get("x", -1)) == cooler_cell.x and int(row_variant.get("y", -1)) == cooler_cell.y and str(row_variant.get("kind", "")) == "cooler":
 				saved_cooler = true
 				break
-	var persistence_ok := _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43 and saved_cooler, "A cooler should persist as an ordinary building in save v43.")
+	var persistence_ok := _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and saved_cooler, "A cooler should persist as an ordinary building in the current save.")
 	game.call("_load_game")
 	buildings = game.get("buildings")
 	persistence_ok = persistence_ok and _expect(str(buildings.get(cooler_cell, {}).get("kind", "")) == "cooler", "Loading the existing save format should restore the cooler and its power network.")

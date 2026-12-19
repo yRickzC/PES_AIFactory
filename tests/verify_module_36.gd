@@ -85,7 +85,7 @@ func _verify_update_059() -> bool:
 	var saved_payload: Variant = JSON.parse_string(file.get_as_text()) if file != null else null
 	if file != null:
 		file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 43, "The urban marker should keep the existing save version v43."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "The urban marker should keep the current save version."):
 		touch_ui.queue_free()
 		game.queue_free()
 		return false
@@ -96,7 +96,7 @@ func _verify_update_059() -> bool:
 	touch_ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(restored, "Loading v43 should restore the urban marker, the district wall and the expanded construction radius.")
+	return _expect(restored, "Loading the current save should restore the urban marker, the district wall and the expanded construction radius.")
 
 
 func _find_city_marker_cell(game: Node) -> Vector2i:

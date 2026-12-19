@@ -162,7 +162,7 @@ func _verify_update_058() -> bool:
 				saved_smelter = row
 			elif int(row.get("x", -1)) == adjacent_cell.x and int(row.get("y", -1)) == adjacent_cell.y:
 				saved_depot = row
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 43 and str(saved_smelter.get("smelter_recipe_mode", "")) == "steel_plate" and int((saved_smelter.get("ore_buffer", {}) as Dictionary).get("iron_ore", 0)) == 1 and int((saved_depot.get("stored_items", {}) as Dictionary).get("carbon_ore", 0)) == 1 and not saved_smelter.has("blacksmith_supply_timer"), "Save v43 should preserve the recipe, partial buffer and depot stock without serializing the transient worker timer."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and str(saved_smelter.get("smelter_recipe_mode", "")) == "steel_plate" and int((saved_smelter.get("ore_buffer", {}) as Dictionary).get("iron_ore", 0)) == 1 and int((saved_depot.get("stored_items", {}) as Dictionary).get("carbon_ore", 0)) == 1 and not saved_smelter.has("blacksmith_supply_timer"), "The current save should preserve the recipe, partial buffer and depot stock without serializing the transient worker timer."):
 		game.queue_free()
 		return false
 	game.queue_free()

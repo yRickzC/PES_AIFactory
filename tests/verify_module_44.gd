@@ -80,7 +80,7 @@ func _verify_core_14() -> bool:
 	var occupied_after_load := int(game.call("_city_house_occupancy").x)
 	var save_ok := restored_ids.size() == 8 and restored_arrivals == 8 and occupied_after_load == 8 and restored_ids == saved_ids and int(game.get("city_arrival_sequence")) == 8
 	_restore_city_test_save(old_save)
-	if not _expect(save_ok, "Save v43 should restore resident identities, house occupancy, arrival sequence and journal entries without duplicates."):
+	if not _expect(save_ok, "The current save should restore resident identities, house occupancy, arrival sequence and journal entries without duplicates."):
 		game.queue_free()
 		return false
 	game.call("_advance_village", 240.0)

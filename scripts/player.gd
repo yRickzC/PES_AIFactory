@@ -69,6 +69,7 @@ func _process(delta: float) -> void:
 
 	var speed_multiplier := 2.4 if dodge_remaining > 0.0 else 1.0
 	speed_multiplier *= float(game.call("_vehicle_movement_multiplier"))
+	speed_multiplier *= float(game.call("_equipment_movement_multiplier"))
 	var movement := direction * MOVE_SPEED * speed_multiplier * delta
 	var starting_position := global_position
 	var next_x := global_position + Vector2(movement.x, 0.0)

@@ -3,15 +3,17 @@ extends PanelContainer
 signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
-const PixelArt = preload("res://scripts/pixel_art.gd")
+const EquipmentItemArt = preload("res://scripts/equipment_item_art.gd")
 const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
 const InventorySlotScript = preload("res://scripts/inventory_slot.gd")
+const InventoryEquipmentPanelScript = preload("res://scripts/inventory_equipment_panel.gd")
 const LayoutOps = preload("res://scripts/inventory_layout_ops.gd")
 
 var _game: Node
 var _touch_enabled := false
 var _grid: GridContainer
 var _hotbar_grid: GridContainer
+var _equipment_panel: Control
 var _summary: Label
 var _selection_hint: Label
 var _split_button: Button
@@ -98,16 +100,9 @@ func _build_equipment_preview(parent: Control) -> void:
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	side.add_child(portrait)
-	var equipment := GridContainer.new()
-	equipment.columns = 2
-	equipment.add_theme_constant_override("h_separation", 3)
-	equipment.add_theme_constant_override("v_separation", 3)
-	side.add_child(equipment)
-	for slot_name in ["Cabeça", "Corpo", "Pernas", "Acessório"]:
-		var slot := _button("")
-		slot.custom_minimum_size = Vector2(35, 32) if not _touch_enabled else Vector2(31, 28)
-		slot.tooltip_text = slot_name
-		equipment.add_child(slot)
+	_equipment_panel = InventoryEquipmentPanelScript.new()
+	_equipment_panel.call("setup", _game, _touch_enabled, self)
+	side.add_child(_equipment_panel)
 
 
 func _build_crafting(parent: Control) -> void:
@@ -168,12 +163,14 @@ func build_recipe_buttons(parent: Control) -> void:
 	_add_recipe(recipes, "Fio Cu", "craft_wire", "1 placa de cobre")
 	_add_recipe(recipes, "Circuito", "craft_circuit", "2 fios + 1 placa de ferro")
 	_add_recipe(recipes, "Bio-selo", "craft_capsule", "madeira + pedra")
+	_add_recipe(recipes, "Botas", "craft_field_boots", "1 placa de ferro + 2 fios Cu")
+	_add_recipe(recipes, "Broche", "craft_guard_brooch", "1 circuito + 1 placa de ferro")
 
 
 func _add_recipe(parent: Control, title: String, action: String, recipe: String) -> void:
 	var button := _button(title)
 	button.custom_minimum_size = Vector2(112, 38) if not _touch_enabled else Vector2(88, 36)
-	button.icon = PixelArt.inventory_texture(_recipe_item_id(action))
+	button.icon = EquipmentItemArt.texture_for(_recipe_item_id(action))
 	button.expand_icon = true
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.tooltip_text = recipe
@@ -192,6 +189,8 @@ func _recipe_item_id(action: String) -> String:
 		"craft_wire": return "copper_wire"
 		"craft_circuit": return "circuit"
 		"craft_capsule": return "bio_capsule"
+		"craft_field_boots": return "field_boots"
+		"craft_guard_brooch": return "guard_brooch"
 	return ""
 
 
@@ -211,10 +210,12 @@ func _select_recipe(action: String) -> void:
 		"craft_wire": ingredients = ["copper_plate"]; result = "copper_wire"
 		"craft_circuit": ingredients = ["copper_wire", "copper_wire", "iron_plate"]; result = "circuit"
 		"craft_capsule": ingredients = ["wood", "wood", "stone", "stone"]; result = "bio_capsule"
+		"craft_field_boots": ingredients = ["iron_plate", "copper_wire", "copper_wire"]; result = "field_boots"
+		"craft_guard_brooch": ingredients = ["circuit", "iron_plate"]; result = "guard_brooch"
 	for index in range(_craft_cells.size()):
 		var item_id := ingredients[index] if index < ingredients.size() else ""
-		_craft_cells[index].texture = PixelArt.inventory_texture(item_id) if not item_id.is_empty() else null
-	_craft_result.texture = PixelArt.inventory_texture(result) if not result.is_empty() else null
+		_craft_cells[index].texture = EquipmentItemArt.texture_for(item_id) if not item_id.is_empty() else null
+	_craft_result.texture = EquipmentItemArt.texture_for(result) if not result.is_empty() else null
 	for action_id in _recipe_buttons:
 		var button: Button = _recipe_buttons[action_id]
 		var selected := str(action_id) == action
@@ -228,6 +229,7 @@ func open() -> void:
 func refresh_inventory() -> void:
 	if _game == null or _grid == null:
 		return
+	_equipment_panel.call("refresh")
 	var inventory: Dictionary = _game.get("inventory")
 	var saved_layout: Variant = _game.get("inventory_layout")
 	var layout_source: Array = saved_layout if saved_layout is Array else []

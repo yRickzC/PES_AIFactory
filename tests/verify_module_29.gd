@@ -105,11 +105,11 @@ func _verify_core_06() -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("orbital_outpost", {}).get("fuel_stock", -1)) == 0 and int(payload.get("orbital_outpost", {}).get("iron_plate_demand", -1)) == 0, "Save v43 should persist the outpost's remaining stock and demand."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("orbital_outpost", {}).get("fuel_stock", -1)) == 0 and int(payload.get("orbital_outpost", {}).get("iron_plate_demand", -1)) == 0, "The current save should persist the outpost's remaining stock and demand."):
 		return false
 	game.call("_load_game")
 	data = game.call("_orbital_outpost_data")
-	if not _expect(int(data["fuel_stock"]) == 0 and int(data["iron_plate_demand"]) == 0 and int(game.get("ship_fuel")) == 4 and not bool(game.get("orbital_outpost_open")), "Loading v43 should restore depleted market state, ship fuel and a closed market."):
+	if not _expect(int(data["fuel_stock"]) == 0 and int(data["iron_plate_demand"]) == 0 and int(game.get("ship_fuel")) == 4 and not bool(game.get("orbital_outpost_open")), "Loading the current save should restore depleted market state, ship fuel and a closed market."):
 		return false
 	game.set("world_day_count", 1)
 	game.set("world_clock", 0.0)

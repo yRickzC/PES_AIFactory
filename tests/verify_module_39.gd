@@ -40,7 +40,7 @@ func _verify_update_062() -> bool:
 	var payload: Variant = JSON.parse_string(save_file.get_as_text()) if save_file != null else null
 	if save_file != null:
 		save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43 and int(payload.get("dungeon_uranium_remaining", -1)) == initial_amount - 1, "Save v43 should persist the remaining uranium without a version migration."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("dungeon_uranium_remaining", -1)) == initial_amount - 1, "The current save should persist the remaining uranium."):
 		game.queue_free()
 		return false
 	game.set("dungeon_uranium_remaining", 0)

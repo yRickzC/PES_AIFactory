@@ -1,7 +1,7 @@
 extends Button
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
-const PixelArt = preload("res://scripts/pixel_art.gd")
+const EquipmentItemArt = preload("res://scripts/equipment_item_art.gd")
 
 var inventory_ui: Control
 var slot_index: int = -1
@@ -29,7 +29,7 @@ func bind(owner_ui: Control, index: int, stack: Dictionary, selected: bool, touc
 		var count := int(stack.get("count", 0))
 		var item_name := str(inventory_ui.call("_display_name", item_id))
 		tooltip_text = "%s × %d\nArraste para mover; selecione dois slots no toque." % [item_name, count]
-		icon = PixelArt.inventory_texture(item_id)
+		icon = EquipmentItemArt.texture_for(item_id)
 		expand_icon = true
 		icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var count_label := Label.new()

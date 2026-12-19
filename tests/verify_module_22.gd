@@ -339,7 +339,7 @@ func _verify_orbital_survey(game: Node) -> bool:
 	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(payload.get("orbital_survey_unlocked", false)), "The current save should persist the orbital satellite unlock."):
 		return false
 	game.call("_load_game")
-	if not _expect(bool(game.get("orbital_survey_unlocked")) and not bool(game.get("orbital_map_active")), "Loading v43 should restore the satellite unlock and close the overview camera."):
+	if not _expect(bool(game.get("orbital_survey_unlocked")) and not bool(game.get("orbital_map_active")), "Loading the current save should restore the satellite unlock and close the overview camera."):
 		return false
 	var legacy_payload: Dictionary = (payload as Dictionary).duplicate(true)
 	legacy_payload["save_version"] = 35

@@ -46,12 +46,12 @@ Fabricar e equipar duas peças na mochila e fazer seus bônus funcionarem durant
 ## Tarefas
 
 - [x] Publicar este plano em `master` após estabilizar o Update 0.74.
-- [ ] Adicionar botas e broche como receitas da mochila com ícones e custos corretos.
-- [ ] Implementar espaços de pernas/acessório com arraste no desktop, toque no mobile, substituição e devolução segura.
-- [ ] Aplicar os bônus de velocidade e redução de dano em todos os caminhos de jogo.
-- [ ] Serializar equipamentos em v44 e carregar save v43 sem perda ou bônus fantasma.
-- [ ] Verificar receitas insuficientes, inventário cheio, substituição, desequipamento, toque, dano mínimo e persistência.
-- [ ] Rodar importação, suíte completa, exports Android/Web/Windows e Pages; tentar inspeção gráfica e registrar a limitação se o desktop seguir indisponível.
+- [x] Adicionar botas e broche como receitas da mochila com ícones e custos corretos.
+- [x] Implementar espaços de pernas/acessório com arraste no desktop, toque no mobile, substituição e devolução segura.
+- [x] Aplicar os bônus de velocidade e redução de dano em todos os caminhos de jogo.
+- [x] Serializar equipamentos em v44 e carregar save v43 sem perda ou bônus fantasma.
+- [x] Verificar receitas insuficientes, substituição, desequipamento, toque, bloqueio durante batalha, dano mínimo e persistência; a mochila amplia a grade para receber peças devolvidas.
+- [ ] Aguardar exports Android/Web/Windows e Pages no Actions; importação e suíte completa passaram localmente. A sessão gráfica continua indisponível para inspeção visual.
 
 ## Critérios de saída
 

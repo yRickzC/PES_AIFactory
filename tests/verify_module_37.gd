@@ -58,7 +58,7 @@ func _verify_update_060() -> bool:
 	if save_file != null:
 		save_file.close()
 	var saved_raid: Dictionary = payload.get("village_raid", {}) if payload is Dictionary else {}
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43 and int(saved_raid.get("target_x", -1)) == beacon_cell.x and int(saved_raid.get("target_y", -1)) == beacon_cell.y, "The new raid target should persist inside the existing v43 save."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_raid.get("target_x", -1)) == beacon_cell.x and int(saved_raid.get("target_y", -1)) == beacon_cell.y, "The new raid target should persist inside the current save."):
 		game.queue_free()
 		return false
 	raid["target_x"] = village_center.x
@@ -67,11 +67,11 @@ func _verify_update_060() -> bool:
 	game.call("_load_game")
 	game.set("dungeon_center", dungeon_cell)
 	raid = game.get("village_raid")
-	if not _expect(int(raid.get("target_x", -1)) == beacon_cell.x and int(raid.get("target_y", -1)) == beacon_cell.y, "Loading v43 should restore the fixed district target."):
+	if not _expect(int(raid.get("target_x", -1)) == beacon_cell.x and int(raid.get("target_y", -1)) == beacon_cell.y, "Loading the current save should restore the fixed district target."):
 		game.queue_free()
 		return false
 	var legacy_raid: Dictionary = game.call("_deserialize_village_raid", {"state": "warning"}, {"target_x": village_center.x, "target_y": village_center.y})
-	if not _expect(int(legacy_raid.get("target_x", -1)) == village_center.x and int(legacy_raid.get("target_y", -1)) == village_center.y, "A v43 raid without target fields should migrate to the original village center."):
+	if not _expect(int(legacy_raid.get("target_x", -1)) == village_center.x and int(legacy_raid.get("target_y", -1)) == village_center.y, "A legacy raid without target fields should migrate to the original village center."):
 		game.queue_free()
 		return false
 	raid["warning_timer"] = 0.0

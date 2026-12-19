@@ -71,7 +71,7 @@ func _verify_update_061() -> bool:
 	var payload: Variant = JSON.parse_string(save_file.get_as_text()) if save_file != null else null
 	if save_file != null:
 		save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43, "Uranium fuel should not require a save-version migration."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Uranium fuel should persist alongside the current save schema."):
 		game.queue_free()
 		return false
 	inventory[uranium_ingot] = 0
@@ -80,7 +80,7 @@ func _verify_update_061() -> bool:
 	game.call("_load_game")
 	inventory = game.get("inventory")
 	buildings = game.get("buildings")
-	if not _expect(int(inventory.get(uranium_ingot, -1)) == 1 and int(buildings[generator_cell].get("power_charge", -1)) == 2, "The uranium ingot and generator charge should persist in save v43."):
+	if not _expect(int(inventory.get(uranium_ingot, -1)) == 1 and int(buildings[generator_cell].get("power_charge", -1)) == 2, "The uranium ingot and generator charge should persist in the current save."):
 		game.queue_free()
 		return false
 	var belt_cell := Vector2i(10, 10)

@@ -76,7 +76,7 @@ func _verify_update_063() -> bool:
 	if save_file != null:
 		save_file.close()
 	var saved_design: Dictionary = payload.get("ship_design", {}) if payload is Dictionary else {}
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == 43 and int(saved_design.get("cargo", {}).get("iron_plate", 0)) == 24, "Save v43 should persist the ship cargo without a schema bump."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(saved_design.get("cargo", {}).get("iron_plate", 0)) == 24, "The current save should persist the ship cargo."):
 		game.queue_free()
 		return false
 	game.set("ship_cargo", {})
