@@ -1,4 +1,4 @@
-extends "res://scripts/game_module_39.gd"
+extends "res://scripts/game_module_41.gd"
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -76,6 +76,8 @@ func _input(event: InputEvent) -> void:
 					_ensure_ship_routes_open()
 		return
 	if event is InputEventMouseButton and game_ui != null and bool(game_ui.call("contains_screen_point", event.position)):
+		return
+	if event is InputEventMouseButton and is_instance_valid(planetary_expedition_ui) and bool(planetary_expedition_ui.call("contains_screen_point", event.position)):
 		return
 	if market_open:
 		if event is InputEventKey and event.pressed and not event.echo:
@@ -220,6 +222,10 @@ func _input(event: InputEvent) -> void:
 			status_message = "Desça do rastreador para atacar ou construir."
 			return
 		var target_cell := _world_to_cell(get_global_mouse_position())
+		if current_layer == "expedition":
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				_mine_cell(target_cell)
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if current_layer == "cave":
 				_player_attack()
@@ -235,6 +241,9 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if terrain.is_empty():
+		return
+	if current_layer == "expedition":
+		_draw_planetary_expedition()
 		return
 	var viewport_size: Vector2 = get_viewport_rect().size / camera.zoom
 	var half_view := viewport_size * 0.5

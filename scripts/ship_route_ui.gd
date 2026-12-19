@@ -53,6 +53,7 @@ var _current_label: Label
 var _cargo_label: Label
 var _preview_label: Label
 var _survey_label: Label
+var _expedition_button: Button
 var _map: RouteMap
 var _destination_grid: GridContainer
 var _destination_buttons: Dictionary = {}
@@ -108,6 +109,12 @@ func setup(game: Node) -> void:
 	_survey_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_survey_button.pressed.connect(func(): action_requested.emit("survey"))
 	_body.add_child(_survey_button)
+	_expedition_button = _button("Descer com a cápsula")
+	_expedition_button.custom_minimum_size.y = 38.0
+	_expedition_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_expedition_button.visible = false
+	_expedition_button.pressed.connect(func(): action_requested.emit("expedition"))
+	_body.add_child(_expedition_button)
 	_map = RouteMap.new()
 	_map.game = game
 	_map.custom_minimum_size = Vector2(0.0, 145.0)
@@ -194,8 +201,16 @@ func _refresh_survey_panel(body_id: String) -> void:
 	var survey_status: Dictionary = _game.call("_orbital_survey_status", body_id)
 	var surveyed := bool(survey_status.get("surveyed", false))
 	var report: Dictionary = survey_status.get("report", {})
+	var expedition_body := ["moon_orbit", "dry_orbit", "ice_orbit"].has(body_id)
+	var expedition_status: Dictionary = _game.call("_planetary_expedition_status", body_id)
+	_expedition_button.visible = surveyed and expedition_body and bool(report.get("has_surface", false))
+	_expedition_button.disabled = not bool(expedition_status.get("ready", false))
+	_expedition_button.tooltip_text = str(expedition_status.get("message", ""))
+	_expedition_button.text = "Descer · 1 combustível" if bool(expedition_status.get("ready", false)) else "Cápsula indisponível"
 	if surveyed and not report.is_empty():
 		_survey_label.text = _format_survey_report(report)
+		if _expedition_button.visible:
+			_survey_label.text += "\nCápsula: " + str(expedition_status.get("message", ""))
 		_survey_button.text = "Levantamento registrado"
 	else:
 		_survey_label.text = "Sem dados de superfície. " + str(survey_status.get("message", ""))
