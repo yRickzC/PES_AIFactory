@@ -130,6 +130,9 @@ func refresh(game: Node) -> void:
 		status = _context_hint(game)
 	elif _touch_enabled and status.length() > 18:
 		status = status.left(17) + "…"
+	var climate_alert := str(game.call("_factory_climate_alert_text", _touch_enabled))
+	if not climate_alert.is_empty():
+		status = climate_alert if status.is_empty() else status + "\n" + climate_alert
 	var rumor_objective := str(game.call("_scout_rumor_objective_text", _touch_enabled))
 	if not rumor_objective.is_empty():
 		status += "\n" + rumor_objective

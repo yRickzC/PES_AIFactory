@@ -42,5 +42,6 @@ Deixar visível por que a fábrica parou e qual dispositivo retoma o trabalho, s
 ## Registro de execução
 
 - **Estado inicial:** Update 0.56 estável; documentação `85a1260` e código `5e81287`, Actions #130 verdes.
-- **Push documental:** pendente.
-- **Implementação e verificação:** pendentes.
+- **Push documental:** `dd9f439`; Actions #131 verde em gameplay, Android/Web/Windows e Pages.
+- **Verificação local:** importação Godot e suíte completa de gameplay passaram, incluindo alertas desktop/touch e preservação da pista do explorador.
+- **Push de código e Actions:** pendentes.

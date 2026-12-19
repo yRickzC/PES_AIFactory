@@ -604,7 +604,7 @@ Plano: [`update-0.56-resfriamento-industrial.md`](update-0.56-resfriamento-indus
 
 Plano: [`update-0.57-alerta-termico-hud.md`](update-0.57-alerta-termico-hud.md).
 
-- **Estado:** plano documental publicado; implementação pendente.
+- **Estado:** implementação e gameplay locais concluídos; Actions do código aguardam o segundo push.
 - **Escopo:** a HUD normal mostra um alerta curto só quando uma máquina ou carga está pausada por frio/calor, informa a quantidade de estruturas e a solução correta. Desktop e touch usam a mesma informação; o painel F3 continua reservado aos detalhes de desenvolvimento.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
