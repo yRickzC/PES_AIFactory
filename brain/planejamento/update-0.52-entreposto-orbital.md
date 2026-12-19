@@ -80,3 +80,8 @@ Dar uma função de jogo ao destino da rota do Update 0.51. No entreposto do est
 - O mesmo seed e dia exibem nome e preços estáveis; o estoque/demanda não se renova até o próximo dia.
 - Save v39 migra preservando jogo, inventário, navegação e dados v39; save v40 preserva os saldos do mercado.
 - Os testes locais e o workflow Android/Web/Windows/Pages passam.
+
+## Registro de execução
+
+- **Estado:** estável em `master`; plano documental `4f7059c` e código `671f6d2`, Actions #122 verdes em gameplay, exports Android/Web/Windows e Pages.
+- **Resultado:** comércio finito no entreposto, save v40, ícone pixel art e nomes `AIFactory` sem `PES` na identidade Android.

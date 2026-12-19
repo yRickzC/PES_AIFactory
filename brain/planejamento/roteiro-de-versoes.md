@@ -569,8 +569,15 @@ Plano: [`update-0.51-rede-de-cargueiros.md`](update-0.51-rede-de-cargueiros.md).
 
 Plano: [`update-0.52-entreposto-orbital.md`](update-0.52-entreposto-orbital.md).
 
-- **Estado:** produção implementada localmente; importação e gameplay smoke passaram em Godot 4.7.2; exportação e Pages aguardam o push de código.
+- **Estado:** estável em `master`; plano documental `4f7059c` e código `671f6d2`, Actions #122 verdes em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** tornar o destino do cargueiro um entreposto utilizável: vender placas de ferro ao estaleiro com limite diário, comprar combustível refinado de estoque finito, abastecer tanques enquanto a nave está em órbita, salvar o estado do mercado em v40 e remover `PES` do identificador Android do app.
+
+## Update 0.53 — Rede de abastecimento orbital
+
+Plano: [`update-0.53-rede-de-abastecimento-orbital.md`](update-0.53-rede-de-abastecimento-orbital.md).
+
+- **Estado:** plano documental publicado antes do código.
+- **Escopo:** representar um cargueiro periódico de combustível refinado entre a refinaria do planeta inicial e o estaleiro orbital. A chegada física da remessa aumenta o estoque limitado; o saldo não reseta por dia e persiste em save v41.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
