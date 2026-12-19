@@ -113,7 +113,7 @@ func _deserialize_planetary_expedition(payload: Dictionary, saved_version: int) 
 	if saved_version < 50:
 		return
 	var saved: Variant = payload.get("planetary_expedition", {})
-	if not saved is Dictionary or not saved.get("worlds", []) is Array:
+	if not saved is Dictionary or not saved.has("worlds") or not saved["worlds"] is Array:
 		return
 	for row_variant in saved["worlds"]:
 		if not row_variant is Dictionary:

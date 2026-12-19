@@ -9,6 +9,7 @@ var _panel: PanelContainer
 var _title: Label
 var _details: Label
 var _fauna_status: Label
+var _layer_button: Button
 var _attack_button: Button
 var _capture_button: Button
 var _battle_button: Button
@@ -38,6 +39,8 @@ func setup(game: Node) -> void:
 	_fauna_status.add_theme_color_override("font_color", Color("b8e8a3"))
 	_fauna_status.add_theme_font_size_override("font_size", 11)
 	column.add_child(_fauna_status)
+	_layer_button = _action_button("Descer à caverna", "_toggle_cave_layer")
+	column.add_child(_layer_button)
 	_attack_button = _action_button("Atacar criatura", "_player_attack")
 	column.add_child(_attack_button)
 	_capture_button = _action_button("Usar bio-selo", "_capture_nearest_creature")
@@ -94,8 +97,14 @@ func refresh(body_id: String = "") -> void:
 		if row_variant is Dictionary:
 			signatures.append(str(row_variant.get("symbol", "?")))
 	_title.text = "EXPEDIÇÃO · %s" % str(body.get("name", "corpo orbital"))
-	_details.text = "%s · %d °C\n%s\nClique ou E para minerar." % [str(report.get("habitability", "traje recomendado")), temperature, "Assinaturas: " + " · ".join(signatures)]
+	_details.text = "%s · %d °C\n%s\nClique/E minera · F alterna perto da escada." % [str(report.get("habitability", "traje recomendado")), temperature, "Assinaturas: " + " · ".join(signatures)]
 	_fauna_status.text = str(_game.call("_expedition_fauna_summary"))
+	_layer_button.text = str(_game.call("_expedition_layer_button_text"))
+	_layer_button.disabled = not bool(_game.call("_can_toggle_expedition_layer"))
+	var fauna_actions_enabled := bool(_game.call("_expedition_can_use_fauna"))
+	_attack_button.disabled = not fauna_actions_enabled
+	_capture_button.disabled = not fauna_actions_enabled
+	_battle_button.disabled = not fauna_actions_enabled
 	_return_button.disabled = int(_game.get("ship_fuel")) < 1
 	_layout()
 
