@@ -244,6 +244,7 @@ func _build_quickbar() -> void:
 	_add_build_button("4 · Mina+", "advanced_drill")
 	_add_build_button("5 · Muralha", "wall")
 	_add_build_button("6 · Torre", "watchtower")
+	_add_build_button("Shift+F6 · Marco urbano", "settlement_beacon")
 	_add_build_button("7 · Rover", "rover")
 	_add_build_button("8 · Horta", "farm_plot")
 	_add_build_button("9 · Bomba", "pumpjack")

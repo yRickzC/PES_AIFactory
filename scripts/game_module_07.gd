@@ -208,14 +208,22 @@ func _place_city_building(cell: Vector2i) -> void:
 	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 7.0:
 		status_message = "Chegue mais perto para construir."
 		return
-	if Vector2(cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES:
-		status_message = "Construa até %d tiles do centro da vila." % VILLAGE_BUILD_RADIUS_TILES
+	var is_settlement_beacon := selected_building == "settlement_beacon"
+	var inside_district := _city_building_near_district(cell)
+	if is_settlement_beacon and inside_district:
+		status_message = "O marco urbano precisa ficar fora do raio de outro distrito."
+		return
+	if not is_settlement_beacon and not inside_district:
+		status_message = "Construa no raio da vila ou de um marco urbano."
 		return
 	if city_buildings.has(cell) or village_buildings.has(cell) or buildings.has(cell):
 		status_message = "Esse espaço já está ocupado."
 		return
 	if int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_WATER:
 		status_message = "Não dá para construir na água."
+		return
+	if is_settlement_beacon and int(terrain.get(cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(cell):
+		status_message = "O marco urbano precisa de terreno seguro, longe da lava."
 		return
 	if resources.has(cell) and int(resources[cell].get("remaining", 0)) > 0:
 		status_message = "Não cubra um recurso; construa em um espaço livre."
@@ -231,8 +239,19 @@ func _place_city_building(cell: Vector2i) -> void:
 	for item in cost:
 		inventory[item] = int(inventory.get(item, 0)) - int(cost[item])
 	city_buildings[cell] = {"kind": selected_building}
-	status_message = "%s construída; defesa da vila agora é %d." % [_building_name(selected_building), _village_defense_rating()]
+	if is_settlement_beacon:
+		status_message = "Marco urbano construído: novo distrito liberado em raio de %d tiles." % VILLAGE_BUILD_RADIUS_TILES
+	else:
+		status_message = "%s construída; defesa da vila agora é %d." % [_building_name(selected_building), _village_defense_rating()]
 	queue_redraw()
+
+
+func _city_building_near_district(cell: Vector2i) -> bool:
+	return false
+
+
+func _can_place_city_building_preview(cell: Vector2i) -> bool:
+	return false
 
 
 func _city_building_count(kind: String) -> int:

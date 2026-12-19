@@ -101,6 +101,7 @@ const MARKET_SELL_OFFERS: Array[Dictionary] = [
 const CITY_BUILDING_COSTS: Dictionary = {
 	"wall": {"wood": 2, "stone": 3},
 	"watchtower": {"wood": 5, "stone": 4, "iron_plate": 1},
+	"settlement_beacon": {"wood": 8, "stone": 6, "iron_plate": 2},
 }
 const VEHICLE_COSTS: Dictionary = {
 	"rover": {"iron_plate": 6, "circuit": 2, "wood": 4},

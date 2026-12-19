@@ -150,7 +150,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\nE perto do combinador: alternar/priorizar entradas"
 		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR"
-		action_controls += "\n5 muralha · 6 torre · clique construir · direito desmontar"
+		action_controls += "\n5 muralha · 6 torre · Shift+F6 marco urbano · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"
 		action_controls += "\n9 bomba · 0 tubo · F1 tanque · F2 refinaria · R direção"
@@ -247,6 +247,8 @@ func _building_name(kind: String) -> String:
 			return "Muralha"
 		"watchtower":
 			return "Torre de vigia"
+		"settlement_beacon":
+			return "Marco urbano"
 		"rover":
 			return "Rastreador"
 		"drill":

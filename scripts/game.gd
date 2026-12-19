@@ -98,6 +98,9 @@ func _input(event: InputEvent) -> void:
 			_toggle_vehicle()
 			status_message = "Desça do rastreador para usar esta ação."
 			return
+		if event.keycode == KEY_F6 and event.shift_pressed:
+			_select_building("settlement_beacon")
+			return
 		match event.keycode:
 			KEY_ENTER, KEY_KP_ENTER:
 				game_ui.call("toggle_inventory")
@@ -287,7 +290,7 @@ func _draw() -> void:
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif int(terrain.get(hovered_cell, TERRAIN_WATER)) == TERRAIN_LAVA and not lava_foundations.has(hovered_cell):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
-		elif CITY_BUILDING_COSTS.has(selected_building) and (Vector2(hovered_cell).distance_to(Vector2(village_center)) > VILLAGE_BUILD_RADIUS_TILES or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
+		elif CITY_BUILDING_COSTS.has(selected_building) and not _can_place_city_building_preview(hovered_cell):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)
 		elif selected_building == "farm_plot" and (int(terrain.get(hovered_cell, TERRAIN_WATER)) != TERRAIN_GRASS or resources.has(hovered_cell) or buildings.has(hovered_cell) or city_buildings.has(hovered_cell) or village_buildings.has(hovered_cell)):
 			preview_color = Color(0.95, 0.3, 0.25, 0.35)

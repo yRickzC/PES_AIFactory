@@ -43,5 +43,6 @@ Permitir abrir um novo distrito de construção em terreno seguro e construir al
 ## Registro de execução
 
 - **Estado inicial:** Update 0.58 estável; documentação `72d2a83`/Actions #133 e código `cab28c7`/Actions #134 verdes.
-- **Push documental:** publicar antes da implementação.
-- **Verificação local e push de código:** pendentes.
+- **Push documental:** `f2034df`; Actions #135 passou em gameplay, exports Android/Web/Windows e Pages.
+- **Verificação local:** passou em `godot --headless --editor --path . --quit` e na suíte completa `godot --headless --path . --script tests/verify_game.gd`.
+- **Push de código e Actions:** aguardando publicação do segundo push deste pacote.

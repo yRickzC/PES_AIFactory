@@ -618,7 +618,7 @@ Plano: [`update-0.58-ferreiro-abastece-fundidora.md`](update-0.58-ferreiro-abast
 
 Plano: [`update-0.59-marco-urbano.md`](update-0.59-marco-urbano.md).
 
-- **Estado:** planejado; documentação publicada em `master` antes da implementação.
+- **Estado:** implementado e verificado localmente; aguardando push de código e Actions. Plano `f2034df`, Actions #135 verde.
 - **Escopo:** construir um marco em terreno seguro fora dos distritos existentes para liberar um novo raio de construção; muralhas e torres existentes passam a aceitar esse raio. A construção fica registrada no mapa de edifícios da cidade e reutiliza o save v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
