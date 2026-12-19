@@ -19,6 +19,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_advance_visual_feedback(delta)
+	_advance_ship_foundry(delta)
 	if market_open or element_catalog_open or orbital_outpost_open:
 		_update_orbital_camera()
 		_refresh_hud()

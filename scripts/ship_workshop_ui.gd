@@ -11,6 +11,8 @@ const PART_ROWS: Array[Dictionary] = [
 	{"label": "Motor", "kind": "engine"},
 	{"label": "Tanque", "kind": "tank"},
 	{"label": "Carga", "kind": "cargo_hold"},
+	{"label": "Alojamento", "kind": "crew_quarters"},
+	{"label": "Fundição", "kind": "orbital_foundry"},
 ]
 
 var _game: Node
@@ -23,9 +25,11 @@ var _stats: Label
 var _board: GridContainer
 var _board_scroll: ScrollContainer
 var _part_row: HBoxContainer
+var _part_scroll: ScrollContainer
 var _finish_row: HBoxContainer
 var _cargo_item_selector: OptionButton
 var _cargo_summary: Label
+var _crew_summary: Label
 var _cargo_load_button: Button
 var _cargo_unload_button: Button
 var _part_buttons: Dictionary = {}
@@ -81,9 +85,14 @@ func setup(game: Node) -> void:
 	_visual_button = _add_action_button(deck_row, "Deck visual", "visual")
 	_logic_button.toggle_mode = true
 	_visual_button.toggle_mode = true
+	_part_scroll = ScrollContainer.new()
+	_part_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_part_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_part_scroll.custom_minimum_size = Vector2(0.0, 52.0)
+	_body.add_child(_part_scroll)
 	_part_row = HBoxContainer.new()
 	_part_row.add_theme_constant_override("separation", 4)
-	_body.add_child(_part_row)
+	_part_scroll.add_child(_part_row)
 	for part in PART_ROWS:
 		_add_part_button(str(part["label"]), str(part["kind"]))
 	_remove_button = _button("Desmontar")
@@ -108,6 +117,9 @@ func setup(game: Node) -> void:
 	_cargo_unload_button = _add_action_button(cargo_row, "Retirar 1", "cargo_unload")
 	_cargo_summary = _label("Carga 0/0")
 	_body.add_child(_cargo_summary)
+	_crew_summary = _label("Tripulação 0/0 · sem tripulante\nFundição orbital · sem fundição instalada")
+	_crew_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_child(_crew_summary)
 	var action_row := HBoxContainer.new()
 	action_row.add_theme_constant_override("separation", 4)
 	_body.add_child(action_row)
@@ -142,6 +154,7 @@ func refresh() -> void:
 		return
 	var stats: Dictionary = _game.call("_ship_stats")
 	_stats.text = "Massa %d · Empuxo %d · Combustível %d/%d\nNúcleo %d · Casco %d · Motor %d · Tanque %d" % [int(stats["mass"]), int(stats["thrust"]), int(stats["fuel"]), int(stats["capacity"]), int(stats["counts"]["core"]), int(stats["counts"]["hull"]), int(stats["counts"]["engine"]), int(stats["counts"]["tank"])]
+	_stats.text += "\nAlojamento %d · fundição %d" % [int(stats["counts"].get("crew_quarters", 0)), int(stats["counts"].get("orbital_foundry", 0))]
 	_stats.text += "\nCarga %d/%d · massa da carga %d" % [int(stats.get("cargo_used", 0)), int(stats.get("cargo_capacity", 0)), int(stats.get("cargo_mass", 0))]
 	var status_message := str(_game.get("status_message"))
 	if bool(_game.get("ship_orbital")):
@@ -150,7 +163,7 @@ func refresh() -> void:
 	var visual_deck := str(_game.get("shipyard_deck")) == "visual"
 	_logic_button.button_pressed = not visual_deck
 	_visual_button.button_pressed = visual_deck
-	_part_row.visible = not visual_deck
+	_part_scroll.visible = not visual_deck
 	_finish_row.visible = visual_deck
 	var read_only := bool(_game.get("ship_orbital"))
 	for kind in _part_buttons:
@@ -167,7 +180,13 @@ func refresh() -> void:
 	_route_button.visible = bool(_game.get("ship_orbital"))
 	_route_button.disabled = not bool(_game.get("ship_orbital"))
 	_refresh_cargo_controls(bool(stats["ready"]))
+	refresh_foundry()
 	_refresh_board()
+
+
+func refresh_foundry() -> void:
+	if _game != null and _crew_summary != null:
+		_crew_summary.text = str(_game.call("_ship_foundry_work_summary"))
 
 
 func _refresh_cargo_controls(ship_ready: bool) -> void:
@@ -258,6 +277,8 @@ func _module_label(kind: String) -> String:
 		"engine": return "Motor"
 		"tank": return "Tanque"
 		"cargo_hold": return "Porão"
+		"crew_quarters": return "Aloj."
+		"orbital_foundry": return "Fundição"
 	return "?"
 
 

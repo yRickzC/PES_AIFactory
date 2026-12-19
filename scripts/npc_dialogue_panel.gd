@@ -12,7 +12,9 @@ var _portrait: TextureRect
 var _talk_button: Button
 var _market_button: Button
 var _work_button: Button
+var _crew_button: Button
 var _touch_enabled := false
+var _villager_id := ""
 
 
 func setup(touch_enabled: bool) -> void:
@@ -54,6 +56,12 @@ func setup(touch_enabled: bool) -> void:
 	_dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialogue_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_dialogue_label)
+	var crew_actions := HBoxContainer.new()
+	column.add_child(crew_actions)
+	_crew_button = _button("Recrutar tripulante")
+	_crew_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_crew_button.pressed.connect(func(): action_requested.emit("npc_crew:" + _villager_id))
+	crew_actions.add_child(_crew_button)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	column.add_child(actions)
@@ -70,7 +78,8 @@ func setup(touch_enabled: bool) -> void:
 		actions.add_child(button)
 
 
-func open(villager: Dictionary, work_status: String = "") -> void:
+func open(villager: Dictionary, work_status: String = "", crew_status: String = "") -> void:
+	_villager_id = str(villager.get("id", ""))
 	_name_label.text = str(villager.get("name", "Morador"))
 	var role := str(villager.get("role", "farmer"))
 	var species := str(villager.get("species_name", "Espécie nativa"))
@@ -78,10 +87,18 @@ func open(villager: Dictionary, work_status: String = "") -> void:
 	_portrait.texture = PixelActorArt.villager_texture(villager, posmod(floori(float(Time.get_ticks_msec()) / 220.0), 2))
 	_market_button.visible = role == "trader"
 	_work_button.visible = ["blacksmith", "farmer"].has(role)
+	_crew_button.visible = role == "blacksmith"
+	_crew_button.disabled = not crew_status.begins_with("Pronto:")
+	_crew_button.tooltip_text = crew_status
 	var job_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
 	_work_button.text = "Dispensar" if job_cell.x >= 0 and job_cell.y >= 0 else "Contratar"
 	_work_button.tooltip_text = work_status
-	_dialogue_label.text = _dialogue_for(villager) + ("\n\n" + work_status if _work_button.visible and not work_status.is_empty() else "")
+	var details: Array[String] = []
+	if _work_button.visible and not work_status.is_empty():
+		details.append(work_status)
+	if _crew_button.visible and not crew_status.is_empty():
+		details.append(crew_status)
+	_dialogue_label.text = _dialogue_for(villager) + ("\n\n" + "\n".join(details) if not details.is_empty() else "")
 	_talk_button.text = "Conversar / pedido"
 
 

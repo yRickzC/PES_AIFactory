@@ -157,7 +157,8 @@ func open_npc_dialogue(villager: Dictionary) -> void:
 	_help_panel.visible = false
 	_npc_panel.visible = true
 	_events_panel.visible = false
-	_npc_panel.call("open", villager, str(_game.call("_villager_work_contract_status", str(villager.get("id", "")))))
+	var villager_id := str(villager.get("id", ""))
+	_npc_panel.call("open", villager, str(_game.call("_villager_work_contract_status", villager_id)), str(_game.call("_villager_ship_crew_status", villager_id)))
 	_on_move_direction(Vector2.ZERO)
 	_root.move_child(_npc_panel, _root.get_child_count() - 1)
 	refresh(_game)

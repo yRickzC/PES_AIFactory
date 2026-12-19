@@ -9,5 +9,5 @@ const BIOME_FROZEN: String = "frozen"
 const BELT_SECONDS: float = 0.65
 const BOSS_MAX_HP: int = 8
 const CREATURE_BOND_SKILL_THRESHOLD: int = 2
-const CURRENT_SAVE_VERSION: int = 44
+const CURRENT_SAVE_VERSION: int = 45
 var check_context: Dictionary = {}

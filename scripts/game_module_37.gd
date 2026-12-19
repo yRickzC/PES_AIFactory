@@ -7,7 +7,58 @@ func _on_mobile_action(action: String) -> void:
 		queue_redraw()
 		_refresh_hud()
 		return
+	if action.begins_with("npc_crew:"):
+		_recruit_ship_crew(action.get_slice(":", 1))
+		queue_redraw()
+		_refresh_hud()
+		return
 	super._on_mobile_action(action)
+
+
+func _villager_ship_crew_status(villager_id: String) -> String:
+	if not villagers.has(villager_id):
+		return "Morador não encontrado."
+	var villager: Dictionary = villagers[villager_id]
+	if str(villager.get("role", "")) != "blacksmith":
+		return "Somente o ferreiro tem posto orbital nesta versão."
+	if bool(villager.get("hostile", false)) or bool(villager.get("threatened", false)):
+		return "O ferreiro não aceita embarcar enquanto estiver hostil ou ameaçado."
+	if str(villager.get("request_state", "")) != "complete" or int(villager.get("relationship", 0)) < 20:
+		return "Complete o pedido do ferreiro e alcance relação 20 antes de convidá-lo."
+	if ship_orbital:
+		return "Convide a tripulação antes de lançar a nave."
+	if not orbital_survey_unlocked:
+		return "Lance o satélite de levantamento antes de preparar a tripulação."
+	var counts: Dictionary = _ship_stats()["counts"]
+	if int(counts.get("crew_quarters", 0)) < 1:
+		return "Instale um alojamento na nave para abrir uma vaga."
+	if int(counts.get("orbital_foundry", 0)) < 1:
+		return "Instale uma fundição orbital para o ferreiro trabalhar."
+	if int(counts.get("cargo_hold", 0)) < 1:
+		return "Instale um porão de carga para guardar minério e placas."
+	if ship_crew.size() >= mini(MAX_SHIP_CREW, int(counts.get("crew_quarters", 0))):
+		return "A tripulação e as vagas de alojamento estão completas."
+	return "Pronto: o ferreiro pode embarcar e operar a fundição orbital."
+
+
+func _recruit_ship_crew(villager_id: String) -> void:
+	var crew_status := _villager_ship_crew_status(villager_id)
+	if not crew_status.begins_with("Pronto:"):
+		status_message = crew_status
+		return
+	var villager: Dictionary = villagers[villager_id]
+	ship_crew.append({"id": villager_id, "name": str(villager.get("name", "Ferreiro")), "role": "blacksmith", "species_name": str(villager.get("species_name", "Espécie nativa"))})
+	villagers.erase(villager_id)
+	for cell_variant in city_buildings.keys():
+		var cell: Vector2i = cell_variant
+		var home: Dictionary = city_buildings[cell]
+		if str(home.get("resident_id", "")) == villager_id:
+			home["resident_id"] = ""
+			home["vacant_since_day"] = world_day_count
+			city_buildings[cell] = home
+	status_message = "%s embarcou para operar a fundição orbital." % str(villager.get("name", "O ferreiro"))
+	if is_instance_valid(ship_workshop_ui):
+		ship_workshop_ui.call("refresh")
 
 
 func _villager_work_contract_status(villager_id: String) -> String:

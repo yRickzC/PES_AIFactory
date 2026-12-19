@@ -2,6 +2,7 @@ extends "res://scripts/game_module_33.gd"
 
 const SHIP_CARGO_UNITS_PER_MASS: int = 8
 const SHIP_CARGO_HOLD_CAPACITY: int = 24
+var _ship_foundry_ui_refresh_timer: float = 0.0
 
 var ship_cargo: Dictionary = {}
 var ship_cargo_selected_item: String = ""
@@ -71,6 +72,74 @@ func _ship_cargo_available_items() -> Array[String]:
 		if int(inventory.get(item, 0)) > 0 or int(ship_cargo.get(item, 0)) > 0:
 			kinds.append(item)
 	return kinds
+
+
+func _advance_ship_foundry(delta: float) -> void:
+	if shipyard_open and is_instance_valid(ship_workshop_ui):
+		_ship_foundry_ui_refresh_timer += maxf(delta, 0.0)
+		if _ship_foundry_ui_refresh_timer >= 0.25:
+			_ship_foundry_ui_refresh_timer = 0.0
+			ship_workshop_ui.call("refresh_foundry")
+	else:
+		_ship_foundry_ui_refresh_timer = 0.0
+	if not ship_orbital or ship_crew.is_empty():
+		return
+	var counts: Dictionary = _ship_stats()["counts"]
+	if int(counts.get("orbital_foundry", 0)) < 1 or str(ship_crew[0].get("role", "")) != "blacksmith":
+		return
+	var stats := _ship_stats()
+	if _ship_cargo_unit_count() > int(stats.get("cargo_capacity", 0)):
+		return
+	var time_remaining := maxf(delta, 0.0)
+	var produced := false
+	while time_remaining > 0.0 and _ship_foundry_has_recipe():
+		var time_to_batch := SHIP_FOUNDRY_SECONDS_PER_BATCH - ship_foundry_progress
+		var elapsed := minf(time_remaining, time_to_batch)
+		ship_foundry_progress += elapsed
+		time_remaining -= elapsed
+		if ship_foundry_progress >= SHIP_FOUNDRY_SECONDS_PER_BATCH:
+			_consume_ship_cargo("iron_ore")
+			_consume_ship_cargo("carbon_ore")
+			ship_cargo["steel_plate"] = int(ship_cargo.get("steel_plate", 0)) + 1
+			ship_foundry_progress = 0.0
+			produced = true
+			status_message = "Fundição orbital: +1 placa de aço no porão."
+	if produced and shipyard_open and is_instance_valid(ship_workshop_ui):
+		_ship_foundry_ui_refresh_timer = 0.0
+		ship_workshop_ui.call("refresh")
+
+
+func _ship_foundry_has_recipe() -> bool:
+	return int(ship_cargo.get("iron_ore", 0)) > 0 and int(ship_cargo.get("carbon_ore", 0)) > 0
+
+
+func _consume_ship_cargo(item: String) -> void:
+	var remaining := int(ship_cargo.get(item, 0)) - 1
+	if remaining > 0:
+		ship_cargo[item] = remaining
+	else:
+		ship_cargo.erase(item)
+
+
+func _ship_foundry_work_summary() -> String:
+	var counts: Dictionary = _ship_stats()["counts"]
+	var names: Array[String] = []
+	for member in ship_crew:
+		names.append(str(member.get("name", "Ferreiro")))
+	var crew_text := ", ".join(names) if not names.is_empty() else "sem tripulante"
+	var work_text := "sem fundição instalada"
+	if int(counts.get("orbital_foundry", 0)) > 0:
+		if ship_crew.is_empty():
+			work_text = "aguardando ferreiro"
+		elif not ship_orbital:
+			work_text = "aguardando lançamento"
+		elif _ship_cargo_unit_count() > int(_ship_stats().get("cargo_capacity", 0)):
+			work_text = "porão excede a capacidade"
+		elif int(ship_cargo.get("iron_ore", 0)) < 1 or int(ship_cargo.get("carbon_ore", 0)) < 1:
+			work_text = "aguardando minério de ferro e carbono no porão"
+		else:
+			work_text = "fundindo %.1f/%.1f s" % [ship_foundry_progress, SHIP_FOUNDRY_SECONDS_PER_BATCH]
+	return "Tripulação %d/%d · %s\nFundição orbital · %s" % [ship_crew.size(), int(counts.get("crew_quarters", 0)), crew_text, work_text]
 
 
 func _on_ship_workshop_action(action: String) -> void:
