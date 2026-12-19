@@ -618,8 +618,15 @@ Plano: [`update-0.58-ferreiro-abastece-fundidora.md`](update-0.58-ferreiro-abast
 
 Plano: [`update-0.59-marco-urbano.md`](update-0.59-marco-urbano.md).
 
-- **Estado:** implementado e verificado localmente; aguardando push de código e Actions. Plano `f2034df`, Actions #135 verde.
+- **Estado:** estável. Plano `f2034df`/Actions #135 e código `a32891b`/Actions #136 verdes em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** construir um marco em terreno seguro fora dos distritos existentes para liberar um novo raio de construção; muralhas e torres existentes passam a aceitar esse raio. A construção fica registrada no mapa de edifícios da cidade e reutiliza o save v43.
+
+## Update 0.60 — Defesa dos distritos
+
+Plano: [`update-0.60-defesa-distritos.md`](update-0.60-defesa-distritos.md).
+
+- **Estado:** planejado; documentar antes de implementar.
+- **Escopo:** uma dungeon próxima pode atacar o distrito urbano alcançável mais próximo; torres e muralhas locais passam a defender o alvo escolhido. Persistir o alvo em `village_raid` existente e manter compatibilidade com saves v43.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
