@@ -479,7 +479,22 @@ Plano: [`update-0.40-catalogo-periodico.md`](update-0.40-catalogo-periodico.md).
 
 Plano: [`update-0.41-liga-de-niquel-cromo.md`](update-0.41-liga-de-niquel-cromo.md).
 
-- **Estado local:** implementação pronta; testes de gameplay, smoke, Graphify e diff check passaram. Plano documental `56f04ab`/Actions #96 verde; aguardando push do código e Actions.
+- **Estável:** receita de nichrome na fundidora com 2 minérios de níquel e 2 de cromo, custo da perfuradora avançada, mercado/logística e save v32 com migração v31; gameplay, exports Android/Web/Windows e Pages passaram. Plano documental `56f04ab`/Actions #96; código `63c1ef7`/Actions #97.
+
+## Update 0.42 — Fio de níquel e receita alternativa de circuito
+
+**Objetivo:** permitir que a indústria converta níquel em um condutor e use fios de cobre e níquel como alternativas equivalentes para circuitos, ajudando partidas e planetas com distribuições diferentes de recursos.
+
+- A estiradora mantém a receita de 1 placa de cobre → 2 fios de cobre e aceita também 1 barra de níquel → 2 fios de níquel.
+- A montadora de circuitos e a receita manual aceitam 2 fios no total — cobre, níquel ou uma combinação — mais 1 placa de ferro.
+- Fios de níquel são itens identificáveis de inventário e circulam na logística, no depósito, no trem e no mercado.
+- A fila da estiradora guarda o tipo dos fios ainda não enviados; sem saída disponível, conserva quantidade e tipo.
+- Saves v32 migram para v33 sem perda. Fios pendentes de saves antigos são tratados como fios de cobre, preservando a receita anterior.
+- Verificar gameplay e exports Android/Web/Windows/Pages.
+
+Plano: [`update-0.42-fio-de-niquel-e-circuitos.md`](update-0.42-fio-de-niquel-e-circuitos.md).
+
+- **Estado:** documentação pronta para publicação; a implementação começa após o workflow documental.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

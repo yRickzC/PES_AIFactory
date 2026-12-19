@@ -52,7 +52,7 @@ Transformar dois elementos do catálogo periódico já extraíveis em uma liga i
 - [x] Cobrir save/load e migração v31, preservando construções, receitas, cargas e inventário.
 - [x] Rodar o fluxo de gameplay e o smoke local.
 - [x] Revisar o diff com `git diff --check`.
-- [ ] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
+- [x] Fazer o segundo push de código em `master` e aguardar Actions verde para Android/Web/Windows e Pages.
 
 ## Critérios de saída
 
@@ -67,4 +67,5 @@ Transformar dois elementos do catálogo periódico já extraíveis em uma liga i
 - **Push documental:** commit `56f04ab` em `master`.
 - **Actions documental:** run #96 verde; exports Android/Web/Windows, gameplay smoke e Pages.
 - **Verificação local:** gameplay suíte `godot --headless --path . --script tests/verify_game.gd`, smoke `godot --headless --path . --quit-after 2`, `graphify update .` e `git diff --check` aprovados.
-- **Push de código e Actions:** pendentes.
+- **Push de código:** commit `63c1ef7` em `master`.
+- **Actions do código:** run #97 verde para gameplay smoke, exports Android/Web/Windows, uploads e deploy Pages; Update 0.41 estável.

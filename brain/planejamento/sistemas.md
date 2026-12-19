@@ -39,6 +39,7 @@ Receitas futuras podem aceitar grupos de insumos com função semelhante. Exempl
 - O Update 0.18 é uma proposta do assistente para continuar a logística da estiradora: fios prontos podem sair em unidades por uma correia direcionada. O buffer de saída retém as unidades se o belt estiver ocupado e deve sobreviver ao save v14; sem correia, o inventário continua sendo o fallback.
 - O Update 0.19 é uma proposta do assistente para automatizar a receita já existente de circuito: a montadora acumula dois fios e uma placa de ferro recebidos por esteiras e produz um circuito no inventário. Entrada incompleta fica retida e precisa sobreviver ao save v15.
 - Cada fábrica precisa de uma finalidade: equipamento, construção, energia, comércio, missão ou pesquisa.
+- O Update 0.42 planeja ampliar a equivalência de recursos na eletrônica: barra de níquel pode virar fio na estiradora, e a montadora aceita dois fios de cobre/níquel como condutores alternativos para circuito. A mistura é permitida; a fila conserva o tipo de cada fio.
 - Mineração e agricultura podem formar zonas dedicadas. Trabalhadores ajudam tarefas de bancada e alimentação de máquinas em versões próprias.
 - Robôs de logística e construção entram depois que a logística manual por máquina/veículo já é divertida.
 - Carro, trens e transporte interplanetário devem ocupar faixas de progressão distintas; cada meio conserva alguma utilidade após o próximo desbloqueio.
@@ -54,7 +55,7 @@ A visão pede todos os elementos da tabela periódica no jogo e admite que miné
 
 O Update 0.40 já entrega um catálogo jogável de 118 elementos, com depósitos seedados, IDs persistentes, itens de minério e produtos de fundição, descoberta, logística e comércio. As próximas versões 0.x devem ampliar as receitas e aplicações úteis: elementos podem surgir como minério, gás, liga, composto ou subproduto conforme a química e a geração do planeta. Cada item obtido precisa ter função na fabricação, exploração, comércio ou progressão antes da 1.0; não deixar o catálogo como decoração. A complexidade deve vir de escolhas logísticas e alternativas compreensíveis, sem cadeias excessivas de subprodutos.
 
-O Update 0.41 planeja a liga de níquel-cromo: os dois minérios entram na fundidora e produzem nichrome para a perfuradora avançada. O modo automático deve reconhecer a receita quando houver ambos os insumos, sem alterar as receitas anteriores.
+O Update 0.41 estabilizou a liga de níquel-cromo: 2 minérios de níquel e 2 de cromo entram na fundidora e produzem nichrome para a perfuradora avançada; o modo automático reconhece um lote completo sem alterar as receitas anteriores. O Update 0.42 planeja um uso alternativo para o níquel em fios e circuitos.
 
 ## 5. Criaturas e espécies
 
