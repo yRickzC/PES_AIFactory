@@ -52,6 +52,8 @@ func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
 		var row: Dictionary = row_variant
 		var cell := Vector2i(int(row.get("x", 9999)), int(row.get("y", 9999)))
 		var kind := str(row.get("kind", ""))
+		if saved_version < 48 and kind == "orbital_scanner":
+			continue
 		if abs(cell.x) > MAX_SHIP_COORDINATE or abs(cell.y) > MAX_SHIP_COORDINATE or not SHIP_PART_COSTS.has(kind) or ship_modules.has(cell):
 			continue
 		if kind == "core":

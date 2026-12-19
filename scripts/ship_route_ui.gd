@@ -35,6 +35,9 @@ class RouteMap extends Control:
 				color = Color("d5bd82")
 			draw_circle(point, radius + 3.0 if body_id == selected_body_id else radius + 1.0, Color("14201f"))
 			draw_circle(point, radius, color)
+			var surveyed: Dictionary = game.get("surveyed_body_ids")
+			if bool(surveyed.get(body_id, false)):
+				draw_arc(point, radius + 4.0, 0.0, TAU, 24, Color("8ad3a8"), 1.5, true)
 
 	func _body_point(body: Dictionary) -> Vector2:
 		var normalized: Vector2 = body["map_position"]
@@ -49,10 +52,12 @@ var _body: VBoxContainer
 var _current_label: Label
 var _cargo_label: Label
 var _preview_label: Label
+var _survey_label: Label
 var _map: RouteMap
 var _destination_grid: GridContainer
 var _destination_buttons: Dictionary = {}
 var _travel_button: Button
+var _survey_button: Button
 var _inspect_cargo_button: Button
 var _market_button: Button
 var _refresh_elapsed: float = 0.0
@@ -95,6 +100,14 @@ func setup(game: Node) -> void:
 	_preview_label = _label("Escolha um corpo para ver a estimativa de viagem.", 14)
 	_preview_label.custom_minimum_size.y = 42.0
 	_body.add_child(_preview_label)
+	_survey_label = _label("Selecione um corpo para ver seus dados de reconhecimento.", 13)
+	_survey_label.custom_minimum_size.y = 54.0
+	_body.add_child(_survey_label)
+	_survey_button = _button("Fazer levantamento · 1 combustível")
+	_survey_button.custom_minimum_size.y = 38.0
+	_survey_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_survey_button.pressed.connect(func(): action_requested.emit("survey"))
+	_body.add_child(_survey_button)
 	_map = RouteMap.new()
 	_map.game = game
 	_map.custom_minimum_size = Vector2(0.0, 145.0)
@@ -174,6 +187,41 @@ func refresh() -> void:
 	else:
 		_preview_label.text = preview_reason
 	_travel_button.disabled = not bool(preview["can_travel"])
+	_refresh_survey_panel(selected_id)
+
+
+func _refresh_survey_panel(body_id: String) -> void:
+	var survey_status: Dictionary = _game.call("_orbital_survey_status", body_id)
+	var surveyed := bool(survey_status.get("surveyed", false))
+	var report: Dictionary = survey_status.get("report", {})
+	if surveyed and not report.is_empty():
+		_survey_label.text = _format_survey_report(report)
+		_survey_button.text = "Levantamento registrado"
+	else:
+		_survey_label.text = "Sem dados de superfície. " + str(survey_status.get("message", ""))
+		_survey_button.text = "Fazer levantamento · 1 combustível"
+	_survey_button.disabled = not bool(survey_status.get("ready", false))
+	_survey_button.tooltip_text = str(survey_status.get("message", ""))
+
+
+func _format_survey_report(report: Dictionary) -> String:
+	var temperature := "%d °C de média estimada" % int(report.get("average_temperature_c", 0)) if bool(report.get("has_surface", false)) else "sem superfície planetária"
+	var biomes: Array = report.get("biomes", [])
+	var biome_text := ", ".join(biomes) if not biomes.is_empty() else "sem biomas"
+	var signatures: Array[String] = []
+	for signature_variant in report.get("element_signatures", []):
+		if signature_variant is Dictionary:
+			signatures.append("%s · %s" % [str(signature_variant.get("symbol", "?")), _source_name(str(signature_variant.get("source", "mineral")))])
+	var signature_text := " · ".join(signatures) if not signatures.is_empty() else "nenhuma assinatura detectada"
+	return "LEVANTAMENTO · %s\nAtmosfera: %s · %s\nTemperatura: %s\nBiomas: %s\nAssinaturas: %s" % [str(report.get("body_kind", "corpo orbital")), str(report.get("atmosphere", "desconhecida")), str(report.get("habitability", "desconhecida")), temperature, biome_text, signature_text]
+
+
+func _source_name(source: String) -> String:
+	match source:
+		"volatile": return "volátil"
+		"radioactive": return "radioativo"
+		"anomaly": return "anomalia"
+	return "mineral"
 
 
 func _process(delta: float) -> void:

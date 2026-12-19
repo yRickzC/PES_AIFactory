@@ -16,6 +16,7 @@ const PART_ROWS: Array[Dictionary] = [
 	{"label": "Hidroponia", "kind": "hydroponics"},
 	{"label": "Canhão orbital", "kind": "ship_cannon"},
 	{"label": "Cápsula", "kind": "boarding_pod"},
+	{"label": "Scanner", "kind": "orbital_scanner"},
 ]
 
 var _game: Node
@@ -159,6 +160,7 @@ func refresh() -> void:
 	_stats.text = "Massa %d · Empuxo %d · Combustível %d/%d\nNúcleo %d · Casco %d · Motor %d · Tanque %d" % [int(stats["mass"]), int(stats["thrust"]), int(stats["fuel"]), int(stats["capacity"]), int(stats["counts"]["core"]), int(stats["counts"]["hull"]), int(stats["counts"]["engine"]), int(stats["counts"]["tank"])]
 	_stats.text += "\nAlojamento %d · fundição %d · hidroponia %d" % [int(stats["counts"].get("crew_quarters", 0)), int(stats["counts"].get("orbital_foundry", 0)), int(stats["counts"].get("hydroponics", 0))]
 	_stats.text += "\nCanhões %d · cápsulas %d" % [int(stats["counts"].get("ship_cannon", 0)), int(stats["counts"].get("boarding_pod", 0))]
+	_stats.text += " · scanners %d" % int(stats["counts"].get("orbital_scanner", 0))
 	_stats.text += "\nCarga %d/%d · massa da carga %d" % [int(stats.get("cargo_used", 0)), int(stats.get("cargo_capacity", 0)), int(stats.get("cargo_mass", 0))]
 	var status_message := str(_game.get("status_message"))
 	if bool(_game.get("ship_orbital")):

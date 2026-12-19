@@ -71,10 +71,11 @@ func _save_game() -> void:
 		if discovered_elements.has(item_id):
 			element_discoveries.append(item_id)
 	var payload := {
-		"save_version": 47,
+		"save_version": 48,
 		"orbital_survey_unlocked": orbital_survey_unlocked,
 		"ship_design": call("_serialize_ship_design"),
 		"ship_navigation": call("_serialize_ship_navigation"),
+		"orbital_body_surveys": call("_serialize_orbital_body_surveys"),
 		"ship_cargo_inspection_log": call("_serialize_ship_cargo_log"),
 		"world_events": call("_serialize_world_events"),
 		"orbital_outpost": call("_serialize_orbital_outpost"),

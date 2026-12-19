@@ -29,6 +29,7 @@ func _load_game() -> void:
 	world_seed = int(payload.get("seed", DEFAULT_SEED))
 	_generate_world(); player_equipment = call("_deserialize_player_equipment", payload, saved_version)
 	call("_deserialize_ship_navigation", payload, saved_version)
+	call("_deserialize_orbital_body_surveys", payload, saved_version)
 	call("_deserialize_ship_cargo_log", payload, saved_version)
 	call("_deserialize_world_events", payload)
 	if saved_version >= 35:
