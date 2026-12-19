@@ -54,7 +54,7 @@ Para não criar um sistema de galáxias sem conteúdo jogável, esta fatia entre
 - [x] Confirmar que o jogador, fábricas e terreno continuam no planeta inicial e que nenhum fluxo pousa em outro planeta.
 - [x] Rodar importação Godot, teste de gameplay em viewport 480×320 e smoke headless.
 - [x] Fazer o segundo push de código em `master` após a verificação local.
-- [ ] Confirmar o workflow do push: gameplay, exports Android/Web/Windows e Pages verdes antes de 0.50.
+- [x] Confirmar o workflow do push: gameplay, exports Android/Web/Windows e Pages verdes antes de 0.50.
 
 ## Critérios de saída
 
@@ -68,4 +68,5 @@ Para não criar um sistema de galáxias sem conteúdo jogável, esta fatia entre
 
 - Plano publicado em `598a499`; Actions #113 passou em gameplay, Android, Web, Windows e Pages.
 - Gameplay local cobre sistema seedado, viagem de ida e volta com reserva, bloqueio sem combustível, estimativas para motores diferentes, UI touch/teclado, save v38, migração v37 e dados de navegação corrompidos.
-- Importação Godot, teste em viewport 480×320 e smoke headless passam; todos os `.gd` novos ou alterados ficam em até 400 linhas. O segundo push é este commit; a matriz de exports/Pages roda na sequência.
+- Importação Godot, teste em viewport 480×320 e smoke headless passam; todos os `.gd` novos ou alterados ficam em até 400 linhas.
+- Código publicado em `11cbdaa`; Actions #114 passou gameplay, exports Android/Web/Windows e deploy em Pages. Update 0.49 está estável.

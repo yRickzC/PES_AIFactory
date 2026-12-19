@@ -548,8 +548,15 @@ Plano: [`update-0.48-nave-modular.md`](update-0.48-nave-modular.md).
 
 Plano: [`update-0.49-rotas-orbitais.md`](update-0.49-rotas-orbitais.md).
 
-- **Estado:** implementação e gameplay local concluídos; este commit publica o segundo push de código. O workflow valida gameplay, exports e Pages após a publicação.
+- **Estado:** estável em `master` (`11cbdaa`, Actions #114 verde); plano documental `598a499`, Actions #113 verde.
 - **Escopo:** mapa local seedado, viagens entre órbitas procedurais, custo de combustível pela massa/empuxo, retorno sem encalhe e migração de save v37→v38; sem pouso em superfície.
+
+## Update 0.50 — Interface mobile e leitura de jogo
+
+Plano: [`update-0.50-interface-mobile-legivel.md`](update-0.50-interface-mobile-legivel.md).
+
+- **Estado:** escopo documental publicado antes da implementação; prioridade máxima após 0.49.
+- **Escopo:** ajustar a UI touch existente para telas pequenas sem sobreposição, tornar mochila/ações e primeiro passo evidentes, recolher ajuda longa e debug na partida, e dar leitura distinta a montanha/rocha e lava com tiles pixel art 16×16. O joystick, inventário/hotbar, árvores de copa ampla e arte 16×16 já constam como entregues em 0.47; este update corrige gaps observáveis sem reconstruí-los.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
