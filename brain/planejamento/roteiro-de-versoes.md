@@ -590,8 +590,15 @@ Plano: [`update-0.54-inventario-e-biomas-v2.md`](update-0.54-inventario-e-biomas
 
 Plano: [`update-0.55-rumor-do-explorador.md`](update-0.55-rumor-do-explorador.md).
 
-- **Estado:** implementação e suíte local concluídas; Actions de gameplay, Android/Web/Windows e Pages aguardam o push de código.
+- **Estado:** estável. Código `a679b22`; Actions #128 passou em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** após concluir o pedido do explorador, aceitar uma pista determinística de bioma/direção/distância até a dungeon real, derrotar o guardião e voltar por créditos e reputação, com estado no save v43.
+
+## Update 0.56 — Resfriamento industrial
+
+Plano: [`update-0.56-resfriamento-industrial.md`](update-0.56-resfriamento-industrial.md).
+
+- **Estado:** plano documental publicado; implementação pendente.
+- **Escopo:** em células com temperatura acima do limite industrial, máquinas e logística param até um cooler ligado cobrir seu alcance ortogonal de quatro células; pausas preservam carga e progresso. O cooler usa placas de alumínio, aço e circuito, consome uma vaga de energia e não para por temperatura. Sem novo formato de save; save v43 mantém compatibilidade.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
