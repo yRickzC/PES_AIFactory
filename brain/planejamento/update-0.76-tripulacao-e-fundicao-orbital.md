@@ -44,3 +44,8 @@ Provar uma primeira rotina de trabalho a bordo: um ferreiro contratado pode deix
 - A tripulação só entra quando há capacidade e posto válidos; o mesmo ferreiro não pode ser duplicado.
 - Um ciclo de produção consome exatamente os dois minérios e coloca uma placa de aço no porão sem exceder a capacidade.
 - Save novo e v44 preservam dados e retomam o jogo; suíte e workflow ficam verdes antes do update seguinte.
+
+## Resultado estável
+
+- Estável em `master`: código `fa6c222`; Actions #159 verde em gameplay, exports Android/Web/Windows e Pages.
+- Importação Godot e suíte completa passaram localmente. O teste cobre convite pelo painel do ferreiro, produção de aço, pausa sem insumos/tripulação, limite de carga e migração de saves v44.

@@ -695,8 +695,15 @@ Plano: [`update-0.75-acessorios-equipaveis.md`](update-0.75-acessorios-equipavei
 
 Plano: [`update-0.76-tripulacao-e-fundicao-orbital.md`](update-0.76-tripulacao-e-fundicao-orbital.md).
 
-- **Estado:** planejado; iniciar após a estabilidade do Update 0.75.
+- **Estado:** estável em `master`; código `fa6c222`, Actions #159 verde em gameplay, exports Android/Web/Windows e Pages. Importação e suíte completa passaram localmente.
 - **Escopo:** instalar alojamento e fundição na nave, recrutar cooperativamente um ferreiro elegível e transformar minério de ferro e carbono da carga em placas de aço durante a órbita; salvar tripulação e progresso no save v45.
+
+## Update 0.77 — Segundo ofício e hidroponia orbital
+
+Plano: [`update-0.77-hidroponia-e-tripulacao.md`](update-0.77-hidroponia-e-tripulacao.md).
+
+- **Estado:** planejado; iniciar após a estabilidade do Update 0.76.
+- **Escopo:** ampliar o alojamento a dois tripulantes, permitir embarcar um fazendeiro e automatizar uma hidroponia que transforma sementes em comida e sementes dentro da capacidade da carga; salvar o novo progresso em v46 e preservar tripulação v45.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
