@@ -56,8 +56,8 @@ Ampliar a equivalência de recursos na fábrica: níquel pode virar um fio condu
 - [x] Testar receita manual com fios de níquel e ofertas de mercado.
 - [x] Cobrir saves v33 e migração v32 sem perder estoque ou fábricas.
 - [x] Rodar gameplay smoke e smoke de inicialização localmente.
-- [ ] Confirmar exports Android/Web/Windows e deploy Pages no Actions.
-- [ ] Fazer o segundo push de código em `master` e aguardar Actions verde.
+- [x] Confirmar exports Android/Web/Windows e deploy Pages no Actions #99.
+- [x] Fazer o segundo push de código em `master` e aguardar Actions verde.
 
 ## Critérios de saída
 
@@ -72,4 +72,5 @@ Ampliar a equivalência de recursos na fábrica: níquel pode virar um fio condu
 - **Push documental:** `d082ab7`.
 - **Actions documental:** run #98 verde.
 - **Verificação local:** gameplay smoke, inicialização headless, `git diff --check` e atualização Graphify passaram.
-- **Push de código e Actions:** pendentes.
+- **Push de código:** `8eafb16`.
+- **Actions de código:** run #99 verde para gameplay, exports Android/Web/Windows e Pages.

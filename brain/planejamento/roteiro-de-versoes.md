@@ -494,7 +494,20 @@ Plano: [`update-0.41-liga-de-niquel-cromo.md`](update-0.41-liga-de-niquel-cromo.
 
 Plano: [`update-0.42-fio-de-niquel-e-circuitos.md`](update-0.42-fio-de-niquel-e-circuitos.md).
 
-- **Estado:** implementação local concluída e smoke de gameplay/inicialização aprovados; código e exports aguardam o segundo push. Plano documental `d082ab7`/Actions #98 verde.
+- **Estável:** estiradora de níquel, circuitos de cobre/níquel, logística/mercado e save v33 com migração v32; gameplay, exports Android/Web/Windows e Pages passaram. Plano `d082ab7`/Actions #98; código `8eafb16`/Actions #99.
+
+## Update 0.43 — Bronze para locomotivas
+
+**Objetivo:** dar uso industrial ao estanho do catálogo periódico com uma liga de bronze curta e necessária para construir a locomotiva de carga.
+
+- A fundidora transforma 2 minérios de cobre e 1 minério de estanho em 1 barra de bronze, no modo automático ou selecionável.
+- Duas barras de bronze entram no custo da locomotiva junto aos aços e circuitos já exigidos.
+- Bronze circula por esteiras, depósitos, filtros, trem e mercado; receitas incompletas ou saídas bloqueadas não consomem material.
+- Saves v33 migram para v34 sem perder inventário, construções ou rotas.
+
+Plano: [`update-0.43-bronze-para-locomotivas.md`](update-0.43-bronze-para-locomotivas.md).
+
+- **Estado:** documentação pronta para publicação; implementação começa após o workflow documental.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
