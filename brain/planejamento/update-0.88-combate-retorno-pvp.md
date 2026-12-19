@@ -39,4 +39,7 @@ Transformar a sessão direta do 0.87 em um duelo jogável de duas pessoas, prese
 
 ## Registro de execução
 
-Planejado após o Update 0.87 estável. O código, a verificação de reconexão e a evidência do Actions serão registrados depois da implementação.
+- **Código:** commit `7a78a81` em `master`; sem mudança no save, que continua em v53.
+- **Verificação local:** importação Godot, suíte completa e teste de dois processos passaram. O teste cobre limite de alcance, direção, habilidade, esquiva, dano autoritativo, contra-ataque, reconexão com vida/inventário preservados, derrota/retorno e expiração do estado.
+- **Actions:** run #185 (`50555822544`) verde em gameplay smoke, exports Android/Web/Windows, uploads e Pages; Update 0.88 estável.
+- **Limite observado:** a sessão de rede real foi loopback nativo. O build Web HTTPS passou, mas PvP Web ainda não foi validado porque Pages não fornece um host WSS confiável.

@@ -779,8 +779,15 @@ Plano: [`update-0.87-sessao-pvp-direta.md`](update-0.87-sessao-pvp-direta.md).
 
 Plano: [`update-0.88-combate-retorno-pvp.md`](update-0.88-combate-retorno-pvp.md).
 
-- **Estado:** próximo pacote documental.
-- **Escopo:** duelo em tempo real com ataque direcional, esquiva e dano validados pelo anfitrião; vida própria por jogador, retorno após derrota e reentrada à mesma sala após queda curta da conexão. O estado do duelo continua temporário e não altera saves. Confirmar em teste o limite Web de Pages HTTPS, que exige servidor WSS acessível.
+- **Estado:** estável em `master`; código `7a78a81` e Actions #185 (`50555822544`) passaram gameplay smoke, exports Android/Web/Windows e Pages.
+- **Escopo entregue:** duelo em tempo real com ataque e habilidade direcionais, esquiva, dano validado pelo anfitrião, vida por jogador, derrota sem perda de itens, reconexão temporária e expiração do estado. A rede real foi testada entre dois processos Godot em loopback; PvP Web HTTPS continua bloqueado por falta de host WSS confiável.
+
+## Update 0.89 — Trabalho coercivo e consequências sociais
+
+Plano: [`update-0.89-trabalho-coercivo-e-consequencias.md`](update-0.89-trabalho-coercivo-e-consequencias.md).
+
+- **Estado:** próximo pacote documental após 0.88 estável.
+- **Escopo:** auditoria de cobertura e fechamento da rota em que intimidação permite forçar ferreiro/fazendeiro a trabalhar; o ganho curto vem com fuga/sabotagem, perda de reputação e migração de save v54. A auditoria também registra lacunas de uso industrial dos 118 elementos para o pacote 0.90.
 
 ## Caminho restante até 1.0
 
@@ -789,9 +796,10 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 - **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
 - **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
 - **0.87:** concluído e estável — sala direta local para duas instâncias, handshake com seed/corpo, movimento remoto e rejeição de seed incompatível.
-- **0.88:** combate PvP autoritativo, derrota/retorno, desconexão e reentrada curta à sala; fechar a verificação de cliente Web em HTTPS sem anunciar transporte que não foi testado.
-- **0.89:** auditoria de cobertura: cadeias industriais dos 118 elementos, rotas morais e relações de NPC, variedade de eventos/dungeons e compatibilidade dos saves.
-- **0.90:** rodada de estabilidade e inspeção visual completa em desktop e mobile; só fechar em 1.0 quando cada critério solicitado tiver teste ou evidência reproduzível.
+- **0.88:** concluído e estável — combate PvP autoritativo e retorno de sala; Pages HTTPS continua sem transporte WSS validado.
+- **0.89:** fechar a rota moral de trabalho coercivo com consequência, persistência e testes; auditar eventos, dungeons e migrações existentes.
+- **0.90:** dar usos de fábrica verificáveis aos materiais periódicos por rotas compreensíveis, sem criar 118 receitas redundantes; fechar as lacunas de utilidade identificadas na auditoria.
+- **0.91:** estabilidade e inspeção visual completa em desktop e mobile; revisar cada requisito do usuário com teste/evidência. Só depois publicar 1.0.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
 
