@@ -84,7 +84,7 @@ func _save_game() -> void:
 	file.close()
 	if not parsed is Dictionary:
 		return
-	parsed["save_version"] = 52
+	parsed["save_version"] = 53
 	parsed["planetary_expedition"] = _serialize_planetary_expedition()
 	var output := FileAccess.open("user://pes_aifactory_save.json", FileAccess.WRITE)
 	if output == null:

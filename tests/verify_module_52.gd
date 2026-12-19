@@ -103,7 +103,7 @@ func _verify_core_22() -> bool:
 	if save_file != null:
 		save_file.close()
 	var saved_expedition: Dictionary = save_payload.get("planetary_expedition", {}) if save_payload is Dictionary else {}
-	var save_ok: bool = save_payload is Dictionary and int(save_payload.get("save_version", 0)) == 52 and bool(saved_expedition.get("active", false)) and str(saved_expedition.get("body_id", "")) == "moon_orbit"
+	var save_ok: bool = save_payload is Dictionary and int(save_payload.get("save_version", 0)) == 53 and bool(saved_expedition.get("active", false)) and str(saved_expedition.get("body_id", "")) == "moon_orbit"
 	game.call("_load_game")
 	var loaded_active: bool = bool(game.get("planetary_expedition_active")) and str(game.get("current_layer")) == "expedition" and game.get_node("Player").position == mission_player_position
 	var loaded_deposit_left := int((game.get("planetary_expedition_surface").get("resources", {}).get(mined_cell, {}) as Dictionary).get("remaining", -1))

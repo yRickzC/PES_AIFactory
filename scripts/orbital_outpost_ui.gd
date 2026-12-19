@@ -10,6 +10,10 @@ var _summary: Label
 var _sell_plate_button: Button
 var _buy_fuel_button: Button
 var _transfer_fuel_button: Button
+var _signal_status: Label
+var _signal_start_button: Button
+var _signal_hide_button: Button
+var _signal_cards: Array[Button] = []
 
 
 func setup(game: Node) -> void:
@@ -52,6 +56,31 @@ func setup(game: Node) -> void:
 	_transfer_fuel_button = _button("Abastecer a nave")
 	_transfer_fuel_button.pressed.connect(func(): action_requested.emit("transfer_fuel"))
 	column.add_child(_transfer_fuel_button)
+	var cantina_title := _label("CANTINA · MEMÓRIA DO MANIFESTO", 17)
+	cantina_title.add_theme_color_override("font_color", Color("f0d69c"))
+	column.add_child(cantina_title)
+	_signal_status = _label("A mesa aguarda os sinais de um cargueiro.", 14)
+	_signal_status.custom_minimum_size.y = 36.0
+	column.add_child(_signal_status)
+	_signal_start_button = _button("Começar partida")
+	_signal_start_button.pressed.connect(func(): action_requested.emit("signal_start"))
+	column.add_child(_signal_start_button)
+	var signal_grid := GridContainer.new()
+	signal_grid.columns = 4
+	signal_grid.add_theme_constant_override("h_separation", 6)
+	signal_grid.add_theme_constant_override("v_separation", 6)
+	column.add_child(signal_grid)
+	for index in range(8):
+		var card_index := index
+		var card := _button("?")
+		card.custom_minimum_size = Vector2(82.0, 54.0)
+		card.add_theme_font_size_override("font_size", 14)
+		card.pressed.connect(func(): action_requested.emit("signal_pick_%d" % card_index))
+		_signal_cards.append(card)
+		signal_grid.add_child(card)
+	_signal_hide_button = _button("Fechar cartas")
+	_signal_hide_button.pressed.connect(func(): action_requested.emit("signal_hide_mismatch"))
+	column.add_child(_signal_hide_button)
 	var close_button := _button("Voltar ao mapa orbital")
 	close_button.pressed.connect(func(): action_requested.emit("close"))
 	column.add_child(close_button)
@@ -83,6 +112,32 @@ func refresh() -> void:
 	_buy_fuel_button.text = "Comprar combustível · %d cr" % int(data["refined_fuel_price"])
 	_buy_fuel_button.disabled = int(data["fuel_stock"]) <= 0 or int(data["credits"]) < int(data["refined_fuel_price"])
 	_transfer_fuel_button.disabled = int(data["refined_fuel_inventory"]) <= 0 or int(data["ship_fuel"]) >= int(data["ship_fuel_capacity"])
+	_refresh_signal_game(data.get("signal_game", {}))
+
+
+func _refresh_signal_game(state: Dictionary) -> void:
+	_signal_status.text = str(state.get("status_text", "A mesa aguarda os sinais de um cargueiro."))
+	var can_start := bool(state.get("can_start", false))
+	_signal_start_button.disabled = not can_start
+	var status := str(state.get("status", ""))
+	if can_start:
+		_signal_start_button.text = "Começar partida"
+	elif ["playing", "mismatch"].has(status):
+		_signal_start_button.text = "Partida em andamento"
+	elif status == "complete":
+		_signal_start_button.text = "Rumor registrado"
+	else:
+		_signal_start_button.text = "Aguardando cargueiro"
+	_signal_hide_button.visible = bool(state.get("can_hide", false))
+	var cards: Array = state.get("cards", [])
+	var opened: Array = state.get("opened", [])
+	var matched: Array = state.get("matched", [])
+	var can_pick := bool(state.get("can_pick", false)) and opened.size() < 2
+	for index in range(_signal_cards.size()):
+		var card := _signal_cards[index]
+		var visible_card := opened.has(index) or matched.has(index)
+		card.text = str(_game.call("_item_name", str(cards[index]))) if visible_card and index < cards.size() else "?"
+		card.disabled = not can_pick or visible_card
 
 
 func _button(value: String) -> Button:
