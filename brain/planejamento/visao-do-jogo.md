@@ -89,7 +89,7 @@ O mapa estratégico não revela regiões distantes sem observação: ampliar a v
 
 ## PvP e cooperação
 
-PvP é um pilar de produto: jogadores poderão competir enquanto constroem, exploram ou protegem suas rotas. Ainda não foram definidos número de jogadores, formato, persistência, servidor ou regra de invasão. Registrar esses pontos como decisões em aberto. O primeiro protótipo continua local e solo; antes de implementar multiplayer, preservar sementes estáveis e separar estado de jogo de apresentação para reduzir o custo da simulação em rede. Não prometer PvP online até que uma versão seja planejada e testada.
+PvP é um pilar de produto: jogadores poderão competir enquanto constroem, exploram ou protegem suas rotas. A primeira fatia definida é uma sala direta de duas pessoas, com anfitrião autoritativo e transporte WebSocket na rede local, sem matchmaking ou serviço pago. O Update 0.87 sincroniza seed/corpo e posição; o 0.88 valida combate, derrota, desconexão e reentrada. Essa primeira prova foi executada em duas instâncias Godot locais. O cliente Web publicado em HTTPS precisa de servidor WSS; GitHub Pages não fornece essa retransmissão, então PvP pela página ainda não está comprovado. Estado compartilhado de fábrica, partidas persistentes e acesso pela Internet continuam decisões em aberto. Não prometer as rotas até haver evidência reproduzível.
 
 ## Arte, som e custo de produção
 

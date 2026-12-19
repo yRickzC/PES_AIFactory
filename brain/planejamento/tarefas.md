@@ -365,11 +365,11 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.86
+## Gaps verificados após o 0.87
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
 - [x] Minijogo em entreposto ligado a cargueiro real, rumor e recompensa útil: estável no 0.86, com save v53.
-- [ ] PvP direto: não há transporte de rede no código atual; iniciar pelo anfitrião autoritativo, duas instâncias, protocolo de sala e movimento remoto na rede local.
-- [ ] PvP de combate: sincronizar ataque e dano no anfitrião, sair/desconectar e retornar à sessão, com teste reproduzível de duas instâncias.
+- [x] PvP direto: estável no 0.87 em duas instâncias locais, com anfitrião, validação de seed/corpo, movimento remoto e rejeição de mundo incompatível.
+- [ ] PvP de combate: sincronizar ataque/dano no anfitrião, esquiva, derrota, desconexão e reentrada à sala, com teste reproduzível de duas instâncias.
 - [ ] Revisar rotas morais de cidades, relações de NPC, variedade de dungeons/chefes e estabilidade visual desktop/mobile antes de fechar 1.0.

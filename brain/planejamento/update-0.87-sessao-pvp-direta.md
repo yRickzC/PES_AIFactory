@@ -36,4 +36,4 @@ Entregar a primeira fatia reproduzível do PvP pedido pelo usuário: duas pessoa
 
 ## Registro de execução
 
-Planejado após o Update 0.86 estável. Código, prova de duas instâncias e evidência dos exports serão registrados após a implementação.
+Estável em `master`. Código `1370f72`, sem migração de save. A suíte completa local passou e `godot --headless --path . --script res://tests/verify_pvp_pair.gd` conectou dois processos Godot, sincronizou posição e rejeitou uma seed diferente. Actions run #183 (`50552091653`) passou smoke, APK Android, Web, Windows e Pages. A prova de rede executada foi loopback nativo; os exports foram compilados, mas a conexão PvP ainda não foi observada em aparelho Android, Windows executado ou página HTTPS. A tela Web explica que uma origem HTTPS precisa de host WSS.

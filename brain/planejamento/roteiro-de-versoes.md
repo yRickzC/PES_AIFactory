@@ -772,8 +772,15 @@ Plano: [`update-0.86-memoria-do-manifesto.md`](update-0.86-memoria-do-manifesto.
 
 Plano: [`update-0.87-sessao-pvp-direta.md`](update-0.87-sessao-pvp-direta.md).
 
-- **Estado:** próximo pacote documental.
+- **Estado:** estável em `master`; código `1370f72` e Actions run #183 passaram gameplay smoke, exports Android/Web/Windows e Pages.
 - **Escopo:** provar uma sessão local de duas pessoas, com anfitrião autoritativo, conexão direta por endereço, mundo/seed identificados no handshake e presença/movimento remoto. Começar pela rede local; não incluir matchmaking ou serviço pago. Combate PvP, desconexão e retorno ficam para 0.88.
+
+## Update 0.88 — Combate e retorno da sala PvP
+
+Plano: [`update-0.88-combate-retorno-pvp.md`](update-0.88-combate-retorno-pvp.md).
+
+- **Estado:** próximo pacote documental.
+- **Escopo:** duelo em tempo real com ataque direcional, esquiva e dano validados pelo anfitrião; vida própria por jogador, retorno após derrota e reentrada à mesma sala após queda curta da conexão. O estado do duelo continua temporário e não altera saves. Confirmar em teste o limite Web de Pages HTTPS, que exige servidor WSS acessível.
 
 ## Caminho restante até 1.0
 
@@ -781,8 +788,8 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 
 - **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
 - **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
-- **0.87:** sessão direta de duas pessoas, movimento remoto e protocolo de sala; testar duas instâncias reais e exportar os alvos. A primeira implementação fica na rede local e não exige serviço pago.
-- **0.88:** combate PvP autoritativo, saída, desconexão e retorno da sessão; decidir a compatibilidade Web segura com evidência, sem anunciar conexão por HTTPS antes de testar o transporte real.
+- **0.87:** concluído e estável — sala direta local para duas instâncias, handshake com seed/corpo, movimento remoto e rejeição de seed incompatível.
+- **0.88:** combate PvP autoritativo, derrota/retorno, desconexão e reentrada curta à sala; fechar a verificação de cliente Web em HTTPS sem anunciar transporte que não foi testado.
 - **0.89:** auditoria de cobertura: cadeias industriais dos 118 elementos, rotas morais e relações de NPC, variedade de eventos/dungeons e compatibilidade dos saves.
 - **0.90:** rodada de estabilidade e inspeção visual completa em desktop e mobile; só fechar em 1.0 quando cada critério solicitado tiver teste ou evidência reproduzível.
 
