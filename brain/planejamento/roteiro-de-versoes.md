@@ -667,15 +667,22 @@ Plano: [`update-0.71-eventos-organicos.md`](update-0.71-eventos-organicos.md).
 
 Plano: [`update-0.72-art-e-interface.md`](update-0.72-art-e-interface.md).
 
-- **Estado:** documentação publicada antes do código; implementação pendente.
+- **Estado:** estável em `master`; código `a4bab4a`, Actions #151 verde em gameplay, exports Android/Web/Windows e Pages. Importação e suíte completa passaram localmente; abertura visual bloqueada por falta de X11/Wayland.
 - **Escopo:** revisar o mundo, personagens, criaturas, itens e feedback de ação com as referências visuais do usuário; transformar a mochila numa grade claramente arrastável e reforçar a fabricação inicial, a leitura das janelas e a apresentação de NPCs.
 
 ## Update 0.73 — Cidade em expansão e novos moradores
 
 Plano: [`update-0.73-cidade-em-expansao.md`](update-0.73-cidade-em-expansao.md).
 
-- **Estado:** planejado; começa depois da estabilidade do Update 0.72.
+- **Estado:** estável em `master`; código `511598f`, Actions #153 verde em gameplay, exports Android/Web/Windows e Pages. Importação e suíte completa passaram localmente; controle visual indisponível nesta sessão.
 - **Escopo:** tornar moradias construídas no distrito urbano uma capacidade real; depois de um dia, casas vagas podem receber moradores procedurais com identidade, profissão, rotina e pedido existentes. Registrar a chegada como evento ligado à casa e ao morador.
+
+## Update 0.74 — Contratos pela janela de NPC
+
+Plano: [`update-0.74-contratos-painel-npc.md`](update-0.74-contratos-painel-npc.md).
+
+- **Estado:** documentação publicada antes do código; implementação pendente.
+- **Escopo:** expor contratar/dispensar fazendeiros e ferreiros dentro da janela do morador, mostrar pré-requisitos e local de trabalho, e fazer o mesmo controle funcionar por mouse, toque e atalho existente.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

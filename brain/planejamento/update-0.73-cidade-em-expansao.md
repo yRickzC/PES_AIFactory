@@ -54,7 +54,7 @@ Construir moradias no distrito do assentamento para ampliar sua capacidade. Depo
 - [x] Registrar a chegada no diário do Update 0.71 e exibir população/capacidade e vagas.
 - [x] Persistir residentes/casas e preservar save v43 sem duplicação.
 - [x] Cobrir ausência de casa, datas, vagas, limite, identidade determinística, save/load, interação, evento e desmontagem segura.
-- [ ] Importação Godot e suíte completa passaram. O controle visual ficou indisponível neste Cloud; aguardar os exports Android/Web/Windows e Pages do GitHub Actions.
+- [x] Importação Godot, suíte completa, exports Android/Web/Windows e Pages passaram. Tentei abrir o desktop, mas o controle visual ficou indisponível neste Cloud.
 
 ## Critérios de saída
 
