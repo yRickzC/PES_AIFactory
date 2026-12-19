@@ -53,7 +53,7 @@ Esta primeira fatia entrega montagem, uma camada visual simples e o lançamento 
 - [x] Rodar importação Godot, smoke de gameplay e inicialização headless.
 - [x] Rodar `graphify update .` após alterar código e incluir as saídas rastreadas.
 - [x] Fazer o segundo push do código em `master` após a verificação local.
-- [ ] Confirmar gameplay, exports Android/Web/Windows e Pages verdes no workflow do push.
+- [x] Confirmar gameplay, exports Android/Web/Windows e Pages verdes no workflow do push (Actions #112).
 
 ## Critérios de saída
 
@@ -67,4 +67,4 @@ Esta primeira fatia entrega montagem, uma camada visual simples e o lançamento 
 
 - Primeiro push documental: `b70c4a9` em `master`; Actions #111 passou em gameplay, Android, Web, Windows e Pages.
 - Implementação e gameplay local passam: oficina touch, materiais/limites, custo, montagem/conexão, desmontagem, massa/empuxo, acabamento, abastecimento, lançamento orbital, save v37 e migração v36.
-- Smoke headless e importação Godot passam; todos os scripts `.gd` alterados ou novos têm até 400 linhas. O segundo push de código será este commit; o workflow de exports/Pages começará após a publicação.
+- Smoke headless, importação Godot, gameplay local em viewport 480×320 e matriz de exports/Pages passam; todos os scripts `.gd` alterados ou novos têm até 400 linhas. Código `6a93002`, Actions #112 verde.

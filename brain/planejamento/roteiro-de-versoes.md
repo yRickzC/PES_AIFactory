@@ -541,8 +541,15 @@ Plano: [`update-0.47-jogabilidade-mobile-ui.md`](update-0.47-jogabilidade-mobile
 
 Plano: [`update-0.48-nave-modular.md`](update-0.48-nave-modular.md).
 
-- **Estado:** implementação e gameplay local concluídos; este commit publica o segundo push de código. A matriz de exports/Pages roda após a publicação.
+- **Estado:** estável. Plano `b70c4a9`/Actions #111 e código `6a93002`/Actions #112 verdes em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** montar uma nave em grade touch de até 128 módulos conectados; alternar deck lógico/visual; acompanhar massa, empuxo e combustível; lançar apenas projetos viáveis e manter a nave em órbita sem pouso.
+
+## Update 0.49 — Rotas orbitais e sistema local
+
+Plano: [`update-0.49-rotas-orbitais.md`](update-0.49-rotas-orbitais.md).
+
+- **Estado:** documentação pronta para o primeiro push; escopo segue a exploração espacial e o combustível finito pedidos pelo usuário.
+- **Escopo:** mapa local seedado, viagens entre órbitas procedurais, custo de combustível pela massa/empuxo, retorno sem encalhe e migração de save v37→v38; sem pouso em superfície.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
