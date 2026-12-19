@@ -35,12 +35,6 @@ class RouteMap extends Control:
 				color = Color("d5bd82")
 			draw_circle(point, radius + 3.0 if body_id == selected_body_id else radius + 1.0, Color("14201f"))
 			draw_circle(point, radius, color)
-		var vessel: Dictionary = game.call("_active_cargo_ship")
-		var vessel_id := str(vessel.get("body_id", ""))
-		if bodies.has(vessel_id):
-			var vessel_point := _body_point(bodies[vessel_id])
-			draw_arc(vessel_point, 11.0, 0.0, TAU, 20, Color("f1c66f"), 2.0, true)
-			draw_circle(vessel_point, 3.0, Color("f1c66f"))
 
 	func _body_point(body: Dictionary) -> Vector2:
 		var normalized: Vector2 = body["map_position"]
@@ -90,7 +84,7 @@ func setup(game: Node) -> void:
 	_current_label = _label("Nave em órbita", 15)
 	column.add_child(_current_label)
 	_cargo_label = _label("Procurando tráfego local...", 13)
-	_cargo_label.custom_minimum_size.y = 54.0
+	_cargo_label.custom_minimum_size.y = 96.0
 	column.add_child(_cargo_label)
 	_body_scroll = ScrollContainer.new()
 	_body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -213,6 +207,12 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 		var saved_destination := str(bodies.get(saved_destination_id, {}).get("name", saved_destination_id))
 		var saved_history := _cargo_history_text(latest.get("history", []), bodies)
 		_cargo_label.text += "\nComputador: %d placas registradas · %s → %s\nHistórico salvo: %s" % [int(saved_manifest.get("iron_plate", 0)), saved_origin, saved_destination, saved_history]
+	var fuel_vessel: Dictionary = _game.call("_active_fuel_cargo_ship")
+	var fuel_route: Dictionary = fuel_vessel["route"]
+	var fuel_manifest: Dictionary = fuel_vessel["manifest"]
+	var fuel_cargo := int(fuel_manifest.get("refined_fuel", 0))
+	var fuel_status := "%d combustível refinado · %s" % [fuel_cargo, str(fuel_vessel["phase"])]
+	_cargo_label.text += "\n%s · %s em %s\n%s: %s → %s: %s · próxima entrega em %.2f dias" % [str(fuel_vessel["ship_name"]), fuel_status, str(bodies.get(str(fuel_vessel["body_id"]), {}).get("name", fuel_vessel["body_id"])), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_vessel["next_arrival_days"])]
 	var can_inspect := loaded and body_id == str(_game.get("ship_current_body_id"))
 	_inspect_cargo_button.disabled = not can_inspect
 	_inspect_cargo_button.text = "Ver carga" if can_inspect else "Cargueiro distante"

@@ -20,7 +20,7 @@ func _verify_core_06() -> bool:
 	game.set("inventory", {"credits": 100, "iron_plate": 7, "refined_fuel": 1})
 	var first_data: Dictionary = game.call("_orbital_outpost_data")
 	var repeated_data: Dictionary = game.call("_orbital_outpost_data")
-	if not _expect(first_data == repeated_data and str(first_data["body_id"]) == "dry_orbit" and str(first_data["name"]).begins_with("Estaleiro ") and int(first_data["fuel_stock"]) == 4 and int(first_data["iron_plate_demand"]) == 6 and int(first_data["ship_fuel_capacity"]) == 4, "The seeded orbital outpost should repeat its name, prices, daily stock, demand and ship capacity."):
+	if not _expect(first_data == repeated_data and str(first_data["body_id"]) == "dry_orbit" and str(first_data["name"]).begins_with("Estaleiro ") and int(first_data["fuel_stock"]) == 0 and int(first_data["iron_plate_demand"]) == 6 and int(first_data["ship_fuel_capacity"]) == 4, "The seeded orbital outpost should repeat its name, prices, initial stock, demand and ship capacity."):
 		return false
 	game.call("_open_orbital_outpost")
 	if not _expect(not bool(game.get("orbital_outpost_open")), "Trading should remain unavailable away from the outpost orbit."):
@@ -42,24 +42,29 @@ func _verify_core_06() -> bool:
 	var transfer_button: Button = outpost_ui.get("_transfer_fuel_button")
 	if not _expect(bool(game.get("orbital_outpost_open")) and outpost_ui.visible and not bool(game.get("ship_routes_open")), "The touch market button should open the outpost and pause the route map."):
 		return false
+	game.set("world_clock", 60.0)
+	outpost_ui.call("refresh")
+	var data: Dictionary = game.call("_orbital_outpost_data")
+	if not _expect(int(data["fuel_stock"]) == 4 and int((data["fuel_cargo_ship"] as Dictionary)["cycle"]) == 0, "The station should gain its first four fuel units only after the cargo ship reaches dry orbit."):
+		return false
 	var inventory: Dictionary = game.get("inventory")
-	var stock_before := int(first_data["fuel_stock"])
+	var stock_before := int(data["fuel_stock"])
 	inventory["credits"] = 0
 	game.set("inventory", inventory)
 	if not _expect(not bool(game.call("_buy_orbital_refined_fuel")) and int((game.call("_orbital_outpost_data") as Dictionary)["fuel_stock"]) == stock_before and int((game.get("inventory") as Dictionary)["refined_fuel"]) == 1, "An unaffordable fuel purchase should not change credits, inventory or stock."):
 		return false
 	inventory["credits"] = 100
 	game.set("inventory", inventory)
-	var plate_price := int(first_data["iron_plate_price"])
+	var plate_price := int(data["iron_plate_price"])
 	for _trade in range(6):
 		sell_button.pressed.emit()
-	var data: Dictionary = game.call("_orbital_outpost_data")
+	data = game.call("_orbital_outpost_data")
 	inventory = game.get("inventory")
 	if not _expect(int(data["iron_plate_demand"]) == 0 and int(inventory["iron_plate"]) == 1 and int(inventory["credits"]) == 100 + plate_price * 6 and sell_button.disabled, "Selling plates should pay the seeded price and stop exactly at daily demand."):
 		return false
 	if not _expect(not bool(game.call("_sell_orbital_iron_plate")) and int((game.call("_orbital_outpost_data") as Dictionary)["iron_plate_demand"]) == 0, "Selling beyond daily demand should not create negative demand or extra credits."):
 		return false
-	var fuel_price := int(first_data["refined_fuel_price"])
+	var fuel_price := int(data["refined_fuel_price"])
 	for _purchase in range(4):
 		buy_button.pressed.emit()
 	data = game.call("_orbital_outpost_data")
@@ -100,15 +105,20 @@ func _verify_core_06() -> bool:
 		return false
 	var payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("orbital_outpost", {}).get("fuel_stock", -1)) == 0 and int(payload.get("orbital_outpost", {}).get("iron_plate_demand", -1)) == 0, "Save v40 should persist the outpost's remaining stock and demand."):
+	if not _expect(payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int(payload.get("orbital_outpost", {}).get("fuel_stock", -1)) == 0 and int(payload.get("orbital_outpost", {}).get("iron_plate_demand", -1)) == 0, "Save v41 should persist the outpost's remaining stock and demand."):
 		return false
 	game.call("_load_game")
 	data = game.call("_orbital_outpost_data")
-	if not _expect(int(data["fuel_stock"]) == 0 and int(data["iron_plate_demand"]) == 0 and int(game.get("ship_fuel")) == 4 and not bool(game.get("orbital_outpost_open")), "Loading v40 should restore depleted market state, ship fuel and a closed market."):
+	if not _expect(int(data["fuel_stock"]) == 0 and int(data["iron_plate_demand"]) == 0 and int(game.get("ship_fuel")) == 4 and not bool(game.get("orbital_outpost_open")), "Loading v41 should restore depleted market state, ship fuel and a closed market."):
 		return false
 	game.set("world_day_count", 1)
+	game.set("world_clock", 0.0)
 	data = game.call("_orbital_outpost_data")
-	if not _expect(int(data["fuel_stock"]) == 4 and int(data["iron_plate_demand"]) == 6 and int(data["restock_day"]) == 1, "The outpost should restock and reset demand on the next in-game day."):
+	if not _expect(int(data["fuel_stock"]) == 0 and int(data["iron_plate_demand"]) == 6 and int(data["restock_day"]) == 1, "The outpost should preserve depleted fuel stock while resetting demand on the next in-game day."):
+		return false
+	game.set("world_clock", 60.0)
+	data = game.call("_orbital_outpost_data")
+	if not _expect(int(data["fuel_stock"]) == 4, "The next cargo arrival should replenish stock after the day boundary."):
 		return false
 	game.call("_open_orbital_outpost")
 	inventory = game.get("inventory")
@@ -118,16 +128,18 @@ func _verify_core_06() -> bool:
 		return false
 	game.call("_close_orbital_outpost")
 	var legacy: Dictionary = (payload as Dictionary).duplicate(true)
-	legacy["save_version"] = 39
-	legacy.erase("orbital_outpost")
+	legacy["save_version"] = 40
+	var legacy_outpost: Dictionary = (legacy["orbital_outpost"] as Dictionary).duplicate(true)
+	legacy_outpost.erase("last_fuel_delivery_cycle")
+	legacy["orbital_outpost"] = legacy_outpost
 	save_file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if not _expect(save_file != null, "Could not write the v39 outpost migration fixture."):
+	if not _expect(save_file != null, "Could not write the v40 outpost migration fixture."):
 		return false
 	save_file.store_string(JSON.stringify(legacy))
 	save_file.close()
 	game.call("_load_game")
 	data = game.call("_orbital_outpost_data")
-	var migrated := _expect(int(data["fuel_stock"]) == 4 and int(data["iron_plate_demand"]) == 6 and int(data["restock_day"]) == int(game.get("world_day_count")), "Loading a v39 save should preserve existing state and initialize a fresh orbital market.")
+	var migrated := _expect(int(data["fuel_stock"]) == int(legacy_outpost["fuel_stock"]) and int(data["iron_plate_demand"]) == int(legacy_outpost["iron_plate_demand"]) and int(data["restock_day"]) == int(game.get("world_day_count")), "Loading a v40 save should preserve market balances and avoid repeating an already-arrived fuel shipment.")
 	game.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))

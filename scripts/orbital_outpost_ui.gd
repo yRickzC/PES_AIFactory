@@ -28,15 +28,20 @@ func setup(game: Node) -> void:
 	_panel = PanelContainer.new()
 	_panel.add_theme_stylebox_override("panel", PanelStyle.make(Color("1c2928", 0.99), Color("d2bb80")))
 	root.add_child(_panel)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_panel.add_child(scroll)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
-	_panel.add_child(column)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(column)
 	var title := _label("ENTREPOSTO ORBITAL", 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Color("f0d69c"))
 	column.add_child(title)
 	_summary = _label("Consultando estoque...", 15)
-	_summary.custom_minimum_size.y = 112.0
+	_summary.custom_minimum_size.y = 142.0
 	column.add_child(_summary)
 	_sell_plate_button = _button("Vender placa de ferro")
 	_sell_plate_button.pressed.connect(func(): action_requested.emit("sell_iron_plate"))
@@ -68,7 +73,11 @@ func refresh() -> void:
 	if _game == null or _summary == null:
 		return
 	var data: Dictionary = _game.call("_orbital_outpost_data")
-	_summary.text = "%s · órbita de %s · dia %d\nCréditos: %d\nCompra placas de ferro por %d cr · demanda restante %d/%d\nVende combustível refinado por %d cr · estoque %d/%d\nTanques da nave: %d/%d · combustível no inventário: %d" % [str(data["name"]), str(data["body_name"]), int(data["restock_day"]) + 1, int(data["credits"]), int(data["iron_plate_price"]), int(data["iron_plate_demand"]), int(data["iron_plate_demand_limit"]), int(data["refined_fuel_price"]), int(data["fuel_stock"]), int(data["fuel_stock_limit"]), int(data["ship_fuel"]), int(data["ship_fuel_capacity"]), int(data["refined_fuel_inventory"])]
+	var fuel_ship: Dictionary = data["fuel_cargo_ship"]
+	var fuel_route: Dictionary = fuel_ship["route"]
+	var fuel_manifest: Dictionary = fuel_ship["manifest"]
+	var fuel_quantity := int(fuel_manifest.get("refined_fuel", 0))
+	_summary.text = "%s · órbita de %s · dia %d\nCréditos: %d\nCompra placas de ferro por %d cr · demanda restante %d/%d\nVende combustível refinado por %d cr · estoque %d/%d\nTanques da nave: %d/%d · combustível no inventário: %d\n%s: %d un. · %s\n%s: %s → %s: %s\nPróxima entrega em %.2f dias" % [str(data["name"]), str(data["body_name"]), int(data["restock_day"]) + 1, int(data["credits"]), int(data["iron_plate_price"]), int(data["iron_plate_demand"]), int(data["iron_plate_demand_limit"]), int(data["refined_fuel_price"]), int(data["fuel_stock"]), int(data["fuel_stock_limit"]), int(data["ship_fuel"]), int(data["ship_fuel_capacity"]), int(data["refined_fuel_inventory"]), str(fuel_ship["ship_name"]), fuel_quantity, str(fuel_ship["phase"]), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_ship["next_arrival_days"])]
 	_sell_plate_button.text = "Vender placa · %d cr" % int(data["iron_plate_price"])
 	_sell_plate_button.disabled = int(data["iron_plate_inventory"]) <= 0 or int(data["iron_plate_demand"]) <= 0
 	_buy_fuel_button.text = "Comprar combustível · %d cr" % int(data["refined_fuel_price"])

@@ -576,7 +576,7 @@ Plano: [`update-0.52-entreposto-orbital.md`](update-0.52-entreposto-orbital.md).
 
 Plano: [`update-0.53-rede-de-abastecimento-orbital.md`](update-0.53-rede-de-abastecimento-orbital.md).
 
-- **Estado:** plano documental publicado antes do código.
+- **Estado:** implementação local e gameplay smoke passaram; exportação e Pages aguardam o push do código.
 - **Escopo:** representar um cargueiro periódico de combustível refinado entre a refinaria do planeta inicial e o estaleiro orbital. A chegada física da remessa aumenta o estoque limitado; o saldo não reseta por dia e persiste em save v41.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0

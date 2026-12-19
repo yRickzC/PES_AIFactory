@@ -1,4 +1,4 @@
-extends "res://scripts/game_module_25.gd"
+extends "res://scripts/game_module_26.gd"
 
 const TreeCanopy = preload("res://scripts/tree_canopy.gd")
 

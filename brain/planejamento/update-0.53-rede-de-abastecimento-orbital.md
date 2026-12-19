@@ -49,20 +49,20 @@ Dar origem visível ao combustível que o estaleiro orbital vende. Um cargueiro 
 
 ### Produção
 
-- [ ] Criar a remessa seedada de combustível da órbita do planeta ao estaleiro.
-- [ ] Mostrar origem, destino, manifesto, posição e previsão de chegada em telas orbital e do entreposto.
-- [ ] Abastecer o estoque somente quando o cargueiro chegar e limitar o total a oito unidades.
-- [ ] Manter estoque entre dias e continuar renovando a demanda diária de placas.
-- [ ] Salvar estado em v41 e migrar v40 sem perder saldos, rota, nave ou histórico.
-- [ ] Manter os arquivos GDScript abaixo de 400 linhas.
+- [x] Criar a remessa seedada de combustível da órbita do planeta ao estaleiro.
+- [x] Mostrar origem, destino, manifesto, corpo atual e previsão de chegada em telas orbital e do entreposto; manter o mapa sem marcadores de cargueiro em movimento.
+- [x] Abastecer o estoque somente quando o cargueiro chegar e limitar o total a oito unidades.
+- [x] Manter estoque entre dias e continuar renovando a demanda diária de placas.
+- [x] Salvar estado em v41 e migrar v40 sem perder saldos, rota, nave ou histórico.
+- [x] Manter os arquivos GDScript abaixo de 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Testar determinismo de posição, manifesto, calendário e conexão das órbitas.
-- [ ] Testar entrega única ao chegar, falta de estoque antes da chegada, limite máximo e ciclos de tempo ignorados.
-- [ ] Testar que o estoque persiste ao passar o dia enquanto a demanda de placas reseta.
-- [ ] Testar save v41, migração v40 e abertura das telas touch/desktop.
-- [ ] Rodar importação, gameplay smoke, inicialização headless e `graphify update .`.
+- [x] Testar determinismo de posição, manifesto, calendário e conexão das órbitas.
+- [x] Testar entrega única ao chegar, falta de estoque antes da chegada, limite máximo e ciclos de tempo ignorados.
+- [x] Testar que o estoque persiste ao passar o dia enquanto a demanda de placas reseta.
+- [x] Testar save v41, migração v40 e abertura das telas touch/desktop.
+- [x] Rodar importação, gameplay smoke, inicialização headless e `graphify update .`.
 - [ ] Fazer push do código em `master`; aguardar gameplay, exports Android/Web/Windows e Pages verdes.
 
 ## Critérios de saída
