@@ -604,8 +604,15 @@ Plano: [`update-0.56-resfriamento-industrial.md`](update-0.56-resfriamento-indus
 
 Plano: [`update-0.57-alerta-termico-hud.md`](update-0.57-alerta-termico-hud.md).
 
-- **Estado:** implementação e gameplay locais concluídos; Actions do código aguardam o segundo push.
+- **Estado:** estável. Código `b139dee`; Actions #132 passou em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** a HUD normal mostra um alerta curto só quando uma máquina ou carga está pausada por frio/calor, informa a quantidade de estruturas e a solução correta. Desktop e touch usam a mesma informação; o painel F3 continua reservado aos detalhes de desenvolvimento.
+
+## Update 0.58 — Ferreiro abastece a fundidora
+
+Plano: [`update-0.58-ferreiro-abastece-fundidora.md`](update-0.58-ferreiro-abastece-fundidora.md).
+
+- **Estado:** planejado; documentação publicada em `master` antes da implementação.
+- **Escopo:** um ferreiro cooperativo contratado e em expediente abastece a fundidora vinculada com minérios exigidos pela receita, retirados de um depósito ortogonalmente adjacente. O abastecimento respeita a receita selecionada, o espaço do buffer e os itens já suficientes; não altera a velocidade de +50% existente nem o save v43. Status da máquina e confirmação de contratação explicam a necessidade do depósito.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
