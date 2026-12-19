@@ -175,6 +175,15 @@ const BUILDING_COSTS: Dictionary = {
 var normal_camera_zoom: Vector2 = Vector2.ONE
 var orbital_survey_unlocked: bool = false
 var orbital_map_active: bool = false
+var ship_modules: Dictionary = {}
+var ship_finishes: Dictionary = {}
+var ship_fuel: int = 0
+var ship_orbital: bool = false
+var shipyard_open: bool = false
+var shipyard_deck: String = "logic"
+var shipyard_selected_module: String = "core"
+var shipyard_selected_finish: int = 0
+var ship_workshop_ui: CanvasLayer
 
 var world_seed: int = DEFAULT_SEED
 var spawn_cell: Vector2i = Vector2i(40, 40)

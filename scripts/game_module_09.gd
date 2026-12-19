@@ -70,7 +70,10 @@ func _interact_surface_target() -> void:
 		"power_generator":
 			_refuel_power_generator(generator_cell)
 		"orbital_launch_pad":
-			_launch_survey_satellite(launch_pad_cell)
+			if orbital_survey_unlocked:
+				call("_open_ship_workshop", launch_pad_cell)
+			else:
+				_launch_survey_satellite(launch_pad_cell)
 		"rail_train":
 			_refuel_rail_train()
 		"storage_depot":

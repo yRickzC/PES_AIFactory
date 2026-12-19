@@ -541,8 +541,8 @@ Plano: [`update-0.47-jogabilidade-mobile-ui.md`](update-0.47-jogabilidade-mobile
 
 Plano: [`update-0.48-nave-modular.md`](update-0.48-nave-modular.md).
 
-- **Estado:** próxima atualização após 0.47; plano revisado para manter toda a oficina e suas ações jogáveis por touch.
-- **Escopo:** montar uma nave em uma grade expansível de módulos conectados; alternar deck lógico/visual; acompanhar massa, empuxo e combustível; lançar apenas projetos viáveis e manter a nave em órbita sem pouso.
+- **Estado:** implementação e gameplay local concluídos; este commit publica o segundo push de código. A matriz de exports/Pages roda após a publicação.
+- **Escopo:** montar uma nave em grade touch de até 128 módulos conectados; alternar deck lógico/visual; acompanhar massa, empuxo e combustível; lançar apenas projetos viáveis e manter a nave em órbita sem pouso.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 

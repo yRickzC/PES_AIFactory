@@ -1,10 +1,10 @@
 # Graph Report - workspace  (2026-12-19)
 
 ## Corpus Check
-- 57 files · ~63,204 words
+- 57 files · ~63,330 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 117 file(s) not represented in the graph (top: .gd 56, .uid 56, (none) 1)
-- WARNING: 117 of 175 files seen (67%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 125 file(s) not represented in the graph (top: .gd 60, .uid 60, (none) 1)
+- WARNING: 125 of 183 files seen (68%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 863 nodes · 952 edges · 58 communities
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bac960d2`
+- Built from commit: `b70c4a9b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -80,22 +80,22 @@
 1. `Roadmap de versões` - 47 edges
 2. `Propostas e riscos do assistente` - 22 edges
 3. `Quadro de tarefas` - 14 edges
-4. `Caderno de sistemas` - 11 edges
-5. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+4. `Update 0.3 — Cavernas, combate e guardião` - 11 edges
+5. `Caderno de sistemas` - 11 edges
 6. `Visão do jogo` - 11 edges
 7. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 8. `Build and deploy pipeline` - 10 edges
-9. `with` - 9 edges
-10. `Update 0.11 — Fazendeiro cooperativo` - 9 edges
+9. `Update 0.7 — Veículo terrestre e combustível` - 9 edges
+10. `Update 0.6 — Expansão da vila e defesa` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `master branch` --references--> `push`  [INFERRED]
+- `GitHub Pages` --references--> `deploy-web`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
 - `master branch` --references--> `pull_request`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
-- `Manual workflow dispatch` --references--> `workflow_dispatch`  [INFERRED]
+- `master branch` --references--> `push`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
-- `GitHub Pages` --references--> `deploy-web`  [INFERRED]
+- `Manual workflow dispatch` --references--> `workflow_dispatch`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
 
 ## Import Cycles

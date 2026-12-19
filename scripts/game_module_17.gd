@@ -16,6 +16,7 @@ func _load_game() -> void:
 		return
 	var saved_version := int(payload.get("save_version", 0))
 	orbital_survey_unlocked = saved_version >= 36 and bool(payload.get("orbital_survey_unlocked", false))
+	call("_deserialize_ship_design", payload, saved_version)
 	orbital_map_active = false
 	camera.zoom = normal_camera_zoom
 	camera.position = Vector2.ZERO

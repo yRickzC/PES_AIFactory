@@ -10,6 +10,7 @@ func _ready() -> void:
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	_create_hud()
+	_ensure_ship_workshop_ui()
 	_refresh_hud()
 	queue_redraw()
 
@@ -31,6 +32,18 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if shipyard_open:
+		if event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_ESCAPE:
+					_close_ship_workshop()
+				KEY_F:
+					_refuel_ship()
+				KEY_SPACE:
+					_launch_player_ship()
+				KEY_Z:
+					_on_ship_workshop_action("map")
+		return
 	if event is InputEventMouseButton and game_ui != null and bool(game_ui.call("contains_screen_point", event.position)):
 		return
 	if market_open:
@@ -224,6 +237,7 @@ func _draw() -> void:
 		_draw_wildlife()
 		_draw_raid_units()
 	_draw_player_goal()
+	_draw_ship_orbit()
 	if not selected_building.is_empty():
 		var hovered_cell := _world_to_cell(get_global_mouse_position())
 		var preview := Rect2(Vector2(hovered_cell) * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))

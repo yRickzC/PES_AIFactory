@@ -1,10 +1,10 @@
-extends "res://scripts/game_module_20.gd"
+extends "res://scripts/game_module_22.gd"
 
 const TreeCanopy = preload("res://scripts/tree_canopy.gd")
 
 
 func _on_mobile_action(action: String) -> void:
-	if market_open or element_catalog_open:
+	if market_open or element_catalog_open or shipyard_open:
 		return
 	match action:
 		"interact":
