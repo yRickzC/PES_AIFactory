@@ -723,15 +723,22 @@ Plano: [`update-0.79-levantamento-orbital.md`](update-0.79-levantamento-orbital.
 
 Plano: [`update-0.80-arte-e-interacao.md`](update-0.80-arte-e-interacao.md).
 
-- **Estado:** planejado depois da estabilidade do Update 0.79.
+- **Estado:** estável em `master`, código `a805b98`, Actions run `50530645377` verde para gameplay, Android/Web/Windows e Pages.
 - **Escopo:** revisar arte pixelada do mundo, avatar, criaturas e itens; transformar mochila e telas de NPC em janelas de slots claras; mostrar ferramenta na mão e feedback animado em coleta e combate; manter F3 no desktop e não dar correias/máquinas no início.
 
 ## Update 0.81 — Expedição de superfície por cápsula
 
 Plano: [`update-0.81-expedicao-de-superficie.md`](update-0.81-expedicao-de-superficie.md).
 
-- **Estado:** planejado para depois da estabilidade do Update 0.80.
+- **Estado:** estável em `master`, código `01d25cc`, Actions run `50533209623` verde para gameplay, Android/Web/Windows e Pages.
 - **Escopo:** retroajustar nave antiga na doca orbital inicial e descer por cápsula a três superfícies proceduralmente geradas, colher depósitos reconhecidos e retornar com combustível reservado; salvar jazidas por corpo em v49 e manter a nave principal na órbita.
+
+## Update 0.82 — Fauna viva nas expedições
+
+Plano: [`update-0.82-ecologia-superficies.md`](update-0.82-ecologia-superficies.md).
+
+- **Estado:** planejado depois da estabilidade do Update 0.81.
+- **Escopo:** gerar fauna determinística por corpo, reutilizar IA/captura/batalha existentes, expor ações no painel da cápsula e salvar habitats por corpo em v50.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
