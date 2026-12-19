@@ -632,8 +632,15 @@ Plano: [`update-0.60-defesa-distritos.md`](update-0.60-defesa-distritos.md).
 
 Plano: [`update-0.61-uranio-combustivel.md`](update-0.61-uranio-combustivel.md).
 
-- **Estado:** implementado e verificado localmente; aguardando push de código e Actions. Plano `bf65738`, Actions #139 verde.
+- **Estado:** estável. Plano `bf65738`/Actions #139 e código `3ab3b91`/Actions #140 passaram em gameplay, exports Android/Web/Windows e Pages.
 - **Escopo:** lingote de urânio refinado na fundidora fornece seis cargas ao gerador existente; uso manual e por correia respeita a capacidade e mantém carbono/combustível refinado como alternativas.
+
+## Update 0.62 — Veio de urânio na dungeon
+
+Plano: [`update-0.62-veio-de-uranio-na-dungeon.md`](update-0.62-veio-de-uranio-na-dungeon.md).
+
+- **Estado:** documentado; implementação começa depois que o push deste plano passar no Actions.
+- **Escopo:** uma jazida finita e estável por seed fica na câmara de saída da dungeon. O jogador a acessa após derrotar o guardião, minera urânio na camada subterrânea e usa a fundidora e o gerador já existentes; save v43 permanece compatível.
 
 ## Escopo do usuário que precisa estar estável antes da 1.0
 
