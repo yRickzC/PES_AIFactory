@@ -3,6 +3,10 @@ extends "res://scripts/game_module_35.gd"
 const TreeCanopy = preload("res://scripts/tree_canopy.gd")
 var _interact_with_dialogue := false
 
+
+func _try_player_dodge() -> bool:
+	return player.try_dodge()
+
 func _on_mobile_action(action: String) -> void:
 	if market_open or element_catalog_open or shipyard_open or orbital_outpost_open:
 		return
@@ -17,15 +21,15 @@ func _on_mobile_action(action: String) -> void:
 		"attack":
 			_player_attack()
 		"dodge":
-			if player.try_dodge():
+			if _try_player_dodge():
 				status_message = "Esquiva pronta."
 			else:
 				status_message = "Esquiva recarregando."
 		"skill":
-			if current_layer == "cave" or (current_layer == "expedition" and str(get("planetary_expedition_layer")) == "cavern"):
+			if current_layer == "cave" or (current_layer == "expedition" and str(get("planetary_expedition_layer")) == "cavern") or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
 				_use_weapon_skill()
 			else:
-				status_message = "A habilidade da arma fica disponível na caverna."
+				status_message = "A habilidade da arma fica disponível na caverna ou em duelo."
 		"cave":
 			_toggle_cave_layer()
 		"eat":

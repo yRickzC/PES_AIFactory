@@ -1,4 +1,4 @@
-extends "res://scripts/game_module_46.gd"
+extends "res://scripts/game_module_47.gd"
 
 func _ready() -> void:
 	y_sort_enabled = true
@@ -209,11 +209,11 @@ func _input(event: InputEvent) -> void:
 			KEY_SPACE:
 				_player_attack()
 			KEY_X:
-				if current_layer == "cave" or _in_expedition_cavern():
+				if current_layer == "cave" or _in_expedition_cavern() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
 					_use_weapon_skill()
 			KEY_SHIFT:
-				if current_layer == "cave" or _in_expedition_cavern():
-					if player.try_dodge():
+				if current_layer == "cave" or _in_expedition_cavern() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
+					if _try_player_dodge():
 						status_message = "Esquiva pronta."
 					else:
 						status_message = "Esquiva recarregando."

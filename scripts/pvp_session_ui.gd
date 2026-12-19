@@ -11,6 +11,7 @@ var _veil: ColorRect
 var _toggle_button: Button
 var _panel: PanelContainer
 var _status: Label
+var _duel_status: Label
 var _address: LineEdit
 var _port: SpinBox
 var _host_button: Button
@@ -59,6 +60,10 @@ func refresh(view: Dictionary) -> void:
 		var address_text := ", ".join(addresses) if not addresses.is_empty() else "IP local não encontrado"
 		message += "\nIP: %s · porta %d" % [address_text, int(view.get("port", 8910))]
 	_status.text = message
+	var duel: Dictionary = view.get("duel", {})
+	_duel_status.visible = bool(duel.get("active", false))
+	if _duel_status.visible:
+		_duel_status.text = "Vida %d/%d  ·  Rival %d/%d" % [int(duel.get("local_hp", 6)), int(duel.get("max_hp", 6)), int(duel.get("opponent_hp", 6)), int(duel.get("max_hp", 6))]
 	var active := status in ["hosting", "connecting", "connected"]
 	_host_button.disabled = active or OS.has_feature("web")
 	_join_button.disabled = status in ["connecting", "connected"]
@@ -87,6 +92,12 @@ func _build_panel() -> void:
 	_status = _label("PvP direto · 2 pessoas · rede local.", 14)
 	_status.custom_minimum_size.y = 64.0
 	column.add_child(_status)
+	_duel_status = _label("", 16)
+	_duel_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_duel_status.add_theme_color_override("font_color", Color("edcf78"))
+	_duel_status.visible = false
+	_duel_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_duel_status)
 	var address_row := HBoxContainer.new()
 	column.add_child(address_row)
 	var address_label := _label("IP", 14)
@@ -131,6 +142,9 @@ func _layout() -> void:
 		return
 	var viewport := get_viewport().get_visible_rect().size
 	_toggle_button.position = Vector2(maxf(10.0, viewport.x - 102.0), 58.0)
+	if _duel_status != null:
+		_duel_status.position = Vector2(maxf(8.0, (viewport.x - 340.0) * 0.5), 10.0)
+		_duel_status.size = Vector2(minf(340.0, viewport.x - 16.0), 34.0)
 	if _panel != null:
 		var panel_size := Vector2(minf(440.0, viewport.x - 20.0), minf(430.0, viewport.y - 20.0))
 		_panel.position = (viewport - panel_size) * 0.5
