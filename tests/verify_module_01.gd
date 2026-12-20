@@ -15,6 +15,9 @@ func _verify_core_01() -> bool:
 	check_context["inventory_panel"] = check_context["ui"].get("_inventory_panel")
 	if not _expect(check_context["ui"] != null and not check_context["game"].get("debug_hud_open") and not (check_context["game"].get("hud_panel") as Panel).visible, "The regular HUD should stay playable while the diagnostic panel starts closed."):
 		return false
+	var status_panel: Control = check_context["ui"].get("_status_panel")
+	if not _expect(status_panel.size.y <= 160.0, "The opening status card should fit its text instead of covering the left side of the world."):
+		return false
 	check_context["ui"].call("toggle_inventory")
 	check_context["inventory_panel_ui"] = check_context["ui"].get("_inventory_panel")
 	check_context["inventory_summary"] = check_context["inventory_panel_ui"].get("_summary")

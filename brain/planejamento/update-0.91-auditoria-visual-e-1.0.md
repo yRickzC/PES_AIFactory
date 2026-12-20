@@ -68,9 +68,10 @@ Plano publicado após a estabilidade do 0.90; a Actions #190 passou no smoke, ex
 
 - A tela desktop inicia sem o painel técnico, mas o cartão normal de status ocupa 460×881 pixels e cobre cerca de um terço do mundo. A leitura da árvore Godot mostrou que a primeira disposição acontece antes de as dimensões dos rótulos estabilizarem; uma segunda chamada a `_layout()` reduz o cartão para 460×116.
 - Em retrato mobile (390×844), a página Web preserva a área de jogo 16:9 numa faixa central de 390×219; os controles touch ficam pequenos. Corrigir o aspecto expandido do viewport para usar a altura disponível.
-- O teste local completo passou depois de adicionar uma regressão que impede o cartão inicial de cobrir o mundo. O export Web local não está disponível porque esta máquina não tem os templates Godot 4.7.2; o workflow exporta e publica os alvos.
+- Correção implementada: o HUD agenda um novo layout depois do primeiro frame e o cartão estabiliza em 460×116; o projeto usa aspecto expandido para telas altas.
+- O teste local completo passou com regressão que impede o cartão inicial de cobrir o mundo. O export Web local não está disponível porque esta máquina não tem os templates Godot 4.7.2; a Actions #191 exportou e publicou o baseline antes desta correção.
 - A interface Android física, o gesto de arrastar itens com objetos presentes e a leitura visual de Windows ainda precisam de evidência. O build Web permite conferir os controles touch, mas não substitui teste em aparelho físico.
 
 ## Próxima correção 0.91
 
-Agendar uma segunda disposição do HUD após o primeiro frame e expandir o aspecto do viewport para caber em telas altas. Reabrir o Web publicado e conferir desktop, inventário sem o F3 aberto e retrato mobile depois do export; manter 1.0 bloqueada se os controles continuarem pequenos ou qualquer requisito continuar sem evidência.
+Aguardar Actions do código 0.91 e conferir o Web publicado em desktop, inventário sem o F3 aberto e retrato mobile. Manter 1.0 bloqueada se os controles continuarem pequenos ou qualquer requisito continuar sem evidência.

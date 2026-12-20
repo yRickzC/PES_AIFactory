@@ -53,6 +53,7 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_build_help()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	call_deferred("_layout")
 
 func refresh(game: Node) -> void:
 	_game = game
