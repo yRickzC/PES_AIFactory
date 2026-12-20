@@ -12,6 +12,8 @@ Na inspeção seguinte, confirmei que a navegação já usa ícones e que config
 
 Depois do deploy dessa correção, a nova inspeção visual encontrou mais um botão fora do `GameUI`: o atalho da Sala PvP permanece no canto superior direito e encosta no X em 480×320. O 0.109 também deve esconder esse atalho durante modais e restaurá-lo ao fechar.
 
+A primeira tentativa de acompanhar a janela modal por processamento contínuo passou no teste isolado, mas a publicação continuou mostrando o atalho e aceitou abrir a Sala PvP sobre configurações. O ajuste final precisa propagar transições reais do `GameUI` por sinal e testar esse caminho integrado.
+
 ## Pesquisa e evidência
 
 O navegador abriu uma busca no Google, que mostrou uma barreira automática de tráfego. As fontes primárias abaixo foram abertas diretamente:
@@ -51,7 +53,7 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 - [x] Corrigir instruções de mouse/toque e verificar as ações da mochila.
 - [x] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
 - [x] Cobrir em regressão que mochila/configurações escondem e restauram o HUD principal.
-- [x] Cobrir em regressão que o atalho da Sala PvP também some e volta com modais.
+- [ ] Propagar por sinal as transições modal e cobrir o fluxo integrado com o atalho PvP.
 
 ### Verificação e entrega
 
@@ -64,4 +66,4 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 ## Estado
 
-Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento de HUD principal/Sala PvP estão implementados localmente; as 43 verificações passaram, incluindo a nova regressão do botão PvP. A revisão publicada anterior passou smoke, exports e Pages em Actions `50632521181`; o follow-up PvP ainda aguarda push, workflow, exports e inspeção visual. O 0.109 continua abaixo da 1.0.
+Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento do HUD principal estão publicados. O atalho PvP ainda abre sobre configurações no build real apesar de um teste isolado; o sinal modal integrado ainda precisa ser implementado e comprovado. Os exports de `50633575139` passaram, mas essa UI falhou na inspeção visual; não fechar 0.109 ainda. O jogo continua abaixo da 1.0.
