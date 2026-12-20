@@ -30,4 +30,8 @@ O mapa orbital atual gera um único sistema local com cinco corpos e suas rotas.
 
 ## Estado
 
-Implementação local concluída e 48 grupos de regressão passaram. A validação de smoke, exports Android/Web/Windows e Pages começa no Actions após o push do código. O plano foi enviado primeiro em `6982e96`.
+Estável em `master`. Código `a596b18`; a suíte local passou com 48 grupos e o Actions `50668850900` passou gameplay smoke, exports Android/Web/Windows e Pages.
+
+Na revisão publicada após o deploy, desktop 1280×720, retrato 320×568 e landscape 480×320 responderam em HTTP 200 sem erros JavaScript. A mochila abriu em desktop com slots de item e equipamento; o painel de configurações abriu nas três orientações e mostrou controles de áudio, interface, joystick e botões táteis. Esses controles já estavam cobertos pela auditoria 0.113, então a revisão não duplicou a feature. O teste em retrato de 320 px confirma que o painel rola até o botão de restaurar padrões.
+
+O plano foi enviado primeiro em `6982e96`; o código foi enviado em `a596b18`.

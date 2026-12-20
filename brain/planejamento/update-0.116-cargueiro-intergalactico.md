@@ -1,0 +1,58 @@
+# Update 0.116 — Cargueiro intergaláctico
+
+## Objetivo
+
+Conectar a expansão 0.115 a uma linha de logística que atravesse o buraco negro. O jogador deve conseguir encontrar, inspecionar, perseguir e interceptar uma remessa com origem industrial e destino que realmente precise da carga.
+
+## Lacuna confirmada
+
+O universo tem duas galáxias ligadas por uma passagem navegável, mas os cargueiros atuais ainda percorrem ciclos locais fixos. O cargueiro de placas liga o cinturão ao estaleiro da primeira galáxia; a entrega de combustível liga a refinaria inicial ao mesmo estaleiro. Nenhuma carga usa a passagem ou atende um consumidor na segunda galáxia.
+
+## Escopo e decisões
+
+- Preservar os ciclos e IDs das rotas locais existentes. A nova remessa usa identidade própria derivada da seed e não altera manifestos ou históricos antigos.
+- Criar uma rota entre corpos orbitais existentes em galáxias diferentes e derivar o caminho exclusivamente das conexões reais do grafo, incluindo a passagem por buraco negro. Não teleportar a nave nem inventar uma aresta direta.
+- Usar uma cadeia industrial curta já existente: minério de ferro, fundição e placas de ferro. A origem precisa ter produção/estoque rastreável; a chegada atende uma demanda de reparo de naves em um posto orbital da segunda galáxia.
+- Modelar o posto receptor como consumidor de carga com capacidade limitada. A entrega diminui a demanda e aumenta o estoque uma única vez; não criar placas, crédito ou combustível grátis. Interceptação encerra a remessa sem atender o destino.
+- Fazer o cargueiro avançar por trechos reais da rota a partir do relógio do mundo, sem depender de manter a tela orbital aberta. Expor apenas sua posição e estado atuais no mapa/diário.
+- Reutilizar a inspeção, o computador da nave e o combate/abordagem existentes. O histórico mostra origem, destino, produção, motivo, manifesto, trechos percorridos e resultado. O jogador não gasta combustível próprio ao apenas inspecionar; viajar ou interceptar preserva a reserva de retorno.
+- Persistir posição da remessa, manifesto restante, demanda e entrega processada. Saves antigos mantêm as remessas locais e começam a nova linha no ciclo atual, sem crédito de entregas anteriores.
+- Manter controles legíveis por mouse, teclado e toque, com ícones e rótulos curtos; sem geração de arte ou áudio.
+- Manter scripts e testes alterados abaixo de 400 linhas.
+
+## Critérios de aceite
+
+- Uma mesma seed produz os mesmos IDs, origem, destino, cadeia, demanda e caminho; o caminho contém a passagem do buraco negro e cada par de corpos adjacentes tem uma rota real.
+- A quantidade enviada não ultrapassa a produção/estoque rastreado da origem nem a demanda/capacidade do destino.
+- O cargueiro aparece somente no corpo correspondente à etapa calculada; o manifesto e o histórico refletem apenas o que aconteceu.
+- Uma chegada entrega a carga exatamente uma vez, inclusive após avançar vários ciclos, salvar e carregar. Estoque e demanda respeitam seus limites.
+- Uma interceptação ou saque parcial não duplica itens nem entrega a carga ao destino; as regras existentes de módulos, munição, espaço no porão e combustível de retorno continuam válidas.
+- A rota, o diário, a inspeção e a abordagem continuam utilizáveis em desktop, 320×568, 390×844 e 480×320.
+- A suíte completa, gameplay smoke, exports Android/Web/Windows e Pages passam antes de marcar estável.
+
+## Tarefas
+
+### Documentação
+
+- [x] Registrar a lacuna depois da primeira rota intergaláctica de 0.115 e enviar este plano para `master` antes do código.
+- [x] Atualizar a matriz de cobertura e marcar o 0.115 estável com o Actions e o commit do código.
+
+### Produção
+
+- [ ] Adicionar a rota de cargueiro intergaláctica sem substituir os ciclos locais.
+- [ ] Ligar origem, produção, estoque, demanda do posto orbital da segunda galáxia e limite de entrega.
+- [ ] Integrar caminho, posição, evento, manifesto, computador e interceptação à passagem por buraco negro.
+- [ ] Persistir remessa e estado do consumidor sem entregar novamente após save/load.
+- [ ] Adaptar os controles necessários e manter arquivos abaixo de 400 linhas.
+
+### Verificação e entrega
+
+- [ ] Cobrir determinismo, adjacência de rotas, produção, demanda, entrega única, cargas parciais, interceptação e migração de save.
+- [ ] Rodar a suíte completa e `graphify update .`; corrigir falhas.
+- [ ] Confirmar gameplay smoke, exports Android/Web/Windows e Pages no Actions.
+- [ ] Revisar a rota e o diário na publicação em desktop, retrato e landscape touch.
+- [ ] Fazer o push do código em `master` e só iniciar o pacote seguinte depois de o workflow ficar verde.
+
+## Registro de execução
+
+Plano enviado após a revisão visual da interface publicada e a estabilidade do 0.115. A implementação ainda não começou.
