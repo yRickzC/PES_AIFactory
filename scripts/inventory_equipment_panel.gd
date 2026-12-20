@@ -59,7 +59,12 @@ func _refresh_slot(slot_key: String, equipment: Dictionary) -> void:
 	slot.text = "%s %s" % [label, "✓" if not item_id.is_empty() else "+"]
 	slot.icon = EquipmentItemArt.texture_for(item_id) if not item_id.is_empty() else null
 	slot.tooltip_text = "%s · %s\n%s" % [item_name, effect, "Toque para guardar" if _touch_enabled else "Clique para guardar"] if not item_id.is_empty() else "%s\nArraste uma peça ou selecione-a e toque aqui." % label
+	slot.add_theme_color_override("font_color", Color("294333"))
+	slot.add_theme_color_override("font_hover_color", Color("243d2e"))
+	slot.add_theme_color_override("font_pressed_color", Color("243d2e"))
 	slot.add_theme_stylebox_override("normal", PanelStyle.make(Color("a9ca83") if not item_id.is_empty() else Color("e0e8d2"), Color("426447")))
+	slot.add_theme_stylebox_override("hover", PanelStyle.make(Color("f4e5aa"), Color("426447")))
+	slot.add_theme_stylebox_override("pressed", PanelStyle.make(Color("b9d48d"), Color("426447")))
 
 
 func _refresh_summary() -> void:

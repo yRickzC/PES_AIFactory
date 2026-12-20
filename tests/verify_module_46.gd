@@ -65,7 +65,8 @@ func _verify_core_16() -> bool:
 	for action in ["craft_copper_cap", "craft_iron_vest", "craft_runner_charm", "craft_prospector_charm"]:
 		(recipe_buttons[action] as Button).emit_signal("pressed")
 	panel.call("refresh_inventory")
-	var catalog_ok := slots.size() == 6 and recipe_buttons.has("craft_copper_cap") and recipe_buttons.has("craft_iron_vest") and recipe_buttons.has("craft_runner_charm") and recipe_buttons.has("craft_prospector_charm")
+	var head_slot: Button = slots.get("head")
+	var catalog_ok := slots.size() == 6 and str(head_slot.text).contains("Cabeça") and head_slot.get_theme_color("font_color") == Color("294333") and recipe_buttons.has("craft_copper_cap") and recipe_buttons.has("craft_iron_vest") and recipe_buttons.has("craft_runner_charm") and recipe_buttons.has("craft_prospector_charm")
 	var cap_index := _equipment_item_index(game, "copper_cap")
 	var vest_index := _equipment_item_index(game, "iron_vest")
 	var runner_index := _equipment_item_index(game, "runner_charm")
