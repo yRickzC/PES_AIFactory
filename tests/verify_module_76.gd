@@ -106,7 +106,10 @@ func _verify_core_46() -> bool:
 	var touch_help_panel: PanelContainer = ui.get("_help_panel")
 	var touch_help_column: VBoxContainer = touch_help_panel.get_child(0)
 	var touch_help_grid: GridContainer = touch_help_column.get_child(1)
+	var touch_help_pvp: Button = touch_help_column.get_child(2)
+	var touch_help_close: Control = touch_help_column.get_child(3)
 	var touch_help_ok := touch_help_grid.columns == 2 and touch_help_grid.get_child_count() == 8
+	var touch_help_pvp_ok := touch_help_pvp.icon != null and touch_help_pvp.text == "Sala PvP" and touch_help_pvp.custom_minimum_size.y >= 42.0
 	for card_variant in touch_help_grid.get_children():
 		var card: PanelContainer = card_variant
 		var card_row: HBoxContainer = card.get_child(0)
@@ -135,11 +138,25 @@ func _verify_core_46() -> bool:
 			if not label_ok:
 				touch_help_label_failures.append("%s card=%s label=%s text=%s" % [viewport_size, card_bounds, label.size, label.text])
 			touch_help_labels_visible = touch_help_labels_visible and label_ok
-		var close_bounds := (touch_help_column.get_child(2) as Control).get_global_rect()
+		var pvp_bounds := touch_help_pvp.get_global_rect()
+		sample_fits = sample_fits and pvp_bounds.position.x >= help_bounds.position.x and pvp_bounds.position.y >= help_bounds.position.y and pvp_bounds.end.x <= help_bounds.end.x and pvp_bounds.end.y <= help_bounds.end.y
+		var close_bounds := touch_help_close.get_global_rect()
 		sample_fits = sample_fits and close_bounds.position.x >= help_bounds.position.x and close_bounds.position.y >= help_bounds.position.y and close_bounds.end.x <= help_bounds.end.x and close_bounds.end.y <= help_bounds.end.y
 		if not sample_fits:
 			touch_help_failures.append("%s panel=%s min=%s planned=%s close=%s" % [viewport_size, help_bounds, touch_help_panel.get_combined_minimum_size(), help_rect, close_bounds])
 		touch_help_fits = touch_help_fits and sample_fits
+	var pvp_session: Node = game.get("pvp_session")
+	var pvp_session_ui: Node = pvp_session.get("_ui")
+	var pvp_toggle: Button = pvp_session_ui.get("_toggle_button")
+	pvp_session_ui.set("_touch_enabled", true)
+	pvp_session_ui.call("_on_modal_state_changed", false)
+	var touch_pvp_toggle_hidden := not pvp_toggle.visible
+	ui.call("toggle_help")
+	touch_help_pvp.emit_signal("pressed")
+	await process_frame
+	var touch_pvp_opened := not touch_help_panel.visible and bool(game.get("pvp_session_open")) and bool((pvp_session_ui.get("_panel") as Control).visible)
+	pvp_session.call("_on_ui_action", "close", {})
+	await process_frame
 	touch_help_panel.visible = false
 	ui.call("_layout")
 	var settings_controller: Variant = ui.get("_settings_ui")
@@ -249,4 +266,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and touch_help_ok and touch_help_fits and touch_help_labels_visible and desktop_help_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Responsive HUD should keep build tools, readable icon help, inventory and configurable controls usable on touch and desktop (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s help_touch=%s help_fits=%s help_failures=%s help_labels=%s label_failures=%s help_desktop=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, touch_help_ok, touch_help_fits, touch_help_failures, touch_help_labels_visible, touch_help_label_failures, desktop_help_ok, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and touch_help_ok and touch_help_pvp_ok and touch_help_fits and touch_help_labels_visible and touch_pvp_toggle_hidden and touch_pvp_opened and desktop_help_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Responsive HUD should keep build tools, readable icon help, PvP access, inventory and configurable controls usable on touch and desktop (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s help_touch=%s help_pvp=%s help_fits=%s help_failures=%s help_labels=%s label_failures=%s pvp_hidden=%s pvp_opened=%s help_desktop=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, touch_help_ok, touch_help_pvp_ok, touch_help_fits, touch_help_failures, touch_help_labels_visible, touch_help_label_failures, touch_pvp_toggle_hidden, touch_pvp_opened, desktop_help_ok, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])

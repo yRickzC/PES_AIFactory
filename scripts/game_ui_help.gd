@@ -4,7 +4,7 @@ const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const IconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 
-static func create(root: Control, toggle_callback: Callable, touch_enabled := false) -> Dictionary:
+static func create(root: Control, toggle_callback: Callable, touch_enabled := false, pvp_callback := Callable()) -> Dictionary:
 	var button := IconArt.create_button("help", "Ajuda", touch_enabled)
 	button.pressed.connect(toggle_callback)
 	root.add_child(button)
@@ -31,6 +31,17 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	column.add_child(guide)
 	for entry in _guide_entries(touch_enabled):
 		guide.add_child(_guide_card(entry, touch_enabled))
+	var pvp_button: Button
+	if touch_enabled and pvp_callback.is_valid():
+		pvp_button = IconArt.create_button("duel", "Sala PvP", true)
+		pvp_button.text = "Sala PvP"
+		pvp_button.custom_minimum_size = Vector2(0.0, 42.0)
+		pvp_button.add_theme_constant_override("icon_max_width", 20)
+		pvp_button.pressed.connect(func():
+			toggle_callback.call()
+			pvp_callback.call()
+		)
+		column.add_child(pvp_button)
 	var close := IconArt.create_button("close", "Voltar ao jogo", touch_enabled)
 	close.text = "Voltar" if touch_enabled else "Voltar ao jogo"
 	close.add_theme_constant_override("icon_max_width", 20 if touch_enabled else 18)
@@ -41,7 +52,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 		close.add_theme_stylebox_override(state, close_style)
 	close.pressed.connect(toggle_callback)
 	column.add_child(close)
-	return {"button": button, "panel": panel}
+	return {"button": button, "panel": panel, "pvp_button": pvp_button}
 
 
 static func _guide_entries(touch_enabled: bool) -> Array[Dictionary]:

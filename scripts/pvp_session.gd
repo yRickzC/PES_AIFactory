@@ -18,6 +18,10 @@ func is_duel_active() -> bool:
 	return _session_status == "connected"
 
 
+func open_panel() -> void:
+	_set_panel_open(true)
+
+
 func request_attack(skill: bool = false) -> bool:
 	return bool(_duel.call("request_attack", skill)) if _duel != null else false
 
