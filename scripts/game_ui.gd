@@ -75,18 +75,18 @@ func refresh(game: Node) -> void:
 	var layer := "Caverna" if str(game.get("current_layer")) == "cave" else biome
 	if _touch_enabled:
 		layer = layer.left(9)
-	_top_status.text = "♥ %d/%d · %s\n%s" % [int(game.get("player_hp")), PLAYER_HP_MAX, layer, str(game.call("_city_hud_status"))]
+	_top_status.text = "♥ %d/%d · %s" % [int(game.get("player_hp")), PLAYER_HP_MAX, layer] if _touch_enabled else "♥ %d/%d · %s\n%s" % [int(game.get("player_hp")), PLAYER_HP_MAX, layer, str(game.call("_city_hud_status"))]
 	var status := str(game.get("status_message"))
-	if status.is_empty():
-		status = _context_hint(game)
-	elif _touch_enabled and status.length() > 18:
-		status = status.left(17) + "…"
 	var climate_alert := str(game.call("_factory_climate_alert_text", _touch_enabled))
-	if not climate_alert.is_empty():
-		status = climate_alert if status.is_empty() else status + "\n" + climate_alert
 	var rumor_objective := str(game.call("_scout_rumor_objective_text", _touch_enabled))
-	if not rumor_objective.is_empty():
-		status += "\n" + rumor_objective
+	if _touch_enabled:
+		status = HudLayout.touch_status_message(status, _context_hint(game), climate_alert, rumor_objective)
+	else:
+		status = _context_hint(game) if status.is_empty() else status
+		if not climate_alert.is_empty():
+			status = climate_alert if status.is_empty() else status + "\n" + climate_alert
+		if not rumor_objective.is_empty():
+			status += "\n" + rumor_objective
 	_status_hint.text = status
 	if _inventory_open:
 		_inventory_panel.call("refresh_inventory")

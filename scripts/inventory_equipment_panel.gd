@@ -1,6 +1,7 @@
 extends VBoxContainer
 
 const EquipmentSlotScript = preload("res://scripts/inventory_equipment_slot.gd")
+const EquipmentSlotArt = preload("res://scripts/equipment_slot_icon_art.gd")
 const EquipmentItemArt = preload("res://scripts/equipment_item_art.gd")
 const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
@@ -56,8 +57,10 @@ func _refresh_slot(slot_key: String, equipment: Dictionary) -> void:
 	var label := EquipmentCatalog.slot_label(slot_key, _touch_enabled)
 	var item_name := str(_game.call("_item_name", item_id)) if not item_id.is_empty() else ""
 	var effect := EquipmentCatalog.item_effect(item_id)
-	slot.text = "%s %s" % [label, "✓" if not item_id.is_empty() else "+"]
-	slot.icon = EquipmentItemArt.texture_for(item_id) if not item_id.is_empty() else null
+	slot.text = label
+	slot.icon = EquipmentItemArt.texture_for(item_id) if not item_id.is_empty() else EquipmentSlotArt.texture_for_slot(slot_key)
+	slot.expand_icon = true
+	slot.add_theme_constant_override("icon_max_width", 18)
 	slot.tooltip_text = "%s · %s\n%s" % [item_name, effect, "Toque para guardar" if _touch_enabled else "Clique para guardar"] if not item_id.is_empty() else "%s\nArraste uma peça ou selecione-a e toque aqui." % label
 	slot.add_theme_color_override("font_color", Color("294333"))
 	slot.add_theme_color_override("font_hover_color", Color("243d2e"))

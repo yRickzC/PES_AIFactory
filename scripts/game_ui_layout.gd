@@ -54,7 +54,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var events := Rect2(Vector2(settings.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var inventory := Rect2(Vector2(events.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var status_width := minf(460.0, maxf(1.0, inventory.position.x - margin - gap))
-	var status_height := 56.0 if touch_enabled and height <= 500.0 else 116.0
+	var status_height := 56.0 if touch_enabled and height <= 500.0 else 72.0 if touch_enabled else 116.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
@@ -127,3 +127,33 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		"events_panel": events_panel,
 		"settings_panel": settings_panel,
 	}
+
+
+static func touch_status_text(message: String) -> String:
+	var status := message.strip_edges()
+	if status.begins_with("Colha madeira e pedra"):
+		return "Toque em madeira ou pedra"
+	if status.begins_with("+1 "):
+		var details := status.find(" (")
+		return status.substr(0, details) if details >= 0 else status
+	if status.length() <= 26:
+		return status
+	var words: PackedStringArray = status.split(" ", false)
+	var compact := ""
+	for word in words:
+		var candidate := word if compact.is_empty() else compact + " " + word
+		if candidate.length() > 26:
+			break
+		compact = candidate
+	return compact + "…" if not compact.is_empty() else status.left(25) + "…"
+
+
+static func touch_status_message(message: String, fallback: String, climate_alert: String, rumor_objective: String) -> String:
+	if not climate_alert.is_empty():
+		var climate_text := climate_alert if climate_alert.begins_with("Frio ") or climate_alert.begins_with("Calor ") else touch_status_text(climate_alert)
+		return climate_text + ("\n" + touch_status_text(rumor_objective) if not rumor_objective.is_empty() else "")
+	if not message.is_empty():
+		return touch_status_text(message)
+	if not rumor_objective.is_empty():
+		return touch_status_text(rumor_objective)
+	return touch_status_text(fallback)
