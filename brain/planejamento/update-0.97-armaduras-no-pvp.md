@@ -60,4 +60,4 @@ Fazer armaduras e o broche de guarda protegerem o jogador em duelos locais. O an
 
 ## Estado
 
-Planejado após o Update 0.96 ficar estável em `master` (`019dce5`, Actions `50585111652`). Implementação começa depois deste push documental.
+Estável em `master` no código `34b7a14`. A suíte completa e o teste PvP em dois processos passaram localmente; Actions `50587836526` passou gameplay smoke, exports Android/Web/Windows e deploy Pages. A página publicada abriu em desktop e mobile sem erros JavaScript.
