@@ -29,4 +29,4 @@ Permitir uma fábrica pequena e utilizável em cada superfície orbital disponí
 
 ## Estado
 
-Planejado antes do código. A produção remota será simulada apenas enquanto o jogador estiver naquela superfície; automação e logística entre planetas continuam como próximo incremento da rota industrial, dentro do escopo original.
+Estável em `master` com o código `f06a602`. A suíte local completa passou; Actions `50621156518` passou smoke, exports Android/Web/Windows e deploy de Pages. A publicação respondeu em 200, abriu o canvas sem erros JavaScript e foi inspecionada em desktop, mobile e tela compacta. A produção remota roda enquanto o jogador está naquela superfície; fábricas fora de tela e logística entre planetas continuam como lacunas da rota industrial.
