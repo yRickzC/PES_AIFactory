@@ -1,7 +1,7 @@
 extends "res://scripts/game_module_39.gd"
 
 const PlanetaryExpeditionWorld = preload("res://scripts/planetary_expedition_world.gd")
-const EXPEDITION_SURFACE_BODIES: Array[String] = ["moon_orbit", "dry_orbit", "ice_orbit"]
+const EXPEDITION_SURFACE_BODIES: Array[String] = ["moon_orbit", "dry_orbit", "ice_orbit", "g2_moon_orbit", "g2_dry_orbit", "g2_ice_orbit"]
 const EXPEDITION_DESCENT_FUEL: int = 1
 const EXPEDITION_RETURN_FUEL: int = 1
 const EXPEDITION_WORLD_SIZE: int = 80

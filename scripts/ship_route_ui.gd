@@ -3,45 +3,7 @@ extends CanvasLayer
 signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
-
-class RouteMap extends Control:
-	var game: Node
-	var selected_body_id: String = ""
-
-	func _draw() -> void:
-		if game == null:
-			return
-		var system: Dictionary = game.call("_local_star_system")
-		var bodies: Dictionary = system["bodies"]
-		var center := size * 0.5
-		var map_radius := minf(size.x, size.y) * 0.44
-		for orbit_radius in [0.12, 0.2, 0.29, 0.39, 0.47]:
-			draw_arc(center, map_radius * float(orbit_radius) / 0.47, 0.0, TAU, 48, Color("96a99c", 0.25), 1.0, true)
-		for route_variant in system["routes"]:
-			var route: Dictionary = route_variant
-			var from_id := str(route["from"])
-			var to_id := str(route["to"])
-			var from_point := _body_point(bodies[from_id])
-			var to_point := _body_point(bodies[to_id])
-			draw_line(from_point, to_point, Color("c3b47e", 0.38), 2.0, true)
-		draw_circle(center, 10.0, Color("efd184"))
-		draw_circle(center, 5.0, Color("fff0bd"))
-		for body_id_variant in bodies.keys():
-			var body_id := str(body_id_variant)
-			var point := _body_point(bodies[body_id])
-			var color := Color("9abb86") if body_id == str(game.get("ship_current_body_id")) else Color("80aeb9")
-			var radius := 7.0 if body_id == selected_body_id else 5.0
-			if bool((game.get("ship_visited_bodies") as Dictionary).get(body_id, false)):
-				color = Color("d5bd82")
-			draw_circle(point, radius + 3.0 if body_id == selected_body_id else radius + 1.0, Color("14201f"))
-			draw_circle(point, radius, color)
-			var surveyed: Dictionary = game.get("surveyed_body_ids")
-			if bool(surveyed.get(body_id, false)):
-				draw_arc(point, radius + 4.0, 0.0, TAU, 24, Color("8ad3a8"), 1.5, true)
-
-	func _body_point(body: Dictionary) -> Vector2:
-		var normalized: Vector2 = body["map_position"]
-		return Vector2(normalized.x * size.x, normalized.y * size.y)
+const RouteMap = preload("res://scripts/ship_route_map.gd")
 
 
 var _game: Node
@@ -55,13 +17,13 @@ var _preview_label: Label
 var _survey_label: Label
 var _expedition_button: Button
 var _map: RouteMap
-var _destination_grid: GridContainer
 var _destination_buttons: Dictionary = {}
 var _travel_button: Button
 var _survey_button: Button
 var _inspect_cargo_button: Button
 var _market_button: Button
 var _refresh_elapsed: float = 0.0
+var _destination_list: VBoxContainer
 
 
 func setup(game: Node) -> void:
@@ -83,7 +45,7 @@ func setup(game: Node) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 7)
 	_panel.add_child(column)
-	var title := _label("MAPA DE ROTAS", 21)
+	var title := _label("MAPA DO UNIVERSO", 21)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Color("f0d69c"))
 	column.add_child(title)
@@ -120,13 +82,13 @@ func setup(game: Node) -> void:
 	_map.custom_minimum_size = Vector2(0.0, 145.0)
 	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_child(_map)
-	var destination_title := _label("Destinos do sistema local", 15)
-	_body.add_child(destination_title)
-	_destination_grid = GridContainer.new()
-	_destination_grid.columns = 2
-	_destination_grid.add_theme_constant_override("h_separation", 5)
-	_destination_grid.add_theme_constant_override("v_separation", 5)
-	_body.add_child(_destination_grid)
+	_destination_list = VBoxContainer.new()
+	_destination_list.add_theme_constant_override("separation", 4)
+	_body.add_child(_destination_list)
+	var system: Dictionary = game.call("_local_star_system")
+	var galaxies: Array = system.get("galaxies", [])
+	for galaxy_index in range(galaxies.size()):
+		_add_destination_group(galaxy_index, galaxies[galaxy_index], system["bodies"])
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 6)
 	column.add_child(footer)
@@ -146,8 +108,6 @@ func setup(game: Node) -> void:
 	close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_button.pressed.connect(func(): action_requested.emit("close"))
 	footer.add_child(close_button)
-	for body_variant in (game.call("_local_star_system") as Dictionary)["bodies"].values():
-		_add_destination_button(body_variant)
 	action_requested.connect(Callable(game, "_on_ship_route_action"))
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -169,7 +129,7 @@ func refresh() -> void:
 	var bodies: Dictionary = system["bodies"]
 	var current_id := str(_game.get("ship_current_body_id"))
 	var current: Dictionary = bodies.get(current_id, bodies["home_orbit"])
-	_current_label.text = "Sistema %s · órbita de %s · combustível %d/%d" % [str(system["star_name"]), str(current["name"]), int(_game.get("ship_fuel")), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
+	_current_label.text = "%s · %s · órbita de %s · combustível %d/%d" % [str(current.get("galaxy_name", "Galáxia")), str(current.get("star_name", system["star_name"])), str(current["name"]), int(_game.get("ship_fuel")), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
 	_market_button.disabled = current_id != "dry_orbit"
 	_market_button.text = "Mercado" if current_id == "dry_orbit" else "Sem posto"
 	_refresh_cargo_status(bodies)
@@ -180,7 +140,8 @@ func refresh() -> void:
 		var body: Dictionary = bodies[body_id]
 		var button: Button = _destination_buttons[body_id]
 		var visited := bool((_game.get("ship_visited_bodies") as Dictionary).get(body_id, false))
-		button.text = "%s\n%s · %.2f UA\n%s" % [str(body["name"]), str(body["kind"]), float(body["distance"]), "visitado" if visited else "novo"]
+		var galaxy_code := "G1" if str(body.get("galaxy_id", "galaxy_1")) == "galaxy_1" else "G2"
+		button.text = "%s\n%s · %.2f UA\n%s · %s" % [str(body["name"]), str(body["kind"]), float(body["distance"]), galaxy_code, "visitado" if visited else "novo"]
 		button.button_pressed = body_id == str(_game.get("ship_route_selected_body_id"))
 	var selected_id := str(_game.get("ship_route_selected_body_id"))
 	_map.selected_body_id = selected_id
@@ -188,7 +149,8 @@ func refresh() -> void:
 	var preview: Dictionary = _game.call("_ship_route_preview", selected_id)
 	var preview_reason := str(preview["reason"])
 	if int(preview["cost"]) >= 0:
-		_preview_label.text = "Rota %.2f · ida %d · volta %d · chegada %d/%d" % [float(preview["distance"]), int(preview["cost"]), int(preview["return_fuel"]), maxi(0, int(preview["fuel_after"])), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
+		var route_prefix := "Buraco negro" if str(preview.get("route_kind", "orbital")) == "black_hole" else "Rota %.2f UA" % float(preview["distance"])
+		_preview_label.text = "%s · ida %d · volta %d · chegada %d/%d" % [route_prefix, int(preview["cost"]), int(preview["return_fuel"]), maxi(0, int(preview["fuel_after"])), int((_game.call("_ship_stats") as Dictionary)["capacity"])]
 		if not preview_reason.is_empty():
 			_preview_label.text += "\n" + preview_reason
 	else:
@@ -201,7 +163,7 @@ func _refresh_survey_panel(body_id: String) -> void:
 	var survey_status: Dictionary = _game.call("_orbital_survey_status", body_id)
 	var surveyed := bool(survey_status.get("surveyed", false))
 	var report: Dictionary = survey_status.get("report", {})
-	var expedition_body := ["moon_orbit", "dry_orbit", "ice_orbit"].has(body_id)
+	var expedition_body := ["moon_orbit", "dry_orbit", "ice_orbit", "g2_moon_orbit", "g2_dry_orbit", "g2_ice_orbit"].has(body_id)
 	var expedition_status: Dictionary = _game.call("_planetary_expedition_status", body_id)
 	_expedition_button.visible = surveyed and expedition_body and bool(report.get("has_surface", false))
 	_expedition_button.disabled = not bool(expedition_status.get("ready", false))
@@ -304,14 +266,35 @@ func _cargo_history_text(history_value: Variant, bodies: Dictionary) -> String:
 	return " → ".join(names) if not names.is_empty() else "sem paradas"
 
 
-func _add_destination_button(body: Dictionary) -> void:
+func _add_destination_group(galaxy_index: int, galaxy_value: Variant, bodies: Dictionary) -> void:
+	if not galaxy_value is Dictionary:
+		return
+	var galaxy: Dictionary = galaxy_value
+	var heading := _label("GALÁXIA %d · %s" % [galaxy_index + 1, str(galaxy.get("name", "sem nome"))], 13)
+	heading.add_theme_color_override("font_color", Color("f0d69c"))
+	heading.tooltip_text = "Estrela " + str(galaxy.get("star_name", ""))
+	_destination_list.add_child(heading)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
+	_destination_list.add_child(grid)
+	for body_variant in bodies.values():
+		if not body_variant is Dictionary:
+			continue
+		var body: Dictionary = body_variant
+		if str(body.get("galaxy_id", "")) == str(galaxy.get("id", "")):
+			_add_destination_button(body, grid)
+
+
+func _add_destination_button(body: Dictionary, grid: GridContainer) -> void:
 	var body_id := str(body["id"])
 	var button := _button("Destino")
 	button.custom_minimum_size = Vector2(118.0, 58.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.toggle_mode = true
 	button.pressed.connect(func(): _game.call("_select_ship_route_destination", body_id))
-	_destination_grid.add_child(button)
+	grid.add_child(button)
 	_destination_buttons[body_id] = button
 
 

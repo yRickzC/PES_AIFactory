@@ -1,6 +1,8 @@
 extends "res://scripts/game_module_22.gd"
 
 const SHIP_HOME_BODY_ID: String = "home_orbit"
+const REMOTE_BODY_PREFIX: String = "g2_"
+const BLACK_HOLE_GATE_KIND: String = "black_hole"
 const LOCAL_ROUTE_EDGES: Array[Dictionary] = [
 	{"from": "home_orbit", "to": "moon_orbit", "distance": 0.62},
 	{"from": "home_orbit", "to": "dry_orbit", "distance": 1.25},
@@ -52,20 +54,62 @@ func _local_star_system() -> Dictionary:
 	var bodies: Dictionary = {}
 	var used_names: Dictionary = {}
 	var star_name := _make_local_body_name(rng, used_names)
-	for blueprint_variant in LOCAL_BODY_BLUEPRINTS:
+	var home_galaxy_name := "Lacuna " + _make_local_body_name(rng, used_names)
+	var home_galaxy := _galaxy_record("galaxy_1", home_galaxy_name, star_name, Vector2(0.25, 0.5))
+	_append_galaxy_bodies(bodies, used_names, rng, LOCAL_BODY_BLUEPRINTS, "", home_galaxy)
+	var remote_rng := RandomNumberGenerator.new()
+	remote_rng.seed = maxi(1, posmod(world_seed * 130363 + 941083, 2147483647))
+	var remote_galaxy_name := "Véu " + _make_local_body_name(remote_rng, used_names)
+	var remote_star_name := _make_local_body_name(remote_rng, used_names)
+	var remote_galaxy := _galaxy_record("galaxy_2", remote_galaxy_name, remote_star_name, Vector2(0.75, 0.5))
+	_append_galaxy_bodies(bodies, used_names, remote_rng, LOCAL_BODY_BLUEPRINTS, REMOTE_BODY_PREFIX, remote_galaxy)
+	var routes := _universe_route_edges()
+	return {"star_name": star_name, "galaxies": [home_galaxy, remote_galaxy], "bodies": bodies, "routes": routes}
+
+
+func _galaxy_record(galaxy_id: String, galaxy_name: String, star_name: String, map_position: Vector2) -> Dictionary:
+	return {"id": galaxy_id, "name": galaxy_name, "star_name": star_name, "map_position": map_position}
+
+
+func _append_galaxy_bodies(bodies: Dictionary, used_names: Dictionary, rng: RandomNumberGenerator, blueprints: Array[Dictionary], id_prefix: String, galaxy: Dictionary) -> void:
+	for blueprint_variant in blueprints:
 		var blueprint: Dictionary = blueprint_variant
-		var body_id := str(blueprint["id"])
+		var body_id := id_prefix + str(blueprint["id"])
 		var orbit_angle := rng.randf_range(0.0, TAU)
 		var orbit_radius := float(blueprint["radius"])
-		var map_position := Vector2(0.5, 0.5) + Vector2(cos(orbit_angle), sin(orbit_angle)) * orbit_radius
+		var map_center: Vector2 = galaxy["map_position"]
+		var map_position := map_center + Vector2(cos(orbit_angle), sin(orbit_angle)) * (orbit_radius * 0.18 / 0.47)
 		bodies[body_id] = {
 			"id": body_id,
 			"name": _make_local_body_name(rng, used_names),
 			"kind": str(blueprint["kind"]),
 			"distance": float(blueprint["distance"]),
+			"orbit_radius": orbit_radius,
 			"map_position": map_position,
+			"galaxy_id": str(galaxy["id"]),
+			"galaxy_name": str(galaxy["name"]),
+			"star_name": str(galaxy["star_name"]),
 		}
-	return {"star_name": star_name, "bodies": bodies, "routes": LOCAL_ROUTE_EDGES.duplicate(true)}
+
+
+func _universe_route_edges() -> Array[Dictionary]:
+	var routes: Array[Dictionary] = LOCAL_ROUTE_EDGES.duplicate(true)
+	for local_route_variant in LOCAL_ROUTE_EDGES:
+		var local_route: Dictionary = local_route_variant
+		routes.append({
+			"from": REMOTE_BODY_PREFIX + str(local_route["from"]),
+			"to": REMOTE_BODY_PREFIX + str(local_route["to"]),
+			"distance": float(local_route["distance"]),
+			"kind": "orbital",
+		})
+	routes.append({
+		"from": SHIP_HOME_BODY_ID,
+		"to": REMOTE_BODY_PREFIX + SHIP_HOME_BODY_ID,
+		"distance": 0.62,
+		"kind": BLACK_HOLE_GATE_KIND,
+		"name": "Passagem pelo buraco negro",
+	})
+	return routes
 
 
 func _make_local_body_name(rng: RandomNumberGenerator, used_names: Dictionary) -> String:
@@ -82,19 +126,33 @@ func _make_local_body_name(rng: RandomNumberGenerator, used_names: Dictionary) -
 
 
 func _ship_route_distance(from_id: String, to_id: String) -> float:
-	for route_variant in LOCAL_ROUTE_EDGES:
+	var route := _ship_route_record(_local_star_system()["routes"], from_id, to_id)
+	return float(route["distance"]) if not route.is_empty() else -1.0
+
+
+func _ship_route_kind(from_id: String, to_id: String) -> String:
+	var route := _ship_route_record(_local_star_system()["routes"], from_id, to_id)
+	return str(route.get("kind", "orbital")) if not route.is_empty() else "none"
+
+
+func _ship_route_record(routes: Array, from_id: String, to_id: String) -> Dictionary:
+	for route_variant in routes:
 		var route: Dictionary = route_variant
 		var forward := str(route["from"]) == from_id and str(route["to"]) == to_id
 		var reverse := str(route["from"]) == to_id and str(route["to"]) == from_id
 		if forward or reverse:
-			return float(route["distance"])
-	return -1.0
+			return route
+	return {}
 
 
 func _ship_route_cost(from_id: String, to_id: String) -> int:
 	var distance := _ship_route_distance(from_id, to_id)
 	if distance < 0.0:
 		return -1
+	return _ship_route_cost_from_distance(distance)
+
+
+func _ship_route_cost_from_distance(distance: float) -> int:
 	var stats := _ship_stats()
 	var mass := maxi(1, int(stats["mass"]))
 	var thrust := maxi(1, int(stats["thrust"]))
@@ -137,7 +195,7 @@ func _ship_minimum_return_fuel(from_id: String) -> int:
 				neighbor_id = str(route["from"])
 			if neighbor_id.is_empty() or not pending.has(neighbor_id):
 				continue
-			var edge_cost := _ship_route_cost(current_id, neighbor_id)
+			var edge_cost := _ship_route_cost_from_distance(float(route["distance"]))
 			var candidate_total := current_cost + edge_cost
 			if candidate_total < int(best_cost[neighbor_id]):
 				best_cost[neighbor_id] = candidate_total
@@ -148,13 +206,14 @@ func _ship_minimum_return_fuel(from_id: String) -> int:
 func _ship_route_preview(destination_id: String) -> Dictionary:
 	var system := _local_star_system()
 	var bodies: Dictionary = system["bodies"]
-	var distance := _ship_route_distance(ship_current_body_id, destination_id)
-	var preview := {"can_travel": false, "distance": distance, "cost": -1, "return_fuel": -1, "required_fuel": -1, "fuel_after": ship_fuel, "reason": ""}
+	var route := _ship_route_record(system["routes"], ship_current_body_id, destination_id)
+	var distance := float(route.get("distance", -1.0))
+	var preview := {"can_travel": false, "distance": distance, "route_kind": str(route.get("kind", "none")), "cost": -1, "return_fuel": -1, "required_fuel": -1, "fuel_after": ship_fuel, "reason": ""}
 	if not ship_orbital or not bool(_ship_stats()["ready"]):
 		preview["reason"] = "Lance uma nave válida antes de planejar rotas."
 		return preview
 	if not bodies.has(ship_current_body_id) or not bodies.has(destination_id):
-		preview["reason"] = "O destino não existe neste sistema local."
+		preview["reason"] = "Este destino não existe no mapa do universo."
 		return preview
 	if destination_id == ship_current_body_id:
 		preview["reason"] = "A nave já está nesta órbita."
@@ -162,7 +221,7 @@ func _ship_route_preview(destination_id: String) -> Dictionary:
 	if distance < 0.0:
 		preview["reason"] = "Não há uma rota direta entre estes corpos."
 		return preview
-	var cost := _ship_route_cost(ship_current_body_id, destination_id)
+	var cost := _ship_route_cost_from_distance(distance)
 	var return_fuel := _ship_minimum_return_fuel(destination_id)
 	if return_fuel < 0:
 		preview["reason"] = "Este destino não tem uma rota de volta ao planeta inicial."
@@ -199,10 +258,11 @@ func _travel_to_selected_ship_route() -> void:
 	var system := _local_star_system()
 	var bodies: Dictionary = system["bodies"]
 	var destination: Dictionary = bodies[ship_route_selected_body_id]
+	var route_kind := str(preview.get("route_kind", "orbital"))
 	ship_fuel -= int(preview["cost"])
 	ship_current_body_id = ship_route_selected_body_id
 	ship_visited_bodies[ship_current_body_id] = true
-	status_message = "Nave em órbita de %s; %d combustível restante. A reserva de retorno está protegida." % [str(destination["name"]), ship_fuel]
+	status_message = "Buraco negro atravessado; nave em %s com %d combustível. A reserva de retorno está protegida." % [str(destination["name"]), ship_fuel] if route_kind == BLACK_HOLE_GATE_KIND else "Nave em órbita de %s; %d combustível restante. A reserva de retorno está protegida." % [str(destination["name"]), ship_fuel]
 	queue_redraw()
 	_refresh_hud()
 	if is_instance_valid(ship_route_ui):

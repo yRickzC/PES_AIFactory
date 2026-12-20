@@ -32,6 +32,14 @@ func build(world_seed: int, body_id: String, body_kind: String, elements: Array)
 
 
 func _body_class(body_id: String) -> String:
+	if body_id.ends_with("_moon_orbit"):
+		return "moon"
+	if body_id.ends_with("_dry_orbit"):
+		return "arid"
+	if body_id.ends_with("_ice_orbit"):
+		return "ice"
+	if body_id.ends_with("_belt_orbit"):
+		return "belt"
 	match body_id:
 		"home_orbit": return "home"
 		"moon_orbit": return "moon"

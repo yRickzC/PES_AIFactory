@@ -30,4 +30,4 @@ O mapa orbital atual gera um único sistema local com cinco corpos e suas rotas.
 
 ## Estado
 
-Planejado; documentação será enviada antes da implementação. A próxima entrega de código só começa depois do push deste plano.
+Implementação local concluída e 48 grupos de regressão passaram. A validação de smoke, exports Android/Web/Windows e Pages começa no Actions após o push do código. O plano foi enviado primeiro em `6982e96`.
