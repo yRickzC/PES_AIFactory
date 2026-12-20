@@ -29,4 +29,4 @@ Deixar a entrada e a configuração de uma sala PvP fáceis de localizar e opera
 
 ## Estado
 
-Planejado e documentado antes da implementação. A auditoria continua aberta depois deste pacote; a próxima lacuna original é fábrica persistente com regras de clima em outros corpos.
+**Estável.** Os 41 checks locais passaram; Actions `50616750136` passou smoke, exports Android/Web/Windows e Pages. A publicação respondeu em 200 no desktop 1280×720 e mobile touch 390×844, sem erros JavaScript. Em 480×320, o painel PvP abriu e rolou até os controles inferiores. Código `d9f06d5`. A próxima lacuna original é fábrica persistente com regras de clima em outros corpos.
