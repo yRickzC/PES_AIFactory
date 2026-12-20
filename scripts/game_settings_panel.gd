@@ -11,6 +11,7 @@ var _touch_enabled := false
 var _values: Dictionary = {}
 var _sliders: Dictionary = {}
 var _value_labels: Dictionary = {}
+var _reset_button: Button
 
 
 func setup(touch_enabled: bool) -> void:
@@ -34,18 +35,19 @@ func setup(touch_enabled: bool) -> void:
 	body.add_theme_constant_override("separation", 9)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
-	_add_section(body, "ÁUDIO")
-	_add_slider(body, "Volume geral", "master_volume", 0.0, 1.0, 0.05, "%")
-	_add_slider(body, "Música", "music_volume", 0.0, 1.0, 0.05, "%")
-	_add_slider(body, "Efeitos", "sfx_volume", 0.0, 1.0, 0.05, "%")
-	_add_section(body, "INTERFACE E CONTROLES")
-	_add_slider(body, "Tamanho dos controles", "ui_scale", 0.9, 1.4, 0.05, "%")
-	_add_slider(body, "Sensibilidade do joystick", "stick_sensitivity", 0.5, 1.5, 0.05, "x")
-	var reset := Button.new()
-	reset.text = "Restaurar padrões"
-	reset.custom_minimum_size = Vector2(0.0, 40.0 if touch_enabled else 34.0)
-	reset.pressed.connect(_reset_defaults)
-	body.add_child(reset)
+	_add_section(body, "ÁUDIO", "volume")
+	_add_slider(body, "Volume geral", "master_volume", 0.0, 1.0, 0.05, "%", "volume")
+	_add_slider(body, "Música", "music_volume", 0.0, 1.0, 0.05, "%", "music")
+	_add_slider(body, "Efeitos", "sfx_volume", 0.0, 1.0, 0.05, "%", "effects")
+	_add_section(body, "CONTROLES", "scale")
+	_add_slider(body, "Interface", "ui_scale", 0.9, 1.4, 0.05, "%", "scale", "Tamanho da interface e dos controles")
+	_add_slider(body, "Joystick", "stick_sensitivity", 0.5, 1.5, 0.05, "x", "joystick", "Sensibilidade do joystick")
+	_reset_button = IconArt.create_button("reset", "Restaurar configurações padrão", touch_enabled)
+	_reset_button.text = "Restaurar padrões"
+	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reset_button.custom_minimum_size = Vector2(0.0, 40.0 if touch_enabled else 34.0)
+	_reset_button.pressed.connect(_reset_defaults)
+	body.add_child(_reset_button)
 
 
 func setting_value(key: String) -> float:
@@ -70,22 +72,43 @@ func _build_header(parent: Control) -> void:
 	row.add_child(close)
 
 
-func _add_section(parent: Control, title: String) -> void:
+
+func _add_section(parent: Control, title: String, icon_name: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	parent.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = IconArt.texture_for(icon_name)
+	icon.custom_minimum_size = Vector2(18.0, 18.0)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.tooltip_text = title
+	row.add_child(icon)
 	var label := Label.new()
 	label.text = title
 	label.add_theme_color_override("font_color", Color("315b43"))
 	label.add_theme_font_size_override("font_size", 12)
-	parent.add_child(label)
+	row.add_child(label)
 
 
-func _add_slider(parent: Control, title: String, key: String, minimum: float, maximum: float, step: float, suffix: String) -> void:
+func _add_slider(parent: Control, title: String, key: String, minimum: float, maximum: float, step: float, suffix: String, icon_name: String, tooltip := "") -> void:
+	var description := title if tooltip.is_empty() else tooltip
 	var row := VBoxContainer.new()
 	row.add_theme_constant_override("separation", 1)
 	parent.add_child(row)
 	var heading := HBoxContainer.new()
+	heading.add_theme_constant_override("separation", 5)
 	row.add_child(heading)
+	var icon := TextureRect.new()
+	icon.texture = IconArt.texture_for(icon_name)
+	icon.custom_minimum_size = Vector2(18.0, 18.0)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.tooltip_text = description
+	heading.add_child(icon)
 	var label := Label.new()
 	label.text = title
+	label.tooltip_text = description
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_color_override("font_color", Color("294b3d"))
 	heading.add_child(label)
@@ -101,7 +124,7 @@ func _add_slider(parent: Control, title: String, key: String, minimum: float, ma
 	slider.value = setting_value(key)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.custom_minimum_size.y = 32.0 if _touch_enabled else 25.0
-	slider.tooltip_text = title
+	slider.tooltip_text = description
 	slider.value_changed.connect(func(value: float): _set_value(key, value, suffix))
 	slider.drag_ended.connect(func(_changed: bool): _commit_slider(key))
 	slider.focus_exited.connect(func(): _commit_slider(key))

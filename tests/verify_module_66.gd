@@ -13,17 +13,31 @@ func _verify_core_36() -> bool:
 	await process_frame
 	panel.call("setup", false)
 	var sliders: Dictionary = panel.get("_sliders")
+	(sliders["master_volume"] as HSlider).value = 0.7
+	(sliders["music_volume"] as HSlider).value = 0.35
 	(sliders["ui_scale"] as HSlider).value = 1.25
 	(sliders["sfx_volume"] as HSlider).value = 0.4
-	(sliders["ui_scale"] as HSlider).emit_signal("drag_ended", true)
-	(sliders["sfx_volume"] as HSlider).emit_signal("drag_ended", true)
+	(sliders["stick_sensitivity"] as HSlider).value = 1.35
+	for slider in sliders.values():
+		(slider as HSlider).emit_signal("drag_ended", true)
 	var loaded := SettingsStore.load_values()
-	var sliders_ok := sliders.size() == 5 and is_equal_approx(float(loaded["ui_scale"]), 1.25) and is_equal_approx(float(loaded["sfx_volume"]), 0.4)
+	var sliders_ok := sliders.size() == 5 and is_equal_approx(float(loaded["master_volume"]), 0.7) and is_equal_approx(float(loaded["music_volume"]), 0.35) and is_equal_approx(float(loaded["sfx_volume"]), 0.4) and is_equal_approx(float(loaded["ui_scale"]), 1.25) and is_equal_approx(float(loaded["stick_sensitivity"]), 1.35)
 	var buses_ok := AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0
 	var icons_ok := true
-	for icon_name in ["backpack", "events", "help", "settings", "close"]:
+	for icon_name in ["backpack", "events", "help", "settings", "close", "volume", "music", "effects", "scale", "joystick", "reset"]:
 		var icon: Texture2D = IconArt.texture_for(icon_name)
 		icons_ok = icons_ok and icon != null and icon.get_width() == 16 and icon.get_height() == 16
+	var row_icons_ok := true
+	for key in ["master_volume", "music_volume", "sfx_volume", "ui_scale", "stick_sensitivity"]:
+		var row_slider: HSlider = sliders[key]
+		var heading: HBoxContainer = row_slider.get_parent().get_child(0)
+		var row_icon: TextureRect = heading.get_child(0)
+		row_icons_ok = row_icons_ok and row_icon.texture != null and not row_icon.tooltip_text.is_empty()
+	var reset_button: Button = panel.get("_reset_button")
+	var reset_icon_ok: bool = reset_button.icon != null and reset_button.text == "Restaurar padrões" and reset_button.tooltip_text == "Restaurar configurações padrão"
+	reset_button.emit_signal("pressed")
+	var reset_values: Dictionary = SettingsStore.load_values()
+	var reset_values_ok: bool = is_equal_approx(float(reset_values["master_volume"]), 1.0) and is_equal_approx(float(reset_values["music_volume"]), 0.8) and is_equal_approx(float(reset_values["sfx_volume"]), 1.0) and is_equal_approx(float(reset_values["ui_scale"]), 1.0) and is_equal_approx(float(reset_values["stick_sensitivity"]), 1.0)
 	var mobile_layout: Dictionary = TestHudLayout.calculate(Vector2(390.0, 844.0), true)
 	var max_scale_layout: Dictionary = TestHudLayout.responsive_layout(Vector2(390.0, 844.0), Vector2(390.0, 844.0), true, 1.4)
 	var max_scale: float = max_scale_layout["scale_factor"]
@@ -69,4 +83,4 @@ func _verify_core_36() -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SettingsStore.PATH))
 	panel.queue_free()
 	await process_frame
-	return _expect(sliders_ok and buses_ok and icons_ok and responsive and icon_button_ok and opens_from_hud and closes_from_hud and backpack_fits and hotbar_fits, "Update 0.100 should persist settings, expose separate audio buses, use icon-only HUD controls, keep all 36 backpack slots and fit the mobile hotbar at maximum scale (sliders=%s buses=%s icons=%s layout=%s hud_icon=%s open=%s close=%s backpack=%s hotbar=%s)." % [sliders_ok, buses_ok, icons_ok, responsive, icon_button_ok, opens_from_hud, closes_from_hud, backpack_fits, hotbar_fits])
+	return _expect(sliders_ok and buses_ok and icons_ok and row_icons_ok and reset_icon_ok and reset_values_ok and responsive and icon_button_ok and opens_from_hud and closes_from_hud and backpack_fits and hotbar_fits, "Settings should persist, expose separate audio buses, identify each slider/reset with pixel icons and tooltips, restore every default and fit the mobile hotbar at maximum scale (sliders=%s buses=%s icons=%s rows=%s reset=%s defaults=%s layout=%s hud_icon=%s open=%s close=%s backpack=%s hotbar=%s)." % [sliders_ok, buses_ok, icons_ok, row_icons_ok, reset_icon_ok, reset_values_ok, responsive, icon_button_ok, opens_from_hud, closes_from_hud, backpack_fits, hotbar_fits])

@@ -56,6 +56,42 @@ static func texture_for(icon_name: String) -> Texture2D:
 			_rect(image, 10, 10, 3, 3, Color("263c32"))
 			_rect(image, 5, 5, 6, 6, Color("a7c780"))
 			_rect(image, 7, 7, 2, 2, Color("31483b"))
+		"volume":
+			_rect(image, 2, 6, 4, 5, Color("263c32"))
+			_rect(image, 5, 4, 4, 9, Color("263c32"))
+			_rect(image, 10, 5, 2, 7, Color("87b774"))
+			_rect(image, 12, 7, 2, 3, Color("f3d276"))
+		"music":
+			_rect(image, 5, 2, 8, 3, Color("263c32"))
+			_rect(image, 10, 4, 3, 8, Color("263c32"))
+			_rect(image, 4, 10, 5, 4, Color("87b774"))
+			_rect(image, 9, 11, 4, 3, Color("f3d276"))
+		"effects":
+			_rect(image, 2, 7, 3, 3, Color("263c32"))
+			_rect(image, 5, 5, 4, 7, Color("e1d9b9"))
+			_rect(image, 10, 3, 2, 4, Color("f3d276"))
+			_rect(image, 9, 7, 4, 3, Color("f3d276"))
+			_rect(image, 11, 11, 2, 3, Color("87b774"))
+		"scale":
+			_rect(image, 2, 2, 5, 2, Color("263c32"))
+			_rect(image, 2, 2, 2, 5, Color("263c32"))
+			_rect(image, 9, 2, 5, 2, Color("263c32"))
+			_rect(image, 12, 2, 2, 5, Color("263c32"))
+			_rect(image, 2, 12, 5, 2, Color("87b774"))
+			_rect(image, 2, 9, 2, 5, Color("87b774"))
+			_rect(image, 9, 12, 5, 2, Color("f3d276"))
+			_rect(image, 12, 9, 2, 5, Color("f3d276"))
+		"joystick":
+			_rect(image, 2, 7, 12, 7, Color("263c32"))
+			_rect(image, 4, 8, 8, 4, Color("87b774"))
+			_rect(image, 7, 3, 3, 6, Color("263c32"))
+			_rect(image, 6, 2, 5, 4, Color("f3d276"))
+		"reset":
+			_rect(image, 4, 2, 8, 2, Color("263c32"))
+			_rect(image, 2, 4, 3, 5, Color("263c32"))
+			_rect(image, 4, 10, 7, 3, Color("87b774"))
+			_rect(image, 10, 8, 3, 4, Color("87b774"))
+			_rect(image, 9, 3, 3, 5, Color("f3d276"))
 		"close":
 			for index in range(4, 12):
 				_rect(image, index, index, 2, 2, Color("f3d276"))
