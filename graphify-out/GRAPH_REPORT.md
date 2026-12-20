@@ -1,18 +1,18 @@
 # Graph Report - workspace  (2026-12-20)
 
 ## Corpus Check
-- 99 files · ~100,286 words
+- 99 files · ~100,542 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 336 file(s) not represented in the graph (top: .gd 163, .uid 163, .import 6)
 - WARNING: 336 of 441 files seen (76%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1342 nodes · 1513 edges · 102 communities (100 shown, 2 thin omitted)
+- 1344 nodes · 1515 edges · 102 communities (100 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a740b132`
+- Built from commit: `a001e889`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -127,8 +127,8 @@
 6. `Caderno de sistemas` - 11 edges
 7. `Update 0.54 — Inventário, painel de desenvolvedor e biomas V2` - 11 edges
 8. `Update 0.70 — Reforma visual, interfaces e começo do zero` - 11 edges
-9. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
-10. `Build and deploy pipeline` - 10 edges
+9. `Update 0.91 — Auditoria visual e fechamento pré-1.0` - 10 edges
+10. `Update 0.4 — Vida selvagem e criaturas` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `GitHub Pages` --references--> `deploy-web`  [INFERRED]
@@ -486,8 +486,8 @@ Cohesion: 0.25
 Nodes (8): Critérios de saída, Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execução, Update 0.61 — Urânio como combustível, Verificação e entrega
 
 ### Community 85 - "Update 0.91 — Auditoria visual e fechamento pré-1.0"
-Cohesion: 0.17
-Nodes (11): Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Inspeção e correções, Objetivo, Origem e decisões, Registro de execução (+3 more)
+Cohesion: 0.14
+Nodes (13): Achados da auditoria, Critérios de saída, Documentação, Escopo fechado, Fora deste pacote, Inspeção e correções, Objetivo, Origem e decisões (+5 more)
 
 ### Community 86 - "Update 0.8 — Companheiros, equipamento e consumíveis"
 Cohesion: 0.12
@@ -547,23 +547,23 @@ Nodes (7): Escopo fechado, Fora do escopo, Objetivo, Origem, Registro de execuç
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1014 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1016 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.108) - this node is a cross-community bridge._
+  _High betweenness centrality (0.109) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Caderno de sistemas` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Update 0.19 — Montadora de circuitos` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `Quadro de tarefas` be split into smaller, more focused modules?**
+  _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
