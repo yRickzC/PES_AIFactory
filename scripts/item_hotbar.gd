@@ -43,6 +43,14 @@ func refresh(game: Node) -> void:
 		(_slots[index] as Node).call("bind", index, item_id, count, selected == index, _touch_enabled, display_name)
 
 
+func fit_touch_slots(available_width: float) -> void:
+	if not _touch_enabled or _slots.is_empty():
+		return
+	var slot_width := maxf(22.0, (available_width - 32.0) / _slots.size())
+	for slot in _slots:
+		slot.custom_minimum_size.x = minf(34.0, slot_width)
+
+
 func _layout_matches_inventory(layout: Array, inventory: Dictionary) -> bool:
 	var totals: Dictionary = {}
 	for stack_variant in layout:

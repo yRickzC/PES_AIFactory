@@ -359,7 +359,6 @@ func _refresh_build_buttons() -> void:
 		var bg := Color("806943") if selected_kind else Color("344b43")
 		var border := Color("ffe08f") if selected_kind else Color("9cae83")
 		button.add_theme_stylebox_override("normal", PanelStyle.make(bg, border))
-
 func _context_hint(game: Node) -> String:
 	var selected := str(game.get("selected_building"))
 	if not selected.is_empty():
@@ -367,10 +366,10 @@ func _context_hint(game: Node) -> String:
 	if str(game.get("current_layer")) == "cave":
 		return "Ações à direita" if _touch_enabled else "Atacar, esquivar ou usar habilidade"
 	return "Toque para colher" if _touch_enabled else "Clique em recurso para colher"
-
 func _on_move_direction(direction: Vector2) -> void:
 	if _game != null:
 		(_game.get_node("Player") as Node).call("set_touch_direction", direction)
+
 func _open_settings() -> void:
 	_inventory_open = false
 	_help_open = false
@@ -382,7 +381,6 @@ func _open_settings() -> void:
 	_settings_ui.call("open")
 	_root.move_child(_settings_ui.call("panel"), _root.get_child_count() - 1)
 	refresh(_game)
-
 func _on_settings_changed() -> void:
 	if _touch_enabled and _stick != null:
 		_stick.set("sensitivity", _settings_ui.call("stick_sensitivity"))
@@ -398,3 +396,5 @@ func _layout() -> void:
 		controls["stick"] = _stick
 		controls["actions"] = _action_pad
 	HudLayout.apply_rects(controls, layout)
+	if _touch_enabled:
+		_item_hotbar.call("fit_touch_slots", layout["hotbar"].size.x)
