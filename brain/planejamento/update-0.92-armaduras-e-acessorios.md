@@ -23,7 +23,7 @@ Completar o equipamento do personagem com peças visíveis, fabricáveis e útei
 
 - Desktop: arrastar uma peça compatível da mochila para o slot. Uma peça ocupada pode ser trocada sem perder item.
 - Mobile: tocar no slot da mochila para selecionar e depois tocar no slot de equipamento; tocar em slot ocupado devolve a peça para a mochila.
-- Recusar tipo incorreto, peça duplicada ou operação durante batalha. Se não houver espaço para devolver a peça substituída, manter os dois estados anteriores sem consumir nem descartar itens.
+- Recusar tipo incorreto, peça duplicada ou operação durante batalha. Se todos os slots estiverem ocupados ao devolver a peça substituída, aumentar a mochila em um slot antes de confirmar a troca; não consumir nem descartar itens.
 - Preservar a mochila de 9×3 e a hotbar por slots com quantidades, ordem, pilhas e drag-and-drop. Crafting permanece na lista/grade atual.
 - Mostrar os totais de defesa, velocidade e mineração no painel de equipamento, além do bônus de cada peça.
 
@@ -51,7 +51,7 @@ Completar o equipamento do personagem com peças visíveis, fabricáveis e útei
 
 ### Verificação e entrega
 
-- Testar fabricação, colocação no slot correto, rejeição de slot incompatível, substituição e retorno à mochila cheia.
+- Testar fabricação, colocação no slot correto, rejeição de slot incompatível, substituição e expansão da mochila quando a troca devolve uma peça com todos os slots ocupados.
 - Testar drag-and-drop e pilhas no desktop; seleção e toque nos slots em layout mobile retrato/paisagem.
 - Testar bônus individuais, limite de velocidade, defesa mínima e bloqueio de equipamento durante batalha.
 - Testar save/load v56 e migração v55, incluindo o equipamento de companheiros e o restante do inventário.
