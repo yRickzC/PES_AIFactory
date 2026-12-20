@@ -17,7 +17,7 @@ Esta matriz transforma a visão original do usuário em verificações rastreáv
 
 ## Decisão imediata
 
-O gap de mobilidade top-down e a lacuna de ícones das ações touch foram cobertos por 0.101 e 0.102. A matriz continua aberta: o próximo trabalho deve vir da primeira integração ainda não comprovada, começando pelo percurso completo da interface contextual e pela diferença entre corpos procedurais.
+O gap de mobilidade top-down e a lacuna de ícones das ações touch foram cobertos por 0.101 e 0.102. O 0.103 melhora a leitura e a verificação dos painéis de NPC, mercado e eventos. A matriz continua aberta; depois disso, a auditoria volta às diferenças entre corpos procedurais.
 
 ## Regra de fechamento
 
