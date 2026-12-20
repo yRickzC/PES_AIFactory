@@ -395,5 +395,5 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Levar defesa das armaduras e redução do broche de guarda ao PvP, calculadas pelo anfitrião a partir de IDs de equipamento compatíveis com cada slot (0.97); código `34b7a14`, Actions `50587836526` passou smoke, Android, Web, Windows e Pages.
 - [x] Fechar opções defensivas de cabeça, peito e pernas com receitas de cobre/ferro e regressão da mochila arrastável e da fabricação em lista (0.98); código `edff1fe`, Actions `50589737691` passou smoke, Android, Web, Windows e Pages.
 - [x] Adicionar um acessório que acelera a recarga da esquiva no combate local e no PvP, preservando os acessórios de velocidade, mineração e defesa (0.99); código `c78fa7d8`, Actions `50591456579` passou smoke, Android, Web, Windows e Pages.
-- [ ] 1.0 — ampliar a mochila para 36 espaços em quatro linhas, manter hotbar 9, preservar drag-and-drop/toque e migrar layouts v58 sem perda de itens.
+- [ ] 0.100 — ampliar a mochila para 36 espaços, usar ícones nos botões do HUD e adicionar configurações persistentes de áudio, tamanho da UI e sensibilidade.
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
