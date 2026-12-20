@@ -9,6 +9,7 @@ const InventoryEquipmentPanelScript = preload("res://scripts/inventory_equipment
 const InventoryRecipeBookScript = preload("res://scripts/inventory_recipe_book.gd")
 const LayoutOps = preload("res://scripts/inventory_layout_ops.gd")
 const IconArt = preload("res://scripts/game_ui_icon_art.gd")
+const HudLayout = preload("res://scripts/game_ui_layout.gd")
 
 var _game: Node
 var _touch_enabled := false
@@ -28,9 +29,13 @@ var _layout_signature: String = ""
 var _selected_recipe_action := "craft_pickaxe"
 
 
-func setup(game: Node, touch_enabled: bool) -> void:
+func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
+	var measured_width := display_width
+	if measured_width <= 0.0:
+		measured_width = HudLayout.display_area_size(Vector2(DisplayServer.window_get_size())).x
+	var stacked_layout := uses_stacked_layout(measured_width)
 	_recipe_book = InventoryRecipeBookScript.new()
 	_recipe_book.call("setup", game, touch_enabled)
 	_recipe_book.connect("selection_requested", Callable(self, "_select_recipe"))
@@ -62,11 +67,15 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_view_toggle.pressed.connect(_toggle_page)
 	heading.add_child(_view_toggle)
 	_summary = _label("0 tipos · 0 itens", 12, Color("526556"))
-	heading.add_child(_summary)
+	if not stacked_layout:
+		heading.add_child(_summary)
 	var close := IconArt.create_button("close", "Fechar inventário", touch_enabled)
 	close.name = "CloseInventoryButton"
 	close.pressed.connect(func(): action_requested.emit("close_inventory"))
 	heading.add_child(close)
+	if stacked_layout:
+		_summary.add_theme_font_size_override("font_size", 11)
+		column.add_child(_summary)
 	var page_scroll := ScrollContainer.new()
 	page_scroll.name = "InventoryPageScroll"
 	page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -81,8 +90,8 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_inventory_body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_inventory_body.add_theme_constant_override("separation", 8)
 	pages.add_child(_inventory_body)
-	var upper := HBoxContainer.new()
-	upper.add_theme_constant_override("separation", 12)
+	var upper: BoxContainer = VBoxContainer.new() if stacked_layout else HBoxContainer.new()
+	upper.add_theme_constant_override("separation", 7 if stacked_layout else 12)
 	_inventory_body.add_child(upper)
 	_build_equipment_preview(upper)
 	_build_crafting(upper)
@@ -135,6 +144,10 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_recipe_buttons = _recipe_book.call("craft_buttons")
 	_select_recipe(_selected_recipe_action)
 	refresh_inventory()
+
+
+static func uses_stacked_layout(display_width: float) -> bool:
+	return display_width <= 380.0
 
 
 func _toggle_page() -> void:

@@ -3,6 +3,7 @@ extends "res://tests/verify_module_75.gd"
 const NarrowHudLayout := preload("res://scripts/game_ui_layout.gd")
 const HudUI := preload("res://scripts/game_ui.gd")
 const MobileSettingsStore := preload("res://scripts/game_user_settings.gd")
+const CompactInventoryPanelScript := preload("res://scripts/inventory_panel.gd")
 
 
 func _verify_core_46() -> bool:
@@ -44,6 +45,22 @@ func _verify_core_46() -> bool:
 		var button: Button = action_buttons[action]
 		buttons_readable = buttons_readable and button.get_theme_font_size("font_size") >= 13 and button.icon != null and not button.tooltip_text.is_empty()
 	var settings_controller: Variant = ui.get("_settings_ui")
+	var narrow_panel: Control = CompactInventoryPanelScript.new()
+	root.add_child(narrow_panel)
+	narrow_panel.call("setup", game, true, 320.0)
+	narrow_panel.size = Vector2(300.0, 548.0)
+	narrow_panel.call("open")
+	await process_frame
+	var inventory_body: VBoxContainer = narrow_panel.get("_inventory_body")
+	var upper: Control = inventory_body.get_child(0)
+	var panel_column: VBoxContainer = (narrow_panel.get_child(0) as MarginContainer).get_child(0)
+	var inventory_heading: HBoxContainer = panel_column.get_child(0)
+	var inventory_summary: Label = narrow_panel.get("_summary")
+	var panel_rect := narrow_panel.get_global_rect()
+	var narrow_close: Control = inventory_heading.get_child(3)
+	var narrow_grid: GridContainer = narrow_panel.get("_grid")
+	var compact_inventory_ok := upper is VBoxContainer and inventory_summary.get_parent() == panel_column and CompactInventoryPanelScript.uses_stacked_layout(320.0) and CompactInventoryPanelScript.uses_stacked_layout(360.0) and not CompactInventoryPanelScript.uses_stacked_layout(390.0) and narrow_close.get_global_rect().end.x <= panel_rect.end.x + 1.0 and narrow_grid.get_global_rect().end.x <= panel_rect.end.x + 1.0
+	narrow_panel.queue_free()
 	var settings_panel: Control = settings_controller.call("panel")
 	var sliders: Dictionary = settings_panel.get("_sliders")
 	var settings_readable := true
@@ -81,4 +98,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and scale_live and button_scale_live and settings_live, "Update 0.112 should keep a readable, non-overlapping touch HUD across phone sizes and apply control/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s ui_scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and compact_inventory_ok and scale_live and button_scale_live and settings_live, "Update 0.112 should keep readable phone controls, fit the backpack at 320 px and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s inventory=%s ui_scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, compact_inventory_ok, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
