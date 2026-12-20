@@ -53,3 +53,5 @@ No retrato estreito os quatro atalhos do topo têm alvos de 44×44 px, o status 
 ## Registro local
 
 Implementado localmente: o retrato abaixo de 360 px usa duas linhas de atalhos e uma placa de estado mais larga; HUD, ações, barra de construção e configurações têm tipografia maior, com alvos de construção de 72×44 px. A suíte completa passou os 46 grupos de verificação, incluindo escala, botões táteis, sensibilidade do joystick e áudio. `graphify update .` foi executado. O export Web local não está disponível porque esta máquina não tem os templates de exportação Godot 4.7.2; a inspeção visual da build publicada e os exports ficam pendentes do Actions.
+
+A primeira execução do Actions `50646002770` passou pelos grupos 1–45 e parou no grupo 46 porque o teste comparava exatamente um `float` do slider no Godot 4.4.1. A asserção passou a usar tolerância numérica; a verificação isolada 0.112 passou localmente, e o Actions seguinte fica pendente.

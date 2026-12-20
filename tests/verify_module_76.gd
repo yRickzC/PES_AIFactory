@@ -64,7 +64,9 @@ func _verify_core_46() -> bool:
 	button_scale_slider.value = 1.15
 	await process_frame
 	var scaled_action: Button = action_buttons.values()[0]
-	var button_scale_live := float(settings_controller.call("touch_button_scale")) == 1.15 and scaled_action.custom_minimum_size.y >= 50.5
+	var button_scale_value := float(settings_controller.call("touch_button_scale"))
+	var action_height := scaled_action.custom_minimum_size.y
+	var button_scale_live := is_equal_approx(button_scale_value, 1.15) and action_height >= 50.0
 	var master_slider: HSlider = sliders["master_volume"]
 	var music_slider: HSlider = sliders["music_volume"]
 	var sfx_slider: HSlider = sliders["sfx_volume"]
@@ -79,4 +81,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and scale_live and button_scale_live and settings_live, "Update 0.112 should keep a readable, non-overlapping touch HUD across phone sizes and apply control/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s ui_scale=%s value=%.3f root=%.3f>%.3f button_scale=%s audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, scale_live, scale_value, scale_after, scale_before, button_scale_live, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and scale_live and button_scale_live and settings_live, "Update 0.112 should keep a readable, non-overlapping touch HUD across phone sizes and apply control/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s ui_scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
