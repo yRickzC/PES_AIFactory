@@ -376,7 +376,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.97
+## Gaps verificados após o 0.98
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
@@ -393,5 +393,6 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Duas armas com ataques e habilidades distintos, martelo craftável, adaptação limitada e esquivável do Guardião, e migração v57→v58 (0.95).
 - [x] Integrar espada e martelo equipados ao PvP autoritativo, com ataques/habilidades próprios e validação no anfitrião; suíte, exports e Pages passaram (0.96).
 - [x] Levar defesa das armaduras e redução do broche de guarda ao PvP, calculadas pelo anfitrião a partir de IDs de equipamento compatíveis com cada slot (0.97); código `34b7a14`, Actions `50587836526` passou smoke, Android, Web, Windows e Pages.
-- [ ] Fechar opções defensivas de cabeça, peito e pernas com receitas de cobre/ferro e regressão da mochila arrastável e da fabricação em lista (0.98).
+- [x] Fechar opções defensivas de cabeça, peito e pernas com receitas de cobre/ferro e regressão da mochila arrastável e da fabricação em lista (0.98); código `edff1fe`, Actions `50589737691` passou smoke, Android, Web, Windows e Pages.
+- [ ] Adicionar um acessório que acelera a recarga da esquiva no combate local e no PvP, preservando os acessórios de velocidade, mineração e defesa (0.99).
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.

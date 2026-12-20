@@ -26,19 +26,19 @@ Dar escolhas defensivas fabricáveis para cabeça, peito e pernas ao longo da pr
 
 ### Produção
 
-- [ ] Adicionar capacete, peitoral e grevas metálicas alternativos com receitas de cobre e ferro.
-- [ ] Integrar nomes, imagens de item, inventário, armazenamento e receitas sem duplicar itens equipados.
-- [ ] Confirmar que trocar uma peça devolve a anterior à mochila e que cada tipo só entra no slot correto.
-- [ ] Aplicar a defesa em combate local e PvP, derivada no servidor de IDs de item válidos.
-- [ ] Manter cada arquivo abaixo de 400 linhas.
+- [x] Adicionar elmo de ferro, peitoral de cobre e grevas de cobre/ferro como escolhas para os slots já existentes.
+- [x] Integrar nomes, ícones 16×16, inventário, armazenamento, save existente e receitas sem duplicar itens equipados.
+- [x] Confirmar que trocar uma peça devolve a anterior à mochila e que cada tipo só entra no slot correto.
+- [x] Aplicar a defesa em combate local e PvP, derivada no servidor de IDs de item válidos.
+- [x] Manter cada arquivo abaixo de 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Testar receitas, custos, mochila arrastável, troca/equipamento por toque, efeitos de defesa e salvamento.
-- [ ] Testar defesa em dois processos PvP, tentativa de adulterar atributos no cliente e reconexão com loadout.
-- [ ] Rodar suíte completa, `graphify update .`, smoke, exports Android/Web/Windows e Pages.
-- [ ] Conferir a interface publicada em desktop e mobile sem erros JavaScript.
-- [ ] Atualizar tarefas, roteiro, README do Brain e registrar o código estável.
+- [x] Testar receitas, custos, mochila arrastável, troca/equipamento por toque, efeitos de defesa e salvamento.
+- [x] Testar defesa em dois processos PvP, tentativa de adulterar atributos no cliente e reconexão com loadout.
+- [x] Rodar suíte completa, `graphify update .`, smoke, exports Android/Web/Windows e Pages.
+- [x] Conferir a interface publicada em desktop e mobile sem erros JavaScript.
+- [x] Atualizar tarefas, roteiro, README do Brain e registrar o código estável.
 
 ## Fora deste pacote
 
@@ -57,4 +57,4 @@ Dar escolhas defensivas fabricáveis para cabeça, peito e pernas ao longo da pr
 
 ## Estado
 
-Plano documental. A implementação começa após este push.
+Estável em `master` no código `edff1fe`. A suíte completa e o duelo PvP em dois processos passaram localmente; Actions run #221 (`50589737691`) passou gameplay smoke, exports Android/Web/Windows e Pages. A página publicada abriu em 1280×720 e 390×844 sem erros JavaScript; a lista exibe as novas receitas e a mochila continua arrastável.
