@@ -13,6 +13,7 @@ var _talk_button: Button
 var _market_button: Button
 var _work_button: Button
 var _crew_button: Button
+var _coerce_button: Button
 var _touch_enabled := false
 var _villager_id := ""
 
@@ -62,6 +63,10 @@ func setup(touch_enabled: bool) -> void:
 	_crew_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_crew_button.pressed.connect(func(): action_requested.emit("npc_crew:" + _villager_id))
 	crew_actions.add_child(_crew_button)
+	_coerce_button = _button("Forçar trabalho")
+	_coerce_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_coerce_button.pressed.connect(func(): action_requested.emit("npc_coerce:" + _villager_id))
+	crew_actions.add_child(_coerce_button)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	column.add_child(actions)
@@ -79,7 +84,7 @@ func setup(touch_enabled: bool) -> void:
 		actions.add_child(button)
 
 
-func open(villager: Dictionary, work_status: String = "", crew_status: String = "") -> void:
+func open(villager: Dictionary, work_status: String = "", crew_status: String = "", coercion_status: String = "") -> void:
 	_villager_id = str(villager.get("id", ""))
 	_name_label.text = str(villager.get("name", "Morador"))
 	var role := str(villager.get("role", "farmer"))
@@ -91,6 +96,10 @@ func open(villager: Dictionary, work_status: String = "", crew_status: String = 
 	_crew_button.visible = ["blacksmith", "farmer"].has(role)
 	_crew_button.disabled = not crew_status.begins_with("Pronto:")
 	_crew_button.tooltip_text = crew_status
+	_coerce_button.visible = ["blacksmith", "farmer"].has(role) and (bool(villager.get("threatened", false)) or bool(villager.get("coerced", false)) or bool(villager.get("coercion_escaped", false)))
+	_coerce_button.disabled = not coercion_status.begins_with("Pronto:")
+	_coerce_button.text = "Forçar trabalho" if coercion_status.begins_with("Pronto:") else "Coagido" if bool(villager.get("coerced", false)) else "Já escapou" if bool(villager.get("coercion_escaped", false)) else "Indisponível"
+	_coerce_button.tooltip_text = coercion_status
 	var job_cell: Vector2i = villager.get("job_building_cell", Vector2i(-1, -1))
 	_work_button.text = "Dispensar" if job_cell.x >= 0 and job_cell.y >= 0 else "Contratar"
 	_work_button.tooltip_text = work_status
@@ -99,6 +108,8 @@ func open(villager: Dictionary, work_status: String = "", crew_status: String = 
 		details.append(work_status)
 	if _crew_button.visible and not crew_status.is_empty():
 		details.append(crew_status)
+	if not coercion_status.is_empty():
+		details.append(coercion_status)
 	_dialogue_label.text = _dialogue_for(villager) + ("\n\n" + "\n".join(details) if not details.is_empty() else "")
 	_talk_button.text = "Conversar / pedido"
 

@@ -150,7 +150,7 @@ func _verify_villager_employment(game: Node) -> bool:
 		return false
 	var saved_payload: Variant = JSON.parse_string(save_file.get_as_text())
 	save_file.close()
-	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Villager employment should be stored in save version 31."):
+	if not _expect(saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION, "Villager employment should use the current save format."):
 		return false
 	var saved_companion_rows: Array = saved_payload.get("creature_catalog", [])
 	if not _expect(saved_companion_rows.size() == 1 and str(saved_companion_rows[0].get("id", "")) == "employment-companion", "The v9 fixture should persist its companion catalog row."):
@@ -250,5 +250,116 @@ func _verify_villager_employment(game: Node) -> bool:
 	game.call("_remove_building", smelter_cell)
 	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
 	if not _expect(blacksmith.get("job_building_cell", Vector2i(-1, -1)) == Vector2i(-1, -1) and not (game.get("buildings") as Dictionary).has(smelter_cell), "Dismantling the assigned smelter should remove the contract without removing the resident."):
+		return false
+	game.call("_intimidate_nearest_villager")
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(bool(blacksmith.get("threatened", false)), "The coercion route should require explicit intimidation."):
+		return false
+	game.call("_toggle_villager_work_contract")
+	if not _expect(not bool(((game.get("villagers") as Dictionary)[blacksmith_id]).get("coerced", false)) and str(game.get("status_message")).contains("posto livre"), "A threatened blacksmith should need a free compatible worksite before coercion."):
+		return false
+	var npc_panel: Control = load("res://scripts/npc_dialogue_panel.gd").new()
+	npc_panel.call("setup", true)
+	npc_panel.connect("action_requested", Callable(game, "_on_mobile_action"))
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	npc_panel.call("open", blacksmith, "", "", str(game.call("_villager_coercion_status", blacksmith_id)))
+	var coerce_button: Button = npc_panel.get("_coerce_button")
+	if not _expect(coerce_button.visible and coerce_button.disabled, "The mobile NPC window should show coercion while intimidation has no compatible worksite."):
+		npc_panel.free()
+		return false
+	buildings = game.get("buildings")
+	buildings[smelter_cell] = {"kind": "smelter", "direction": 0, "cargo": "", "ore_buffer": {}, "timer": 0.0}
+	game.set("buildings", buildings)
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	npc_panel.call("open", blacksmith, "", "", str(game.call("_villager_coercion_status", blacksmith_id)))
+	coerce_button = npc_panel.get("_coerce_button")
+	if not _expect(not coerce_button.disabled, "The mobile NPC window should enable coercion after a compatible worksite is built."):
+		npc_panel.free()
+		return false
+	coerce_button.emit_signal("pressed")
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(bool(blacksmith.get("coerced", false)) and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell, "The NPC window should send a valid coercion action to the game."):
+		npc_panel.free()
+		return false
+	game.call("_input", hire_event)
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(not bool(blacksmith.get("coerced", false)) and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == Vector2i(-1, -1), "P should end an active coercive contract before the escape penalty."):
+		npc_panel.free()
+		return false
+	npc_panel.call("open", blacksmith, "", "", str(game.call("_villager_coercion_status", blacksmith_id)))
+	coerce_button = npc_panel.get("_coerce_button")
+	coerce_button.emit_signal("pressed")
+	npc_panel.free()
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(bool(blacksmith.get("coerced", false)) and int(blacksmith.get("coercion_strain", -1)) == 0 and int(blacksmith.get("relationship", 0)) <= -15, "A threatened blacksmith with a worksite should receive the coercive contract and relationship penalty."):
+		return false
+	game.set("world_day_count", 0)
+	game.set("world_clock", 60.0)
+	var coercion_worker_target: Vector2 = game.call("_smelter_worker_target", smelter_cell)
+	blacksmith["position"] = coercion_worker_target
+	blacksmith["target_position"] = coercion_worker_target
+	blacksmith["routine_phase"] = "work"
+	blacksmith["routine_state"] = "working"
+	villagers = game.get("villagers")
+	villagers[blacksmith_id] = blacksmith
+	game.set("villagers", villagers)
+	buildings = game.get("buildings")
+	var coerced_smelter: Dictionary = buildings[smelter_cell]
+	coerced_smelter["ore_buffer"] = {"iron_ore": 1}
+	coerced_smelter["timer"] = 0.0
+	buildings[smelter_cell] = coerced_smelter
+	game.set("buildings", buildings)
+	if not _expect(not (game.call("_active_smelter_worker", smelter_cell) as Dictionary).is_empty(), "A coerced blacksmith should operate the assigned smelter during the work shift."):
+		return false
+	game.set("world_clock", 240.0 - 0.2)
+	game.call("_advance_village", 0.4)
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(int(blacksmith.get("coercion_strain", 0)) == 1 and bool(blacksmith.get("coerced", false)), "The first day should add one resistance point without escaping early."):
+		return false
+	game.call("_save_game")
+	var coercion_file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not _expect(coercion_file != null, "The coerced worker save should be readable."):
+		return false
+	var coercion_payload: Variant = JSON.parse_string(coercion_file.get_as_text())
+	coercion_file.close()
+	var coercion_row: Dictionary = {}
+	for row_variant in coercion_payload.get("villagers", []):
+		if row_variant is Dictionary and str(row_variant.get("id", "")) == blacksmith_id:
+			coercion_row = row_variant
+			break
+	if not _expect(int(coercion_payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and bool(coercion_row.get("coerced", false)) and int(coercion_row.get("coercion_strain", -1)) == 1 and not bool(coercion_row.get("coercion_escaped", true)), "Save v54 should persist the active contract and its first resistance day."):
+		return false
+	var legacy_v53: Dictionary = (coercion_payload as Dictionary).duplicate(true)
+	legacy_v53["save_version"] = 53
+	for row_variant in legacy_v53.get("villagers", []):
+		if row_variant is Dictionary:
+			for field in ["coerced", "coercion_strain", "coercion_escaped"]:
+				row_variant.erase(field)
+	var legacy_v53_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(legacy_v53_file != null, "Could not write the v53 coercion migration fixture."):
+		return false
+	legacy_v53_file.store_string(JSON.stringify(legacy_v53))
+	legacy_v53_file.close()
+	game.call("_load_game")
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(not bool(blacksmith.get("coerced", true)) and int(blacksmith.get("coercion_strain", -1)) == 0 and not bool(blacksmith.get("coercion_escaped", true)) and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == smelter_cell, "A v53 save should default coercion fields to neutral and preserve the old job assignment."):
+		return false
+	var restored_coercion_file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if not _expect(restored_coercion_file != null, "Could not restore the v54 coercion save fixture."):
+		return false
+	restored_coercion_file.store_string(JSON.stringify(coercion_payload))
+	restored_coercion_file.close()
+	game.call("_load_game")
+	var reputation_before_escape := int(game.get("village_reputation"))
+	var integrity_before_escape := int(game.get("city_integrity"))
+	game.set("world_clock", 240.0 - 0.2)
+	game.call("_advance_village", 0.4)
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(not bool(blacksmith.get("coerced", true)) and bool(blacksmith.get("coercion_escaped", false)) and int(blacksmith.get("coercion_strain", 0)) == 2 and blacksmith.get("job_building_cell", Vector2i(-1, -1)) == Vector2i(-1, -1) and str(game.get("status_message")).contains("sabotou a vila") and int(game.get("village_reputation")) == reputation_before_escape - 10 and int(game.get("city_integrity")) == maxi(0, integrity_before_escape - 12), "The second resistance day should end work, trigger the visible city penalty and prevent re-coercion."):
+		return false
+	game.call("_save_game")
+	game.call("_load_game")
+	blacksmith = (game.get("villagers") as Dictionary)[blacksmith_id]
+	if not _expect(not bool(blacksmith.get("coerced", true)) and bool(blacksmith.get("coercion_escaped", false)) and int(blacksmith.get("coercion_strain", 0)) == 2 and str(blacksmith.get("routine_state", "")) == "fleeing", "Save v54 should preserve the escaped resident and their fleeing routine."):
 		return false
 	return true

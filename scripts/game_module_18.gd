@@ -80,7 +80,7 @@ func _village_hud_text() -> String:
 			raid_text = "Invasão de %s repelida." % dungeon_id
 		"reached_town":
 			raid_text = "Grupo de %s alcançou %s; integridade reduzida." % [dungeon_id, _raid_target_name()]
-	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\n%s\n%s\nE conversar/entregar · K intimidar · P trabalho" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text, blacksmith_job_text, farmer_job_text]
+	return "\n%s · dia %d, %02d:00 · %s · reputação %d · %s\n%s · vila %s\nVila %d/100 · defesa %d · muralhas %d · torres %d\n%s\n%s\n%s\nE conversar/entregar · K intimidar · P trabalho/coagir após intimidação" % [village_name, world_day_count, hour, phase_name, village_reputation, service_text, nearby_text, locator_text, city_integrity, _village_defense_rating(), wall_count, tower_count, raid_text, blacksmith_job_text, farmer_job_text]
 
 
 func _vehicle_hud_text() -> String:

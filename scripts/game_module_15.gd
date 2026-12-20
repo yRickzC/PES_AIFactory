@@ -106,6 +106,9 @@ func _serialize_villager(villager: Dictionary) -> Dictionary:
 		"request_quantity": int(villager.get("request_quantity", 1)),
 		"threatened": bool(villager.get("threatened", false)),
 		"hostile": bool(villager.get("hostile", false)),
+		"coerced": bool(villager.get("coerced", false)),
+		"coercion_strain": clampi(int(villager.get("coercion_strain", 0)), 0, 2),
+		"coercion_escaped": bool(villager.get("coercion_escaped", false)),
 		"city_resident": bool(villager.get("city_resident", false)),
 		"job_building_cell": [job_cell.x, job_cell.y] if job_cell.x >= 0 and job_cell.y >= 0 else [],
 	}
@@ -142,7 +145,7 @@ func _deserialize_villager(row: Dictionary, generated: Dictionary, saved_version
 		phase = "home"
 	villager["routine_phase"] = phase
 	var routine_state := str(row.get("routine_state", "at_home"))
-	if not ["walking", "working", "socializing", "at_home", "sheltering"].has(routine_state):
+	if not ["walking", "working", "socializing", "at_home", "sheltering", "fleeing"].has(routine_state):
 		routine_state = "at_home"
 	villager["routine_state"] = routine_state
 	villager["sheltering"] = bool(row.get("sheltering", false))
@@ -158,6 +161,9 @@ func _deserialize_villager(row: Dictionary, generated: Dictionary, saved_version
 	villager["request_quantity"] = clampi(int(row.get("request_quantity", generated.get("request_quantity", 1))), 1, 10)
 	villager["threatened"] = bool(row.get("threatened", false))
 	villager["hostile"] = bool(row.get("hostile", int(villager["relationship"]) <= -20))
+	villager["coerced"] = bool(row.get("coerced", false)) if saved_version >= 54 else false
+	villager["coercion_strain"] = clampi(int(row.get("coercion_strain", 0)), 0, 2) if saved_version >= 54 else 0
+	villager["coercion_escaped"] = bool(row.get("coercion_escaped", false)) if saved_version >= 54 else false
 	villager["city_resident"] = bool(row.get("city_resident", generated.get("city_resident", false)))
 	var job_cell := Vector2i(-1, -1)
 	var saved_job_cell: Variant = row.get("job_building_cell", [])
