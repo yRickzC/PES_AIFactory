@@ -37,4 +37,4 @@ Adicionar uma opção de mobilidade que atravesse trechos de água na superfíci
 
 ## Estado
 
-Planejado após a auditoria do 0.100. O push documental precisa passar antes da implementação; o pacote só será marcado estável depois da suíte, exports e Pages.
+Estável em `master` no commit `26b00e2`. A suíte completa local e o Actions `50604682544` passaram gameplay smoke, exports Android/Web/Windows e Pages. A publicação respondeu sem erros JavaScript em desktop 1280×720 e mobile 390×844; a mochila e as configurações abriram e permaneceram dentro da tela.
