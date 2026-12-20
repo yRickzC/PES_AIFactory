@@ -805,8 +805,8 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 - **0.87:** concluído e estável — sala direta local para duas instâncias, handshake com seed/corpo, movimento remoto e rejeição de seed incompatível.
 - **0.88:** concluído e estável — combate PvP autoritativo e retorno de sala; Pages HTTPS continua sem transporte WSS validado.
 - **0.89:** concluído e estável — coerção, fuga/sabotagem, persistência v54 e interface desktop/mobile.
-- **0.90:** implementar e estabilizar a análise espectral, uso de `spectral_data` na nave, transporte, save v55 e cobertura dos 118 elementos.
-- **0.91:** estabilidade e inspeção visual completa em desktop e mobile; revisar cada requisito do usuário com teste/evidência. Só depois publicar 1.0.
+- **0.90:** concluído e estável — análise espectral para os 118 produtos, transporte por correias/depósitos, matriz de nave com economia de combustível, save v55 e migração v54. Suíte local e Actions #189 passaram; código `a740b13`.
+- **0.91:** auditoria visual em desktop/mobile e revisão requisito por requisito com teste/evidência. Corrigir bloqueios observados; só publicar 1.0 se não houver gap do usuário sem comprovação.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
 

@@ -1,0 +1,65 @@
+# Update 0.91 — Auditoria visual e fechamento pré-1.0
+
+## Objetivo
+
+Revisar a experiência jogável real em desktop e mobile antes de declarar a versão 1.0. O pacote verifica os pedidos visuais e de interface do usuário que já foram implementados, registra evidências e corrige bloqueios concretos. Não adiciona uma nova linha de progressão.
+
+## Origem e decisões
+
+- A visão do usuário pediu câmera próxima, biomas com transição suave, personagens e criaturas reconhecíveis, ferramentas visíveis na mão e respostas claras a coleta/ataque.
+- O usuário pediu painel técnico apenas no desktop por F3, controles touch no mobile, inventário por slots com arrastar e soltar, janelas próprias para NPCs e uma interface que permita jogar sem instruções de debug.
+- O usuário também pediu ícones desktop/mobile e remover “PES” do nome do aplicativo, mantendo PES como nome do repositório.
+- Updates 0.47, 0.80 e 0.83 registram a jogabilidade touch, arte e critérios visuais. A janela completa do jogo ainda estava sem inspeção registrada; esta versão fecha essa evidência.
+- O código 0.90 está estável em `master` (`a740b13`); Actions #189 passou o smoke, exports e Pages.
+
+## Escopo fechado
+
+1. Abrir uma partida nova no desktop e verificar o primeiro olhar: sem painel de debug, movimento/interação claros e mundo visível.
+2. Alternar F3 e confirmar que o painel técnico abre/fecha apenas no desktop e mostra dados úteis sem cobrir o fluxo normal.
+3. Verificar inventário por slots, arraste/troca de itens, barra rápida, janela de interação com NPC e informação de receita/custo.
+4. Inspecionar sprites e terreno contra as referências do usuário: personagem e criaturas com silhuetas distintas, árvores maiores que um tile, itens reconhecíveis, ferramenta na mão, água/lava/rocha/grama legíveis e retorno visual ao coletar/atacar.
+5. Conferir câmera, leitura dos biomas e transição de clima sem mudanças bruscas de cor.
+6. Abrir a experiência mobile e validar joystick, botões de ação, toque em inventário/interação, escala da interface e ausência do painel técnico.
+7. Conferir nome e ícones nos exports desktop e Android; “PES” deve continuar restrito ao repositório.
+8. Comparar cada requisito da visão do usuário com teste ou evidência. Se aparecer um gap funcional fora desta auditoria, registrá-lo e criar outro update 0.x antes de 1.0.
+
+## Tarefas
+
+### Documentação
+
+- [x] Publicar este plano depois da estabilidade do 0.90.
+- [ ] Atualizar o registro de cada requisito com evidência visual, teste automatizado ou artefato de build.
+- [ ] Registrar qualquer limitação que dependa de infraestrutura externa, sem tratá-la como teste concluído.
+
+### Inspeção e correções
+
+- [ ] Abrir o jogo desktop, verificar uma partida nova, F3, câmera, sprites, coleta, inventário e interação com NPC.
+- [ ] Abrir a experiência mobile com controles touch e verificar leitura/uso da interface numa tela pequena.
+- [ ] Corrigir bloqueios visuais ou de interação encontrados dentro do escopo acima; manter os arquivos GDScript abaixo de 400 linhas.
+- [ ] Não iniciar ideias próprias enquanto os requisitos do usuário estiverem pendentes.
+
+### Verificação e entrega
+
+- [ ] Rodar importação e suíte completa do Godot, incluindo os fluxos de desktop e touch cobertos pelos testes.
+- [ ] Passar smoke, exports Android/Web/Windows, uploads e publicação Pages no Actions.
+- [ ] Registrar capturas e resultados observados; não afirmar inspeção de Android físico se apenas uma simulação touch estiver disponível.
+- [ ] Declarar 1.0 somente se a auditoria não encontrar gap do usuário sem evidência; caso contrário, abrir próximo update 0.x.
+
+## Critérios de saída
+
+- Desktop inicia sem painel técnico; F3 o alterna e nenhum atalho de debug aparece como orientação normal de jogo.
+- Mobile mostra controles touch utilizáveis e não exibe painel de debug.
+- Mochila e janelas permanecem por slots/ações; sprites, itens, árvores e efeitos de ação são distinguíveis sem conhecimento de implementação.
+- Nome e ícones do aplicativo correspondem ao pedido.
+- Requisitos da visão do usuário têm evidência de implementação e estabilidade. Um gap real impede o fechamento da 1.0.
+- A suíte e o workflow de builds/publicação passam.
+
+## Fora deste pacote
+
+- Conteúdo novo de aventura, indústria, fauna, cidade, nave ou PvP que não seja necessário para corrigir um bloqueio observado.
+- Propostas próprias do assistente antes de fechar 1.0.
+- Geração de imagem ou áudio.
+
+## Registro de execução
+
+Plano publicado após a estabilidade do 0.90. A inspeção e os resultados desta versão serão registrados antes de decidir se 1.0 pode ser fechada.

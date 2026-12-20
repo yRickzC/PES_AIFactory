@@ -46,3 +46,7 @@ Dar uso industrial verificável às barras dos 118 elementos sem criar uma recei
 ## Registro de execução
 
 Plano publicado após 0.89 ficar estável em `master`, no código `d347c2d` e Actions #187.
+
+- Implementação: commit `a740b13` em `master`; fundidora espectral, logística por esteiras/depósitos, matriz de nave e save v55.
+- Verificação local: importação do Godot e suíte completa passaram, incluindo cobertura dos 118 produtos, quatro classes de fonte, produção, transporte, compra da matriz, economia por rota, save/load e migração v54.
+- Actions: run #189 (`50563408223`) passou gameplay smoke, Android, Web, Windows e Pages. Update 0.90 está estável.

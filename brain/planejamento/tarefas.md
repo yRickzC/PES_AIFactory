@@ -353,7 +353,12 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.83 — revisar sprites do jogador, NPCs, fauna, terreno, itens e painéis; preservar a grade de mochila, animações e início vazio com craft da primeira esteira. Suíte completa passou localmente e Actions `50540487960` passou gameplay, exports Android/Web/Windows e Pages. Código `ee443ec`. A inspeção da janela completa segue pendente pela indisponibilidade da sessão gráfica. Plano: [`update-0.83-reforma-visual.md`](update-0.83-reforma-visual.md).
 - [x] 0.84 — conectar as três superfícies orbitais a cavernas procedurais, veios compartilhados, controles acessíveis e save v51. Estável em `master`: commit `e2253db`; Actions `50541809115` passou gameplay, Android, Web, Windows e Pages. Plano: [`update-0.84-cavernas-orbitais.md`](update-0.84-cavernas-orbitais.md).
 - [x] 0.85 — adicionar ruína opcional e guardião às cavernas orbitais; liberar depósito útil do corpo e persistir cofre/guardião em save v52. Estável em `master`: código `7f9b329`, suíte local completa e Actions #179 verde em gameplay, Android, Web, Windows e Pages. Plano: [`update-0.85-ruina-guardiao-orbital.md`](update-0.85-ruina-guardiao-orbital.md).
-- [ ] 0.86 — adicionar minijogo de memória no entreposto, ligado a manifesto real e rumor de cargueiro; guardar partida e dar combustível uma vez por remessa em save v53. Plano: [`update-0.86-memoria-do-manifesto.md`](update-0.86-memoria-do-manifesto.md).
+- [x] 0.86 — minijogo de memória no entreposto ligado a manifesto/rumor real, com combustível por remessa e save v53. Estável em `21d9616`, Actions #181 passou smoke, Android, Web, Windows e Pages. Plano: [`update-0.86-memoria-do-manifesto.md`](update-0.86-memoria-do-manifesto.md).
+- [x] 0.87 — sessão PvP direta para duas instâncias, validação de seed/corpo e movimento remoto; Actions `50552091653` passou smoke, Android, Web, Windows e Pages. Código `1370f72`. Plano: [`update-0.87-sessao-pvp-direta.md`](update-0.87-sessao-pvp-direta.md).
+- [x] 0.88 — duelo PvP autoritativo com ataque, habilidade, esquiva, retorno e reconexão; suíte local e Actions `50555822544` passaram. O PvP Web HTTPS segue sem validação porque Pages não fornece host WSS. Código `7a78a81`. Plano: [`update-0.88-combate-retorno-pvp.md`](update-0.88-combate-retorno-pvp.md).
+- [x] 0.89 — coerção de trabalhadores, fuga/sabotagem e consequências sociais; save v54. Actions #187 passou smoke, Android, Web, Windows e Pages. Código `d347c2d`. Plano: [`update-0.89-trabalho-coercivo-e-consequencias.md`](update-0.89-trabalho-coercivo-e-consequencias.md).
+- [x] 0.90 — análise espectral útil para os 118 produtos periódicos, correias/depósitos, matriz de nave e save v55. Suíte local completa e Actions #189 passaram. Código `a740b13`. Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analise-espectral-e-usos-periodicos.md).
+- [ ] 0.91 — auditoria visual desktop/mobile, F3, mochila/janelas, arte, controles touch, nome e ícones; fechar 1.0 apenas com evidências dos requisitos do usuário. Plano: [`update-0.91-auditoria-visual-e-1.0.md`](update-0.91-auditoria-visual-e-1.0.md).
 - [ ] Antes de 1.0 — concluir cidades, relações, profissões, trabalho na fábrica e rotas morais de coerção, fuga e sabotagem.
 - [ ] Antes de 1.0 — ampliar o mundo procedural para planetas e luas habitáveis/inóspitos, biomas e camadas sincronizadas com veios equivalentes de superfície e caverna.
 - [ ] Antes de 1.0 — incluir clima térmico por planeta; máquinas incompatíveis devem parar até serem protegidas ou aquecidas por uma rede de aquecedores.
@@ -365,11 +370,15 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.87
+## Gaps verificados após o 0.90
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
 - [x] Minijogo em entreposto ligado a cargueiro real, rumor e recompensa útil: estável no 0.86, com save v53.
 - [x] PvP direto: estável no 0.87 em duas instâncias locais, com anfitrião, validação de seed/corpo, movimento remoto e rejeição de mundo incompatível.
-- [ ] PvP de combate: sincronizar ataque/dano no anfitrião, esquiva, derrota, desconexão e reentrada à sala, com teste reproduzível de duas instâncias.
-- [ ] Revisar rotas morais de cidades, relações de NPC, variedade de dungeons/chefes e estabilidade visual desktop/mobile antes de fechar 1.0.
+- [x] PvP de combate: estável no 0.88 em teste de dois processos, incluindo ataque/dano autoritativos, esquiva, derrota, desconexão, reconexão e retorno.
+- [x] Rotas morais de NPCs e cidades: coerção, fuga/sabotagem e consequências sociais estáveis no 0.89.
+- [x] Uso industrial dos elementos: todos os 118 produtos aceitos pela análise espectral, amostras das quatro classes de fonte processadas, dados usados na matriz da nave no 0.90.
+- [ ] PvP Web em Pages HTTPS depende de um host WSS; o teste confirmado é nativo/local. Reavaliar no fechamento de 1.0 se essa rota faz parte do alvo de lançamento.
+- [ ] Auditoria visual e teste de uso com a janela completa do jogo em desktop/mobile; comparar com os requisitos e referências do usuário no 0.91.
+- [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
