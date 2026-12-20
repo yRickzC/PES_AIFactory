@@ -12,7 +12,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var events := Rect2(Vector2(width - margin - help_width - gap - events_width, margin), Vector2(events_width, 42.0))
 	var inventory := Rect2(Vector2(events.position.x - gap - inventory_width, margin), Vector2(inventory_width, 42.0))
 	var status_width := minf(460.0, maxf(92.0, inventory.position.x - margin - gap))
-	var status_height := 54.0
+	var status_height := 116.0
 	var widget_height := 42.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var help := Rect2(Vector2(width - margin - help_width, margin), Vector2(help_width, widget_height))

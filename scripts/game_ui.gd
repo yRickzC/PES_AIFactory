@@ -20,7 +20,7 @@ var _inventory_open := false
 var _help_open := false
 var _top_status: Label
 var _status_hint: Label
-var _status_panel: PanelContainer
+var _status_panel: Panel
 var _inventory_panel: Control
 var _npc_panel: Control
 var _market_panel: Control
@@ -53,7 +53,6 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_build_help()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	call_deferred("_layout_after_frame")
 
 func refresh(game: Node) -> void:
 	_game = game
@@ -165,11 +164,16 @@ func open_npc_dialogue(villager: Dictionary) -> void:
 	refresh(_game)
 
 func _build_top_status() -> void:
-	_status_panel = PanelContainer.new()
+	_status_panel = Panel.new()
 	_status_panel.add_theme_stylebox_override("panel", PanelStyle.make(Color("20312c"), Color("a9bd91")))
 	_status_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_status_panel)
 	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.offset_left = 12.0
+	column.offset_top = 8.0
+	column.offset_right = -12.0
+	column.offset_bottom = -8.0
 	column.add_theme_constant_override("separation", 2)
 	_status_panel.add_child(column)
 	_top_status = Label.new()
@@ -393,8 +397,3 @@ func _layout() -> void:
 	_events_panel.size = layout["events_panel"].size
 	_help_panel.position = layout["help_panel"].position
 	_help_panel.size = layout["help_panel"].size
-
-func _layout_after_frame() -> void:
-	await get_tree().process_frame
-	if is_inside_tree():
-		_layout()

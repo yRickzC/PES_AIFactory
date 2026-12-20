@@ -15,7 +15,6 @@ func _ready() -> void:
 	_ensure_ship_workshop_ui()
 	_ensure_ship_route_ui()
 	_refresh_hud()
-	game_ui.call_deferred("_layout_after_frame")
 	queue_redraw()
 
 
