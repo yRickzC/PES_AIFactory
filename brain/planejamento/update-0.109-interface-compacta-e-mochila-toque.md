@@ -51,7 +51,7 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 - [x] Corrigir instruções de mouse/toque e verificar as ações da mochila.
 - [x] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
 - [x] Cobrir em regressão que mochila/configurações escondem e restauram o HUD principal.
-- [ ] Cobrir em regressão que o atalho da Sala PvP também some e volta com modais.
+- [x] Cobrir em regressão que o atalho da Sala PvP também some e volta com modais.
 
 ### Verificação e entrega
 
@@ -64,4 +64,4 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 ## Estado
 
-Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento do HUD principal estão implementados e publicados; 43 verificações e os exports passaram. A auditoria compacta encontrou o botão independente da Sala PvP sobre o X; falta integrá-lo à regra modal, publicar e repetir a inspeção. O 0.109 continua abaixo da 1.0.
+Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento de HUD principal/Sala PvP estão implementados localmente; as 43 verificações passaram, incluindo a nova regressão do botão PvP. A revisão publicada anterior passou smoke, exports e Pages em Actions `50632521181`; o follow-up PvP ainda aguarda push, workflow, exports e inspeção visual. O 0.109 continua abaixo da 1.0.
