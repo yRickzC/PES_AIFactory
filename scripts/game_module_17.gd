@@ -372,7 +372,6 @@ func _create_hud() -> void:
 	raid_alarm_player.volume_db = -13.0
 	add_child(raid_alarm_player)
 
-
 func _wildlife_hud_text() -> String:
 	var companion_index := _companion_index(selected_companion_id)
 	var companion_text := "sem companheiro"

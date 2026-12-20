@@ -122,6 +122,12 @@ func _advance_factory_extraction(cell: Vector2i, building: Dictionary, kind: Str
 	return false
 
 
+func _smelter_accepts_belt_input(smelter: Dictionary, item_id: String) -> bool:
+	if _normalize_smelter_recipe_mode(smelter.get("smelter_recipe_mode", "automatic")) == "spectrum_analysis":
+		return periodic_element_by_product_id.has(item_id)
+	return ORE_KINDS.has(item_id)
+
+
 func _advance_factory_logistics(cell: Vector2i, building: Dictionary, kind: String, delta: float) -> bool:
 	if not ["belt", "fast_belt", "belt_splitter", "belt_merger", "belt_crossing", "storage_depot"].has(kind):
 		return false
@@ -141,7 +147,7 @@ func _advance_factory_logistics(cell: Vector2i, building: Dictionary, kind: Stri
 					buildings[destination_cell] = destination
 					building["cargo"] = ""
 					building["timer"] = 0.0
-				elif str(destination.get("kind", "")) == "smelter" and ORE_KINDS.has(cargo):
+				elif str(destination.get("kind", "")) == "smelter" and _smelter_accepts_belt_input(destination, cargo):
 					var ore_buffer: Dictionary = destination.get("ore_buffer", {})
 					if _ore_buffer_count(ore_buffer) < 6:
 						ore_buffer[cargo] = int(ore_buffer.get(cargo, 0)) + 1

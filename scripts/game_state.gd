@@ -46,7 +46,7 @@ const CHROMIUM_ORE_ID: String = "element_024_cr_ore"
 const TIN_ORE_ID: String = "element_050_sn_ore"
 const BRONZE_BAR_ID: String = "bronze_bar"
 const URANIUM_INGOT_ID: String = "element_092_u_ingot"
-const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "bronze_bar"]
+const SMELTER_RECIPE_MODES: Array[String] = ["automatic", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "bronze_bar", "spectrum_analysis"]
 const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
 const WILDLIFE_SPAWN_SEQUENCE: Array[String] = ["grazer", "grazer", "grazer", "skitter", "skitter", "stalker", "stalker"]
 const CREATURE_NAME_PREFIXES: Array[String] = ["va", "mo", "ki", "ra", "zu", "te", "lo", "shi"]
@@ -128,7 +128,7 @@ const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
-const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate", "stone_pickaxe", "stone_sword", "belt", "field_boots", "guard_brooch"]
+const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate", "stone_pickaxe", "stone_sword", "belt", "field_boots", "guard_brooch", "spectral_data"]
 const REFINED_FUEL_VALUE: int = 3
 const RAIL_TRAIN_CAPACITY: int = 8
 const RAIL_TRAIN_FUEL_CAPACITY: int = 4
@@ -248,6 +248,7 @@ var inventory: Dictionary = {
 	"nichrome_bar": 0,
 	"nickel_wire": 0,
 	"bronze_bar": 0,
+	"spectral_data": 0,
 }
 var inventory_layout: Array = []
 var player_equipment: Dictionary = {"legs": "", "accessory": ""}
