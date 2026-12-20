@@ -14,7 +14,7 @@ Completar o equipamento do personagem com peças visíveis, fabricáveis e útei
 
 - Separar o equipamento do jogador em **Cabeça**, **Peito**, **Pernas** e **três espaços de acessório**. O equipamento de companheiros mantém seu sistema próprio.
 - Preservar as botas de trilha (`field_boots`) no slot de pernas e o broche de guarda (`guard_brooch`) no primeiro acessório.
-- Adicionar um capacete de cobre (`copper_cap`, +1 defesa), um peitoral de ferro (`iron_vest`, +2 defesa), um amuleto de corrida (`runner_charm`, +10% velocidade) e um pingente de prospecção (`prospector_charm`, +15% velocidade de mineração).
+- Adicionar um capacete de cobre (`copper_cap`, +1 defesa), um peitoral de ferro (`iron_vest`, +2 defesa), um amuleto de corrida (`runner_charm`, +10% velocidade) e um pingente de prospecção (`prospector_charm`, +1 tile de alcance para minerar).
 - Permitir uma instância de cada peça equipada. Somar velocidade de botas/amuleto com teto de bônus de 30%; defesa nunca reduz um golpe recebido abaixo de 1 ponto. O broche conserva sua redução de 1 ponto para ataques de pelo menos 2.
 - Fabricar cada peça com materiais já existentes: capacete com placas de cobre/ferro, peitoral com placas de ferro, amuleto com fio de cobre e circuito, pingente com pedra e cobre. Mostrar custo e bônus na receita e no tooltip do slot.
 - Criar ícones pixelados 16×16 distintos para as novas peças e diferenciar visualmente os espaços de armadura e acessórios vazios/equipados.
@@ -25,7 +25,7 @@ Completar o equipamento do personagem com peças visíveis, fabricáveis e útei
 - Mobile: tocar no slot da mochila para selecionar e depois tocar no slot de equipamento; tocar em slot ocupado devolve a peça para a mochila.
 - Recusar tipo incorreto, peça duplicada ou operação durante batalha. Se todos os slots estiverem ocupados ao devolver a peça substituída, aumentar a mochila em um slot antes de confirmar a troca; não consumir nem descartar itens.
 - Preservar a mochila de 9×3 e a hotbar por slots com quantidades, ordem, pilhas e drag-and-drop. Crafting permanece na lista/grade atual.
-- Mostrar os totais de defesa, velocidade e mineração no painel de equipamento, além do bônus de cada peça.
+- Mostrar os totais de defesa, velocidade e alcance de mineração no painel de equipamento, além do bônus de cada peça.
 
 ### Save e compatibilidade
 
@@ -53,7 +53,7 @@ Completar o equipamento do personagem com peças visíveis, fabricáveis e útei
 
 - Testar fabricação, colocação no slot correto, rejeição de slot incompatível, substituição e expansão da mochila quando a troca devolve uma peça com todos os slots ocupados.
 - Testar drag-and-drop e pilhas no desktop; seleção e toque nos slots em layout mobile retrato/paisagem.
-- Testar bônus individuais, limite de velocidade, defesa mínima e bloqueio de equipamento durante batalha.
+- Testar bônus individuais, limite de velocidade, defesa mínima, alcance de mineração e bloqueio de equipamento durante batalha.
 - Testar save/load v56 e migração v55, incluindo o equipamento de companheiros e o restante do inventário.
 - Rodar a suíte completa, atualizar o Graphify, exportar Android/Web/Windows e conferir a Actions/Pages antes de seguir para outra versão.
 
