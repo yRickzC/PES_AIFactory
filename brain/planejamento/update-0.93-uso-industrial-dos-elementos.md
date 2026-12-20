@@ -77,4 +77,4 @@ As rotas antigas continuam disponíveis. A análise espectral do 0.90 continua a
 
 ## Estado
 
-Planejado e documentado depois de 0.92 ficar estável em `master` (`5def05a`, Actions `50574184614`). O código deste pacote começa depois do push desta documentação.
+Implementado localmente: as quatro classes têm rotas de refino; combustível, casco, gerador e scanner consomem os novos materiais; correias e depósitos os transportam; sprites 16×16 e save v57 foram adicionados. A suíte completa local passou, inclusive as regressões de inventário arrastável, crafting separado e seis slots de equipamento. A validação de Android, Web, Windows e Pages na Actions ainda precisa passar antes de declarar o pacote estável. O plano foi publicado antes do código em `3257af3`.
