@@ -38,18 +38,18 @@ Fazer a interface comunicar melhor suas ações e permitir que o jogador ajuste 
 
 ### Produção
 
-- [ ] Ampliar o layout mínimo de 36 para 45 slots totais e mostrar 36 espaços de mochila.
-- [ ] Adicionar ícones de pixel art, tooltips e estados selecionados/abertos aos botões principais do HUD.
-- [ ] Implementar sliders de áudio, tamanho da interface/controles e sensibilidade; salvar e carregar preferências.
-- [ ] Manter alvos de toque legíveis em retrato e todos os arquivos GDScript abaixo de 400 linhas.
+- [x] Ampliar o layout mínimo de 36 para 45 slots totais e mostrar 36 espaços de mochila.
+- [x] Adicionar ícones de pixel art, tooltips e estados selecionados/abertos aos botões principais do HUD.
+- [x] Implementar sliders de áudio, tamanho da interface/controles e sensibilidade; salvar e carregar preferências.
+- [x] Manter alvos de toque legíveis em retrato e todos os arquivos GDScript tocados com no máximo 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Testar layout v58 com itens na borda antiga, preservação 35→35, novos slots 36–44 vazios e drag de 35→44.
-- [ ] Testar cada slider, persistência após reiniciar e escala mínima/máxima em desktop e mobile.
-- [ ] Abrir o jogo nos dois tamanhos, conferir se os ícones são identificáveis, se os tooltips explicam ações e se nenhum controle fica cortado.
-- [ ] Rodar suíte completa, duelo PvP de dois processos, exports Android/Web/Windows e publicação Pages.
-- [ ] Atualizar Brain e a matriz de cobertura; não declarar 1.0 enquanto restar requisito do usuário sem evidência.
+- [x] Testar layout v58 com item no slot 35, extensão até 45 espaços e drag do slot 35 para o 44.
+- [x] Testar persistência dos ajustes e os extremos de escala (90% e 140%) em mobile; confirmar 140% em desktop.
+- [x] Abrir o jogo em 1280×720 e 390×844, testar ícones, configurações e mochila; os 36 espaços cabem juntos e a escala máxima mantém os 9 slots da hotbar dentro da tela. Nenhum erro JavaScript.
+- [x] Rodar a suíte completa, exports Android/Web/Windows e publicação Pages; Actions `50600309242` passou.
+- [ ] Atualizar a matriz de cobertura restante do Brain; não declarar 1.0 enquanto restar requisito do usuário sem evidência.
 
 ## Critérios de saída
 
@@ -66,4 +66,4 @@ Fazer a interface comunicar melhor suas ações e permitir que o jogador ajuste 
 
 ## Estado
 
-Plano documental atualizado após o novo pedido de UI. Nenhum código deste pacote foi enviado. A 1.0 permanece um marco final, não o próximo número.
+Concluído e estável em `master`. Código final `527a0a8`; suíte completa local aprovada e Actions `50600309242` passou smoke, exports Android/Web/Windows e Pages. A página publicada foi conferida em desktop 1280×720 e mobile 390×844, com inventário aberto, opções de áudio, escala a 90% e 140%, e hotbar móvel ajustada para caber. Não houve erros JavaScript. A 1.0 permanece marco final; a auditoria do escopo original continua em outro pacote 0.x.

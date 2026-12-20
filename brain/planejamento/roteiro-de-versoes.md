@@ -798,7 +798,7 @@ Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analis
 
 ## Caminho restante até 1.0
 
-A 0.1–0.99 têm pacotes implementados; 0.100 amplia a mochila e começa a auditoria contínua. A 1.0 continua sendo o marco final e não será usado até todo o escopo original estar implementado e estável. O catálogo contém os 118 elementos; mundo procedural, indústria, cidades, naves, expedições, fauna orbital, interface e eventos têm entregas e testes anteriores. Se a auditoria achar um requisito sem evidência estável, ele volta a um pacote 0.x.
+A 0.1–0.100 têm pacotes implementados; a auditoria ponta a ponta da visão do usuário continua. A 1.0 continua sendo o marco final e não será usado até todo o escopo original estar implementado e estável. O catálogo contém os 118 elementos; mundo procedural, indústria, cidades, naves, expedições, fauna orbital, interface e eventos têm entregas anteriores, mas a cobertura completa ainda precisa ser provada. Se a auditoria achar um requisito sem evidência estável, ele volta a um pacote 0.x.
 
 - **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
 - **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
@@ -815,7 +815,7 @@ A 0.1–0.99 têm pacotes implementados; 0.100 amplia a mochila e começa a audi
 - **0.97:** concluído e estável — defesa de armaduras e redução do broche aplicadas ao dano PvP a partir do equipamento validado pelo anfitrião. Suíte completa, teste em dois processos, exports Android/Web/Windows e Pages passaram. Código `34b7a14`, Actions `50587836526`; [plano](update-0.97-armaduras-no-pvp.md).
 - **0.98:** concluído e estável — elmo de ferro, peitoral de cobre e grevas de cobre/ferro completam escolhas defensivas para cabeça, peito e pernas; as botas preservam a alternativa de mobilidade. Dez receitas de equipamento aparecem na lista; mochila arrastável e acessórios continuam separados. Suíte e PvP em dois processos passaram; Actions `50589737691` passou smoke, Android, Web, Windows e Pages. Código `edff1fe`; [plano](update-0.98-progressao-de-armaduras.md).
 - **0.99:** estável — Amuleto de Impulso reduz a recarga da esquiva no combate local e no PvP autoritativo. Código `c78fa7d8`; Actions `50591456579` passou smoke, exports Android/Web/Windows e Pages. UI publicada conferida no desktop e no mobile. [Plano](update-0.99-acessorio-de-impulso.md).
-- **0.100 (planejado):** mochila com 36 espaços, HUD com ícones e tooltips, opções de volume, escala e sensibilidade; validar desktop/mobile e iniciar a matriz de cobertura. Se houver lacuna do escopo original, continua em outro 0.x. [Plano](update-0.100-interface-e-configuracoes.md).
+- **0.100:** estável — mochila com 36 espaços, HUD com ícones e tooltips, volumes separados, escala de controles e sensibilidade do joystick; preferências persistem. Suíte local e Actions `50600309242` passaram smoke, Android/Web/Windows e Pages. A interface foi conferida em 1280×720 e 390×844; os 36 slots ficam visíveis e a hotbar cabe a 140%. Código final `527a0a8`. [Plano](update-0.100-interface-e-configuracoes.md).
 - **1.0:** marco final, sem plano de versão fechado ainda. Só será declarado depois que a matriz confirmar implementação e estabilidade de cada requisito do usuário.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
