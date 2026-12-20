@@ -374,7 +374,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.94
+## Gaps verificados após o 0.95
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
@@ -388,4 +388,6 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Equipar armaduras de cabeça/peito/pernas e três acessórios com drag-and-drop e seleção por toque, efeitos úteis, migração v55→v56 e testes de slots, atributos e salvamento no 0.92.
 - [x] Uso industrial das saídas periódicas por quatro famílias de origem: liga estrutural, combustível, célula isotópica e malha de ressonância, com consumidores reais no casco, gerador, scanner e na logística (0.93).
 - [x] Interface de fabricação em lista, independente da mochila drag-and-drop e dos slots de armadura/acessório (0.94).
+- [x] Duas armas com ataques e habilidades distintos, martelo craftável, adaptação limitada e esquivável do Guardião, e migração v57→v58 (0.95).
+- [ ] Confirmar e polir as interações de mochila, equipamento e receitas conforme a clarificação do usuário: referências inspiram a experiência, sem exigir cópia literal; crafting permanece em lista, mochila arrastável e armaduras/acessórios equipáveis (0.96).
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.

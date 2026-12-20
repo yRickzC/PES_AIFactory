@@ -57,4 +57,4 @@ Adicionar uma segunda arma corpo a corpo que possa ser fabricada na lista, carre
 
 ## Estado
 
-Planejado após o 0.94 ficar estável em `master` (`9934974`, Actions `50578270663`). Implementação começa após este documento ser publicado.
+Estável em `master` no código `340ddd2`, após o plano `0e46241`. A suíte completa local passou; Actions `50581701682` passou smoke, exports Android/Web/Windows e Pages. A página publicada abriu em desktop e mobile, mostrou a receita do martelo na lista, os seis espaços de equipamento e a mochila 9×3 arrastável, sem erros JavaScript.
