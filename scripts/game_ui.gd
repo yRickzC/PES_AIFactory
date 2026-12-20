@@ -33,6 +33,7 @@ var _hotbar_scroll: ScrollContainer
 var _item_hotbar: Control
 var _quickbar: HBoxContainer
 var _action_pad: GridContainer
+var _action_buttons: Dictionary = {}
 var _inventory_button: Button
 var _help_button: Button
 var _events_button: Button
@@ -88,6 +89,8 @@ func refresh(game: Node) -> void:
 		_inventory_panel.call("refresh_inventory")
 	if _item_hotbar != null:
 		_item_hotbar.call("refresh", game)
+	if _action_buttons.has("jump"):
+		(_action_buttons["jump"] as Button).visible = _touch_enabled and bool(game.call("_jump_accessory_equipped"))
 	if _market_panel != null:
 		_market_panel.visible = bool(game.get("market_open"))
 		if _market_panel.visible:
@@ -284,12 +287,8 @@ func _build_touch_controls() -> void:
 	_action_pad.add_theme_constant_override("h_separation", 6)
 	_action_pad.add_theme_constant_override("v_separation", 6)
 	_root.add_child(_action_pad)
-	_add_action_button(_action_pad, "Atacar", "attack", Vector2(74.0, 38.0))
-	_add_action_button(_action_pad, "Interagir", "interact", Vector2(74.0, 38.0))
-	_add_action_button(_action_pad, "Esquiva", "dodge", Vector2(74.0, 38.0))
-	_add_action_button(_action_pad, "Habilidade", "skill", Vector2(74.0, 38.0))
-	_add_action_button(_action_pad, "Caverna", "cave", Vector2(74.0, 38.0))
-	_add_action_button(_action_pad, "Comida", "eat", Vector2(74.0, 38.0))
+	var action_button_size := Vector2(74.0, 32.0 if get_viewport().get_visible_rect().size.y <= 500.0 else 38.0)
+	for action in [["Atacar", "attack"], ["Interagir", "interact"], ["Esquiva", "dodge"], ["Habilidade", "skill"], ["Caverna", "cave"], ["Comida", "eat"], ["", "jump"]]: _add_action_button(_action_pad, action[0], action[1], action_button_size)
 
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
 	var button := _button(label)
@@ -297,6 +296,7 @@ func _add_action_button(parent: Control, label: String, action: String, button_s
 	button.add_theme_font_size_override("font_size", 11)
 	button.pressed.connect(func(): action_requested.emit(action))
 	parent.add_child(button)
+	button.name = action; button.icon = HudIconArt.texture_for("leap") if action == "jump" else null; button.text = "" if action == "jump" else label; button.tooltip_text = "Salto duplo" if action == "jump" else label; _action_buttons[action] = button
 	return button
 
 func _add_build_button(label: String, kind: String) -> void:

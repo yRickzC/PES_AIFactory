@@ -19,6 +19,7 @@ const ITEM_DATA := {
 	"copper_greaves": {"slot": "legs", "name": "grevas de cobre", "effect": "+1 defesa", "defense": 1},
 	"iron_greaves": {"slot": "legs", "name": "grevas de ferro", "effect": "+2 defesa", "defense": 2},
 	"impulse_charm": {"slot": "accessory", "name": "amuleto de impulso", "effect": "-35% recarga da esquiva", "dodge_cooldown_multiplier": 0.65},
+	"vector_leap_charm": {"slot": "accessory", "name": "amuleto de salto", "effect": "salto e segundo impulso sobre água", "double_leap": true},
 	"runner_charm": {"slot": "accessory", "name": "amuleto de corrida", "effect": "+10% velocidade", "speed": 0.1},
 	"prospector_charm": {"slot": "accessory", "name": "pingente de prospecção", "effect": "+1 tile de alcance para minerar", "mining_reach": 1.0},
 }
@@ -33,6 +34,7 @@ const RECIPE_DATA := [
 	{"action": "craft_copper_greaves", "item_id": "copper_greaves", "title": "Grevas de cobre", "cost": "2 placas de cobre + 1 fio Cu", "ingredients": ["copper_plate", "copper_plate", "copper_wire"]},
 	{"action": "craft_iron_greaves", "item_id": "iron_greaves", "title": "Grevas de ferro", "cost": "3 placas de ferro", "ingredients": ["iron_plate", "iron_plate", "iron_plate"]},
 	{"action": "craft_impulse_charm", "item_id": "impulse_charm", "title": "Amuleto de impulso", "cost": "1 chapa de aço + 1 circuito + 1 fio Cu", "ingredients": ["steel_plate", "circuit", "copper_wire"]},
+	{"action": "craft_vector_leap_charm", "item_id": "vector_leap_charm", "title": "Salto vetorial", "cost": "1 bronze + 1 circuito + 1 fio Ni", "ingredients": ["bronze_bar", "circuit", "nickel_wire"]},
 	{"action": "craft_runner_charm", "item_id": "runner_charm", "title": "Amuleto", "cost": "2 fios Cu + 1 circuito", "ingredients": ["copper_wire", "copper_wire", "circuit"]},
 	{"action": "craft_prospector_charm", "item_id": "prospector_charm", "title": "Prospecção", "cost": "1 pedra + 1 placa Cu", "ingredients": ["stone", "copper_plate"]},
 ]

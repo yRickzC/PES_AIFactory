@@ -10,7 +10,7 @@ static func texture_for(item_id: String) -> Texture2D:
 		return _cache[item_id]
 	if ["structural_alloy", "isotope_cell", "resonance_lattice"].has(item_id):
 		return PeriodicIndustryArt.texture_for(item_id)
-	if not ["field_boots", "guard_brooch", "copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "impulse_charm", "runner_charm", "prospector_charm"].has(item_id):
+	if not ["field_boots", "guard_brooch", "copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "impulse_charm", "vector_leap_charm", "runner_charm", "prospector_charm"].has(item_id):
 		return PixelArt.inventory_texture(item_id)
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.0, 0.0, 0.0, 0.0))
@@ -24,6 +24,7 @@ static func texture_for(item_id: String) -> Texture2D:
 		"copper_greaves": _draw_copper_greaves(image)
 		"iron_greaves": _draw_iron_greaves(image)
 		"impulse_charm": _draw_impulse_charm(image)
+		"vector_leap_charm": _draw_vector_leap_charm(image)
 		"runner_charm": _draw_runner_charm(image)
 		"prospector_charm": _draw_prospector_charm(image)
 	var texture := ImageTexture.create_from_image(image)
@@ -137,6 +138,17 @@ static func _draw_impulse_charm(image: Image) -> void:
 	_rect(image, 6, 13, 4, 2, Color("302e36"))
 	_rect(image, 2, 6, 2, 2, Color("f6d36e"))
 	_rect(image, 12, 8, 2, 2, Color("f6d36e"))
+
+
+static func _draw_vector_leap_charm(image: Image) -> void:
+	_rect(image, 3, 10, 5, 3, Color("302e36"))
+	_rect(image, 4, 8, 5, 3, Color("54a989"))
+	_rect(image, 5, 8, 2, 2, Color("d9f09b"))
+	_rect(image, 8, 6, 3, 3, Color("f4d071"))
+	_rect(image, 10, 4, 3, 3, Color("f4d071"))
+	_rect(image, 12, 2, 2, 2, Color("f4d071"))
+	_rect(image, 10, 9, 4, 2, Color("397987"))
+	_rect(image, 13, 8, 2, 4, Color("397987"))
 
 
 static func _draw_runner_charm(image: Image) -> void:

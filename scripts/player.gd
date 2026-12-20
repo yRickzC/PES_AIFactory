@@ -6,6 +6,8 @@ const PixelToolArt = preload("res://scripts/pixel_tool_art.gd")
 const MOVE_SPEED: float = 185.0
 const DODGE_DURATION: float = 0.24
 const DODGE_COOLDOWN: float = 1.05
+const LEAP_DURATION: float = 0.34
+const LEAP_PEAK: float = 22.0
 
 var look_direction: Vector2 = Vector2.RIGHT
 var dodge_direction: Vector2 = Vector2.RIGHT
@@ -17,6 +19,14 @@ var idle_phase: float = 0.0
 var action_time_left: float = 0.0
 var action_item_id: String = ""
 var moving: bool = false
+var leap_remaining: float = 0.0
+var leap_elapsed: float = 0.0
+var leap_height: float = 0.0
+var leap_origin: Vector2 = Vector2.ZERO
+var leap_target: Vector2 = Vector2.ZERO
+var leap_target_cell: Vector2i = Vector2i.ZERO
+var leap_direction: Vector2i = Vector2i.RIGHT
+var leap_boost_available := false
 
 const ACTION_SWING_SECONDS := 0.24
 
@@ -45,6 +55,10 @@ func _process(delta: float) -> void:
 		moving = false
 		if action_time_left > 0.0:
 			queue_redraw()
+		return
+	if leap_remaining > 0.0:
+		_advance_leap(delta)
+		moving = true
 		return
 	var keyboard_direction := Vector2.ZERO
 	if Input.is_physical_key_pressed(KEY_A):
@@ -106,6 +120,53 @@ func is_dodging() -> bool:
 	return dodge_remaining > 0.0
 
 
+func is_leaping() -> bool:
+	return leap_remaining > 0.0
+
+
+func has_air_boost() -> bool:
+	return leap_boost_available
+
+
+func start_leap(target: Vector2, target_cell: Vector2i, direction: Vector2i) -> void:
+	leap_origin = global_position
+	leap_target = target
+	leap_target_cell = target_cell
+	leap_direction = direction
+	leap_elapsed = 0.0
+	leap_remaining = LEAP_DURATION
+	leap_boost_available = true
+	leap_height = 0.0
+	queue_redraw()
+
+
+func extend_leap(target: Vector2, target_cell: Vector2i) -> bool:
+	if not is_leaping() or not leap_boost_available:
+		return false
+	leap_origin = global_position
+	leap_target = target
+	leap_target_cell = target_cell
+	leap_elapsed = 0.0
+	leap_remaining = LEAP_DURATION
+	leap_boost_available = false
+	leap_height = 0.0
+	queue_redraw()
+	return true
+
+
+func _advance_leap(delta: float) -> void:
+	leap_elapsed = minf(LEAP_DURATION, leap_elapsed + delta)
+	var progress := clampf(leap_elapsed / LEAP_DURATION, 0.0, 1.0)
+	global_position = leap_origin.lerp(leap_target, progress)
+	leap_height = sin(progress * PI) * LEAP_PEAK
+	leap_remaining = maxf(0.0, LEAP_DURATION - leap_elapsed)
+	if leap_remaining <= 0.0:
+		global_position = leap_target
+		leap_height = 0.0
+		leap_boost_available = false
+	queue_redraw()
+
+
 func play_action(item_id: String) -> void:
 	action_item_id = item_id
 	action_time_left = ACTION_SWING_SECONDS
@@ -127,11 +188,12 @@ func _selected_item_id() -> String:
 
 func _draw() -> void:
 	var bob := sin(walk_phase) * 1.6 if moving else sin(idle_phase) * 0.5
-	draw_rect(Rect2(Vector2(-20.0, 12.0), Vector2(40.0, 7.0)), Color(0.05, 0.1, 0.08, 0.34))
+	var shadow_width := 40.0 - leap_height * 0.35
+	draw_rect(Rect2(Vector2(-shadow_width * 0.5, 12.0), Vector2(shadow_width, 7.0)), Color(0.05, 0.1, 0.08, 0.34))
 	var frame := posmod(floori(walk_phase * 0.5), 2) if moving else 0
 	var sprite := PixelActorArt.player_texture(_facing_index(), frame, action_time_left > 0.0)
 	var tint := Color(0.82, 0.96, 0.9, 0.92) if dodge_remaining > 0.0 else Color.WHITE
-	draw_texture_rect(sprite, Rect2(Vector2(-20.0, -40.0 + bob), Vector2(40.0, 52.0)), false, tint)
+	draw_texture_rect(sprite, Rect2(Vector2(-20.0, -40.0 + bob - leap_height), Vector2(40.0, 52.0)), false, tint)
 	_draw_held_item(bob)
 
 
@@ -160,7 +222,7 @@ func _draw_held_item(bob: float) -> void:
 		swing = lerpf(-0.78, 0.78, clampf(progress, 0.0, 1.0))
 	var tool_direction := forward.rotated(swing)
 	var hand_offsets: Array[Vector2] = [Vector2(14.0, 4.0), Vector2(-15.0, -2.0), Vector2(15.0, -2.0), Vector2(9.0, -17.0)]
-	var hand := hand_offsets[_facing_index()] + Vector2(0.0, bob) + tool_direction * 2.0
+	var hand := hand_offsets[_facing_index()] + Vector2(0.0, bob - leap_height) + tool_direction * 2.0
 	draw_rect(Rect2(hand - Vector2(2.5, 2.5), Vector2(5.0, 5.0)), Color("293831"))
 	draw_rect(Rect2(hand - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), Color("f0bd8b"))
 	if holds_tool:

@@ -60,6 +60,13 @@ static func texture_for(icon_name: String) -> Texture2D:
 			for index in range(4, 12):
 				_rect(image, index, index, 2, 2, Color("f3d276"))
 				_rect(image, 14 - index, index, 2, 2, Color("f3d276"))
+		"leap":
+			_rect(image, 2, 10, 5, 3, Color("263c32"))
+			_rect(image, 3, 8, 5, 3, Color("87b774"))
+			_rect(image, 6, 6, 3, 3, Color("f3d276"))
+			_rect(image, 8, 4, 3, 3, Color("f3d276"))
+			_rect(image, 10, 2, 3, 3, Color("f3d276"))
+			_rect(image, 11, 8, 3, 2, Color("87b774"))
 	return ImageTexture.create_from_image(image)
 
 

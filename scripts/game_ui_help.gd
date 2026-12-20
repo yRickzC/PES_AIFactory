@@ -22,7 +22,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	title.add_theme_font_size_override("font_size", 18)
 	column.add_child(title)
 	var instructions := Label.new()
-	instructions.text = "MOVER · joystick esquerdo ou WASD\nCOLHER · toque/clique num recurso\nCONSTRUIR · escolha na barra e toque no terreno\nMOCHILA · confira itens e receitas\nCOMBATE · use as ações do lado direito"
+	instructions.text = "MOVER · joystick esquerdo ou WASD\nCOLHER · toque/clique num recurso\nCONSTRUIR · escolha na barra e toque no terreno\nMOCHILA · confira itens e receitas\nCOMBATE · use as ações do lado direito\nSALTO · Alt ou ícone, com amuleto equipado"
 	instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	instructions.add_theme_color_override("font_color", Color("f2f0df"))
 	instructions.add_theme_font_size_override("font_size", 14)

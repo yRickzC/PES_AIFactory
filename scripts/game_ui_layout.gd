@@ -43,15 +43,17 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, 42.0))
 	var hotbar_width := width - margin * 2.0 if touch_enabled else minf(470.0, width - margin * 2.0)
 	var hotbar_x := margin if touch_enabled else (width - hotbar_width) * 0.5
-	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 200.0
+	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 250.0
 	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
 	var stick := Rect2()
 	var actions := Rect2()
 	if touch_enabled:
 		var stick_size := clampf(minf(width * 0.34, height * 0.30), 96.0, 128.0)
 		stick = Rect2(Vector2(margin, height - margin - stick_size), Vector2(stick_size, stick_size))
-		var action_size := Vector2(184.0, 150.0)
-		actions = Rect2(Vector2(width - margin - action_size.x, height - margin - action_size.y), action_size)
+		var action_size := Vector2(184.0, 146.0)
+		var action_y := hotbar_y + 58.0
+		if height > 500.0: action_size.y = 174.0
+		actions = Rect2(Vector2(width - margin - action_size.x, action_y), action_size)
 	var panel_width := minf(780.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
 	var panel_height := minf(660.0, height - margin * 2.0)
 	var inventory_panel := Rect2(Vector2((width - panel_width) * 0.5, (height - panel_height) * 0.5), Vector2(panel_width, panel_height))

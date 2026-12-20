@@ -1,4 +1,4 @@
-extends "res://scripts/game_module_50.gd"
+extends "res://scripts/game_module_51.gd"
 
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
 
@@ -213,6 +213,8 @@ func _input(event: InputEvent) -> void:
 				_cycle_companion()
 			KEY_SPACE:
 				_player_attack()
+			KEY_ALT:
+				_on_mobile_action("jump")
 			KEY_X:
 				if current_layer == "cave" or _in_expedition_cavern() or _hammer_skill_available() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
 					_use_weapon_skill()
