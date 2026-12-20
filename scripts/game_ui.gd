@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal action_requested(action: String)
+signal modal_state_changed(modal_open: bool)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
@@ -41,6 +42,7 @@ var _events_button: Button
 var _settings_ui: RefCounted
 var _build_buttons: Dictionary = {}
 var _last_selected_building := ""
+var _last_modal_open := false
 
 func setup(game: Node, enable_touch: bool) -> void:
 	_game = game
@@ -102,7 +104,11 @@ func refresh(game: Node) -> void:
 	_refresh_inventory_button()
 	_refresh_event_button()
 	_refresh_build_buttons()
-	ModalVisibility.apply(not is_modal_open(), [_status_panel, _inventory_button, _events_button, _help_button, _hotbar_scroll, _item_hotbar], _settings_ui.call("button"), _stick, _action_pad)
+	var modal_open := is_modal_open()
+	ModalVisibility.apply(not modal_open, [_status_panel, _inventory_button, _events_button, _help_button, _hotbar_scroll, _item_hotbar], _settings_ui.call("button"), _stick, _action_pad)
+	if modal_open != _last_modal_open:
+		_last_modal_open = modal_open
+		modal_state_changed.emit(modal_open)
 
 func contains_screen_point(point: Vector2) -> bool: return _contains_point(_root, point)
 func is_modal_open() -> bool: return _inventory_open or _help_open or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
@@ -130,7 +136,6 @@ func _contains_point(node: Node, point: Vector2) -> bool:
 		if _contains_point(child, point):
 			return true
 	return false
-
 func toggle_inventory() -> void:
 	_settings_ui.call("close")
 	_inventory_open = not _inventory_open
@@ -146,7 +151,6 @@ func toggle_inventory() -> void:
 		_inventory_panel.call("open")
 	HelpUI.update_button(_help_button, _help_open)
 	refresh(_game)
-
 func toggle_help() -> void:
 	_settings_ui.call("close")
 	_help_open = not _help_open
@@ -161,7 +165,6 @@ func toggle_help() -> void:
 		_root.move_child(_help_panel, _root.get_child_count() - 1)
 	HelpUI.update_button(_help_button, _help_open)
 	refresh(_game)
-
 func open_npc_dialogue(villager: Dictionary) -> void:
 	_settings_ui.call("close")
 	_inventory_open = false
@@ -175,7 +178,6 @@ func open_npc_dialogue(villager: Dictionary) -> void:
 	_on_move_direction(Vector2.ZERO)
 	_root.move_child(_npc_panel, _root.get_child_count() - 1)
 	refresh(_game)
-
 func _build_top_status() -> void:
 	_status_panel = Panel.new()
 	_status_panel.add_theme_stylebox_override("panel", PanelStyle.make(Color("20312c"), Color("a9bd91")))
@@ -228,7 +230,6 @@ func _build_inventory() -> void:
 	_events_panel.close_requested.connect(func(): _events_panel.visible = false)
 	_events_panel.visible = false
 	_root.add_child(_events_panel)
-
 func toggle_events() -> void:
 	_settings_ui.call("close")
 	var open := not _events_panel.visible
@@ -243,7 +244,6 @@ func toggle_events() -> void:
 		_events_panel.call("refresh", _game)
 		_root.move_child(_events_panel, _root.get_child_count() - 1)
 	refresh(_game)
-
 func _build_quickbar() -> void:
 	_hotbar_scroll = ScrollContainer.new()
 	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO

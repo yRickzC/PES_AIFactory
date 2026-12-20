@@ -83,10 +83,8 @@ func _verify_core_43() -> bool:
 	var pvp_ui: Node = game.get("pvp_session").get_node("PvpSessionUI")
 	var pvp_toggle: Control = pvp_ui.get("_toggle_button")
 	main_ui.call("toggle_inventory")
-	pvp_ui.call("_process", 0.0)
 	var pvp_toggle_hidden := not pvp_toggle.visible
 	main_ui.call("toggle_inventory")
-	pvp_ui.call("_process", 0.0)
 	var pvp_toggle_restored := pvp_toggle.visible
 	TouchAuditSettings.save_values(previous_settings)
 	game.queue_free()
