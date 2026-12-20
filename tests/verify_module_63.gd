@@ -72,7 +72,7 @@ func _verify_core_33() -> bool:
 	var payload: Variant = JSON.parse_string(file.get_as_text()) if file != null else null
 	if file != null:
 		file.close()
-	var saved := payload is Dictionary and int(payload.get("save_version", 0)) == 58 and int((payload.get("inventory", {}) as Dictionary).get("stone_hammer", 0)) == 1
+	var saved := payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION and int((payload.get("inventory", {}) as Dictionary).get("stone_hammer", 0)) == 1
 	if payload is Dictionary:
 		var old_inventory: Dictionary = payload.get("inventory", {})
 		old_inventory.erase("stone_hammer")

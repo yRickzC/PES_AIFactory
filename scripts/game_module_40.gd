@@ -197,6 +197,7 @@ func _draw_planetary_expedition() -> void:
 			match int(expedition_terrain.get(cell, TERRAIN_WATER)):
 				TERRAIN_WATER: tile_kind = "water"
 				TERRAIN_ROCK: tile_kind = "rock"
+				TERRAIN_LAVA: tile_kind = "lava"
 			var biome := str(expedition_biomes.get(cell, BIOME_HIGHLANDS))
 			var variant := posmod(cell.x * 17 + cell.y * 31 + seed_value, 4)
 			draw_texture_rect(PixelArt.terrain_texture(tile_kind, biome, variant), tile_rect, false)

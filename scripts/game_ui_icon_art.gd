@@ -110,6 +110,14 @@ static func texture_for(icon_name: String) -> Texture2D:
 			_rect(image, 3, 8, 4, 4, Color("87b774"))
 			_rect(image, 7, 5, 4, 7, Color("87b774"))
 			_rect(image, 10, 7, 4, 5, Color("f3d276"))
+		"factory":
+			_rect(image, 2, 7, 12, 7, Color("263c32"))
+			_rect(image, 3, 8, 10, 5, Color("87b774"))
+			_rect(image, 3, 4, 3, 4, Color("e1d9b9"))
+			_rect(image, 8, 2, 3, 6, Color("f3d276"))
+			_rect(image, 4, 9, 2, 2, Color("263c32"))
+			_rect(image, 8, 9, 2, 2, Color("263c32"))
+			_rect(image, 11, 9, 1, 2, Color("263c32"))
 		"close":
 			for index in range(4, 12):
 				_rect(image, index, index, 2, 2, Color("f3d276"))

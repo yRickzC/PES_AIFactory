@@ -14,6 +14,7 @@ var _details: Label
 var _biome_row: HBoxContainer
 var _biome_label: Label
 var _fauna_status: Label
+var _factory_status: Label
 var _layer_button: Button
 var _attack_button: Button
 var _dungeon_button: Button
@@ -67,6 +68,16 @@ func setup(game: Node) -> void:
 	_fauna_status.add_theme_color_override("font_color", Color("b8e8a3"))
 	_fauna_status.add_theme_font_size_override("font_size", 11)
 	_column.add_child(_fauna_status)
+	var factory_row := HBoxContainer.new()
+	factory_row.add_theme_constant_override("separation", 5)
+	_column.add_child(factory_row)
+	factory_row.add_child(_make_icon("factory", "Fábrica local, energia e clima"))
+	_factory_status = Label.new()
+	_factory_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_factory_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_factory_status.add_theme_color_override("font_color", Color("e8d49d"))
+	_factory_status.add_theme_font_size_override("font_size", 11)
+	factory_row.add_child(_factory_status)
 	_layer_button = _action_button("Descer à caverna", "_toggle_cave_layer")
 	_column.add_child(_layer_button)
 	_attack_button = _action_button("Atacar criatura", "_player_attack")
@@ -146,6 +157,7 @@ func refresh(body_id: String = "") -> void:
 	_biome_label.text = "Biomas: " + " · ".join(biome_names) if not biome_names.is_empty() else "Biomas: não detectados"
 	_biome_row.visible = bool(report.get("has_surface", false))
 	_fauna_status.text = str(_game.call("_expedition_fauna_summary"))
+	_factory_status.text = str(_game.call("_expedition_factory_summary"))
 	_layer_button.text = str(_game.call("_expedition_layer_button_text"))
 	_layer_button.disabled = not bool(_game.call("_can_toggle_expedition_layer"))
 	var fauna_actions_enabled := bool(_game.call("_expedition_can_use_fauna"))

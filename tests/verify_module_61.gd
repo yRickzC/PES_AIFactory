@@ -165,7 +165,7 @@ func _verify_periodic_save(game: Node, mineral_product: String) -> bool:
 	var payload: Variant = JSON.parse_string(save_file.get_as_text()) if save_file != null else null
 	if save_file != null:
 		save_file.close()
-	var saved_ok := payload is Dictionary and int(payload.get("save_version", 0)) == 58
+	var saved_ok := payload is Dictionary and int(payload.get("save_version", 0)) == CURRENT_SAVE_VERSION
 	if saved_ok:
 		var saved_inventory: Dictionary = payload.get("inventory", {})
 		var saved_buildings: Array = payload.get("buildings", [])
