@@ -3,11 +3,12 @@ extends Node
 signal state_changed(view: Dictionary)
 
 const DEFAULT_PORT: int = 8910
-const PROTOCOL_VERSION: int = 3
+const PROTOCOL_VERSION: int = 4
 const SYNC_INTERVAL: float = 0.08
 const MAX_POSITION_STEP: float = 80.0
 const WORLD_PIXEL_SIZE: float = 2560.0
 const WeaponCatalog = preload("res://scripts/player_weapon_catalog.gd")
+const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
 const SessionUIScript = preload("res://scripts/pvp_session_ui.gd")
 const SessionUtils = preload("res://scripts/pvp_session_utils.gd")
 const AvatarSyncScript = preload("res://scripts/pvp_session_avatars.gd")
@@ -199,6 +200,7 @@ func _local_player_state() -> Dictionary:
 		"position": local_player.global_position,
 		"facing": Vector2(local_player.get("look_direction")).normalized(),
 		"weapon": WeaponCatalog.equipped_weapon(_game),
+		"equipment": EquipmentCatalog.normalize_equipment(_game.get("player_equipment")),
 	}
 
 
@@ -222,7 +224,7 @@ func _accept_remote_position(state: Dictionary, sender_id: int) -> Dictionary:
 	var weapon := str(state.get("weapon", ""))
 	if not WeaponCatalog.WEAPONS.has(weapon):
 		weapon = ""
-	return {"position": candidate, "facing": facing, "weapon": weapon}
+	return {"position": candidate, "facing": facing, "weapon": weapon, "equipment": EquipmentCatalog.normalize_equipment(state.get("equipment", {}))}
 
 
 func _with_duel_visual(peer_id: int, state: Dictionary) -> Dictionary:

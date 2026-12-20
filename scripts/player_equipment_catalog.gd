@@ -59,6 +59,19 @@ static func can_equip(slot_key: String, item_id: String) -> bool:
 	return not item.is_empty() and str(item.get("slot", "")) == slot_type(slot_key)
 
 
+static func normalize_equipment(value: Variant) -> Dictionary:
+	var source: Dictionary = value if value is Dictionary else {}
+	var normalized := empty_equipment()
+	var seen := {}
+	for slot_variant in SLOT_DATA:
+		var slot_key := str(slot_variant.get("key", ""))
+		var item_id := str(source.get(slot_key, ""))
+		if can_equip(slot_key, item_id) and not seen.has(item_id):
+			normalized[slot_key] = item_id
+			seen[item_id] = true
+	return normalized
+
+
 static func item_name(item_id: String) -> String:
 	return str(ITEM_DATA.get(item_id, {}).get("name", ""))
 
@@ -69,6 +82,26 @@ static func item_effect(item_id: String) -> String:
 
 static func defense_bonus(item_id: String) -> int:
 	return int(ITEM_DATA.get(item_id, {}).get("defense", 0))
+
+
+static func total_defense(equipment: Variant) -> int:
+	var result := 0
+	for item_variant in normalize_equipment(equipment).values():
+		result += defense_bonus(str(item_variant))
+	return result
+
+
+static func damage_reduction_bonus(item_id: String) -> int:
+	return int(ITEM_DATA.get(item_id, {}).get("damage_reduction", 0))
+
+
+static func damage_taken(raw_damage: int, equipment: Variant) -> int:
+	var normalized := normalize_equipment(equipment)
+	var damage := maxi(1, raw_damage - total_defense(normalized))
+	if raw_damage >= 2:
+		for item_variant in normalized.values():
+			damage = maxi(1, damage - damage_reduction_bonus(str(item_variant)))
+	return damage
 
 
 static func movement_bonus(item_id: String) -> float:

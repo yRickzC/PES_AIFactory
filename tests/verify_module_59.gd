@@ -77,6 +77,9 @@ func _verify_core_29() -> bool:
 	var invalid_weapon := _send_command(control_path, commands, "host", "check_invalid_weapon")
 	if not await _wait_action(host_path, invalid_weapon, 1000) or not bool(_read_status(host_path).get("last_action", {}).get("accepted", false)):
 		return _pvp_duel_fail(pids, files, "o anfitrião aceitou uma arma ou dano adulterado")
+	var invalid_equipment := _send_command(control_path, commands, "host", "check_invalid_equipment")
+	if not await _wait_action(host_path, invalid_equipment, 1000) or not bool(_read_status(host_path).get("last_action", {}).get("accepted", false)):
+		return _pvp_duel_fail(pids, files, "o anfitrião aceitou equipamento incompatível, duplicado ou estatísticas adulteradas")
 	var equip_hammer := _send_command(control_path, commands, "client", "equip_hammer")
 	if not await _wait_action(client_path, equip_hammer, 1000):
 		return _pvp_duel_fail(pids, files, "o convidado não selecionou o martelo")
@@ -119,19 +122,36 @@ func _verify_core_29() -> bool:
 		return _pvp_duel_fail(pids, files, "a vida temporária não foi restaurada")
 	if int(_read_status(client_path).get("sword", 0)) != 1 or int(_read_status(client_path).get("hammer", 0)) != 1 or str(_read_status(client_path).get("duel", {}).get("local_weapon", "")) != "stone_hammer":
 		return _pvp_duel_fail(pids, files, "a reconexão alterou o inventário")
+	var equip_armor := _send_command(control_path, commands, "client", "equip_armor")
+	if not await _wait_action(client_path, equip_armor, 1000) or not await _wait_duel_number(client_path, "local_defense", 2, 1800) or not await _wait_duel_number(host_path, "opponent_defense", 2, 1800):
+		return _pvp_duel_fail(pids, files, "peitoral e broche não sincronizaram como defesa validada")
+	var gear_range := _send_command(control_path, commands, "client", "move_close")
+	if not await _wait_action(client_path, gear_range, 1000):
+		return _pvp_duel_fail(pids, files, "o convidado não entrou no alcance do teste de mitigação")
+	var host_hammer := _send_command(control_path, commands, "host", "equip_hammer")
+	if not await _wait_action(host_path, host_hammer, 1000):
+		return _pvp_duel_fail(pids, files, "o anfitrião não selecionou o martelo para testar mitigação combinada")
 	await create_timer(0.8).timeout
-	_send_command(control_path, commands, "host", "attack")
-	if not await _wait_duel_number(client_path, "local_hp", 1, 1800):
-		return _pvp_duel_fail(pids, files, "o combate não retomou após reconectar")
-	await create_timer(0.8).timeout
+	_send_command(control_path, commands, "host", "attack_skill")
+	if not await _wait_duel_number(client_path, "local_hp", 2, 1800) or not str(_read_status(client_path).get("message", "")).contains("Equipamento reduziu 3 de dano"):
+		return _pvp_duel_fail(pids, files, "a armadura não mitigou dano ou não mostrou o feedback")
+	await create_timer(1.0).timeout
+	var basic_attack := _send_command(control_path, commands, "host", "attack")
+	if not await _wait_action(host_path, basic_attack, 1000) or not await _wait_duel_number(client_path, "local_hp", 1, 1800):
+		return _pvp_duel_fail(pids, files, "a proteção alterou o dano básico inesperadamente")
+	await create_timer(1.0).timeout
 	_send_command(control_path, commands, "host", "attack")
 	if not await _wait_duel_number(client_path, "local_respawn_sequence", 1, 1800):
 		return _pvp_duel_fail(pids, files, "a derrota não acionou retorno ao ponto inicial")
-	var final_client := _read_status(client_path)
-	var passed := int(final_client.get("duel", {}).get("local_hp", -1)) == 6 and absf(float(final_client.get("x", 0.0)) - 176.0) < 2.0 and int(final_client.get("sword", 0)) == 1
+	var respawn_client := _read_status(client_path)
+	var final_client := respawn_client.duplicate(true)
+	var passed := int(respawn_client.get("duel", {}).get("local_hp", -1)) == 6 and absf(float(respawn_client.get("x", 0.0)) - 176.0) < 2.0 and int(respawn_client.get("sword", 0)) == 1
 	await create_timer(1.3).timeout
+	var restore_sword := _send_command(control_path, commands, "host", "equip_sword")
+	if not await _wait_action(host_path, restore_sword, 1000):
+		return _pvp_duel_fail(pids, files, "o anfitrião não voltou à espada para testar o retorno")
 	_send_command(control_path, commands, "host", "attack")
-	if not await _wait_duel_number(client_path, "local_hp", 4, 1800):
+	if not await _wait_duel_number(client_path, "local_hp", 5, 1800):
 		return _pvp_duel_fail(pids, files, "não preparou o estado para expiração do retorno")
 	_send_command(control_path, commands, "client", "leave")
 	if not await _wait_status(host_path, "hosting", 2500):
@@ -148,7 +168,7 @@ func _verify_core_29() -> bool:
 	passed = passed and int(final_client.get("duel", {}).get("local_hp", -1)) == 6 and int(final_client.get("sword", 0)) == 1 and int(final_client.get("hammer", 0)) == 1
 	_kill_processes(pids)
 	_remove_files(files)
-	return _expect(passed, "Update 0.96: sword and hammer use authoritative PvP attacks, skills, range and cooldown while reconnect preserves weapon selection. client=%s" % final_client)
+	return _expect(passed, "Update 0.97: PvP armor and guard brooch mitigate damage on the host while weapon combat, reconnect and equipment state remain stable. respawn=%s client=%s" % [respawn_client, final_client])
 
 
 func _start_duel_agent(executable: String, project_path: String, role: String, port: int, control_path: String, status_path: String, ready_path: String) -> int:

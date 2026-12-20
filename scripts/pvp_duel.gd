@@ -1,6 +1,7 @@
 extends Node
 
 const WeaponCatalog = preload("res://scripts/player_weapon_catalog.gd")
+const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
 
 const MAX_HEALTH: int = 6
 const ATTACK_RANGE: float = 54.0
@@ -112,6 +113,8 @@ func get_view() -> Dictionary:
 		"opponent_dodging": float(opponent.get("dodge_until", 0.0)) > _now(),
 		"local_weapon": _safe_weapon_id(own.get("weapon", "")),
 		"opponent_weapon": _safe_weapon_id(opponent.get("weapon", "")),
+		"local_defense": EquipmentCatalog.total_defense(own.get("equipment", {})),
+		"opponent_defense": EquipmentCatalog.total_defense(opponent.get("equipment", {})),
 		"local_respawn_sequence": int(own.get("respawn_sequence", 0)),
 		"opponent_respawn_sequence": int(opponent.get("respawn_sequence", 0)),
 	}
@@ -154,6 +157,7 @@ func _new_player_state(initial_state: Dictionary, token: String) -> Dictionary:
 		"spawn": position_value,
 		"facing": Vector2(initial_state.get("facing", Vector2.RIGHT)),
 		"weapon": _safe_weapon_id(initial_state.get("weapon", "")),
+		"equipment": EquipmentCatalog.normalize_equipment(initial_state.get("equipment", {})),
 		"attack_ready_at": 0.0,
 		"skill_ready_at": 0.0,
 		"dodge_ready_at": 0.0,
@@ -165,7 +169,7 @@ func _new_player_state(initial_state: Dictionary, token: String) -> Dictionary:
 
 
 func _transport_state(state: Dictionary) -> Dictionary:
-	return {"position": Vector2(state.get("position", Vector2.ZERO)), "facing": Vector2(state.get("facing", Vector2.LEFT)), "weapon": _safe_weapon_id(state.get("weapon", ""))}
+	return {"position": Vector2(state.get("position", Vector2.ZERO)), "facing": Vector2(state.get("facing", Vector2.LEFT)), "weapon": _safe_weapon_id(state.get("weapon", "")), "equipment": EquipmentCatalog.normalize_equipment(state.get("equipment", {}))}
 
 
 func _sync_server_positions() -> void:
@@ -178,6 +182,7 @@ func _sync_server_positions() -> void:
 		state["position"] = Vector2(network_state.get("position", state.get("position", Vector2.ZERO)))
 		state["facing"] = Vector2(network_state.get("facing", state.get("facing", Vector2.LEFT)))
 		state["weapon"] = _safe_weapon_id(network_state.get("weapon", ""))
+		state["equipment"] = EquipmentCatalog.normalize_equipment(network_state.get("equipment", state.get("equipment", {})))
 		_server_players[peer_id] = state
 
 
@@ -191,6 +196,7 @@ func _public_player_states() -> Dictionary:
 			"position": Vector2(state.get("position", Vector2.ZERO)),
 			"spawn": Vector2(state.get("spawn", Vector2.ZERO)),
 			"weapon": _safe_weapon_id(state.get("weapon", "")),
+			"equipment": EquipmentCatalog.normalize_equipment(state.get("equipment", {})),
 			"dodge_until": float(state.get("dodge_until", 0.0)),
 			"hit_sequence": int(state.get("hit_sequence", 0)),
 			"respawn_sequence": int(state.get("respawn_sequence", 0)),
@@ -234,7 +240,9 @@ func _apply_attack(attacker_id: int, skill: bool) -> bool:
 		return false
 	if float(target.get("invulnerable_until", 0.0)) > now:
 		return false
-	var damage := int(profile.get("damage", 1))
+	var raw_damage := int(profile.get("damage", 1))
+	var damage := EquipmentCatalog.damage_taken(raw_damage, target.get("equipment", {}))
+	var mitigated_damage := maxi(0, raw_damage - damage)
 	target["hp"] = maxi(0, int(target.get("hp", MAX_HEALTH)) - damage)
 	target["invulnerable_until"] = now + HIT_INVULNERABILITY
 	target["hit_sequence"] = int(target.get("hit_sequence", 0)) + 1
@@ -247,7 +255,10 @@ func _apply_attack(attacker_id: int, skill: bool) -> bool:
 		_report(target_id, "Você foi derrotado e voltou ao ponto de partida sem perder itens.")
 		_report(attacker_id, "Rival derrotado; ele voltou ao início da sala.")
 	else:
-		_report(target_id, "Golpe recebido: %d/%d de vida." % [int(target["hp"]), MAX_HEALTH])
+		var message := "Golpe recebido: %d/%d de vida." % [int(target["hp"]), MAX_HEALTH]
+		if mitigated_damage > 0:
+			message += " Equipamento reduziu %d de dano." % mitigated_damage
+		_report(target_id, message)
 		_report(attacker_id, "%s PvP confirmado: %d de dano." % [_attack_name(weapon_id, skill), damage])
 	_server_players[target_id] = target
 	return true
