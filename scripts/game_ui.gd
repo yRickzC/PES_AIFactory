@@ -53,7 +53,7 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_build_help()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	call_deferred("_layout")
+	call_deferred("_layout_after_frame")
 
 func refresh(game: Node) -> void:
 	_game = game
@@ -393,3 +393,8 @@ func _layout() -> void:
 	_events_panel.size = layout["events_panel"].size
 	_help_panel.position = layout["help_panel"].position
 	_help_panel.size = layout["help_panel"].size
+
+func _layout_after_frame() -> void:
+	await get_tree().process_frame
+	if is_inside_tree():
+		_layout()

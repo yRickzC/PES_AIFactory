@@ -70,8 +70,10 @@ Plano publicado após a estabilidade do 0.90; a Actions #190 passou no smoke, ex
 - Em retrato mobile (390×844), a página Web preserva a área de jogo 16:9 numa faixa central de 390×219; os controles touch ficam pequenos. Corrigir o aspecto expandido do viewport para usar a altura disponível.
 - Correção implementada: o HUD agenda um novo layout depois do primeiro frame e o cartão estabiliza em 460×116; o projeto usa aspecto expandido para telas altas.
 - O teste local completo passou com regressão que impede o cartão inicial de cobrir o mundo. O export Web local não está disponível porque esta máquina não tem os templates Godot 4.7.2; a Actions #191 exportou e publicou o baseline antes desta correção.
+- A Actions #192 encontrou diferença do Godot 4.4.1: o primeiro `call_deferred` ainda media o rótulo antes de a altura estabilizar, então a nova regressão falhou. A correção agora espera um frame e agenda o layout novamente depois do refresh inicial; a suíte local 4.7.2 passou e o workflow da correção está pendente.
 - A interface Android física, o gesto de arrastar itens com objetos presentes e a leitura visual de Windows ainda precisam de evidência. O build Web permite conferir os controles touch, mas não substitui teste em aparelho físico.
+- O usuário esclareceu que a fabricação pode continuar em lista ou grade, mas a mochila precisa aceitar arraste e soltura, e o equipamento do jogador precisa ter armaduras e múltiplos acessórios. Hoje há mochila 9×3 com drag and drop, botas no slot de pernas e um único slot de acessório; faltam peças de cabeça/peito e outros espaços de acessório. Registrar isso para o próximo pacote antes de 1.0.
 
-## Próxima correção 0.91
+## Próximo estado
 
-Aguardar Actions do código 0.91 e conferir o Web publicado em desktop, inventário sem o F3 aberto e retrato mobile. Manter 1.0 bloqueada se os controles continuarem pequenos ou qualquer requisito continuar sem evidência.
+Aguardar Actions do código 0.91 e conferir o Web publicado em desktop, inventário sem o F3 aberto e retrato mobile. Depois abrir o pacote de equipamento do jogador com slots de armadura e acessórios; manter 1.0 bloqueada se qualquer requisito continuar sem evidência.
