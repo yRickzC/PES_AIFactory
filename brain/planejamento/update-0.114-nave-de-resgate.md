@@ -33,4 +33,8 @@ A oficina inicial só abre em uma plataforma orbital construída e depois de lib
 
 ## Estado
 
-Implementação local concluída. A suíte Godot passou nos 47 grupos de regressão, incluindo layouts touch de 320×568, 390×844 e 480×320. A conferência dos exports e do deploy continua pendente no GitHub Actions; o export Web local não rodou porque faltam os templates de exportação da versão Godot 4.7.2 instalada neste ambiente.
+Concluído e estável no código `072c5f2`. A suíte Godot passou nos 47 grupos de regressão. O Actions `50664488502` passou smoke, exports Android/Web/Windows e deploy Pages. A publicação respondeu HTTP 200, título `AIFactory`, um canvas e zero erros JavaScript; foi inspecionada em 1280×720, 320×568 e 480×320.
+
+### Revisão de usabilidade solicitada depois do 0.114
+
+A repetição do pedido sobre ícones, volume e tamanho de botões já estava coberta pelo 0.113. Na build publicada do 0.114, o botão de configurações por ícone abriu no desktop, retrato touch e landscape touch. Foram conferidos volume geral, música, efeitos, escala da interface, sensibilidade do joystick e escala independente dos botões; o slider de botões mudou a 110% e permaneceu ao fechar/reabrir. Em 320×568, a tela rola até `Restaurar padrões`. Sem alteração de código necessária para este pedido; referências e decisões continuam em `update-0.113-auditoria-usabilidade.md`.
