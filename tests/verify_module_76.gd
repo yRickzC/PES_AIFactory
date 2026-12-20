@@ -17,7 +17,7 @@ func _verify_core_46() -> bool:
 			var rect: Rect2 = layout[key]
 			layout_bounds_ok = layout_bounds_ok and rect.size.x >= 44.0 and rect.size.y >= 44.0 and rect.position.x >= 0.0 and rect.position.y >= 0.0 and rect.end.x <= viewport_size.x and rect.end.y <= viewport_size.y
 		var action_size: Vector2 = layout["action_button_size"]
-		layout_bounds_ok = layout_bounds_ok and action_size.y >= 44.0 and (layout["actions"] as Rect2).end.y <= viewport_size.y
+		layout_bounds_ok = layout_bounds_ok and action_size.y >= 48.0 and (layout["actions"] as Rect2).end.y <= viewport_size.y
 	var narrow: Dictionary = layouts[0]
 	var narrow_status: Rect2 = narrow["status"]
 	var narrow_inventory: Rect2 = narrow["inventory"]
@@ -25,7 +25,7 @@ func _verify_core_46() -> bool:
 	var narrow_settings: Rect2 = narrow["settings"]
 	var narrow_help: Rect2 = narrow["help"]
 	var narrow_buildbar: Rect2 = narrow["buildbar"]
-	var narrow_top_ok := narrow_status.size.x >= 190.0 and narrow_status.size.y >= 90.0 and narrow_inventory.position.x > narrow_status.end.x and narrow_events.position.y == narrow_inventory.position.y and narrow_settings.position.y >= narrow_inventory.end.y and narrow_help.position.y == narrow_settings.position.y and narrow_buildbar.position.y >= narrow_settings.end.y
+	var narrow_top_ok := narrow_status.size.x >= 190.0 and narrow_status.size.y >= 98.0 and narrow_inventory.size.x >= 48.0 and narrow_events.size.x >= 48.0 and narrow_inventory.position.x > narrow_status.end.x and narrow_events.position.y == narrow_inventory.position.y and narrow_settings.position.y >= narrow_inventory.end.y and narrow_help.position.y == narrow_settings.position.y and narrow_buildbar.position.y >= narrow_settings.end.y
 	var portrait_controls_separate := not (narrow["actions"] as Rect2).intersects(narrow["stick"] as Rect2)
 	var game: Node = MAIN_SCENE.instantiate()
 	root.add_child(game)
@@ -46,8 +46,10 @@ func _verify_core_46() -> bool:
 		buttons_readable = buttons_readable and button.get_theme_font_size("font_size") >= 13 and button.icon != null and not button.tooltip_text.is_empty()
 	var settings_controller: Variant = ui.get("_settings_ui")
 	var narrow_panel: Control = CompactInventoryPanelScript.new()
-	root.add_child(narrow_panel)
 	narrow_panel.call("setup", game, true, 320.0)
+	root.add_child(narrow_panel)
+	narrow_panel.call("configure_panel_width", 300.0)
+	narrow_panel.position = Vector2(10.0, 10.0)
 	narrow_panel.size = Vector2(300.0, 548.0)
 	narrow_panel.call("open")
 	await process_frame
@@ -61,8 +63,11 @@ func _verify_core_46() -> bool:
 	var narrow_toggle: Control = narrow_panel.get("_view_toggle")
 	var narrow_grid: GridContainer = narrow_panel.get("_grid")
 	var grid_fits := true
+	var touch_slots_readable := narrow_grid.columns == 5
 	for slot_variant in narrow_grid.get_children():
-		grid_fits = grid_fits and (slot_variant as Control).get_global_rect().end.x <= panel_rect.end.x + 1.0
+		var slot: Control = slot_variant
+		grid_fits = grid_fits and slot.get_global_rect().end.x <= panel_rect.end.x + 1.0
+		touch_slots_readable = touch_slots_readable and slot.custom_minimum_size.x >= 48.0
 	narrow_toggle.emit_signal("pressed")
 	await process_frame
 	var recipe_page: Control = narrow_panel.get("_recipe_page")
@@ -70,8 +75,28 @@ func _verify_core_46() -> bool:
 	var recipe_rows: VBoxContainer = recipe_scroll.get_child(0)
 	var first_craft_button: Control = (recipe_rows.get_child(0) as HBoxContainer).get_child(1)
 	var recipe_fits := first_craft_button.get_global_rect().end.x <= panel_rect.end.x + 1.0
-	var compact_inventory_ok := upper is VBoxContainer and inventory_summary.get_parent() == panel_column and CompactInventoryPanelScript.uses_stacked_layout(320.0) and CompactInventoryPanelScript.uses_stacked_layout(360.0) and not CompactInventoryPanelScript.uses_stacked_layout(390.0) and narrow_close.get_global_rect().end.x <= panel_rect.end.x + 1.0 and narrow_toggle.get_global_rect().end.x <= panel_rect.end.x + 1.0 and grid_fits and recipe_fits
+	var compact_inventory_ok := upper is VBoxContainer and inventory_summary.get_parent() == panel_column and CompactInventoryPanelScript.uses_stacked_layout(320.0) and CompactInventoryPanelScript.uses_stacked_layout(360.0) and not CompactInventoryPanelScript.uses_stacked_layout(390.0) and narrow_close.get_global_rect().end.x <= panel_rect.end.x + 1.0 and narrow_toggle.get_global_rect().end.x <= panel_rect.end.x + 1.0 and grid_fits and touch_slots_readable and recipe_fits
 	narrow_panel.queue_free()
+	var scaled_layout: Dictionary = NarrowHudLayout.responsive_layout(Vector2(320.0, 568.0), Vector2(320.0, 568.0), true, 1.4, 1.0)
+	var scaled_root := Control.new()
+	root.add_child(scaled_root)
+	scaled_root.scale = Vector2.ONE * float(scaled_layout["scale_factor"])
+	var scaled_panel: Control = CompactInventoryPanelScript.new()
+	scaled_panel.call("setup", game, true, 320.0)
+	scaled_root.add_child(scaled_panel)
+	var scaled_panel_rect: Rect2 = scaled_layout["inventory_panel"]
+	scaled_panel.position = scaled_panel_rect.position
+	scaled_panel.call("configure_panel_width", scaled_panel_rect.size.x)
+	scaled_panel.size = scaled_panel_rect.size
+	scaled_panel.call("open")
+	await process_frame
+	var scaled_bounds: Rect2 = scaled_panel.get_global_rect()
+	var scaled_minimum := scaled_panel.get_minimum_size()
+	var scaled_grid: GridContainer = scaled_panel.get("_grid")
+	var scaled_columns := scaled_grid.columns
+	var scaled_ui_fits := scaled_bounds.position.x >= 0.0 and scaled_bounds.position.y >= 0.0 and scaled_bounds.end.x <= 320.0 and scaled_bounds.end.y <= 568.0 and scaled_columns == 3
+	scaled_panel.queue_free()
+	scaled_root.queue_free()
 	var settings_panel: Control = settings_controller.call("panel")
 	var sliders: Dictionary = settings_panel.get("_sliders")
 	var settings_readable := true
@@ -109,4 +134,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and compact_inventory_ok and scale_live and button_scale_live and settings_live, "Update 0.112 should keep readable phone controls, fit the backpack at 320 px and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s inventory=%s ui_scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, compact_inventory_ok, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and compact_inventory_ok and scaled_ui_fits and scale_live and button_scale_live and settings_live, "Update 0.113 should keep 48 px touch controls, fit the backpack at 320 px across UI scale values and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s inventory=%s scaled=%s rect=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, compact_inventory_ok, scaled_ui_fits, scaled_bounds, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])

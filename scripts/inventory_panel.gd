@@ -13,14 +13,17 @@ const HudLayout = preload("res://scripts/game_ui_layout.gd")
 
 var _game: Node
 var _touch_enabled := false
+var _panel_width_hint := -1.0
 var _grid: GridContainer
 var _hotbar_grid: GridContainer
+var _hotbar_scroll: ScrollContainer
 var _inventory_body: VBoxContainer
 var _recipe_page: VBoxContainer
 var _view_toggle: Button
 var _equipment_panel: Control
 var _recipe_book: RefCounted
 var _summary: Label
+var _title_label: Label
 var _selection_hint: Label
 var _split_button: Button
 var _recipe_buttons: Dictionary = {}
@@ -36,8 +39,9 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	if measured_width <= 0.0:
 		measured_width = HudLayout.display_area_size(Vector2(DisplayServer.window_get_size())).x
 	var stacked_layout := uses_stacked_layout(measured_width)
+	_panel_width_hint = minf(420.0 if touch_enabled else 780.0, maxf(1.0, measured_width - 20.0))
 	_recipe_book = InventoryRecipeBookScript.new()
-	_recipe_book.call("setup", game, touch_enabled)
+	_recipe_book.call("setup", game, touch_enabled, stacked_layout)
 	_recipe_book.connect("selection_requested", Callable(self, "_select_recipe"))
 	_recipe_book.connect("craft_requested", Callable(self, "_on_recipe_pressed"))
 	add_theme_stylebox_override("panel", PanelStyle.make(Color("e1d9b9", 0.99), Color("263c32")))
@@ -59,9 +63,10 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	title_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	title_icon.tooltip_text = "Inventário"
 	heading.add_child(title_icon)
-	var title := _label("INVENTÁRIO", 19, Color("294b3d"))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(title)
+	_title_label = _label("INVENTÁRIO", 19, Color("294b3d"))
+	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_label.tooltip_text = "Inventário"
+	heading.add_child(_title_label)
 	_view_toggle = IconArt.create_button("recipe", "Abrir receitas", touch_enabled)
 	_view_toggle.name = "InventoryRecipesToggle"
 	_view_toggle.pressed.connect(_toggle_page)
@@ -114,26 +119,27 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_inventory_body.add_child(scroll)
 	_grid = GridContainer.new()
-	_grid.columns = LayoutOps.BACKPACK_COLUMNS
+	_grid.columns = backpack_columns_for_width(_panel_width_hint, touch_enabled)
 	_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	_grid.add_theme_constant_override("v_separation", 3)
 	scroll.add_child(_grid)
 	var quick_heading := _label("BARRA RÁPIDA", 10, Color("526556"))
 	_inventory_body.add_child(quick_heading)
-	var hotbar_scroll := ScrollContainer.new()
-	hotbar_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hotbar_scroll.custom_minimum_size.y = 42.0
-	hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if touch_enabled else ScrollContainer.SCROLL_MODE_DISABLED
-	hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_inventory_body.add_child(hotbar_scroll)
+	_hotbar_scroll = ScrollContainer.new()
+	_hotbar_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_inventory_body.add_child(_hotbar_scroll)
 	_hotbar_grid = GridContainer.new()
-	_hotbar_grid.columns = LayoutOps.HOTBAR_SLOT_COUNT
+	_hotbar_grid.columns = quickbar_columns_for_width(_panel_width_hint, touch_enabled)
 	_hotbar_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
-	hotbar_scroll.add_child(_hotbar_grid)
+	_hotbar_grid.add_theme_constant_override("v_separation", 3)
+	_hotbar_scroll.add_child(_hotbar_grid)
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 5)
 	_inventory_body.add_child(footer)
 	_selection_hint = _label("Selecione um slot para dividir ou mover no toque.", 11, Color("526556"))
+	_selection_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if touch_enabled else TextServer.AUTOWRAP_OFF
 	_selection_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_selection_hint)
 	_split_button = _button("Dividir")
@@ -159,6 +165,14 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 
 static func uses_stacked_layout(display_width: float) -> bool:
 	return display_width <= 380.0
+
+
+func configure_panel_width(panel_width: float) -> void:
+	_panel_width_hint = maxf(1.0, panel_width)
+	if _title_label != null:
+		_title_label.visible = not (_touch_enabled and _panel_width_hint < 260.0)
+	if _grid != null:
+		refresh_inventory()
 
 
 func _toggle_page() -> void:
@@ -225,44 +239,72 @@ func refresh_inventory() -> void:
 	var layout := normalize_layout(layout_source, inventory)
 	if layout != layout_source:
 		_game.set("inventory_layout", layout.duplicate(true))
-	var signature := "%d:%.1f:%s" % [_selected_slot, slot_side_for_width(_slot_view_width(), _touch_enabled), JSON.stringify(layout)]
+	var panel_width := _slot_view_width()
+	var backpack_columns := backpack_columns_for_width(panel_width, _touch_enabled)
+	var backpack_slot_side := slot_side_for_width(panel_width, _touch_enabled)
+	var quickbar_columns := quickbar_columns_for_width(panel_width, _touch_enabled)
+	var quickbar_slot_side := quickbar_slot_side_for_width(panel_width, _touch_enabled)
+	var signature := "%d:%d:%.1f:%d:%.1f:%s" % [_selected_slot, backpack_columns, backpack_slot_side, quickbar_columns, quickbar_slot_side, JSON.stringify(layout)]
 	if signature != _layout_signature:
 		_layout_signature = signature
 		_selected_slot = clampi(_selected_slot, -1, layout.size() - 1)
+		_grid.columns = backpack_columns
+		_hotbar_grid.columns = quickbar_columns
+		_hotbar_scroll.custom_minimum_size.y = ceil(float(LayoutOps.HOTBAR_SLOT_COUNT) / float(quickbar_columns)) * quickbar_slot_side + float(ceil(float(LayoutOps.HOTBAR_SLOT_COUNT) / float(quickbar_columns)) - 1) * 3.0
 		_update_summary(inventory)
 		if _touch_enabled:
-			_selection_hint.text = "Toque no destino para mover · Dividir separa" if _selected_slot >= 0 else "Toque em dois espaços para mover"
+			_selection_hint.text = "Toque no destino" if _selected_slot >= 0 else "Toque em dois slots"
 		else:
 			_selection_hint.text = "Arraste para mover · botão direito divide uma pilha"
 		_split_button.disabled = _selected_slot < 0 or int(layout[_selected_slot].get("count", 0)) < 2
 		_clear_slots(_grid)
 		_clear_slots(_hotbar_grid)
 		for index in range(layout.size()):
-			_add_slot(_hotbar_grid if index < LayoutOps.HOTBAR_SLOT_COUNT else _grid, index, layout)
+			var parent_grid := _hotbar_grid if index < LayoutOps.HOTBAR_SLOT_COUNT else _grid
+			var item_slot_side := quickbar_slot_side if parent_grid == _hotbar_grid else backpack_slot_side
+			_add_slot(parent_grid, index, layout, item_slot_side)
 	else:
 		_update_summary(inventory)
 
 
-func _add_slot(parent_grid: GridContainer, index: int, layout: Array) -> void:
+func _add_slot(parent_grid: GridContainer, index: int, layout: Array, item_slot_side: float) -> void:
 	var slot: Button = InventorySlotScript.new()
-	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled, slot_side_for_width(_slot_view_width(), _touch_enabled))
+	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled, item_slot_side)
 	parent_grid.add_child(slot)
 
 
 func _slot_view_width() -> float:
+	if _panel_width_hint > 0.0:
+		return _panel_width_hint
 	if size.x > 0.0:
 		return size.x
 	if is_inside_tree():
-		return get_viewport_rect().size.x
+		return minf(420.0 if _touch_enabled else 780.0, maxf(1.0, get_viewport_rect().size.x - 20.0))
 	return 320.0 if _touch_enabled else 1280.0
+
+
+static func backpack_columns_for_width(panel_width: float, touch_enabled: bool) -> int:
+	if not touch_enabled:
+		return LayoutOps.BACKPACK_COLUMNS
+	var grid_width := maxf(1.0, panel_width - 50.0)
+	return clampi(floori((grid_width + 2.0) / 50.0), 3, LayoutOps.BACKPACK_COLUMNS)
+
+
+static func quickbar_columns_for_width(panel_width: float, touch_enabled: bool) -> int:
+	return mini(LayoutOps.HOTBAR_SLOT_COUNT, backpack_columns_for_width(panel_width, true)) if touch_enabled else LayoutOps.HOTBAR_SLOT_COUNT
 
 
 static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float:
 	if not touch_enabled:
 		return 36.0 if view_width <= 400.0 else 40.0
-	var panel_width := minf(420.0, maxf(1.0, view_width - 20.0))
-	var slot_gaps := float(LayoutOps.BACKPACK_COLUMNS - 1) * 2.0
-	return clampf((panel_width - 14.0 - slot_gaps) / LayoutOps.BACKPACK_COLUMNS, 26.0, 37.0)
+	var grid_width := maxf(1.0, view_width - 50.0)
+	var columns := backpack_columns_for_width(view_width, true)
+	var slot_gaps := float(columns - 1) * 2.0
+	return clampf((grid_width - slot_gaps) / columns, 48.0, 76.0)
+
+
+static func quickbar_slot_side_for_width(panel_width: float, touch_enabled: bool) -> float:
+	return slot_side_for_width(panel_width, touch_enabled)
 
 
 func _clear_slots(parent_grid: GridContainer) -> void:

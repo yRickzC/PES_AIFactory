@@ -9,6 +9,7 @@ const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
 
 var _game: Node
 var _touch_enabled := false
+var _compact_layout := false
 var _recipes: Array[Dictionary] = []
 var _craft_buttons: Dictionary = {}
 var _select_buttons: Dictionary = {}
@@ -18,9 +19,10 @@ var _list_rows: VBoxContainer
 var _selected_action := "craft_pickaxe"
 
 
-func setup(game: Node, touch_enabled: bool) -> void:
+func setup(game: Node, touch_enabled: bool, compact_layout := false) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
+	_compact_layout = compact_layout
 	_recipes = [
 		_recipe("craft_pickaxe", "Picareta", "stone_pickaxe", "2 madeira + 2 pedra", ["wood", "wood", "stone", "stone"]),
 		_recipe("craft_sword", "Espada", "stone_sword", "2 madeira + 1 pedra", ["wood", "wood", "stone"]),
@@ -67,7 +69,8 @@ func _add_preview(parent: Control) -> void:
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
 	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(40, 40)
+	var icon_side := 32.0 if _compact_layout else 40.0
+	icon.custom_minimum_size = Vector2(icon_side, icon_side)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -102,15 +105,17 @@ func _add_recipe_row(recipe: Dictionary) -> void:
 	selector.add_theme_stylebox_override("hover", PanelStyle.make(Color("f7edbf"), Color("e8a94c")))
 	var content := HBoxContainer.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.offset_left = 7.0
+	var content_margin := 4.0 if _compact_layout else 7.0
+	content.offset_left = content_margin
 	content.offset_top = 2.0
-	content.offset_right = -7.0
+	content.offset_right = -content_margin
 	content.offset_bottom = -2.0
-	content.add_theme_constant_override("separation", 8)
+	content.add_theme_constant_override("separation", 5 if _compact_layout else 8)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	selector.add_child(content)
 	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(32, 32)
+	var icon_side := 24.0 if _compact_layout else 32.0
+	icon.custom_minimum_size = Vector2(icon_side, icon_side)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -131,10 +136,11 @@ func _add_recipe_row(recipe: Dictionary) -> void:
 	selector.pressed.connect(func(): selection_requested.emit(action))
 	row.add_child(selector)
 	var craft := Button.new()
-	craft.text = "Fabricar"
-	craft.custom_minimum_size = Vector2(88, 66 if _touch_enabled else 60)
+	craft.text = "Fazer" if _compact_layout else "Fabricar"
+	craft.tooltip_text = "%s · fabricar" % str(recipe.get("title", action))
+	craft.custom_minimum_size = Vector2(64 if _compact_layout else 88, 66 if _touch_enabled else 60)
 	craft.focus_mode = Control.FOCUS_NONE
-	craft.add_theme_font_size_override("font_size", 10)
+	craft.add_theme_font_size_override("font_size", 9 if _compact_layout else 10)
 	craft.add_theme_stylebox_override("normal", PanelStyle.make(Color("c9e58d"), Color("527a4d")))
 	craft.add_theme_stylebox_override("hover", PanelStyle.make(Color("e0efb1"), Color("527a4d")))
 	craft.pressed.connect(func(): craft_requested.emit(action))

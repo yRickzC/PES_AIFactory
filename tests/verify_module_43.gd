@@ -38,8 +38,11 @@ func _verify_core_13() -> bool:
 	var hit_grazer := PixelActorArt.creature_texture("grazer", 0, 2, 0, true).get_image()
 	if not _expect(grazer.get_size() == Vector2i(32, 32) and grazer.get_data() != skitter.get_data() and grazer.get_data() != stalker.get_data() and grazer.get_data() != hit_grazer.get_data(), "Creatures should have separate silhouettes and a visible hit flash."):
 		return false
-	var mobile_slot_side := InventoryPanelScript.slot_side_for_width(320.0, true)
-	if not _expect(mobile_slot_side >= 26.0 and mobile_slot_side * 9.0 + 16.0 <= 286.0 and InventoryPanelScript.slot_side_for_width(1280.0, false) == 40.0, "Nine-column drag slots should fit the visible backpack grid while remaining larger on desktop than on a narrow mobile screen."):
+	var mobile_columns := InventoryPanelScript.backpack_columns_for_width(300.0, true)
+	var mobile_slot_side := InventoryPanelScript.slot_side_for_width(300.0, true)
+	var scaled_mobile_columns := InventoryPanelScript.backpack_columns_for_width(208.0, true)
+	var scaled_mobile_slot_side := InventoryPanelScript.slot_side_for_width(208.0, true)
+	if not _expect(mobile_columns == 5 and mobile_slot_side >= 48.0 and mobile_columns * mobile_slot_side + (mobile_columns - 1) * 2.0 <= 250.0 and scaled_mobile_columns == 3 and scaled_mobile_slot_side >= 48.0 and InventoryPanelScript.backpack_columns_for_width(1280.0, false) == 9 and InventoryPanelScript.slot_side_for_width(1280.0, false) == 40.0, "Backpack columns should reflow to 48 px mobile drag targets at normal and enlarged UI scales while retaining nine desktop columns."):
 		return false
 	var moved := InventoryPanelScript.move_stacks([{"item_id": "wood", "count": 3}, {}], 0, 1)
 	var split := InventoryPanelScript.split_stack_amount([{"item_id": "wood", "count": 4}, {}], 0, 1)

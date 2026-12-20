@@ -47,8 +47,8 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var height := maxf(1.0, viewport_size.y)
 	var margin := 10.0
 	var gap := 6.0
-	var nav_button_width := 44.0 if touch_enabled else 42.0
-	var widget_height := 44.0 if touch_enabled else 42.0
+	var nav_button_width := 48.0 if touch_enabled else 42.0
+	var widget_height := 48.0 if touch_enabled else 42.0
 	var narrow_portrait := touch_enabled and width < 360.0 and height > width
 	var help := Rect2(Vector2(width - margin - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var settings := Rect2(Vector2(help.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
@@ -63,7 +63,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		settings = Rect2(Vector2(left_column_x, second_row_y), Vector2(nav_button_width, widget_height))
 		help = Rect2(Vector2(right_column_x, second_row_y), Vector2(nav_button_width, widget_height))
 	var status_width := minf(460.0, maxf(1.0, inventory.position.x - margin - gap))
-	var status_height := 90.0 if narrow_portrait else 56.0 if touch_enabled and height <= 500.0 else 72.0 if touch_enabled else 116.0
+	var status_height := 98.0 if narrow_portrait else 56.0 if touch_enabled and height <= 500.0 else 72.0 if touch_enabled else 116.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
@@ -76,7 +76,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
 	var stick := Rect2()
 	var actions := Rect2()
-	var action_button_size := Vector2(86.0, 44.0)
+	var action_button_size := Vector2(86.0, 48.0)
 	var action_columns := 2
 	if touch_enabled:
 		var stick_size := clampf(minf(width * 0.34, height * 0.30), 96.0, 128.0)
@@ -86,7 +86,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		action_columns = 4 if compact_landscape else 2
 		var action_rows := ceili(7.0 / action_columns)
 		var standard_touch_height := height > 360.0 or compact_landscape
-		var button_height := (44.0 if standard_touch_height else 28.0) * button_scale
+		var button_height := (48.0 if standard_touch_height else 28.0) * button_scale
 		var action_gap := 6.0
 		var action_height := action_rows * button_height + (action_rows - 1) * action_gap
 		var available_width := maxf(1.0, width - margin * 2.0 - stick_size - 10.0)

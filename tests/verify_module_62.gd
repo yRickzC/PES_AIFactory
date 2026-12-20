@@ -28,7 +28,7 @@ func _verify_core_32() -> bool:
 	if scroll != null and rows != null and rows.get_child_count() > 0:
 		var first_row: HBoxContainer = rows.get_child(0)
 		var craft_button: Button = first_row.get_child(1)
-		first_row_visible = scroll.size.y >= 150.0 and rows.size.y > scroll.size.y and craft_button.text == "Fabricar" and scroll.get_global_rect().intersects(craft_button.get_global_rect())
+		first_row_visible = scroll.size.y >= 150.0 and rows.size.y > scroll.size.y and craft_button.text in ["Fabricar", "Fazer"] and scroll.get_global_rect().intersects(craft_button.get_global_rect())
 	(panel.get("_view_toggle") as Button).emit_signal("pressed")
 	await process_frame
 	var inventory: Dictionary = game.get("inventory")

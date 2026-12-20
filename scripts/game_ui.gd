@@ -397,4 +397,6 @@ func _layout() -> void:
 		controls["stick"] = _stick
 		controls["actions"] = _action_pad
 		_item_hotbar.call("fit_touch_slots", layout["hotbar"].size.x)
+	var inventory_rect: Rect2 = layout["inventory_panel"]
+	_inventory_panel.call("configure_panel_width", inventory_rect.size.x)
 	HudLayout.apply_rects(controls, layout)
