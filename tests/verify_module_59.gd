@@ -74,6 +74,41 @@ func _verify_core_29() -> bool:
 	var client_attack := _send_command(control_path, commands, "client", "attack")
 	if not await _wait_duel_number(host_path, "local_hp", 4, 1800):
 		return _pvp_duel_fail(pids, files, "o contra-ataque não reduziu a vida do anfitrião")
+	var invalid_weapon := _send_command(control_path, commands, "host", "check_invalid_weapon")
+	if not await _wait_action(host_path, invalid_weapon, 1000) or not bool(_read_status(host_path).get("last_action", {}).get("accepted", false)):
+		return _pvp_duel_fail(pids, files, "o anfitrião aceitou uma arma ou dano adulterado")
+	var equip_hammer := _send_command(control_path, commands, "client", "equip_hammer")
+	if not await _wait_action(client_path, equip_hammer, 1000):
+		return _pvp_duel_fail(pids, files, "o convidado não selecionou o martelo")
+	var short_attack := _send_command(control_path, commands, "client", "attack")
+	if not await _wait_action(client_path, short_attack, 1000) or not await _wait_duel_string(host_path, "opponent_weapon", "stone_hammer", 1000):
+		return _pvp_duel_fail(pids, files, "o martelo não tentou seu alcance curto")
+	if not await _wait_status_string(host_path, "remote_weapon_visual", "stone_hammer", 1000):
+		return _pvp_duel_fail(pids, files, "o martelo equipado não apareceu na mão do rival")
+	await create_timer(0.12).timeout
+	if int(_read_status(host_path).get("duel", {}).get("local_hp", -1)) != 4:
+		return _pvp_duel_fail(pids, files, "o ataque curto do martelo atingiu fora do alcance")
+	var move_close := _send_command(control_path, commands, "client", "move_close")
+	if not await _wait_action(client_path, move_close, 1000):
+		return _pvp_duel_fail(pids, files, "o convidado não se aproximou para usar o martelo")
+	await create_timer(0.85).timeout
+	var hammer_attack := _send_command(control_path, commands, "client", "attack")
+	if not await _wait_action(client_path, hammer_attack, 1000) or not await _wait_duel_number(host_path, "local_hp", 1, 1800):
+		return _pvp_duel_fail(pids, files, "o ataque básico do martelo não aplicou o dano previsto")
+	await create_timer(0.8).timeout
+	var face_away := _send_command(control_path, commands, "client", "face_right")
+	if not await _wait_action(client_path, face_away, 1000):
+		return _pvp_duel_fail(pids, files, "o convidado não virou para testar o impacto circular")
+	var hammer_skill := _send_command(control_path, commands, "client", "attack_skill")
+	if not await _wait_action(client_path, hammer_skill, 1000) or not await _wait_duel_number(host_path, "local_respawn_sequence", 1, 1800):
+		return _pvp_duel_fail(pids, files, "o impacto circular do martelo não acertou sem orientação frontal")
+	var hammer_result := _read_status(client_path)
+	if str(hammer_result.get("duel", {}).get("local_weapon", "")) != "stone_hammer":
+		return _pvp_duel_fail(pids, files, "o cliente não recebeu o estado de arma equipada")
+	var restore_distance := _send_command(control_path, commands, "client", "move_near")
+	if not await _wait_action(client_path, restore_distance, 1000):
+		return _pvp_duel_fail(pids, files, "o convidado não restaurou a distância para o teste de reconexão")
+	await create_timer(0.2).timeout
 	_send_command(control_path, commands, "client", "leave")
 	if not await _wait_status(client_path, "offline", 1500) or not await _wait_status(host_path, "hosting", 2500):
 		return _pvp_duel_fail(pids, files, "a sala não sobreviveu à desconexão")
@@ -82,7 +117,7 @@ func _verify_core_29() -> bool:
 		return _pvp_duel_fail(pids, files, "o cliente não retornou à sala")
 	if not await _wait_duel_number(client_path, "local_hp", 3, 2500):
 		return _pvp_duel_fail(pids, files, "a vida temporária não foi restaurada")
-	if int(_read_status(client_path).get("sword", 0)) != 1:
+	if int(_read_status(client_path).get("sword", 0)) != 1 or int(_read_status(client_path).get("hammer", 0)) != 1 or str(_read_status(client_path).get("duel", {}).get("local_weapon", "")) != "stone_hammer":
 		return _pvp_duel_fail(pids, files, "a reconexão alterou o inventário")
 	await create_timer(0.8).timeout
 	_send_command(control_path, commands, "host", "attack")
@@ -110,10 +145,10 @@ func _verify_core_29() -> bool:
 	if not await _wait_duel_number(client_path, "local_hp", 6, 2000):
 		return _pvp_duel_fail(pids, files, "a reconexão expirada restaurou vida antiga")
 	final_client = _read_status(client_path)
-	passed = passed and int(final_client.get("duel", {}).get("local_hp", -1)) == 6 and int(final_client.get("sword", 0)) == 1
+	passed = passed and int(final_client.get("duel", {}).get("local_hp", -1)) == 6 and int(final_client.get("sword", 0)) == 1 and int(final_client.get("hammer", 0)) == 1
 	_kill_processes(pids)
 	_remove_files(files)
-	return _expect(passed, "Update 0.88: esquiva, dano, retorno de sala e derrota preservam mundo e inventário. client=%s" % final_client)
+	return _expect(passed, "Update 0.96: sword and hammer use authoritative PvP attacks, skills, range and cooldown while reconnect preserves weapon selection. client=%s" % final_client)
 
 
 func _start_duel_agent(executable: String, project_path: String, role: String, port: int, control_path: String, status_path: String, ready_path: String) -> int:
@@ -176,6 +211,24 @@ func _wait_duel_bool(path: String, key: String, expected: bool, timeout_ms: int)
 	return false
 
 
+func _wait_duel_string(path: String, key: String, expected: String, timeout_ms: int) -> bool:
+	var deadline := Time.get_ticks_msec() + timeout_ms
+	while Time.get_ticks_msec() < deadline:
+		if str(_read_status(path).get("duel", {}).get(key, "")) == expected:
+			return true
+		await create_timer(0.025).timeout
+	return false
+
+
+func _wait_status_string(path: String, key: String, expected: String, timeout_ms: int) -> bool:
+	var deadline := Time.get_ticks_msec() + timeout_ms
+	while Time.get_ticks_msec() < deadline:
+		if str(_read_status(path).get(key, "")) == expected:
+			return true
+		await create_timer(0.025).timeout
+	return false
+
+
 func _wait_action(path: String, sequence: int, timeout_ms: int) -> bool:
 	var deadline := Time.get_ticks_msec() + timeout_ms
 	while Time.get_ticks_msec() < deadline:
@@ -213,7 +266,7 @@ func _write_json(path: String, value: Dictionary) -> void:
 func _pvp_duel_fail(pids: Array, files: Array, message: String) -> bool:
 	_kill_processes(pids)
 	_remove_files(files)
-	return _expect(false, "Update 0.88: " + message)
+	return _expect(false, "PvP duel: " + message)
 
 
 func _kill_processes(pids: Array) -> void:

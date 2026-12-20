@@ -1,5 +1,7 @@
 extends Node
 
+const WeaponCatalog = preload("res://scripts/player_weapon_catalog.gd")
+
 const MAX_HEALTH: int = 6
 const ATTACK_RANGE: float = 54.0
 const ATTACK_ARC_DOT: float = 0.35
@@ -9,6 +11,9 @@ const DODGE_WINDOW: float = 0.24
 const DODGE_COOLDOWN: float = 1.05
 const HIT_INVULNERABILITY: float = 0.7
 const REJOIN_GRACE_SECONDS: float = 30.0
+const HAMMER_SKILL_RANGE: float = 62.0
+const HAMMER_SKILL_COOLDOWN: float = 3.4
+const HAMMER_SKILL_DAMAGE: int = 4
 
 var _game: Node
 var _session: Node
@@ -69,12 +74,13 @@ func request_attack(skill: bool = false) -> bool:
 	if not _session.call("is_duel_active"):
 		return false
 	var local_id := int(_session.call("get_local_peer_id"))
+	var weapon_id := WeaponCatalog.equipped_weapon(_game)
 	var player := _game.get_node_or_null("Player")
 	if player != null:
-		player.call("play_action", "stone_sword" if _local_has_sword() else "")
+		player.call("play_action", weapon_id)
 	if _session.is_host():
 		return _apply_attack(local_id, skill)
-	rpc_id(1, "_rpc_request_attack", skill)
+	rpc_id(1, "_rpc_request_attack", skill, weapon_id)
 	return true
 
 
@@ -104,6 +110,8 @@ func get_view() -> Dictionary:
 		"max_hp": MAX_HEALTH,
 		"local_dodging": float(own.get("dodge_until", 0.0)) > _now(),
 		"opponent_dodging": float(opponent.get("dodge_until", 0.0)) > _now(),
+		"local_weapon": _safe_weapon_id(own.get("weapon", "")),
+		"opponent_weapon": _safe_weapon_id(opponent.get("weapon", "")),
 		"local_respawn_sequence": int(own.get("respawn_sequence", 0)),
 		"opponent_respawn_sequence": int(opponent.get("respawn_sequence", 0)),
 	}
@@ -145,7 +153,7 @@ func _new_player_state(initial_state: Dictionary, token: String) -> Dictionary:
 		"position": position_value,
 		"spawn": position_value,
 		"facing": Vector2(initial_state.get("facing", Vector2.RIGHT)),
-		"weapon": str(initial_state.get("weapon", "")),
+		"weapon": _safe_weapon_id(initial_state.get("weapon", "")),
 		"attack_ready_at": 0.0,
 		"skill_ready_at": 0.0,
 		"dodge_ready_at": 0.0,
@@ -157,7 +165,7 @@ func _new_player_state(initial_state: Dictionary, token: String) -> Dictionary:
 
 
 func _transport_state(state: Dictionary) -> Dictionary:
-	return {"position": Vector2(state.get("position", Vector2.ZERO)), "facing": Vector2(state.get("facing", Vector2.LEFT)), "weapon": str(state.get("weapon", ""))}
+	return {"position": Vector2(state.get("position", Vector2.ZERO)), "facing": Vector2(state.get("facing", Vector2.LEFT)), "weapon": _safe_weapon_id(state.get("weapon", ""))}
 
 
 func _sync_server_positions() -> void:
@@ -169,8 +177,7 @@ func _sync_server_positions() -> void:
 		var state: Dictionary = _server_players[peer_id]
 		state["position"] = Vector2(network_state.get("position", state.get("position", Vector2.ZERO)))
 		state["facing"] = Vector2(network_state.get("facing", state.get("facing", Vector2.LEFT)))
-		if peer_id != 1:
-			state["weapon"] = "stone_sword" if str(network_state.get("weapon", "")) == "stone_sword" else ""
+		state["weapon"] = _safe_weapon_id(network_state.get("weapon", ""))
 		_server_players[peer_id] = state
 
 
@@ -183,6 +190,7 @@ func _public_player_states() -> Dictionary:
 			"hp": int(state.get("hp", MAX_HEALTH)),
 			"position": Vector2(state.get("position", Vector2.ZERO)),
 			"spawn": Vector2(state.get("spawn", Vector2.ZERO)),
+			"weapon": _safe_weapon_id(state.get("weapon", "")),
 			"dodge_until": float(state.get("dodge_until", 0.0)),
 			"hit_sequence": int(state.get("hit_sequence", 0)),
 			"respawn_sequence": int(state.get("respawn_sequence", 0)),
@@ -196,8 +204,10 @@ func _apply_attack(attacker_id: int, skill: bool) -> bool:
 		return false
 	var now := _now()
 	var attacker: Dictionary = _server_players[attacker_id]
+	var weapon_id := _safe_weapon_id(attacker.get("weapon", ""))
+	var profile := _attack_profile(weapon_id, skill)
 	var ready_key := "skill_ready_at" if skill else "attack_ready_at"
-	var cooldown := SKILL_COOLDOWN if skill else ATTACK_COOLDOWN
+	var cooldown := float(profile.get("cooldown", SKILL_COOLDOWN if skill else ATTACK_COOLDOWN))
 	if float(attacker.get(ready_key, 0.0)) > now:
 		return false
 	attacker[ready_key] = now + cooldown
@@ -210,7 +220,11 @@ func _apply_attack(attacker_id: int, skill: bool) -> bool:
 	var target_position := Vector2(target_state.get("position", Vector2.ZERO))
 	var to_target := target_position - attacker_position
 	var facing := Vector2(attacker_state.get("facing", Vector2.RIGHT)).normalized()
-	if to_target.length() > ATTACK_RANGE or to_target.length_squared() < 0.1 or facing.dot(to_target.normalized()) < ATTACK_ARC_DOT:
+	var circular_skill := bool(profile.get("circular", false))
+	var outside_arc := false
+	if not circular_skill and to_target.length_squared() >= 0.1:
+		outside_arc = facing.dot(to_target.normalized()) < ATTACK_ARC_DOT
+	if to_target.length() > float(profile.get("range", ATTACK_RANGE)) or to_target.length_squared() < 0.1 or outside_arc:
 		_report(attacker_id, "O golpe PvP não alcançou o rival; aproxime-se e vire na direção dele.")
 		return false
 	var target: Dictionary = _server_players[target_id]
@@ -220,8 +234,7 @@ func _apply_attack(attacker_id: int, skill: bool) -> bool:
 		return false
 	if float(target.get("invulnerable_until", 0.0)) > now:
 		return false
-	var armed := str(attacker.get("weapon", "")) == "stone_sword"
-	var damage := (3 if armed else 2) if skill else (2 if armed else 1)
+	var damage := int(profile.get("damage", 1))
 	target["hp"] = maxi(0, int(target.get("hp", MAX_HEALTH)) - damage)
 	target["invulnerable_until"] = now + HIT_INVULNERABILITY
 	target["hit_sequence"] = int(target.get("hit_sequence", 0)) + 1
@@ -235,7 +248,7 @@ func _apply_attack(attacker_id: int, skill: bool) -> bool:
 		_report(attacker_id, "Rival derrotado; ele voltou ao início da sala.")
 	else:
 		_report(target_id, "Golpe recebido: %d/%d de vida." % [int(target["hp"]), MAX_HEALTH])
-		_report(attacker_id, "Golpe PvP confirmado: %d de dano." % damage)
+		_report(attacker_id, "%s PvP confirmado: %d de dano." % [_attack_name(weapon_id, skill), damage])
 	_server_players[target_id] = target
 	return true
 
@@ -253,9 +266,34 @@ func _apply_dodge(peer_id: int) -> bool:
 	return true
 
 
-func _local_has_sword() -> bool:
-	var inventory: Dictionary = _game.get("inventory")
-	return int(inventory.get("stone_sword", 0)) > 0
+func _attack_profile(weapon_id: String, skill: bool) -> Dictionary:
+	var profile := {
+		"cooldown": SKILL_COOLDOWN if skill else ATTACK_COOLDOWN,
+		"range": ATTACK_RANGE,
+		"damage": 2 if skill else 1,
+		"circular": false,
+	}
+	if weapon_id == WeaponCatalog.SWORD:
+		profile["damage"] = 3 if skill else WeaponCatalog.attack_damage(weapon_id)
+	elif weapon_id == WeaponCatalog.HAMMER:
+		profile["cooldown"] = HAMMER_SKILL_COOLDOWN if skill else WeaponCatalog.attack_cooldown(weapon_id)
+		profile["range"] = HAMMER_SKILL_RANGE if skill else WeaponCatalog.attack_reach(weapon_id)
+		profile["damage"] = HAMMER_SKILL_DAMAGE if skill else WeaponCatalog.attack_damage(weapon_id)
+		profile["circular"] = skill
+	return profile
+
+
+func _attack_name(weapon_id: String, skill: bool) -> String:
+	if weapon_id == WeaponCatalog.HAMMER:
+		return "Impacto circular do martelo" if skill else "Martelo"
+	if weapon_id == WeaponCatalog.SWORD:
+		return "Habilidade da espada" if skill else "Espada"
+	return "Golpe"
+
+
+func _safe_weapon_id(value: Variant) -> String:
+	var weapon_id := str(value)
+	return weapon_id if WeaponCatalog.WEAPONS.has(weapon_id) else ""
 
 
 func _report(peer_id: int, message: String) -> void:
@@ -279,9 +317,18 @@ func _now() -> float:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _rpc_request_attack(skill: bool) -> void:
-	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == int(_session.call("get_remote_peer_id")):
-		_apply_attack(multiplayer.get_remote_sender_id(), skill)
+func _rpc_request_attack(skill: bool, weapon_id: String) -> void:
+	var sender_id := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or sender_id != int(_session.call("get_remote_peer_id")):
+		return
+	if not weapon_id.is_empty() and not WeaponCatalog.WEAPONS.has(weapon_id):
+		_report(sender_id, "Arma PvP inválida; use uma arma conhecida.")
+		return
+	if _server_players.has(sender_id):
+		var state: Dictionary = _server_players[sender_id]
+		state["weapon"] = weapon_id
+		_server_players[sender_id] = state
+	_apply_attack(sender_id, skill)
 
 
 @rpc("any_peer", "call_remote", "reliable")

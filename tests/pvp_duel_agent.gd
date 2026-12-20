@@ -30,7 +30,8 @@ func _run() -> void:
 	_status_path = str(args[3])
 	_ready_path = str(args[4])
 	_game = SmokeGameScript.new()
-	_game.inventory = {"stone_sword": 1}
+	_game.inventory = {"stone_sword": 1, "stone_hammer": 1}
+	_game.inventory_layout = [{"item_id": "stone_sword", "count": 1}, {"item_id": "stone_hammer", "count": 1}]
 	root.add_child(_game)
 	var player := _game.get_node("Player") as Node2D
 	player.position = Vector2(128.0, 128.0) if _role == "host" else Vector2(176.0, 128.0)
@@ -88,6 +89,12 @@ func _read_command() -> void:
 			accepted = bool(_session.call("request_attack", bool(command.get("skill", false))))
 		"attack_skill":
 			accepted = bool(_session.call("request_attack", true))
+		"equip_sword":
+			_game.selected_hotbar_index = 0
+			accepted = true
+		"equip_hammer":
+			_game.selected_hotbar_index = 1
+			accepted = true
 		"dodge":
 			accepted = bool(_session.call("request_dodge"))
 		"leave":
@@ -101,6 +108,12 @@ func _read_command() -> void:
 			accepted = true
 		"move_near":
 			(_game.get_node("Player") as Node2D).position = Vector2(176.0, 128.0)
+			accepted = true
+		"check_invalid_weapon":
+			var forged_state: Dictionary = _session.call("_accept_remote_position", {"position": Vector2(128.0, 128.0), "facing": Vector2.LEFT, "weapon": "one_hit_kill", "damage": 999}, int(_session.call("get_remote_peer_id")))
+			accepted = str(forged_state.get("weapon", "")) == "" and not forged_state.has("damage")
+		"move_close":
+			(_game.get_node("Player") as Node2D).position = Vector2(156.0, 128.0)
 			accepted = true
 		"face_left":
 			_game.get_node("Player").set("look_direction", Vector2.LEFT)
@@ -142,8 +155,15 @@ func _write_status() -> void:
 	var player := _game.get_node("Player") as Node2D
 	var remote: Dictionary = view.get("remote_players", {})
 	var remote_x := -1.0
+	var remote_weapon_visual := ""
 	if not remote.is_empty():
 		remote_x = Vector2(remote.values()[0].get("position", Vector2.ZERO)).x
+	var avatar_sync := _session.get_node_or_null("PvpAvatarSync")
+	if avatar_sync != null:
+		var avatars: Dictionary = avatar_sync.get("_avatars")
+		for avatar_variant in avatars.values():
+			remote_weapon_visual = str((avatar_variant as Node).get("weapon_id"))
+			break
 	_write_json(_status_path, {
 		"status": str(view.get("status", "")),
 		"duel": view.get("duel", {}),
@@ -152,6 +172,8 @@ func _write_status() -> void:
 		"remote_x": remote_x,
 		"message": str(_game.get("status_message")),
 		"sword": int((_game.get("inventory") as Dictionary).get("stone_sword", 0)),
+		"hammer": int((_game.get("inventory") as Dictionary).get("stone_hammer", 0)),
+		"remote_weapon_visual": remote_weapon_visual,
 		"last_action": _last_action,
 	})
 

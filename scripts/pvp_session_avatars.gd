@@ -24,7 +24,7 @@ func sync(players: Dictionary, local_id: int, is_host: bool, remote_states: Dict
 			continue
 		remote_states[peer_id] = state.duplicate(true)
 		var avatar := _ensure_avatar(peer_id)
-		avatar.call("set_network_state", Vector2(state.get("position", Vector2.ZERO)), Vector2(state.get("facing", Vector2.LEFT)), bool(state.get("dodging", false)), int(state.get("hit_sequence", 0)))
+		avatar.call("set_network_state", Vector2(state.get("position", Vector2.ZERO)), Vector2(state.get("facing", Vector2.LEFT)), bool(state.get("dodging", false)), int(state.get("hit_sequence", 0)), str(state.get("weapon", "")))
 
 
 func remove(peer_id: int) -> void:

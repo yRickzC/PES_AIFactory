@@ -7,6 +7,8 @@ var ship_current_body_id: String = "home_orbit"
 var planetary_expedition_body_id: String = ""
 var pvp_session_open: bool = false
 var inventory: Dictionary = {"stone_sword": 0}
+var inventory_layout: Array = []
+var selected_hotbar_index: int = 0
 var status_message: String = ""
 
 

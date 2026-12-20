@@ -3,10 +3,11 @@ extends Node
 signal state_changed(view: Dictionary)
 
 const DEFAULT_PORT: int = 8910
-const PROTOCOL_VERSION: int = 2
+const PROTOCOL_VERSION: int = 3
 const SYNC_INTERVAL: float = 0.08
 const MAX_POSITION_STEP: float = 80.0
 const WORLD_PIXEL_SIZE: float = 2560.0
+const WeaponCatalog = preload("res://scripts/player_weapon_catalog.gd")
 const SessionUIScript = preload("res://scripts/pvp_session_ui.gd")
 const SessionUtils = preload("res://scripts/pvp_session_utils.gd")
 const AvatarSyncScript = preload("res://scripts/pvp_session_avatars.gd")
@@ -197,7 +198,7 @@ func _local_player_state() -> Dictionary:
 	return {
 		"position": local_player.global_position,
 		"facing": Vector2(local_player.get("look_direction")).normalized(),
-		"weapon": "stone_sword" if int((_game.get("inventory") as Dictionary).get("stone_sword", 0)) > 0 else "",
+		"weapon": WeaponCatalog.equipped_weapon(_game),
 	}
 
 
@@ -219,7 +220,7 @@ func _accept_remote_position(state: Dictionary, sender_id: int) -> Dictionary:
 	if _game.has_method("is_walkable") and not bool(_game.call("is_walkable", candidate)):
 		candidate = previous_position
 	var weapon := str(state.get("weapon", ""))
-	if weapon != "stone_sword":
+	if not WeaponCatalog.WEAPONS.has(weapon):
 		weapon = ""
 	return {"position": candidate, "facing": facing, "weapon": weapon}
 
