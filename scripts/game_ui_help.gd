@@ -21,8 +21,42 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	var title := Label.new()
 	title.text = "COMO JOGAR"
 	title.add_theme_color_override("font_color", Color("f0d69c"))
-	title.add_theme_font_size_override("font_size", 18)
-	column.add_child(title)
+	title.add_theme_font_size_override("font_size", 16 if touch_enabled else 18)
+	var pvp_button: Button
+	var close := IconArt.create_button("close", "Voltar ao jogo", touch_enabled)
+	if touch_enabled:
+		var header := HBoxContainer.new()
+		header.add_theme_constant_override("separation", 4)
+		header.add_child(title)
+		var spacer := Control.new()
+		spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		header.add_child(spacer)
+		if pvp_callback.is_valid():
+			pvp_button = IconArt.create_button("duel", "Sala PvP", true)
+			pvp_button.text = "PvP"
+			pvp_button.custom_minimum_size = Vector2(68.0, 42.0)
+			pvp_button.add_theme_constant_override("icon_max_width", 20)
+			for state in ["normal", "hover", "pressed"]:
+				var pvp_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
+				pvp_style.set_content_margin_all(3.0)
+				pvp_button.add_theme_stylebox_override(state, pvp_style)
+			pvp_button.pressed.connect(func():
+				toggle_callback.call()
+				pvp_callback.call()
+			)
+			header.add_child(pvp_button)
+		close.text = ""
+		close.custom_minimum_size = Vector2(42.0, 42.0)
+		close.add_theme_constant_override("icon_max_width", 20)
+		for state in ["normal", "hover", "pressed"]:
+			var close_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
+			close_style.set_content_margin_all(3.0)
+			close.add_theme_stylebox_override(state, close_style)
+		close.pressed.connect(toggle_callback)
+		header.add_child(close)
+		column.add_child(header)
+	else:
+		column.add_child(title)
 	var guide := GridContainer.new()
 	guide.columns = 2
 	guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -31,27 +65,16 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	column.add_child(guide)
 	for entry in _guide_entries(touch_enabled):
 		guide.add_child(_guide_card(entry, touch_enabled))
-	var pvp_button: Button
-	if touch_enabled and pvp_callback.is_valid():
-		pvp_button = IconArt.create_button("duel", "Sala PvP", true)
-		pvp_button.text = "Sala PvP"
-		pvp_button.custom_minimum_size = Vector2(0.0, 42.0)
-		pvp_button.add_theme_constant_override("icon_max_width", 20)
-		pvp_button.pressed.connect(func():
-			toggle_callback.call()
-			pvp_callback.call()
-		)
-		column.add_child(pvp_button)
-	var close := IconArt.create_button("close", "Voltar ao jogo", touch_enabled)
-	close.text = "Voltar" if touch_enabled else "Voltar ao jogo"
-	close.add_theme_constant_override("icon_max_width", 20 if touch_enabled else 18)
-	close.custom_minimum_size = Vector2(0.0, 36.0)
-	for state in ["normal", "hover", "pressed"]:
-		var close_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
-		close_style.set_content_margin_all(4.0)
-		close.add_theme_stylebox_override(state, close_style)
-	close.pressed.connect(toggle_callback)
-	column.add_child(close)
+	if not touch_enabled:
+		close.text = "Voltar ao jogo"
+		close.add_theme_constant_override("icon_max_width", 18)
+		close.custom_minimum_size = Vector2(0.0, 36.0)
+		for state in ["normal", "hover", "pressed"]:
+			var close_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
+			close_style.set_content_margin_all(4.0)
+			close.add_theme_stylebox_override(state, close_style)
+		close.pressed.connect(toggle_callback)
+		column.add_child(close)
 	return {"button": button, "panel": panel, "pvp_button": pvp_button}
 
 
