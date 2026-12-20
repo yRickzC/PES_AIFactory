@@ -56,6 +56,14 @@ static func texture_for(icon_name: String) -> Texture2D:
 			_rect(image, 10, 10, 3, 3, Color("263c32"))
 			_rect(image, 5, 5, 6, 6, Color("a7c780"))
 			_rect(image, 7, 7, 2, 2, Color("31483b"))
+		"duel":
+			for offset in range(7):
+				_rect(image, 2 + offset, 2 + offset, 2, 2, Color("d7d1b6"))
+				_rect(image, 12 - offset, 2 + offset, 2, 2, Color("87b774"))
+			_rect(image, 1, 12, 5, 2, Color("263c32"))
+			_rect(image, 10, 12, 5, 2, Color("263c32"))
+			_rect(image, 2, 13, 3, 2, Color("f3d276"))
+			_rect(image, 11, 13, 3, 2, Color("f3d276"))
 		"volume":
 			_rect(image, 2, 6, 4, 5, Color("263c32"))
 			_rect(image, 5, 4, 4, 9, Color("263c32"))
