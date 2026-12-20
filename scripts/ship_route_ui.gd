@@ -4,11 +4,14 @@ signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const RouteMap = preload("res://scripts/ship_route_map.gd")
+const HudLayout = preload("res://scripts/game_ui_layout.gd")
 
 
 var _game: Node
 var _root: Control
-var _panel: PanelContainer
+var _panel: Panel
+var _title_label: Label
+var _body_frame: Control
 var _body_scroll: ScrollContainer
 var _body: VBoxContainer
 var _current_label: Label
@@ -24,6 +27,8 @@ var _inspect_cargo_button: Button
 var _market_button: Button
 var _refresh_elapsed: float = 0.0
 var _destination_list: VBoxContainer
+var _footer: GridContainer
+var _layout_display_size: Vector2 = Vector2.ZERO
 
 
 func setup(game: Node) -> void:
@@ -39,27 +44,40 @@ func setup(game: Node) -> void:
 	veil.color = Color(0.025, 0.04, 0.05, 0.88)
 	veil.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(veil)
-	_panel = PanelContainer.new()
+	_panel = Panel.new()
 	_panel.add_theme_stylebox_override("panel", PanelStyle.make(Color("1c2928", 0.98), Color("d2bb80")))
 	_root.add_child(_panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 7)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.offset_left = 12.0
+	column.offset_top = 12.0
+	column.offset_right = -12.0
+	column.offset_bottom = -12.0
 	_panel.add_child(column)
-	var title := _label("MAPA DO UNIVERSO", 21)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_color", Color("f0d69c"))
-	column.add_child(title)
+	_title_label = _label("MAPA DO UNIVERSO", 21)
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_label.add_theme_color_override("font_color", Color("f0d69c"))
+	column.add_child(_title_label)
 	_current_label = _label("Nave em órbita", 15)
 	column.add_child(_current_label)
 	_cargo_label = _label("Procurando tráfego local...", 13)
 	_cargo_label.custom_minimum_size.y = 96.0
 	column.add_child(_cargo_label)
+	_body_frame = Control.new()
+	_body_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_body_frame.custom_minimum_size.y = 0.0
+	column.add_child(_body_frame)
 	_body_scroll = ScrollContainer.new()
-	_body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_body_scroll)
+	_body_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_body_frame.add_child(_body_scroll)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 5)
 	_body_scroll.add_child(_body)
+	_map = RouteMap.new()
+	_map.game = game
+	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_child(_map)
 	_preview_label = _label("Escolha um corpo para ver a estimativa de viagem.", 14)
 	_preview_label.custom_minimum_size.y = 42.0
 	_body.add_child(_preview_label)
@@ -77,11 +95,7 @@ func setup(game: Node) -> void:
 	_expedition_button.visible = false
 	_expedition_button.pressed.connect(func(): action_requested.emit("expedition"))
 	_body.add_child(_expedition_button)
-	_map = RouteMap.new()
-	_map.game = game
 	_map.custom_minimum_size = Vector2(0.0, 145.0)
-	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_body.add_child(_map)
 	_destination_list = VBoxContainer.new()
 	_destination_list.add_theme_constant_override("separation", 4)
 	_body.add_child(_destination_list)
@@ -89,25 +103,27 @@ func setup(game: Node) -> void:
 	var galaxies: Array = system.get("galaxies", [])
 	for galaxy_index in range(galaxies.size()):
 		_add_destination_group(galaxy_index, galaxies[galaxy_index], system["bodies"])
-	var footer := HBoxContainer.new()
-	footer.add_theme_constant_override("separation", 6)
-	column.add_child(footer)
+	_footer = GridContainer.new()
+	_footer.columns = 4
+	_footer.add_theme_constant_override("h_separation", 6)
+	_footer.add_theme_constant_override("v_separation", 6)
+	column.add_child(_footer)
 	_inspect_cargo_button = _button("Ver carga")
 	_inspect_cargo_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspect_cargo_button.pressed.connect(func(): action_requested.emit("inspect_cargo"))
-	footer.add_child(_inspect_cargo_button)
+	_footer.add_child(_inspect_cargo_button)
 	_market_button = _button("Mercado")
 	_market_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_market_button.pressed.connect(func(): action_requested.emit("market"))
-	footer.add_child(_market_button)
+	_footer.add_child(_market_button)
 	_travel_button = _button("Viajar")
 	_travel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_travel_button.pressed.connect(func(): action_requested.emit("travel"))
-	footer.add_child(_travel_button)
+	_footer.add_child(_travel_button)
 	var close_button := _button("Voltar")
 	close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close_button.pressed.connect(func(): action_requested.emit("close"))
-	footer.add_child(close_button)
+	_footer.add_child(close_button)
 	action_requested.connect(Callable(game, "_on_ship_route_action"))
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -213,21 +229,44 @@ func _process(delta: float) -> void:
 func _refresh_cargo_status(bodies: Dictionary) -> void:
 	var route: Dictionary = _game.call("_local_cargo_route")
 	var vessel: Dictionary = _game.call("_active_cargo_ship")
+	var display_size := _layout_display_size if _layout_display_size.x > 0.0 else HudLayout.display_area_size(Vector2(DisplayServer.window_get_size()))
+	var compact := display_size.x < 560.0 or display_size.y < 380.0
 	var body_id := str(vessel.get("body_id", ""))
 	var loaded := bool(vessel.get("loaded", false))
 	var manifest: Dictionary = vessel.get("manifest", {})
 	var quantity := int(manifest.get("iron_plate", 0))
 	var history := _cargo_history_text(vessel.get("history", []), bodies)
-	if bool(vessel.get("intercepted", false)):
-		_cargo_label.text = "%s interceptado · destino sem remessa\nOrigem: %s · destino: %s\nHistórico: %s" % [str(route["ship_name"]), str(route["origin_name"]), str(route["destination_name"]), history]
-	elif bool(vessel.get("disabled", false)):
-		_cargo_label.text = "%s desabilitado · %d placas no destroço\nOrigem: %s → destino: %s\nHistórico: %s" % [str(route["ship_name"]), quantity, str(route["origin_name"]), str(route["destination_name"]), history]
-	elif loaded:
-		_cargo_label.text = "%s · %d placas de ferro\n%s: %s → %s: %s\nDemanda: %s\nRota: %s" % [str(route["ship_name"]), quantity, str(route["origin_facility"]), str(route["origin_name"]), str(route["destination_facility"]), str(route["destination_name"]), str(route["demand_reason"]), history]
+	var fuel_vessel: Dictionary = _game.call("_active_fuel_cargo_ship")
+	var fuel_route: Dictionary = fuel_vessel["route"]
+	var fuel_manifest: Dictionary = fuel_vessel["manifest"]
+	var fuel_cargo := int(fuel_manifest.get("refined_fuel", 0))
+	var intergalactic_route: Dictionary = _game.call("_intergalactic_cargo_route")
+	var intergalactic_vessel: Dictionary = _game.call("_active_intergalactic_cargo_ship")
+	var intergalactic_manifest: Dictionary = intergalactic_vessel.get("manifest", {})
+	var intergalactic_quantity := int(intergalactic_manifest.get("iron_plate", 0))
+	var shipyard: Dictionary = _game.call("_intergalactic_shipyard_status")
+	var intergalactic_body := str(intergalactic_vessel.get("body_id", ""))
+	var intergalactic_location := str(bodies.get(intergalactic_body, {}).get("name", intergalactic_body))
+	if compact:
+		var local_status := "interceptado" if bool(vessel.get("intercepted", false)) else "destroço" if bool(vessel.get("disabled", false)) else "em rota" if loaded else "vazio"
+		var fuel_origin := str(fuel_route["origin_facility"]).get_slice(" ", 0)
+		var fuel_destination := str(fuel_route["destination_facility"]).get_slice(" ", 0)
+		_cargo_label.text = "Local %s · %d placas de ferro · cascos\nG2 %d · %s → %s · demanda %d\n%d combustível refinado · %s → %s" % [local_status, quantity, intergalactic_quantity, str(intergalactic_route["origin_name"]), str(intergalactic_route["destination_name"]), int(shipyard.get("shipyard_demand", 0)), fuel_cargo, fuel_origin, fuel_destination]
+		_cargo_label.custom_minimum_size.y = 52.0
+		_cargo_label.add_theme_font_size_override("font_size", 11)
 	else:
+		_cargo_label.custom_minimum_size.y = 96.0
+		_cargo_label.add_theme_font_size_override("font_size", 13)
+	if not compact and bool(vessel.get("intercepted", false)):
+		_cargo_label.text = "%s interceptado · destino sem remessa\nOrigem: %s · destino: %s\nHistórico: %s" % [str(route["ship_name"]), str(route["origin_name"]), str(route["destination_name"]), history]
+	elif not compact and bool(vessel.get("disabled", false)):
+		_cargo_label.text = "%s desabilitado · %d placas no destroço\nOrigem: %s → destino: %s\nHistórico: %s" % [str(route["ship_name"]), quantity, str(route["origin_name"]), str(route["destination_name"]), history]
+	elif not compact and loaded:
+		_cargo_label.text = "%s · %d placas de ferro\n%s: %s → %s: %s\nDemanda: %s\nRota: %s" % [str(route["ship_name"]), quantity, str(route["origin_facility"]), str(route["origin_name"]), str(route["destination_facility"]), str(route["destination_name"]), str(route["demand_reason"]), history]
+	elif not compact:
 		_cargo_label.text = "%s vazio, retornando de %s\nHistórico: %s" % [str(route["ship_name"]), str(route["destination_name"]), history]
 	var inspections: Array = _game.get("ship_cargo_inspection_log")
-	if not inspections.is_empty():
+	if not compact and not inspections.is_empty():
 		var latest: Dictionary = inspections.back()
 		var saved_manifest: Dictionary = latest.get("manifest", {})
 		var saved_origin_id := str(latest.get("origin_body_id", ""))
@@ -236,20 +275,12 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 		var saved_destination := str(bodies.get(saved_destination_id, {}).get("name", saved_destination_id))
 		var saved_history := _cargo_history_text(latest.get("history", []), bodies)
 		_cargo_label.text += "\nComputador: %d placas registradas · %s → %s\nHistórico salvo: %s" % [int(saved_manifest.get("iron_plate", 0)), saved_origin, saved_destination, saved_history]
-	var fuel_vessel: Dictionary = _game.call("_active_fuel_cargo_ship")
-	var fuel_route: Dictionary = fuel_vessel["route"]
-	var fuel_manifest: Dictionary = fuel_vessel["manifest"]
-	var fuel_cargo := int(fuel_manifest.get("refined_fuel", 0))
+	elif compact and not inspections.is_empty():
+		_cargo_label.text += "\nHistórico salvo"
 	var fuel_status := "%d combustível refinado · %s" % [fuel_cargo, str(fuel_vessel["phase"])]
-	_cargo_label.text += "\n%s · %s em %s\n%s: %s → %s: %s · próxima entrega em %.2f dias" % [str(fuel_vessel["ship_name"]), fuel_status, str(bodies.get(str(fuel_vessel["body_id"]), {}).get("name", fuel_vessel["body_id"])), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_vessel["next_arrival_days"])]
-	var intergalactic_route: Dictionary = _game.call("_intergalactic_cargo_route")
-	var intergalactic_vessel: Dictionary = _game.call("_active_intergalactic_cargo_ship")
-	var shipyard: Dictionary = _game.call("_intergalactic_shipyard_status")
-	if not intergalactic_route.is_empty():
-		var intergalactic_body := str(intergalactic_vessel.get("body_id", ""))
-		var intergalactic_manifest: Dictionary = intergalactic_vessel.get("manifest", {})
-		var intergalactic_quantity := int(intergalactic_manifest.get("iron_plate", 0))
-		var intergalactic_location := str(bodies.get(intergalactic_body, {}).get("name", intergalactic_body))
+	if not compact:
+		_cargo_label.text += "\n%s · %s em %s\n%s: %s → %s: %s · próxima entrega em %.2f dias" % [str(fuel_vessel["ship_name"]), fuel_status, str(bodies.get(str(fuel_vessel["body_id"]), {}).get("name", fuel_vessel["body_id"])), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_vessel["next_arrival_days"])]
+	if not compact and not intergalactic_route.is_empty():
 		_cargo_label.text += "\nBuraco negro: %d placas · %s → %s" % [intergalactic_quantity, str(intergalactic_route["origin_name"]), str(intergalactic_route["destination_name"])]
 		_cargo_label.text += "\nTrecho: %s · estaleiro reparou %d casco(s)" % [intergalactic_location, int(shipyard.get("repairs_completed", 0))]
 		_cargo_label.text += "\nOrigem: %d placas · demanda restante: %d" % [int(shipyard.get("source_stock", 0)), int(shipyard.get("shipyard_demand", 0))]
@@ -339,7 +370,30 @@ func _layout() -> void:
 	if _panel == null:
 		return
 	var viewport := get_viewport().get_visible_rect().size
-	var panel_size := Vector2(minf(820.0, viewport.x - 18.0), minf(760.0, viewport.y - 18.0))
-	_panel.position = (viewport - panel_size) * 0.5
+	var display := HudLayout.display_area_size(Vector2(DisplayServer.window_get_size()))
+	_apply_layout(viewport, display)
+	if _game != null:
+		refresh()
+
+
+func _apply_layout(viewport: Vector2, display: Vector2) -> void:
+	var scale := HudLayout.scale_factor(viewport, display, true)
+	var layout_size := viewport / scale
+	_layout_display_size = display
+	_root.scale = Vector2.ONE * scale
+	var compact_landscape := layout_size.y < 380.0
+	_title_label.add_theme_font_size_override("font_size", 17 if compact_landscape else 21)
+	_current_label.add_theme_font_size_override("font_size", 11 if compact_landscape else 15)
+	_body_frame.custom_minimum_size.y = 64.0 if compact_landscape else 0.0
+	_body_frame.clip_contents = true
+	_body_scroll.clip_contents = true
+	var panel_size := Vector2(minf(820.0, layout_size.x - 18.0), minf(760.0, layout_size.y - 18.0))
+	_panel.position = (layout_size - panel_size) * 0.5
 	_panel.size = panel_size
-	_map.custom_minimum_size.y = clampf(viewport.y * 0.32, 110.0, 230.0)
+	var column: VBoxContainer = _panel.get_child(0)
+	column.add_theme_constant_override("separation", 2 if compact_landscape else 7)
+	_footer.columns = 2 if layout_size.x < 560.0 else 4
+	for child in _footer.get_children():
+		if child is Button:
+			child.custom_minimum_size.y = 44.0 if compact_landscape else 58.0
+	_map.custom_minimum_size.y = 70.0 if compact_landscape else clampf(layout_size.y * 0.32, 110.0, 230.0)
