@@ -26,18 +26,18 @@ Adicionar uma escolha equipável que encurte a recarga da esquiva sem aumentar s
 
 ### Produção
 
-- [ ] Adicionar o item, receita, nome, ícone e armazenamento.
-- [ ] Derivar o tempo de recarga do catálogo equipado no jogo local e no host PvP.
-- [ ] Preservar a esquiva base quando o acessório não está equipado e manter a janela de invulnerabilidade.
-- [ ] Manter cada arquivo abaixo de 400 linhas.
+- [x] Adicionar o item, receita, nome, ícone e armazenamento.
+- [x] Derivar o tempo de recarga do catálogo equipado no jogo local e no host PvP.
+- [x] Preservar a esquiva base quando o acessório não está equipado e manter a janela de invulnerabilidade.
+- [x] Manter cada arquivo abaixo de 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Testar receita, troca de acessórios, save/load e recarga local medida com e sem o item.
-- [ ] Testar a recarga em dois processos PvP e rejeitar qualquer multiplicador forjado pelo cliente.
-- [ ] Rodar suíte completa, `graphify update .`, smoke, exports Android/Web/Windows e Pages.
-- [ ] Conferir mochila e lista de fabricação em desktop/mobile, sem erros JavaScript.
-- [ ] Atualizar tarefas, roteiro, README do Brain e registrar o código estável.
+- [x] Testar receita, troca de acessórios, save/load e recarga local medida com e sem o item.
+- [x] Testar a recarga em dois processos PvP e rejeitar qualquer multiplicador forjado pelo cliente.
+- [x] Rodar suíte completa, `graphify update .`, smoke, exports Android/Web/Windows e Pages.
+- [x] Conferir mochila e lista de fabricação em desktop/mobile, sem erros de página na inspeção final.
+- [x] Atualizar tarefas, roteiro, README do Brain e registrar o código estável.
 
 ## Fora deste pacote
 
@@ -55,4 +55,4 @@ Adicionar uma escolha equipável que encurte a recarga da esquiva sem aumentar s
 
 ## Estado
 
-Plano documental. A implementação começa após este push.
+Estável em `master` no código `c78fa7d8`. A suíte completa local e o duelo PvP de dois processos passaram. Actions #223 (`50591456579`) passou smoke, exports Android/Web/Windows e publicação Pages. A página publicada foi conferida em 1280×720 e 390×844: a mochila abre, alterna para a lista de receitas e mantém os espaços de armadura/acessórios; a última repetição terminou sem erros de página. O save permanece v58.

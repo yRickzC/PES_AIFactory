@@ -793,12 +793,12 @@ Plano: [`update-0.89-trabalho-coercivo-e-consequencias.md`](update-0.89-trabalho
 
 Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analise-espectral-e-usos-periodicos.md).
 
-- **Estado:** plano documental enviado; aguarda CI antes do código.
-- **Escopo:** modo de fundidora que transforma uma barra de qualquer elemento em dado espectral transportável; matriz espectral opcional na nave usa esse produto para economizar combustível por trecho. A cobertura será verificada nos 118 IDs sem criar 118 receitas.
+- **Estado:** estável em `master`; código `a740b13` e Actions #189 passaram suíte, smoke, exports Android/Web/Windows e Pages.
+- **Escopo entregue:** modo de fundidora produz dado espectral para qualquer um dos 118 elementos; matriz na nave usa o produto para economizar combustível por trecho, sem criar 118 receitas.
 
 ## Caminho restante até 1.0
 
-A 1.0 continua bloqueada por critérios da visão original que não têm implementação ou evidência de estabilidade. O catálogo atual contém os 118 elementos e testa identidade, fonte, produto processado, inventário, armazenamento e conversão genérica; mundo procedural, indústria, cidades, naves, expedições, fauna orbital e registro de eventos também têm entregas e testes anteriores. Os gaps observados para os próximos pacotes são:
+A 0.1–0.99 têm pacotes implementados; a 1.0 continua bloqueada pela auditoria final de cobertura e pela evidência de release. O catálogo contém os 118 elementos; mundo procedural, indústria, cidades, naves, expedições, fauna orbital, interface e eventos têm entregas e testes anteriores. Se a auditoria achar um requisito sem evidência estável, ele volta a um pacote 0.x.
 
 - **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
 - **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
@@ -814,7 +814,8 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 - **0.96:** concluído e estável — PvP autoritativo usa espada e martelo equipados e suas habilidades; anfitrião deriva dano, alcance e recarga. Suíte local e Actions `50585111652` passaram; desktop/mobile publicados foram conferidos sem erro JavaScript e mantiveram a lista de fabricação, mochila arrastável e seis espaços de equipamento. Código `019dce5`; [plano](update-0.96-armas-no-pvp.md).
 - **0.97:** concluído e estável — defesa de armaduras e redução do broche aplicadas ao dano PvP a partir do equipamento validado pelo anfitrião. Suíte completa, teste em dois processos, exports Android/Web/Windows e Pages passaram. Código `34b7a14`, Actions `50587836526`; [plano](update-0.97-armaduras-no-pvp.md).
 - **0.98:** concluído e estável — elmo de ferro, peitoral de cobre e grevas de cobre/ferro completam escolhas defensivas para cabeça, peito e pernas; as botas preservam a alternativa de mobilidade. Dez receitas de equipamento aparecem na lista; mochila arrastável e acessórios continuam separados. Suíte e PvP em dois processos passaram; Actions `50589737691` passou smoke, Android, Web, Windows e Pages. Código `edff1fe`; [plano](update-0.98-progressao-de-armaduras.md).
-- **0.99:** planejado — acrescentar um acessório de impulso que reduz a recarga da esquiva, traduzindo a intenção de mobilidade do pedido original para uma ação compatível com o mapa top-down. O efeito precisa valer no combate local e no PvP autoritativo. [Plano](update-0.99-acessorio-de-impulso.md).
+- **0.99:** estável — Amuleto de Impulso reduz a recarga da esquiva no combate local e no PvP autoritativo. Código `c78fa7d8`; Actions `50591456579` passou smoke, exports Android/Web/Windows e Pages. UI publicada conferida no desktop e no mobile. [Plano](update-0.99-acessorio-de-impulso.md).
+- **1.0 (planejado):** fechar a matriz de cobertura da visão do usuário, repetir a suíte e validar os três exports e Pages. A sala PvP direta de duas instâncias locais está comprovada; não declarar PvP via Pages HTTPS sem host WSS. [Plano](update-1.0-fechamento-auditoria.md).
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
 

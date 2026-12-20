@@ -19,6 +19,10 @@ As referências dadas pelo usuário incluem a liberdade de exploração e constr
 6. **Competição entre jogadores:** PvP faz parte da visão do jogo, junto das rotas solo de construção e exploração. Formato, persistência e infraestrutura ainda precisam de decisão própria antes da implementação.
 7. **Conteúdo incremental:** a visão completa é grande. Cada versão deve ser um pacote fechável, estável e jogável, com escopo menor que a visão total.
 
+## Referências e interação
+
+As referências de outros jogos indicam a sensação e a função desejadas; não são especificações para copiar telas ou regras ao pé da letra. A fabricação pode ser uma lista de receitas e ingredientes, sem exigir uma grade de bancada. A mochila precisa aceitar arrastar e soltar itens; o número e a organização dos espaços podem acompanhar a necessidade do jogo, sem imitar uma contagem fixa. Armaduras e vários acessórios ficam em espaços de equipamento próprios e mudam atributos ou ações. A arte, os nomes e a composição visual permanecem originais.
+
 ## Fantasia e ciclo geral
 
 O início do jogo acontece em um planeta de recursos básicos. O jogador coleta, minera, constrói ferramentas e monta uma primeira cadeia de produção. Pode aprofundar a exploração em cavernas, encontrar criaturas, pequenas dungeons e personagens, ou concentrar-se em automatizar a base. Descobertas, recursos e relações levam a equipamentos e tecnologias melhores. Em uma etapa futura, o jogador obtém ou constrói uma nave e passa a conectar mundos, fábricas, cidades e mercados.

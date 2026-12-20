@@ -371,12 +371,12 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — evoluir a fauna procedural com espécies catalogadas, regras de geração, caça/abrigo/fuga e tomada de decisão; ampliar captura, combate em tempo real, equipamentos e progressão de criaturas.
 - [ ] Antes de 1.0 — completar aventura e RPG: mais dungeons e chefes, padrões adaptativos, combate de armas e habilidades, equipamento e progressão em vários tiers.
 - [ ] Antes de 1.0 — ampliar a indústria com equivalência de minérios, subprodutos e cadeias úteis para todos os elementos pedidos; incluir transporte terrestre escalonado, trem e lançamentos de foguete.
-- [ ] Antes de 1.0 — construir a etapa espacial pedida pelo usuário: naves e órbitas, combustível e peso, outros planetas/luas, espécies procedurais, comércio, postos e logística/interceptação de cargueiros com origem e destino coerentes.
-- [ ] Antes de 1.0 — completar eventos dinâmicos com causa, local, participantes, resposta e consequência; incluir minijogos e encontros que guiem exploração.
-- [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
-- [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
+- [x] Antes de 1.0 — etapa espacial, combustível/peso, outros planetas e luas, espécies, comércio e cargueiros com rotas justificadas; implementado em updates anteriores e catalogado no roteiro. A auditoria 1.0 ainda confirma a cobertura ponta a ponta.
+- [x] Antes de 1.0 — eventos dinâmicos, causas e consequências, minijogos e encontros de exploração; implementado em updates anteriores e catalogado no roteiro. A auditoria 1.0 ainda confirma a cobertura ponta a ponta.
+- [x] Antes de 1.0 — PvP direto em rede local e combate autoritativo em dois processos; catálogo químico com 118 elementos e usos industriais. PvP por Pages HTTPS/WSS não está comprovado e não deve ser anunciado.
+- [ ] 1.0 — completar a matriz de cobertura, passar os testes finais e fechar como estável todo o escopo do usuário. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.98
+## Gaps verificados após o 0.99
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
@@ -394,5 +394,5 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Integrar espada e martelo equipados ao PvP autoritativo, com ataques/habilidades próprios e validação no anfitrião; suíte, exports e Pages passaram (0.96).
 - [x] Levar defesa das armaduras e redução do broche de guarda ao PvP, calculadas pelo anfitrião a partir de IDs de equipamento compatíveis com cada slot (0.97); código `34b7a14`, Actions `50587836526` passou smoke, Android, Web, Windows e Pages.
 - [x] Fechar opções defensivas de cabeça, peito e pernas com receitas de cobre/ferro e regressão da mochila arrastável e da fabricação em lista (0.98); código `edff1fe`, Actions `50589737691` passou smoke, Android, Web, Windows e Pages.
-- [ ] Adicionar um acessório que acelera a recarga da esquiva no combate local e no PvP, preservando os acessórios de velocidade, mineração e defesa (0.99).
+- [x] Adicionar um acessório que acelera a recarga da esquiva no combate local e no PvP, preservando os acessórios de velocidade, mineração e defesa (0.99); código `c78fa7d8`, Actions `50591456579` passou smoke, Android, Web, Windows e Pages.
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
