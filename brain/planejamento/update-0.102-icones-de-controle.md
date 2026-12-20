@@ -34,4 +34,4 @@ Tornar as ações mais rápidas de identificar em telas pequenas e manter nomes 
 
 ## Estado
 
-Planejado a partir da inspeção da UI publicada depois do 0.101. Este plano deve ser enviado antes da implementação; só será marcado estável após testes, exports e inspeção visual.
+Estável em `master` no commit `54318ac` (implementação `9ed2ace`, correções compactas `4a104e3` e `54318ac`). Os 38 checks locais passaram; Actions `50607774568` passou gameplay smoke, Android/Web/Windows e Pages. A publicação abriu sem erros JavaScript em desktop 1280×720 e touch 390×844 e 480×320; em 480×320, status, construção, hotbar, joystick e ações ficaram em áreas separadas.
