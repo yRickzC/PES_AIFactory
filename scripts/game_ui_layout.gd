@@ -1,6 +1,19 @@
 extends RefCounted
 
 
+static func scale_factor(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool) -> float:
+	if not touch_enabled or display_size.x <= 0.0:
+		return 1.0
+	return maxf(1.0, viewport_size.x / display_size.x)
+
+
+static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool) -> Dictionary:
+	var scale := scale_factor(viewport_size, display_size, touch_enabled)
+	var layout := calculate(viewport_size / scale, touch_enabled)
+	layout["scale_factor"] = scale
+	return layout
+
+
 static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary:
 	var width := maxf(1.0, viewport_size.x)
 	var height := maxf(1.0, viewport_size.y)

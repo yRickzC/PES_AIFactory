@@ -1,5 +1,7 @@
 extends "res://scripts/game_module_49.gd"
 
+const HudLayout = preload("res://scripts/game_ui_layout.gd")
+
 func _ready() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -7,6 +9,9 @@ func _ready() -> void:
 	_generate_world()
 	player.position = _cell_center(spawn_cell)
 	normal_camera_zoom = camera.zoom * 1.3
+	var touch_enabled := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	var screen_scale := HudLayout.scale_factor(get_viewport_rect().size, Vector2(DisplayServer.window_get_size()), touch_enabled)
+	normal_camera_zoom *= sqrt(screen_scale)
 	camera.zoom = normal_camera_zoom
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0

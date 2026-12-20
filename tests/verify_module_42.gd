@@ -124,5 +124,13 @@ func _verify_core_12() -> bool:
 	if not _expect(status.end.x <= inventory.position.x and inventory.end.x <= events_button.position.x and events_button.end.x <= help.position.x and help.end.x <= 320.0, "Mobile status, inventory, event, and help buttons should fit without overlap."):
 		game.queue_free()
 		return false
+	var responsive := TestHudLayout.responsive_layout(Vector2(1280.0, 2770.0), Vector2(390.0, 844.0), true)
+	var mobile_stick: Rect2 = responsive["stick"]
+	var mobile_actions: Rect2 = responsive["actions"]
+	var mobile_hotbar: Rect2 = responsive["hotbar"]
+	var responsive_scale := float(responsive["scale_factor"])
+	if not _expect(is_equal_approx(responsive_scale, 1280.0 / 390.0) and mobile_stick.size.x >= 120.0 and mobile_actions.end.x <= 390.0 and mobile_hotbar.end.y <= 845.0 and not mobile_hotbar.intersects(mobile_stick) and not mobile_hotbar.intersects(mobile_actions), "The 1280-pixel mobile canvas should render touch controls at screen size without clipping or overlap."):
+		game.queue_free()
+		return false
 	game.queue_free()
 	return true

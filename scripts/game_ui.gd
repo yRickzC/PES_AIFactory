@@ -368,8 +368,8 @@ func _on_move_direction(direction: Vector2) -> void:
 func _layout() -> void:
 	if _root == null:
 		return
-	var viewport := get_viewport().get_visible_rect().size
-	var layout: Dictionary = HudLayout.calculate(viewport, _touch_enabled)
+	var layout: Dictionary = HudLayout.responsive_layout(get_viewport().get_visible_rect().size, Vector2(DisplayServer.window_get_size()), _touch_enabled)
+	_root.scale = Vector2.ONE * float(layout["scale_factor"])
 	_status_panel.position = layout["status"].position
 	_status_panel.size = layout["status"].size
 	_inventory_button.position = layout["inventory"].position
