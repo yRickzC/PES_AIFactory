@@ -1,63 +1,86 @@
 extends "res://scripts/game_module_37.gd"
 
+const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
+
 
 func _on_mobile_action(action: String) -> void:
-	if action == "craft_field_boots":
-		_craft_field_boots()
-	elif action == "craft_guard_brooch":
-		_craft_guard_brooch()
+	var recipe := EquipmentCatalog.recipe_for_action(action)
+	if not recipe.is_empty():
+		_craft_equipment_recipe(recipe)
 	super._on_mobile_action(action)
 
 
 func _generate_world() -> void:
 	super._generate_world()
-	player_equipment = {"legs": "", "accessory": ""}
+	player_equipment = EquipmentCatalog.empty_equipment()
 
 
 func _deserialize_player_equipment(payload: Dictionary, saved_version: int) -> Dictionary:
-	var equipment := {"legs": "", "accessory": ""}
+	var equipment := EquipmentCatalog.empty_equipment()
 	if saved_version < 44:
 		return equipment
 	var saved: Variant = payload.get("player_equipment", {})
 	if not saved is Dictionary:
 		return equipment
-	if str(saved.get("legs", "")) == "field_boots":
-		equipment["legs"] = "field_boots"
-	if str(saved.get("accessory", "")) == "guard_brooch":
-		equipment["accessory"] = "guard_brooch"
+	for slot_variant in EquipmentCatalog.slots():
+		var slot_key := str(slot_variant.get("key", ""))
+		var item_id := str(saved.get(slot_key, ""))
+		if slot_key == "accessory_1" and item_id.is_empty():
+			item_id = str(saved.get("accessory", ""))
+		if EquipmentCatalog.can_equip(slot_key, item_id) and not equipment.values().has(item_id):
+			equipment[slot_key] = item_id
 	return equipment
 
 
-func _craft_field_boots() -> void:
+func _craft_equipment_recipe(recipe: Dictionary) -> void:
 	if creature_battle.get("active", false):
 		status_message = "Fabrique equipamento depois da batalha."
 		return
-	if int(inventory.get("iron_plate", 0)) < 1 or int(inventory.get("copper_wire", 0)) < 2:
-		status_message = "Botas de trilha precisam de 1 placa de ferro e 2 fios de cobre."
-		return
-	inventory["iron_plate"] = int(inventory["iron_plate"]) - 1
-	inventory["copper_wire"] = int(inventory["copper_wire"]) - 2
-	inventory["field_boots"] = int(inventory.get("field_boots", 0)) + 1
-	status_message = "Botas de trilha fabricadas: +15% de velocidade ao equipar em Pernas."
-
-
-func _craft_guard_brooch() -> void:
-	if creature_battle.get("active", false):
-		status_message = "Fabrique equipamento depois da batalha."
-		return
-	if int(inventory.get("circuit", 0)) < 1 or int(inventory.get("iron_plate", 0)) < 1:
-		status_message = "Broche de guarda precisa de 1 circuito e 1 placa de ferro."
-		return
-	inventory["circuit"] = int(inventory["circuit"]) - 1
-	inventory["iron_plate"] = int(inventory["iron_plate"]) - 1
-	inventory["guard_brooch"] = int(inventory.get("guard_brooch", 0)) + 1
-	status_message = "Broche de guarda fabricado: reduz golpes fortes em 1 ao equipar."
+	var costs := {}
+	for material_variant in recipe.get("ingredients", []):
+		var material := str(material_variant)
+		costs[material] = int(costs.get(material, 0)) + 1
+	for material in costs:
+		if int(inventory.get(material, 0)) < int(costs[material]):
+			status_message = "Faltam materiais para fabricar %s: %s." % [_item_name(str(recipe.get("item_id", ""))), _cost_text(costs)]
+			return
+	for material in costs:
+		inventory[material] = int(inventory.get(material, 0)) - int(costs[material])
+	var item_id := str(recipe.get("item_id", ""))
+	inventory[item_id] = int(inventory.get(item_id, 0)) + 1
+	status_message = "%s fabricado: %s." % [_item_name(item_id).capitalize(), EquipmentCatalog.item_effect(item_id)]
+	_refresh_hud()
+	queue_redraw()
 
 
 func _equipment_movement_multiplier() -> float:
-	return 1.15 if str(player_equipment.get("legs", "")) == "field_boots" else 1.0
+	var bonus := 0.0
+	for item_variant in player_equipment.values():
+		bonus += EquipmentCatalog.movement_bonus(str(item_variant))
+	return 1.0 + minf(0.30, bonus)
+
+
+func _equipment_defense() -> int:
+	var defense := 0
+	for item_variant in player_equipment.values():
+		defense += EquipmentCatalog.defense_bonus(str(item_variant))
+	return defense
+
+
+func _equipment_mining_reach_bonus() -> float:
+	var bonus := 0.0
+	for item_variant in player_equipment.values():
+		bonus += EquipmentCatalog.mining_reach_bonus(str(item_variant))
+	return bonus
+
+
+func _item_name(kind: String) -> String:
+	var gear_name := EquipmentCatalog.item_name(kind)
+	return gear_name if not gear_name.is_empty() else super._item_name(kind)
 
 
 func _damage_player(amount: int) -> void:
-	var adjusted_damage := maxi(1, amount - 1) if str(player_equipment.get("accessory", "")) == "guard_brooch" and amount >= 2 else amount
+	var adjusted_damage := maxi(1, amount - _equipment_defense())
+	if amount >= 2 and player_equipment.values().has("guard_brooch"):
+		adjusted_damage = maxi(1, adjusted_damage - 1)
 	super._damage_player(adjusted_damage)

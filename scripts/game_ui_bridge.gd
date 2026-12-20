@@ -118,7 +118,7 @@ func _advance_visual_feedback(delta: float) -> void:
 
 func _mine_nearest_cave_resource() -> void:
 	var best_cell := Vector2i(-1, -1)
-	var best_distance := TILE_SIZE * 2.4
+	var best_distance := TILE_SIZE * (2.4 + float(call("_equipment_mining_reach_bonus")))
 	for cell_variant in cave_resource_pillars:
 		var cell: Vector2i = cell_variant
 		var distance := player.global_position.distance_to(_cell_center(cell))

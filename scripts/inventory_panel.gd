@@ -7,6 +7,7 @@ const EquipmentItemArt = preload("res://scripts/equipment_item_art.gd")
 const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
 const InventorySlotScript = preload("res://scripts/inventory_slot.gd")
 const InventoryEquipmentPanelScript = preload("res://scripts/inventory_equipment_panel.gd")
+const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
 const LayoutOps = preload("res://scripts/inventory_layout_ops.gd")
 
 var _game: Node
@@ -188,8 +189,8 @@ func build_recipe_buttons(parent: Control) -> void:
 	_add_recipe(recipes, "Fio Cu", "craft_wire", "1 placa de cobre")
 	_add_recipe(recipes, "Circuito", "craft_circuit", "2 fios + 1 placa de ferro")
 	_add_recipe(recipes, "Bio-selo", "craft_capsule", "madeira + pedra")
-	_add_recipe(recipes, "Botas", "craft_field_boots", "1 placa de ferro + 2 fios Cu")
-	_add_recipe(recipes, "Broche", "craft_guard_brooch", "1 circuito + 1 placa de ferro")
+	for recipe in EquipmentCatalog.recipes():
+		_add_recipe(recipes, str(recipe.get("title", "")), str(recipe.get("action", "")), str(recipe.get("cost", "")))
 
 
 func _add_recipe(parent: Control, title: String, action: String, recipe: String) -> void:
@@ -214,8 +215,9 @@ func _recipe_item_id(action: String) -> String:
 		"craft_wire": return "copper_wire"
 		"craft_circuit": return "circuit"
 		"craft_capsule": return "bio_capsule"
-		"craft_field_boots": return "field_boots"
-		"craft_guard_brooch": return "guard_brooch"
+	var gear_recipe := EquipmentCatalog.recipe_for_action(action)
+	if not gear_recipe.is_empty():
+		return str(gear_recipe.get("item_id", ""))
 	return ""
 
 
@@ -237,8 +239,11 @@ func _select_recipe(action: String) -> void:
 		"craft_wire": ingredients = ["copper_plate"]; result = "copper_wire"
 		"craft_circuit": ingredients = ["copper_wire", "copper_wire", "iron_plate"]; result = "circuit"
 		"craft_capsule": ingredients = ["wood", "wood", "stone", "stone"]; result = "bio_capsule"
-		"craft_field_boots": ingredients = ["iron_plate", "copper_wire", "copper_wire"]; result = "field_boots"
-		"craft_guard_brooch": ingredients = ["circuit", "iron_plate"]; result = "guard_brooch"
+	var gear_recipe := EquipmentCatalog.recipe_for_action(action)
+	if result.is_empty() and not gear_recipe.is_empty():
+		for ingredient in gear_recipe.get("ingredients", []):
+			ingredients.append(str(ingredient))
+		result = str(gear_recipe.get("item_id", ""))
 	for index in range(_craft_cells.size()):
 		var item_id := ingredients[index] if index < ingredients.size() else ""
 		_craft_cells[index].texture = EquipmentItemArt.texture_for(item_id) if not item_id.is_empty() else null

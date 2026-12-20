@@ -268,7 +268,7 @@ func _village_defense_rating() -> int:
 
 func _mine_at_mouse() -> void:
 	var cell := _world_to_cell(get_global_mouse_position())
-	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * 3.5:
+	if player.global_position.distance_to(_cell_center(cell)) > TILE_SIZE * (3.5 + float(call("_equipment_mining_reach_bonus"))):
 		status_message = "Aponte para um recurso próximo."
 		return
 	_mine_cell(cell)

@@ -1,0 +1,90 @@
+extends RefCounted
+
+const SLOT_DATA := [
+	{"key": "head", "type": "head", "label": "Cabeça"},
+	{"key": "chest", "type": "chest", "label": "Peito"},
+	{"key": "legs", "type": "legs", "label": "Pernas"},
+	{"key": "accessory_1", "type": "accessory", "label": "Acessório 1"},
+	{"key": "accessory_2", "type": "accessory", "label": "Acessório 2"},
+	{"key": "accessory_3", "type": "accessory", "label": "Acessório 3"},
+]
+
+const ITEM_DATA := {
+	"field_boots": {"slot": "legs", "name": "botas de trilha", "effect": "+15% velocidade", "speed": 0.15},
+	"guard_brooch": {"slot": "accessory", "name": "broche de guarda", "effect": "reduz em 1 golpes de 2 ou mais", "damage_reduction": 1},
+	"copper_cap": {"slot": "head", "name": "capacete de cobre", "effect": "+1 defesa", "defense": 1},
+	"iron_vest": {"slot": "chest", "name": "peitoral de ferro", "effect": "+2 defesa", "defense": 2},
+	"runner_charm": {"slot": "accessory", "name": "amuleto de corrida", "effect": "+10% velocidade", "speed": 0.1},
+	"prospector_charm": {"slot": "accessory", "name": "pingente de prospecção", "effect": "+1 tile de alcance para minerar", "mining_reach": 1.0},
+}
+
+const RECIPE_DATA := [
+	{"action": "craft_field_boots", "item_id": "field_boots", "title": "Botas", "cost": "1 placa de ferro + 2 fios Cu", "ingredients": ["iron_plate", "copper_wire", "copper_wire"]},
+	{"action": "craft_guard_brooch", "item_id": "guard_brooch", "title": "Broche", "cost": "1 circuito + 1 placa de ferro", "ingredients": ["circuit", "iron_plate"]},
+	{"action": "craft_copper_cap", "item_id": "copper_cap", "title": "Capacete", "cost": "2 placas Cu + 1 placa Fe", "ingredients": ["copper_plate", "copper_plate", "iron_plate"]},
+	{"action": "craft_iron_vest", "item_id": "iron_vest", "title": "Peitoral", "cost": "3 placas de ferro", "ingredients": ["iron_plate", "iron_plate", "iron_plate"]},
+	{"action": "craft_runner_charm", "item_id": "runner_charm", "title": "Amuleto", "cost": "2 fios Cu + 1 circuito", "ingredients": ["copper_wire", "copper_wire", "circuit"]},
+	{"action": "craft_prospector_charm", "item_id": "prospector_charm", "title": "Prospecção", "cost": "1 pedra + 1 placa Cu", "ingredients": ["stone", "copper_plate"]},
+]
+
+
+static func slots() -> Array:
+	return SLOT_DATA.duplicate(true)
+
+
+static func empty_equipment() -> Dictionary:
+	var equipment := {}
+	for slot_variant in SLOT_DATA:
+		equipment[str(slot_variant.get("key", ""))] = ""
+	return equipment
+
+
+static func slot_type(slot_key: String) -> String:
+	for slot_variant in SLOT_DATA:
+		if str(slot_variant.get("key", "")) == slot_key:
+			return str(slot_variant.get("type", ""))
+	return ""
+
+
+static func slot_label(slot_key: String, compact: bool = false) -> String:
+	for slot_variant in SLOT_DATA:
+		if str(slot_variant.get("key", "")) == slot_key:
+			var label := str(slot_variant.get("label", slot_key))
+			return label.replace("Acessório", "Acess.") if compact else label
+	return slot_key
+
+
+static func can_equip(slot_key: String, item_id: String) -> bool:
+	var item: Dictionary = ITEM_DATA.get(item_id, {})
+	return not item.is_empty() and str(item.get("slot", "")) == slot_type(slot_key)
+
+
+static func item_name(item_id: String) -> String:
+	return str(ITEM_DATA.get(item_id, {}).get("name", ""))
+
+
+static func item_effect(item_id: String) -> String:
+	return str(ITEM_DATA.get(item_id, {}).get("effect", ""))
+
+
+static func defense_bonus(item_id: String) -> int:
+	return int(ITEM_DATA.get(item_id, {}).get("defense", 0))
+
+
+static func movement_bonus(item_id: String) -> float:
+	return float(ITEM_DATA.get(item_id, {}).get("speed", 0.0))
+
+
+static func mining_reach_bonus(item_id: String) -> float:
+	return float(ITEM_DATA.get(item_id, {}).get("mining_reach", 0.0))
+
+
+static func recipes() -> Array:
+	return RECIPE_DATA.duplicate(true)
+
+
+static func recipe_for_action(action: String) -> Dictionary:
+	for recipe_variant in RECIPE_DATA:
+		if str(recipe_variant.get("action", "")) == action:
+			return recipe_variant.duplicate(true)
+	return {}
