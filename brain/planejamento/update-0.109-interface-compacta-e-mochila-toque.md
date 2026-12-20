@@ -58,12 +58,13 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 ### Verificação e entrega
 
 - [x] Executar a suíte local: as 43 verificações passaram.
-- [ ] Inspecionar a página atualizada em 1280×720, 390×844 e 480×320, incluindo a ausência de atalhos atrás dos painéis.
-- [ ] Abrir e fechar configurações, alterar e restaurar escala, abrir receitas e mover itens entre slots por mouse e toque.
-- [ ] Confirmar ausência de erros JavaScript e de sobreposição entre joystick, ações, hotbar e janelas.
-- [ ] Fazer exports Android, Web e Windows e confirmar o deploy Pages em Actions.
-- [ ] Atualizar a matriz de 1.0 com a evidência e seguir para o próximo gap do escopo original.
+- [x] Inspecionar a versão publicada em 1280×720, 390×844 com toque emulado e 480×320; as três páginas abriram sem erro JavaScript.
+- [x] Ajustar a escala da interface até 135% e restaurar para 100%; os controles responderam e o reset foi confirmado visualmente.
+- [x] Colher pedra por toque, abrir a mochila, mover a pilha por seleção de dois slots e abrir receitas; no desktop, arrastar a pilha para outro slot também funcionou.
+- [x] Confirmar na build publicada que mochila/configurações escondem HUD e atalho PvP, inclusive no viewport 480×320.
+- [x] Fazer exports Android, Web e Windows e confirmar Pages no Actions `50634743633`.
+- [x] Atualizar a matriz de 1.0; registrar o próximo gap encontrado no teste com toque.
 
 ## Estado
 
-O `GameUI` agora emite transições do modal e a Sala PvP assina o estado, escondendo o atalho até fechar o painel. A regressão integrada abriu/fechou a mochila e verificou o atalho; as 43 verificações passaram localmente. A revisão publicada `50633575139` falhava nessa inspeção; a versão com sinal ainda aguarda push, workflow e confirmação visual. O jogo continua abaixo da 1.0.
+Estável no código `256a1d0`; Actions `50634743633` passou smoke, exports Android/Web/Windows e deploy Pages. A página `https://yrickzc.github.io/PES_AIFactory/` foi aberta em desktop, toque móvel e compacto. O sinal modal esconde/restaura o HUD e a Sala PvP; clique no atalho enquanto mochila/configurações estavam abertas não abriu outro painel. Colheita, arraste desktop, movimentação por toque, receitas, ajuste/reset de escala e ausência de erros JavaScript foram conferidos. O teste também encontrou status truncado no topo do mobile e espaços de equipamento vazios sem ícones; esses gaps seguem no 0.110. A pesquisa de usabilidade e áudio está registrada acima com fontes primárias. O jogo continua abaixo da 1.0.
