@@ -58,4 +58,4 @@ Usar espada e martelo equipados em sessões PvP com ataques e habilidades distin
 
 ## Estado
 
-Planejado após o 0.95 ficar estável em `master` (`340ddd2`, Actions `50581701682`). Implementação começa depois deste plano documental.
+Estável em `master` no código `019dce5`. A suíte completa local passou; Actions `50585111652` passou gameplay smoke, exports Android/Web/Windows e deploy Pages. O duelo em dois processos Godot cobriu espada, martelo, habilidades, alcance, dano, esquiva, validação e retorno à sala. A página publicada abriu com HTTP 200 em desktop 1280×720 e mobile 390×844, com canvas e sem erros JavaScript; a fabricação continuou em lista e a mochila mostrou drag-and-drop, 9×3, três slots de armadura e três de acessório.

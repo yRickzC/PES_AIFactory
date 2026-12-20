@@ -362,7 +362,9 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.92 — mochila arrastável, fabricação em lista/grade, armadura de cabeça/peito/pernas, três acessórios, bônus, migração v55→v56 e contraste/legibilidade mobile. Suíte local, Actions `50574184614` e Pages passaram; código `5def05a`; interface conferida em 1280×720 e 390×844. Plano: [`update-0.92-armaduras-e-acessorios.md`](update-0.92-armaduras-e-acessorios.md).
 - [x] 0.93 — quatro rotas industriais para os 118 elementos, destinos no casco, combustível, gerador e scanner, transporte por correias/depósitos e save v57. Suíte completa local; Actions `50576757794` passou smoke, Android, Web, Windows e Pages. Código `f51f96c`. Plano: [`update-0.93-uso-industrial-dos-elementos.md`](update-0.93-uso-industrial-dos-elementos.md).
 - [x] 0.94 — substituir a grade de seleção e a prévia 2×2 por lista rolável de receitas com custos, estado de materiais e fabricação por linha; mochila drag-and-drop e seis slots de equipamento preservados. Código `9934974`; suíte local e Actions `50578270663` passaram; UI conferida em desktop 1280×720 e mobile 390×844 sem erro JavaScript. Plano: [`update-0.94-receitas-em-lista.md`](update-0.94-receitas-em-lista.md).
-- [ ] 0.95 — incluir uma segunda arma com habilidade distinta e resposta limitada do guardião a esquivas repetidas. Plano: [`update-0.95-armas-e-habilidades.md`](update-0.95-armas-e-habilidades.md).
+- [x] 0.95 — segunda arma craftável com habilidade distinta e resposta limitada do guardião a esquivas repetidas. Estável no código `340ddd2`, Actions `50581701682`; [`update-0.95-armas-e-habilidades.md`](update-0.95-armas-e-habilidades.md).
+- [x] 0.96 — espada e martelo equipados no PvP autoritativo, com ataque/habilidade próprios, validação do anfitrião e regressão da interface. Estável no código `019dce5`, Actions `50585111652`; [`update-0.96-armas-no-pvp.md`](update-0.96-armas-no-pvp.md).
+- [ ] 0.97 — aplicar armaduras e acessórios ao combate PvP: o anfitrião valida IDs por slot e calcula mitigação, mantendo dano mínimo e sem aceitar números enviados pelo cliente. Plano: [`update-0.97-armaduras-no-pvp.md`](update-0.97-armaduras-no-pvp.md).
 - [ ] Antes de 1.0 — concluir cidades, relações, profissões, trabalho na fábrica e rotas morais de coerção, fuga e sabotagem.
 - [ ] Antes de 1.0 — ampliar o mundo procedural para planetas e luas habitáveis/inóspitos, biomas e camadas sincronizadas com veios equivalentes de superfície e caverna.
 - [ ] Antes de 1.0 — incluir clima térmico por planeta; máquinas incompatíveis devem parar até serem protegidas ou aquecidas por uma rede de aquecedores.
@@ -374,7 +376,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.95
+## Gaps verificados após o 0.96
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
@@ -389,5 +391,6 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Uso industrial das saídas periódicas por quatro famílias de origem: liga estrutural, combustível, célula isotópica e malha de ressonância, com consumidores reais no casco, gerador, scanner e na logística (0.93).
 - [x] Interface de fabricação em lista, independente da mochila drag-and-drop e dos slots de armadura/acessório (0.94).
 - [x] Duas armas com ataques e habilidades distintos, martelo craftável, adaptação limitada e esquivável do Guardião, e migração v57→v58 (0.95).
-- [ ] Integrar espada e martelo equipados ao PvP autoritativo, com ataques/habilidades próprios e validação no anfitrião; retestar sem regressão a mochila arrastável, as armaduras/acessórios e a lista de receitas (0.96).
+- [x] Integrar espada e martelo equipados ao PvP autoritativo, com ataques/habilidades próprios e validação no anfitrião; suíte, exports e Pages passaram (0.96).
+- [ ] Levar defesa das armaduras e redução do broche de guarda ao PvP, calculadas pelo anfitrião a partir de IDs de equipamento compatíveis com cada slot (0.97).
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
