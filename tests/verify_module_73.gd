@@ -56,6 +56,7 @@ func _verify_core_43() -> bool:
 	var enlarged_button_ok := action_button.custom_minimum_size.x > small_button_width
 	ui.call("toggle_inventory")
 	await process_frame
+	var inventory_hud_hidden := not (ui.get("_status_panel") as Control).visible and not (ui.get("_inventory_button") as Control).visible and not (ui.get("_stick") as Control).visible and not (ui.get("_action_pad") as Control).visible
 	var inventory: Control = ui.get("_inventory_panel")
 	var page_scroll: ScrollContainer = inventory.find_child("InventoryPageScroll", true, false)
 	var compact_inventory_scroll_ok := page_scroll != null and page_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED and page_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
@@ -71,8 +72,15 @@ func _verify_core_43() -> bool:
 	toggle.emit_signal("pressed")
 	close.emit_signal("pressed")
 	var close_action_ok := not inventory.visible
+	ui.call("_open_settings")
+	await process_frame
+	var settings_hud_hidden := (settings_panel as Control).visible and not (ui.get("_status_panel") as Control).visible and not (ui.get("_settings_ui").call("button") as Control).visible and not (ui.get("_stick") as Control).visible
+	ui.call("close_modal")
+	ui.call("refresh", game)
+	await process_frame
+	var modal_hud_restored := (ui.get("_status_panel") as Control).visible and (ui.get("_inventory_button") as Control).visible and (ui.get("_settings_ui").call("button") as Control).visible and (ui.get("_stick") as Control).visible and (ui.get("_action_pad") as Control).visible
 	TouchAuditSettings.save_values(previous_settings)
 	game.queue_free()
 	ui.queue_free()
 	await process_frame
-	return _expect(geometry_ok and compact_columns_ok and responsive_scale_ok and enlarged_button_ok and touch_hint_ok and compact_inventory_scroll_ok and controls_ok and recipe_tab_ok and close_action_ok, "Update 0.109 should fit compact web/mobile panels, keep the inventory scrollable, and show touch-specific guidance while preserving adjustable icon-led controls (geometry=%s compact_columns=%s responsive_scale=%s scale=%s touch_hint=%s inventory_scroll=%s icons=%s recipe=%s close=%s)." % [geometry_ok, compact_columns_ok, responsive_scale_ok, enlarged_button_ok, touch_hint_ok, compact_inventory_scroll_ok, controls_ok, recipe_tab_ok, close_action_ok])
+	return _expect(geometry_ok and compact_columns_ok and responsive_scale_ok and enlarged_button_ok and touch_hint_ok and compact_inventory_scroll_ok and controls_ok and recipe_tab_ok and close_action_ok and inventory_hud_hidden and settings_hud_hidden and modal_hud_restored, "Update 0.109 should fit compact web/mobile panels, keep the inventory scrollable, show touch guidance, and hide the game HUD behind modal panels (geometry=%s compact_columns=%s responsive_scale=%s scale=%s touch_hint=%s inventory_scroll=%s icons=%s recipe=%s close=%s inventory_hud=%s settings_hud=%s restored=%s)." % [geometry_ok, compact_columns_ok, responsive_scale_ok, enlarged_button_ok, touch_hint_ok, compact_inventory_scroll_ok, controls_ok, recipe_tab_ok, close_action_ok, inventory_hud_hidden, settings_hud_hidden, modal_hud_restored])

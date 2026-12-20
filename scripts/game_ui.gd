@@ -13,6 +13,7 @@ const WorldEventsPanelScript = preload("res://scripts/world_events_panel.gd")
 const VirtualStickScript = preload("res://scripts/virtual_stick.gd")
 const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 const SettingsControllerScript = preload("res://scripts/game_ui_settings_controller.gd")
+const ModalVisibility = preload("res://scripts/game_ui_modal_visibility.gd")
 const PLAYER_HP_MAX := 6
 
 var _game: Node
@@ -101,11 +102,10 @@ func refresh(game: Node) -> void:
 	_refresh_inventory_button()
 	_refresh_event_button()
 	_refresh_build_buttons()
+	ModalVisibility.apply(not is_modal_open(), [_status_panel, _inventory_button, _events_button, _help_button, _hotbar_scroll, _item_hotbar], _settings_ui.call("button"), _stick, _action_pad)
 
-func contains_screen_point(point: Vector2) -> bool:
-	return _contains_point(_root, point)
-func is_modal_open() -> bool:
-	return _inventory_open or _help_open or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
+func contains_screen_point(point: Vector2) -> bool: return _contains_point(_root, point)
+func is_modal_open() -> bool: return _inventory_open or _help_open or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
 func close_modal() -> void:
 	if _settings_ui != null and _settings_ui.call("is_open"):
 		_settings_ui.call("close")
