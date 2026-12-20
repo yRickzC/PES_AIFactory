@@ -58,8 +58,19 @@ func _verify_core_46() -> bool:
 	var inventory_summary: Label = narrow_panel.get("_summary")
 	var panel_rect := narrow_panel.get_global_rect()
 	var narrow_close: Control = inventory_heading.get_child(3)
+	var narrow_toggle: Control = narrow_panel.get("_view_toggle")
 	var narrow_grid: GridContainer = narrow_panel.get("_grid")
-	var compact_inventory_ok := upper is VBoxContainer and inventory_summary.get_parent() == panel_column and CompactInventoryPanelScript.uses_stacked_layout(320.0) and CompactInventoryPanelScript.uses_stacked_layout(360.0) and not CompactInventoryPanelScript.uses_stacked_layout(390.0) and narrow_close.get_global_rect().end.x <= panel_rect.end.x + 1.0 and narrow_grid.get_global_rect().end.x <= panel_rect.end.x + 1.0
+	var grid_fits := true
+	for slot_variant in narrow_grid.get_children():
+		grid_fits = grid_fits and (slot_variant as Control).get_global_rect().end.x <= panel_rect.end.x + 1.0
+	narrow_toggle.emit_signal("pressed")
+	await process_frame
+	var recipe_page: Control = narrow_panel.get("_recipe_page")
+	var recipe_scroll: ScrollContainer = recipe_page.get_child(2)
+	var recipe_rows: VBoxContainer = recipe_scroll.get_child(0)
+	var first_craft_button: Control = (recipe_rows.get_child(0) as HBoxContainer).get_child(1)
+	var recipe_fits := first_craft_button.get_global_rect().end.x <= panel_rect.end.x + 1.0
+	var compact_inventory_ok := upper is VBoxContainer and inventory_summary.get_parent() == panel_column and CompactInventoryPanelScript.uses_stacked_layout(320.0) and CompactInventoryPanelScript.uses_stacked_layout(360.0) and not CompactInventoryPanelScript.uses_stacked_layout(390.0) and narrow_close.get_global_rect().end.x <= panel_rect.end.x + 1.0 and narrow_toggle.get_global_rect().end.x <= panel_rect.end.x + 1.0 and grid_fits and recipe_fits
 	narrow_panel.queue_free()
 	var settings_panel: Control = settings_controller.call("panel")
 	var sliders: Dictionary = settings_panel.get("_sliders")

@@ -78,6 +78,7 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 		column.add_child(_summary)
 	var page_scroll := ScrollContainer.new()
 	page_scroll.name = "InventoryPageScroll"
+	page_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -87,10 +88,12 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page_scroll.add_child(pages)
 	_inventory_body = VBoxContainer.new()
+	_inventory_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inventory_body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_inventory_body.add_theme_constant_override("separation", 8)
 	pages.add_child(_inventory_body)
 	var upper: BoxContainer = VBoxContainer.new() if stacked_layout else HBoxContainer.new()
+	upper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	upper.add_theme_constant_override("separation", 7 if stacked_layout else 12)
 	_inventory_body.add_child(upper)
 	_build_equipment_preview(upper)
@@ -105,6 +108,7 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	slots_heading.add_child(_label("%d espaços" % LayoutOps.BACKPACK_SLOT_COUNT, 11, Color("315b43")))
 	_inventory_body.add_child(slots_heading)
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.custom_minimum_size.y = 170.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -117,6 +121,7 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	var quick_heading := _label("BARRA RÁPIDA", 10, Color("526556"))
 	_inventory_body.add_child(quick_heading)
 	var hotbar_scroll := ScrollContainer.new()
+	hotbar_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hotbar_scroll.custom_minimum_size.y = 42.0
 	hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if touch_enabled else ScrollContainer.SCROLL_MODE_DISABLED
 	hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -135,9 +140,15 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	_split_button.pressed.connect(func(): _split_stack(_selected_slot))
 	footer.add_child(_split_button)
 	_recipe_page = VBoxContainer.new()
+	_recipe_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_recipe_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_recipe_page.add_theme_constant_override("separation", 10)
-	_recipe_page.add_child(_label("RECEITAS · escolha o item para ver os ingredientes", 14, Color("294b3d")))
+	var recipe_heading := _label("RECEITAS · toque para ver ingredientes" if stacked_layout else "RECEITAS · escolha o item para ver os ingredientes", 12 if stacked_layout else 14, Color("294b3d"))
+	recipe_heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	recipe_heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if stacked_layout:
+		recipe_heading.tooltip_text = "Toque numa receita para ver ingredientes"
+	_recipe_page.add_child(recipe_heading)
 	_recipe_page.visible = false
 	pages.add_child(_recipe_page)
 	_recipe_book.call("build_list", _recipe_page)

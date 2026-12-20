@@ -78,6 +78,7 @@ func _add_preview(parent: Control) -> void:
 	text_column.add_theme_constant_override("separation", 1)
 	row.add_child(text_column)
 	var title := _label("Receita", 13, Color("294b3d"))
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_column.add_child(title)
 	var cost := _label("", 10, Color("526556"))
 	cost.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -119,7 +120,9 @@ func _add_recipe_row(recipe: Dictionary) -> void:
 	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	details.add_theme_constant_override("separation", 1)
 	content.add_child(details)
-	details.add_child(_label(str(recipe.get("title", action)), 12, Color("294b3d")))
+	var title := _label(str(recipe.get("title", action)), 12, Color("294b3d"))
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.add_child(title)
 	var cost := _label(str(recipe.get("cost", "")), 9, Color("526556"))
 	cost.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details.add_child(cost)
