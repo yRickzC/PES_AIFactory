@@ -24,6 +24,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_recipes = [
 		_recipe("craft_pickaxe", "Picareta", "stone_pickaxe", "2 madeira + 2 pedra", ["wood", "wood", "stone", "stone"]),
 		_recipe("craft_sword", "Espada", "stone_sword", "2 madeira + 1 pedra", ["wood", "wood", "stone"]),
+		_recipe("craft_hammer", "Martelo de pedra", "stone_hammer", "1 madeira + 3 pedras", ["wood", "stone", "stone", "stone"]),
 		_recipe("craft_belt", "Esteira", "belt", "1 madeira + 1 pedra", ["wood", "stone"]),
 		_recipe("craft_wire", "Fio Cu", "copper_wire", "1 placa de cobre", ["copper_plate"]),
 		_recipe("craft_circuit", "Circuito", "circuit", "2 fios + 1 placa de ferro", ["copper_wire", "copper_wire", "iron_plate"]),

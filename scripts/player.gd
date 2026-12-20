@@ -148,7 +148,7 @@ func _draw_held_item(bob: float) -> void:
 	var inventory: Dictionary = game.get("inventory")
 	var action_active := action_time_left > 0.0
 	var item_id := action_item_id if action_active else _selected_item_id()
-	var holds_tool := ["stone_pickaxe", "stone_sword"].has(item_id) and int(inventory.get(item_id, 0)) > 0
+	var holds_tool := ["stone_pickaxe", "stone_sword", "stone_hammer"].has(item_id) and int(inventory.get(item_id, 0)) > 0
 	if not action_active and not holds_tool:
 		return
 	var forward := look_direction.normalized()

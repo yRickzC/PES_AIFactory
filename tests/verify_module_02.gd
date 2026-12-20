@@ -33,6 +33,11 @@ func _verify_core_02() -> bool:
 	check_context["game"].call("_player_attack")
 	if not _expect(int(check_context["game"].get("boss_hp")) == check_context["boss_hp_before"] - 1, "The basic attack should respect its cooldown."):
 		return false
+	var combat_inventory: Dictionary = check_context["game"].get("inventory")
+	combat_inventory["stone_sword"] = 1
+	check_context["game"].set("inventory", combat_inventory)
+	check_context["game"].set("inventory_layout", [{"item_id": "stone_sword", "count": 1}])
+	check_context["game"].set("selected_hotbar_index", 0)
 	check_context["game"].set("weapon_skill_cooldown", 0.0)
 	check_context["skill_event"] = InputEventKey.new()
 	check_context["skill_event"].keycode = KEY_X
@@ -40,6 +45,10 @@ func _verify_core_02() -> bool:
 	check_context["game"].call("_input", check_context["skill_event"])
 	if not _expect(int(check_context["game"].get("boss_hp")) == check_context["boss_hp_before"] - 3, "The weapon skill should deal its stronger attack damage."):
 		return false
+	combat_inventory = check_context["game"].get("inventory")
+	combat_inventory["stone_sword"] = 0
+	check_context["game"].set("inventory", combat_inventory)
+	check_context["game"].set("inventory_layout", [])
 
 	check_context["game"].set("boss_pattern_index", 0)
 	check_context["game"].set("boss_state", "idle")
@@ -123,7 +132,7 @@ func _verify_core_02() -> bool:
 		return false
 	check_context["game"].set("boss_state_timer", 0.57)
 	check_context["game"].call("_advance_boss", 0.01)
-	if not _expect(str(check_context["game"].get("boss_state")) == "charge", "The adaptive warning should remain reactable but be shorter."):
+	if not _expect(str(check_context["game"].get("boss_state")) == "slam", "After reading repeated dodges, the guardian should use its warned area attack."):
 		return false
 
 	check_context["player"].position = (check_context["game"].get("boss_position") as Vector2) + Vector2(40.0, 0.0)

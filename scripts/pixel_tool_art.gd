@@ -5,11 +5,14 @@ const OUTLINE := Color("292f32")
 const WOOD := Color("9a5d3e")
 const WOOD_LIGHT := Color("d19357")
 const STEEL := Color("a9c7c4")
+const PixelWeaponArt = preload("res://scripts/pixel_weapon_art.gd")
 
 
 static func texture_for(item_id: String) -> Texture2D:
 	if _cache.has(item_id):
 		return _cache[item_id]
+	if item_id == "stone_hammer":
+		return PixelWeaponArt.texture_for(item_id)
 	var image := Image.create(16, 20, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	if item_id == "stone_sword":

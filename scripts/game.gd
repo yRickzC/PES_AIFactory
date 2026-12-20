@@ -214,7 +214,7 @@ func _input(event: InputEvent) -> void:
 			KEY_SPACE:
 				_player_attack()
 			KEY_X:
-				if current_layer == "cave" or _in_expedition_cavern() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
+				if current_layer == "cave" or _in_expedition_cavern() or _hammer_skill_available() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
 					_use_weapon_skill()
 			KEY_SHIFT:
 				if current_layer == "cave" or _in_expedition_cavern() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):

@@ -1,14 +1,46 @@
 extends "res://scripts/game_module_49.gd"
 
 const PeriodicIndustry = preload("res://scripts/periodic_industry_catalog.gd")
+const WeaponCatalog = preload("res://scripts/player_weapon_catalog.gd")
+const WeaponCombat = preload("res://scripts/player_weapon_combat.gd")
 const PERIODIC_REFINING_MODE: String = "periodic_refining"
-const CURRENT_SAVE_VERSION: int = 57
+const CURRENT_SAVE_VERSION: int = 58
 
 
 func _load_game() -> void:
 	super._load_game()
 	for item_id in PeriodicIndustry.new_item_ids():
 		inventory[item_id] = maxi(0, int(inventory.get(item_id, 0)))
+	inventory[WeaponCatalog.HAMMER] = maxi(0, int(inventory.get(WeaponCatalog.HAMMER, 0)))
+
+
+func _player_attack() -> void:
+	if is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active")):
+		super._player_attack()
+		return
+	if WeaponCatalog.equipped_weapon(self) != WeaponCatalog.HAMMER:
+		super._player_attack()
+		return
+	if _in_expedition_cavern():
+		_strike_expedition_guardian(WeaponCatalog.attack_reach(WeaponCatalog.HAMMER), WeaponCatalog.attack_damage(WeaponCatalog.HAMMER) + melee_damage_bonus, false)
+		player.play_action(WeaponCatalog.HAMMER)
+		return
+	super._player_attack()
+	player.play_action(WeaponCatalog.HAMMER)
+
+
+func _use_weapon_skill() -> void:
+	if is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active")):
+		super._use_weapon_skill()
+		return
+	var weapon_id := WeaponCatalog.equipped_weapon(self)
+	if weapon_id == WeaponCatalog.HAMMER:
+		WeaponCombat.use_hammer_skill(self)
+		return
+	if weapon_id.is_empty():
+		status_message = "Fabrique uma espada ou martelo e selecione na barra rápida para usar a habilidade."
+		return
+	super._use_weapon_skill()
 
 
 func _save_game() -> void:
@@ -81,6 +113,8 @@ func _smelter_recipe_badge_text(mode: String) -> String:
 
 
 func _item_name(kind: String) -> String:
+	if kind == WeaponCatalog.HAMMER:
+		return "martelo de pedra"
 	match kind:
 		"structural_alloy": return "liga estrutural"
 		"isotope_cell": return "célula isotópica"

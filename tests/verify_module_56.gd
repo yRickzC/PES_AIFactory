@@ -44,6 +44,9 @@ func _verify_core_26() -> bool:
 	cavern["vault"] = vault
 	game.set("planetary_expedition_cavern", cavern)
 	game.set("expedition_guardian_phase", "idle")
+	game.set("expedition_guardian_perfect_dodges", 2)
+	game.call("_advance_expedition_guardian", 0.01)
+	var adapted_guardian := str(game.get("expedition_guardian_phase")) == "tell_slam" and int(game.get("expedition_guardian_perfect_dodges")) == 0 and bool(vault.get("quick_warning", false)) and str(game.get("status_message")).contains("leu suas esquivas")
 	game.call("_player_attack")
 	var protected_window: bool = int(game.get("planetary_expedition_cavern").get("vault", {}).get("guardian_hp", -1)) == 4
 	game.set("attack_cooldown", 0.0)
@@ -87,7 +90,7 @@ func _verify_core_26() -> bool:
 	var migrated_v51: Dictionary = game.get("planetary_expedition_cavern").get("vault", {})
 	var migration_ok: bool = int(migrated_v51.get("guardian_hp", -1)) == 12 and not bool(migrated_v51.get("guardian_defeated", true)) and not bool(migrated_v51.get("reward_claimed", true))
 	game.queue_free()
-	return _expect(same_vault and locked_gate and sealed_vault and opened_vault and protected_window and defeated and reward_given and reward_once and saved_dungeon.get("guardian_defeated", false) and loaded_ok and migration_ok, "Update 0.85: seed=%s locked=%s sealed=%s open=%s protected=%s defeated=%s reward=%s once=%s saved=%s loaded=%s(active=%s defeated=%s reward=%s gate=%s) migrated=%s." % [same_vault, locked_gate, sealed_vault, opened_vault, protected_window, defeated, reward_given, reward_once, saved_dungeon.get("guardian_defeated", false), loaded_ok, loaded_active, loaded_defeated, loaded_reward, loaded_gate, migration_ok])
+	return _expect(same_vault and locked_gate and sealed_vault and opened_vault and adapted_guardian and protected_window and defeated and reward_given and reward_once and saved_dungeon.get("guardian_defeated", false) and loaded_ok and migration_ok, "Update 0.85/0.95: seed=%s locked=%s sealed=%s open=%s adapted=%s protected=%s defeated=%s reward=%s once=%s saved=%s loaded=%s(active=%s defeated=%s reward=%s gate=%s) migrated=%s." % [same_vault, locked_gate, sealed_vault, opened_vault, adapted_guardian, protected_window, defeated, reward_given, reward_once, saved_dungeon.get("guardian_defeated", false), loaded_ok, loaded_active, loaded_defeated, loaded_reward, loaded_gate, migration_ok])
 
 
 func _expedition_vault_target_reachable(cavern: Dictionary, start: Vector2i, target: Vector2i, blocked: Vector2i) -> bool:

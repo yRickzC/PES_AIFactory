@@ -2,6 +2,7 @@ extends RefCounted
 
 static var _cache: Dictionary = {}
 const PixelItemDetailArt = preload("res://scripts/pixel_item_detail_art.gd")
+const PixelWeaponArt = preload("res://scripts/pixel_weapon_art.gd")
 
 const OUTLINE := Color("302e36")
 const WOOD := Color("bd7544")
@@ -11,6 +12,8 @@ const LEAF := Color("69b94f")
 static func texture_for(item_id: String) -> Texture2D:
 	if _cache.has(item_id):
 		return _cache[item_id]
+	if item_id == "stone_hammer":
+		return PixelWeaponArt.texture_for(item_id)
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.0, 0.0, 0.0, 0.0))
 	var palette := _palette(item_id)

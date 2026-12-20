@@ -341,9 +341,10 @@ func _advance_boss(delta: float) -> void:
 			boss_state_timer = 0.0
 			var second_phase := boss_hp <= BOSS_MAX_HP / 2
 			if successful_player_dodges >= 2:
+				boss_attack_kind = "slam"
 				boss_telegraph_duration = 0.58 if not second_phase else 0.42
 				successful_player_dodges = 0
-				status_message = "O Guardião antecipou suas esquivas: o próximo aviso será mais curto."
+				status_message = "O Guardião leu suas esquivas: prepare-se para a onda de impacto."
 			else:
 				boss_telegraph_duration = 0.82 if not second_phase else 0.55
 				status_message = "O Guardião prepara uma %s." % ("investida" if boss_attack_kind == "charge" else "onda de impacto")

@@ -120,13 +120,16 @@ func _advance_expedition_guardian(delta: float) -> void:
 	if expedition_guardian_phase == "idle":
 		if distance <= TILE_SIZE * 8.0:
 			expedition_guardian_pattern_index += 1
-			var kind := "charge" if expedition_guardian_pattern_index % 2 == 1 else "slam"
+			var adapted := expedition_guardian_perfect_dodges >= 2
+			var kind := "slam" if adapted else ("charge" if expedition_guardian_pattern_index % 2 == 1 else "slam")
+			if adapted:
+				expedition_guardian_perfect_dodges = 0
 			expedition_guardian_target = player.global_position
 			expedition_guardian_phase = "tell_%s" % kind
 			expedition_guardian_phase_timer = 0.0
-			var quick_warning := int(vault.get("guardian_hp", EXPEDITION_GUARDIAN_MAX_HP)) <= EXPEDITION_GUARDIAN_MAX_HP / 2 or expedition_guardian_perfect_dodges >= 2
+			var quick_warning := adapted or int(vault.get("guardian_hp", EXPEDITION_GUARDIAN_MAX_HP)) <= EXPEDITION_GUARDIAN_MAX_HP / 2
 			expedition_guardian_phase_timer = 0.0
-			status_message = "O guardião prepara %s; esquive e ataque durante a recuperação." % ("uma investida" if kind == "charge" else "uma onda de impacto")
+			status_message = ("O guardião leu suas esquivas e prepara uma onda de impacto." if adapted else "O guardião prepara %s; esquive e ataque durante a recuperação." % ("uma investida" if kind == "charge" else "uma onda de impacto"))
 			if quick_warning:
 				vault["quick_warning"] = true
 			else:

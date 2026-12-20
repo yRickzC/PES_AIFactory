@@ -1,6 +1,7 @@
 extends "res://scripts/game_module_35.gd"
 
 const TreeCanopy = preload("res://scripts/tree_canopy.gd")
+const ActionWeapons = preload("res://scripts/player_weapon_catalog.gd")
 var _interact_with_dialogue := false
 
 
@@ -26,7 +27,7 @@ func _on_mobile_action(action: String) -> void:
 			else:
 				status_message = "Esquiva recarregando."
 		"skill":
-			if current_layer == "cave" or (current_layer == "expedition" and str(get("planetary_expedition_layer")) == "cavern") or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
+			if current_layer == "cave" or (current_layer == "expedition" and str(get("planetary_expedition_layer")) == "cavern") or _hammer_skill_available() or (is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active"))):
 				_use_weapon_skill()
 			else:
 				status_message = "A habilidade da arma fica disponível na caverna ou em duelo."
@@ -40,6 +41,8 @@ func _on_mobile_action(action: String) -> void:
 			_craft_primitive_tool("stone_pickaxe")
 		"craft_sword":
 			_craft_primitive_tool("stone_sword")
+		"craft_hammer":
+			_craft_primitive_tool("stone_hammer")
 		"craft_belt":
 			_craft_belt()
 		"craft_circuit":
@@ -52,6 +55,12 @@ func _on_mobile_action(action: String) -> void:
 			_toggle_village_market()
 	queue_redraw()
 	_refresh_hud()
+
+
+func _hammer_skill_available() -> bool:
+	if is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active")):
+		return false
+	return ActionWeapons.equipped_weapon(self) == ActionWeapons.HAMMER and ["surface", "expedition"].has(current_layer)
 
 
 func _interact_villager() -> void:
@@ -84,6 +93,7 @@ func _craft_primitive_tool(item_id: String) -> void:
 	match item_id:
 		"stone_pickaxe": recipe = {"wood": 2, "stone": 2}
 		"stone_sword": recipe = {"wood": 2, "stone": 1}
+		"stone_hammer": recipe = {"wood": 1, "stone": 3}
 		_: return
 	if int(inventory.get(item_id, 0)) > 0:
 		status_message = "Você já fabricou essa ferramenta."

@@ -1,7 +1,10 @@
 extends "res://scripts/game_module_07.gd"
 
+const Weapons = preload("res://scripts/player_weapon_catalog.gd")
+
 func _player_attack() -> void:
-	player.play_action("stone_sword" if int(inventory.get("stone_sword", 0)) > 0 else "")
+	var weapon_id := Weapons.equipped_weapon(self)
+	player.play_action(weapon_id)
 	if current_layer == "surface":
 		if _attack_nearest_raid_unit():
 			return
@@ -11,13 +14,13 @@ func _player_attack() -> void:
 		status_message = "A sala do guardião está livre; siga pela saída aberta."
 		return
 	if attack_cooldown > 0.0:
-		status_message = "A lâmina ainda está se recuperando."
+		status_message = "O golpe ainda está se recuperando."
 		return
-	attack_cooldown = 0.42
-	if not _can_hit_boss(52.0):
+	attack_cooldown = Weapons.attack_cooldown(weapon_id)
+	if not _can_hit_boss(Weapons.attack_reach(weapon_id)):
 		status_message = "O golpe não alcançou o guardião; aproxime-se e mire nele."
 		return
-	_damage_boss(2 if int(inventory.get("stone_sword", 0)) > 0 else 1)
+	_damage_boss(Weapons.attack_damage(weapon_id) + melee_damage_bonus)
 	if not boss_defeated:
 		status_message = "Golpe acertou o Guardião de Veio (%d/%d)." % [boss_hp, BOSS_MAX_HP]
 
@@ -26,10 +29,11 @@ func _attack_nearest_wild_creature() -> void:
 	if creature_battle.get("active", false):
 		status_message = "Deixe seu companheiro lutar; você não causa dano nessa batalha."
 		return
+	var weapon_id := Weapons.equipped_weapon(self)
 	if attack_cooldown > 0.0:
 		status_message = "O golpe ainda está se recuperando."
 		return
-	var target_id := _closest_wild_creature(player.global_position, 54.0, "", "")
+	var target_id := _closest_wild_creature(player.global_position, Weapons.attack_reach(weapon_id), "", "")
 	if target_id.is_empty():
 		status_message = "Nenhuma criatura ao alcance do golpe."
 		return
@@ -41,8 +45,8 @@ func _attack_nearest_wild_creature() -> void:
 	if int(creature.get("health", 0)) <= 0:
 		status_message = "%s está exausta; tente capturá-la com G." % str(creature.get("name", "A criatura"))
 		return
-	attack_cooldown = 0.42
-	var damage := (2 if int(inventory.get("stone_sword", 0)) > 0 else 1) + melee_damage_bonus
+	attack_cooldown = Weapons.attack_cooldown(weapon_id)
+	var damage := Weapons.attack_damage(weapon_id) + melee_damage_bonus
 	creature["health"] = maxi(0, int(creature.get("health", 1)) - damage)
 	creature["hit_timer"] = 0.24
 	creature["state"] = "fleeing" if str(creature.get("template", "")) != "stalker" else "hunting"
