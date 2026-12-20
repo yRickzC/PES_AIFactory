@@ -194,7 +194,7 @@ func _add_slot(parent_grid: GridContainer, index: int, layout: Array) -> void:
 
 static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float:
 	if not touch_enabled:
-		return 52.0
+		return 40.0
 	var panel_width := minf(420.0, maxf(1.0, view_width - 20.0))
 	return clampf((panel_width - 50.0) / LayoutOps.BACKPACK_COLUMNS, 26.0, 37.0)
 

@@ -39,7 +39,7 @@ func _verify_core_13() -> bool:
 	if not _expect(grazer.get_size() == Vector2i(32, 32) and grazer.get_data() != skitter.get_data() and grazer.get_data() != stalker.get_data() and grazer.get_data() != hit_grazer.get_data(), "Creatures should have separate silhouettes and a visible hit flash."):
 		return false
 	var mobile_slot_side := InventoryPanelScript.slot_side_for_width(320.0, true)
-	if not _expect(mobile_slot_side >= 26.0 and mobile_slot_side * 9.0 + 16.0 <= 286.0 and InventoryPanelScript.slot_side_for_width(1280.0, false) == 52.0, "Nine-column drag slots should fit a narrow mobile inventory while keeping larger desktop slots."):
+	if not _expect(mobile_slot_side >= 26.0 and mobile_slot_side * 9.0 + 16.0 <= 286.0 and InventoryPanelScript.slot_side_for_width(1280.0, false) == 40.0, "Nine-column drag slots should fit the visible backpack grid while remaining larger on desktop than on a narrow mobile screen."):
 		return false
 	var moved := InventoryPanelScript.move_stacks([{"item_id": "wood", "count": 3}, {}], 0, 1)
 	var split := InventoryPanelScript.split_stack_amount([{"item_id": "wood", "count": 4}, {}], 0, 1)

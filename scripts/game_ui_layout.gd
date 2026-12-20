@@ -53,7 +53,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 		var action_size := Vector2(184.0, 150.0)
 		actions = Rect2(Vector2(width - margin - action_size.x, height - margin - action_size.y), action_size)
 	var panel_width := minf(780.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
-	var panel_height := minf(620.0, height - margin * 2.0)
+	var panel_height := minf(660.0, height - margin * 2.0)
 	var inventory_panel := Rect2(Vector2((width - panel_width) * 0.5, (height - panel_height) * 0.5), Vector2(panel_width, panel_height))
 	var npc_width := minf(520.0, width - margin * 2.0)
 	var npc_height := minf(340.0, height - margin * 2.0)

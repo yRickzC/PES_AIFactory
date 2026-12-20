@@ -19,7 +19,7 @@ func setup(game: Node, touch_enabled: bool, inventory_panel: Control) -> void:
 	_touch_enabled = touch_enabled
 	add_theme_constant_override("separation", 3)
 	var grid := GridContainer.new()
-	grid.columns = 2 if touch_enabled else 1
+	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 3)
 	grid.add_theme_constant_override("v_separation", 3)
 	add_child(grid)

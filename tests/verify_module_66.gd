@@ -38,6 +38,13 @@ func _verify_core_36() -> bool:
 	var opens_from_hud := settings_panel.visible and bool(ui.call("is_modal_open"))
 	settings_button.emit_signal("pressed")
 	var closes_from_hud := not settings_panel.visible and not bool(ui.call("is_modal_open"))
+	SettingsStore.save_values(SettingsStore.default_values())
+	ui.call("toggle_inventory")
+	await process_frame
+	var inventory_panel: Control = ui.get("_inventory_panel")
+	var backpack_grid: GridContainer = inventory_panel.get("_grid")
+	var backpack_scroll: ScrollContainer = backpack_grid.get_parent()
+	var backpack_fits := backpack_grid.get_child_count() == 36 and backpack_scroll.size.y >= backpack_grid.get_combined_minimum_size().y
 	game.queue_free()
 	await process_frame
 	if had_settings:
@@ -47,4 +54,4 @@ func _verify_core_36() -> bool:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SettingsStore.PATH))
 	panel.queue_free()
 	await process_frame
-	return _expect(sliders_ok and buses_ok and icons_ok and responsive and icon_button_ok and opens_from_hud and closes_from_hud, "Update 0.100 should persist settings, expose separate audio buses, use icon-only HUD controls and open/close its panel on desktop and mobile (sliders=%s buses=%s icons=%s layout=%s hud_icon=%s open=%s close=%s)." % [sliders_ok, buses_ok, icons_ok, responsive, icon_button_ok, opens_from_hud, closes_from_hud])
+	return _expect(sliders_ok and buses_ok and icons_ok and responsive and icon_button_ok and opens_from_hud and closes_from_hud and backpack_fits, "Update 0.100 should persist settings, expose separate audio buses, use icon-only HUD controls, open/close its panel and show all 36 backpack slots together (sliders=%s buses=%s icons=%s layout=%s hud_icon=%s open=%s close=%s backpack=%s)." % [sliders_ok, buses_ok, icons_ok, responsive, icon_button_ok, opens_from_hud, closes_from_hud, backpack_fits])
