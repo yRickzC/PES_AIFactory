@@ -12,7 +12,7 @@ Usar espada e martelo equipados em sessões PvP com ataques e habilidades distin
 
 ## Escopo fechado
 
-- Sincronizar a arma ativa do hotbar como um ID validado; o cliente nunca envia dano ou alcance confiáveis.
+- Sincronizar a arma ativa do hotbar como um ID do catálogo; o cliente nunca envia dano, alcance ou recarga confiáveis. O anfitrião deriva esses valores.
 - Manter o ataque rápido e frontal da espada e o ataque mais lento/curto do martelo no combate de sala.
 - Levar a habilidade da arma ativa para PvP: habilidade frontal da espada e impacto circular do martelo, com recarga, alcance e efeito autoritativos.
 - Permitir ataque e habilidade por controles desktop/mobile já existentes. Mostrar feedback de acerto, esquiva, recarga e arma selecionada.
@@ -29,8 +29,8 @@ Usar espada e martelo equipados em sessões PvP com ataques e habilidades distin
 ### Produção
 
 - Integrar o catálogo e as regras de combate das armas com o protocolo de PvP.
-- Fazer o anfitrião verificar propriedade/equipamento, tipo de ação, orientação, alcance, recarga e estado do alvo.
-- Rejeitar arma ou habilidade desconhecida, repetição fora da recarga e valores adulterados pelo cliente.
+- Fazer o anfitrião validar o ID conhecido da arma, tipo de ação, orientação, alcance, recarga e estado do alvo.
+- Rejeitar arma ou habilidade desconhecida, repetição fora da recarga e valores adulterados pelo cliente. Neste PvP direto, o inventário remoto não é compartilhado nem autenticado; validar o ID não prova propriedade no save do outro jogador.
 - Reutilizar feedback pixel art existente e manter scripts abaixo de 400 linhas.
 
 ### Verificação e entrega
@@ -45,6 +45,7 @@ Usar espada e martelo equipados em sessões PvP com ataques e habilidades distin
 
 - Adicionar novas armas, dano elementar ou progressão de equipamento.
 - Hospedar um servidor público WSS ou afirmar que Pages sozinho suporta PvP online.
+- Autenticar inventário remoto ou impedir que um par local escolha um ID de arma permitido que não possua no próprio save.
 - Alterar os layouts já estáveis de mochila, receitas e equipamento além do necessário para controles e feedback de combate.
 
 ## Critérios de saída

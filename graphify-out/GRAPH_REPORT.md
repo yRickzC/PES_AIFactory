@@ -1,7 +1,7 @@
 # Graph Report - workspace  (2026-12-20)
 
 ## Corpus Check
-- 104 files · ~105,457 words
+- 104 files · ~105,512 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 358 file(s) not represented in the graph (top: .gd 174, .uid 174, .import 6)
 - WARNING: 358 of 474 files seen (76%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8c9d8741`
+- Built from commit: `b9cb9816`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -554,13 +554,13 @@ Nodes (9): Contexto e lacunas confirmados, Decisão de design, Escopo, Fora dest
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.107) - this node is a cross-community bridge._
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.050) - this node is a cross-community bridge._
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `tarefas.md` be split into smaller, more focused modules?**
   _Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
