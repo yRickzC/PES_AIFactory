@@ -53,7 +53,7 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 - [x] Corrigir instruções de mouse/toque e verificar as ações da mochila.
 - [x] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
 - [x] Cobrir em regressão que mochila/configurações escondem e restauram o HUD principal.
-- [ ] Propagar por sinal as transições modal e cobrir o fluxo integrado com o atalho PvP.
+- [x] Propagar por sinal as transições modal e cobrir o fluxo integrado com o atalho PvP.
 
 ### Verificação e entrega
 
@@ -66,4 +66,4 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 ## Estado
 
-Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento do HUD principal estão publicados. O atalho PvP ainda abre sobre configurações no build real apesar de um teste isolado; o sinal modal integrado ainda precisa ser implementado e comprovado. Os exports de `50633575139` passaram, mas essa UI falhou na inspeção visual; não fechar 0.109 ainda. O jogo continua abaixo da 1.0.
+O `GameUI` agora emite transições do modal e a Sala PvP assina o estado, escondendo o atalho até fechar o painel. A regressão integrada abriu/fechou a mochila e verificou o atalho; as 43 verificações passaram localmente. A revisão publicada `50633575139` falhava nessa inspeção; a versão com sinal ainda aguarda push, workflow e confirmação visual. O jogo continua abaixo da 1.0.
