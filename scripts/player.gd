@@ -93,11 +93,11 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func try_dodge() -> bool:
+func try_dodge(cooldown_multiplier: float = 1.0) -> bool:
 	if dodge_cooldown > 0.0:
 		return false
 	dodge_remaining = DODGE_DURATION
-	dodge_cooldown = DODGE_COOLDOWN
+	dodge_cooldown = DODGE_COOLDOWN * clampf(cooldown_multiplier, 0.45, 1.0)
 	dodge_direction = look_direction
 	return true
 

@@ -125,6 +125,13 @@ func _verify_core_29() -> bool:
 	var equip_armor := _send_command(control_path, commands, "client", "equip_armor")
 	if not await _wait_action(client_path, equip_armor, 1000) or not await _wait_duel_number(client_path, "local_defense", 6, 1800) or not await _wait_duel_number(host_path, "opponent_defense", 6, 1800):
 		return _pvp_duel_fail(pids, files, "armadura completa e broche não sincronizaram como defesa validada")
+	var impulse_dodge := _send_command(control_path, commands, "client", "dodge")
+	if not await _wait_action(client_path, impulse_dodge, 1000) or not await _wait_duel_bool(host_path, "opponent_dodging", true, 1000):
+		return _pvp_duel_fail(pids, files, "o amuleto de impulso não ativou a primeira esquiva")
+	await create_timer(0.75).timeout
+	var chained_dodge := _send_command(control_path, commands, "client", "dodge")
+	if not await _wait_action(client_path, chained_dodge, 1000) or not await _wait_duel_bool(host_path, "opponent_dodging", true, 1000):
+		return _pvp_duel_fail(pids, files, "a recarga reduzida não permitiu repetir a esquiva")
 	var host_hammer := _send_command(control_path, commands, "host", "equip_hammer")
 	if not await _wait_action(host_path, host_hammer, 1000):
 		return _pvp_duel_fail(pids, files, "o anfitrião não selecionou o martelo para testar mitigação combinada")

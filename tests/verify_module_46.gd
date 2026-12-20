@@ -56,17 +56,18 @@ func _verify_core_16() -> bool:
 	inventory = game.get("inventory")
 	inventory["copper_plate"] = 8
 	inventory["iron_plate"] = 9
-	inventory["copper_wire"] = 4
-	inventory["circuit"] = 1
+	inventory["copper_wire"] = 5
+	inventory["circuit"] = 2
+	inventory["steel_plate"] = 1
 	inventory["stone"] = 1
 	game.set("inventory", inventory)
 	game.set("inventory_layout", panel.call("normalize_layout", game.get("inventory_layout"), inventory))
 	panel.call("refresh_inventory")
-	for action in ["craft_copper_cap", "craft_iron_helmet", "craft_copper_cuirass", "craft_iron_vest", "craft_copper_greaves", "craft_iron_greaves", "craft_runner_charm", "craft_prospector_charm"]:
+	for action in ["craft_copper_cap", "craft_iron_helmet", "craft_copper_cuirass", "craft_iron_vest", "craft_copper_greaves", "craft_iron_greaves", "craft_impulse_charm", "craft_runner_charm", "craft_prospector_charm"]:
 		(recipe_buttons[action] as Button).emit_signal("pressed")
 	panel.call("refresh_inventory")
 	var head_slot: Button = slots.get("head")
-	var catalog_ok := slots.size() == 6 and str(head_slot.text).contains("Cabeça") and head_slot.get_theme_color("font_color") == Color("294333") and recipe_buttons.has("craft_copper_cap") and recipe_buttons.has("craft_iron_helmet") and recipe_buttons.has("craft_copper_cuirass") and recipe_buttons.has("craft_iron_vest") and recipe_buttons.has("craft_copper_greaves") and recipe_buttons.has("craft_iron_greaves") and recipe_buttons.has("craft_runner_charm") and recipe_buttons.has("craft_prospector_charm")
+	var catalog_ok := slots.size() == 6 and str(head_slot.text).contains("Cabeça") and head_slot.get_theme_color("font_color") == Color("294333") and recipe_buttons.has("craft_copper_cap") and recipe_buttons.has("craft_iron_helmet") and recipe_buttons.has("craft_copper_cuirass") and recipe_buttons.has("craft_iron_vest") and recipe_buttons.has("craft_copper_greaves") and recipe_buttons.has("craft_iron_greaves") and recipe_buttons.has("craft_impulse_charm") and recipe_buttons.has("craft_runner_charm") and recipe_buttons.has("craft_prospector_charm")
 	var cap_index := _equipment_item_index(game, "copper_cap")
 	var vest_index := _equipment_item_index(game, "iron_vest")
 	var runner_index := _equipment_item_index(game, "runner_charm")
@@ -104,14 +105,29 @@ func _verify_core_16() -> bool:
 		equipment_panel.call("_drop", "legs", {"source_index": iron_greaves_index})
 	var upgraded_loadout := (game.get("player_equipment") as Dictionary)
 	var upgrade_ok := tier_slots_ok and str(upgraded_loadout.get("head", "")) == "iron_helmet" and str(upgraded_loadout.get("chest", "")) == "copper_cuirass" and str(upgraded_loadout.get("legs", "")) == "iron_greaves" and int(game.call("_equipment_defense")) == 5 and int((game.get("inventory") as Dictionary).get("field_boots", 0)) == 1 and int((game.get("inventory") as Dictionary).get("copper_greaves", 0)) == 1
+	var impulse_index := _equipment_item_index(game, "impulse_charm")
+	var impulse_ready := impulse_index >= 0 and bool(equipment_panel.call("_can_drop", "accessory_3", {"source_index": impulse_index}))
+	if impulse_ready:
+		equipment_panel.call("_drop", "accessory_3", {"source_index": impulse_index})
+	var player: Node = game.get_node("Player")
+	player.set("dodge_cooldown", 0.0)
+	player.set("dodge_remaining", 0.0)
+	var impulse_dodge_ok := impulse_ready and str((game.get("player_equipment") as Dictionary).get("accessory_3", "")) == "impulse_charm" and bool(game.call("_try_player_dodge")) and is_equal_approx(float(player.get("dodge_cooldown")), 1.05 * 0.65)
+	equipment_panel.call("_on_slot_pressed", "accessory_3")
+	player.set("dodge_cooldown", 0.0)
+	player.set("dodge_remaining", 0.0)
+	var base_dodge_ok := bool(game.call("_try_player_dodge")) and is_equal_approx(float(player.get("dodge_cooldown")), 1.05)
+	var impulse_index_again := _equipment_item_index(game, "impulse_charm")
+	if impulse_index_again >= 0:
+		equipment_panel.call("_drop", "accessory_3", {"source_index": impulse_index_again})
 	var full_layout: Array = []
 	for index in range(36):
 		full_layout.append({"item_id": "stone", "count": 64})
 	equipment_panel.call("_insert_one", full_layout, "copper_cap")
 	var full_bag_grew := full_layout.size() == 37 and str(full_layout[36].get("item_id", "")) == "copper_cap"
 	var storage_items: Array = game.get("STORAGE_ITEM_KINDS")
-	var storage_ok := storage_items.has("iron_helmet") and storage_items.has("copper_cuirass") and storage_items.has("copper_greaves") and storage_items.has("iron_greaves")
-	if not _expect(catalog_ok and cap_rules and swap_returned_brooch and slots_ok and stats_ok and duplicate_rejected and tier_slots_ok and upgrade_ok and storage_ok and full_bag_grew, "The 0.98 gear choices should craft and equip in the correct slots, replace safely, keep storage and preserve accessories and backpack behavior."):
+	var storage_ok := storage_items.has("iron_helmet") and storage_items.has("copper_cuirass") and storage_items.has("copper_greaves") and storage_items.has("iron_greaves") and storage_items.has("impulse_charm")
+	if not _expect(catalog_ok and cap_rules and swap_returned_brooch and slots_ok and stats_ok and duplicate_rejected and tier_slots_ok and upgrade_ok and impulse_dodge_ok and base_dodge_ok and storage_ok and full_bag_grew, "The 0.99 mobility accessory should craft, equip and speed up the local dodge while preserving armor slots and backpack behavior."):
 		game.queue_free()
 		return false
 	var gear_art_ok := _gear_art_is_distinct()
@@ -156,7 +172,7 @@ func _equipment_item_index(game: Node, item_id: String) -> int:
 
 func _gear_art_is_distinct() -> bool:
 	var images: Array[PackedByteArray] = []
-	for item_id in ["copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "runner_charm", "prospector_charm"]:
+	for item_id in ["copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "impulse_charm", "runner_charm", "prospector_charm"]:
 		var texture: Texture2D = GearArt.texture_for(item_id)
 		if texture.get_size() != Vector2(16.0, 16.0):
 			return false

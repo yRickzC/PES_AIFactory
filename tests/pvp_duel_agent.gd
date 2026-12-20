@@ -96,7 +96,7 @@ func _read_command() -> void:
 			_game.selected_hotbar_index = 1
 			accepted = true
 		"equip_armor":
-			_game.player_equipment = {"head": "iron_helmet", "chest": "iron_vest", "legs": "iron_greaves", "accessory_1": "guard_brooch", "accessory_2": "", "accessory_3": ""}
+			_game.player_equipment = {"head": "iron_helmet", "chest": "iron_vest", "legs": "iron_greaves", "accessory_1": "guard_brooch", "accessory_2": "impulse_charm", "accessory_3": ""}
 			accepted = true
 		"dodge":
 			accepted = bool(_session.call("request_dodge"))
@@ -116,9 +116,9 @@ func _read_command() -> void:
 			var forged_state: Dictionary = _session.call("_accept_remote_position", {"position": Vector2(128.0, 128.0), "facing": Vector2.LEFT, "weapon": "one_hit_kill", "damage": 999}, int(_session.call("get_remote_peer_id")))
 			accepted = str(forged_state.get("weapon", "")) == "" and not forged_state.has("damage")
 		"check_invalid_equipment":
-			var forged_loadout: Dictionary = _session.call("_accept_remote_position", {"position": Vector2(128.0, 128.0), "facing": Vector2.LEFT, "equipment": {"head": "iron_vest", "chest": "copper_cap", "legs": "iron_greaves", "accessory_1": "guard_brooch", "accessory_2": "guard_brooch", "accessory_3": "forged"}, "damage": 999, "defense": 999}, int(_session.call("get_remote_peer_id")))
+			var forged_loadout: Dictionary = _session.call("_accept_remote_position", {"position": Vector2(128.0, 128.0), "facing": Vector2.LEFT, "equipment": {"head": "iron_vest", "chest": "copper_cap", "legs": "iron_greaves", "accessory_1": "guard_brooch", "accessory_2": "impulse_charm", "accessory_3": "forged"}, "damage": 999, "defense": 999, "dodge_cooldown_multiplier": 0.01}, int(_session.call("get_remote_peer_id")))
 			var safe_loadout: Dictionary = forged_loadout.get("equipment", {})
-			accepted = not forged_loadout.has("damage") and not forged_loadout.has("defense") and str(safe_loadout.get("head", "")) == "" and str(safe_loadout.get("chest", "")) == "" and str(safe_loadout.get("legs", "")) == "iron_greaves" and str(safe_loadout.get("accessory_1", "")) == "guard_brooch" and str(safe_loadout.get("accessory_2", "")) == ""
+			accepted = not forged_loadout.has("damage") and not forged_loadout.has("defense") and not forged_loadout.has("dodge_cooldown_multiplier") and str(safe_loadout.get("head", "")) == "" and str(safe_loadout.get("chest", "")) == "" and str(safe_loadout.get("legs", "")) == "iron_greaves" and str(safe_loadout.get("accessory_1", "")) == "guard_brooch" and str(safe_loadout.get("accessory_2", "")) == "impulse_charm" and str(safe_loadout.get("accessory_3", "")) == ""
 		"move_close":
 			(_game.get_node("Player") as Node2D).position = Vector2(156.0, 128.0)
 			accepted = true

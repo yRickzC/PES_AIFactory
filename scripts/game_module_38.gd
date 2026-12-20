@@ -74,6 +74,10 @@ func _equipment_mining_reach_bonus() -> float:
 	return bonus
 
 
+func _equipment_dodge_cooldown_multiplier() -> float:
+	return EquipmentCatalog.equipment_dodge_cooldown_multiplier(player_equipment)
+
+
 func _item_name(kind: String) -> String:
 	var gear_name := EquipmentCatalog.item_name(kind)
 	return gear_name if not gear_name.is_empty() else super._item_name(kind)

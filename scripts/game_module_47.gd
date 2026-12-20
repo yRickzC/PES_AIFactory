@@ -18,4 +18,4 @@ func _use_weapon_skill() -> void:
 func _try_player_dodge() -> bool:
 	if is_instance_valid(pvp_session) and bool(pvp_session.call("is_duel_active")):
 		return bool(pvp_session.call("request_dodge"))
-	return player.try_dodge()
+	return player.try_dodge(_equipment_dodge_cooldown_multiplier())

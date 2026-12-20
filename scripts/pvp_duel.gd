@@ -89,7 +89,8 @@ func request_dodge() -> bool:
 	if not _session.call("is_duel_active"):
 		return false
 	var player := _game.get_node_or_null("Player")
-	if player == null or not bool(player.call("try_dodge")):
+	var cooldown_multiplier := EquipmentCatalog.equipment_dodge_cooldown_multiplier(_game.get("player_equipment"))
+	if player == null or not bool(player.call("try_dodge", cooldown_multiplier)):
 		return false
 	var local_id := int(_session.call("get_local_peer_id"))
 	if _session.is_host():
@@ -271,7 +272,8 @@ func _apply_dodge(peer_id: int) -> bool:
 	var now := _now()
 	if float(state.get("dodge_ready_at", 0.0)) > now:
 		return false
-	state["dodge_ready_at"] = now + DODGE_COOLDOWN
+	var cooldown_multiplier := EquipmentCatalog.equipment_dodge_cooldown_multiplier(state.get("equipment", {}))
+	state["dodge_ready_at"] = now + DODGE_COOLDOWN * cooldown_multiplier
 	state["dodge_until"] = now + DODGE_WINDOW
 	_server_players[peer_id] = state
 	return true
