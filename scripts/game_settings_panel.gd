@@ -42,6 +42,7 @@ func setup(touch_enabled: bool) -> void:
 	_add_section(body, "CONTROLES", "scale")
 	_add_slider(body, "Interface", "ui_scale", 0.9, 1.4, 0.05, "%", "scale", "Tamanho da interface e dos controles")
 	_add_slider(body, "Joystick", "stick_sensitivity", 0.5, 1.5, 0.05, "x", "joystick", "Sensibilidade do joystick")
+	_add_slider(body, "Botões táteis", "touch_button_scale", 0.8, 1.25, 0.05, "%", "touch_buttons", "Tamanho dos botões de ação no toque")
 	_reset_button = IconArt.create_button("reset", "Restaurar configurações padrão", touch_enabled)
 	_reset_button.text = "Restaurar padrões"
 	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -154,7 +155,7 @@ func _reset_defaults() -> void:
 	_values = SettingsStore.default_values()
 	for key in _sliders:
 		(_sliders[key] as HSlider).set_value_no_signal(float(_values[key]))
-		_update_value_label(str(key), "%" if str(key).ends_with("volume") else "x")
+		_update_value_label(str(key), "x" if str(key) == "stick_sensitivity" else "%")
 	_save_values()
 	settings_changed.emit()
 

@@ -8,6 +8,7 @@ const InventorySlotScript = preload("res://scripts/inventory_slot.gd")
 const InventoryEquipmentPanelScript = preload("res://scripts/inventory_equipment_panel.gd")
 const InventoryRecipeBookScript = preload("res://scripts/inventory_recipe_book.gd")
 const LayoutOps = preload("res://scripts/inventory_layout_ops.gd")
+const IconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 var _game: Node
 var _touch_enabled := false
@@ -45,16 +46,25 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	margin.add_child(column)
 	var heading := HBoxContainer.new()
 	column.add_child(heading)
-	var title := _label("MOCHILA", 19, Color("294b3d"))
+	var title_icon := TextureRect.new()
+	title_icon.name = "InventoryTitleIcon"
+	title_icon.texture = IconArt.texture_for("backpack")
+	title_icon.custom_minimum_size = Vector2(24.0, 24.0)
+	title_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	title_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	title_icon.tooltip_text = "Inventário"
+	heading.add_child(title_icon)
+	var title := _label("INVENTÁRIO", 19, Color("294b3d"))
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(title)
-	_view_toggle = _button("Receitas")
+	_view_toggle = IconArt.create_button("recipe", "Abrir receitas", touch_enabled)
+	_view_toggle.name = "InventoryRecipesToggle"
 	_view_toggle.pressed.connect(_toggle_page)
 	heading.add_child(_view_toggle)
 	_summary = _label("0 tipos · 0 itens", 12, Color("526556"))
 	heading.add_child(_summary)
-	var close := _button("×")
-	close.custom_minimum_size = Vector2(38, 34)
+	var close := IconArt.create_button("close", "Fechar inventário", touch_enabled)
+	close.name = "CloseInventoryButton"
 	close.pressed.connect(func(): action_requested.emit("close_inventory"))
 	heading.add_child(close)
 	_inventory_body = VBoxContainer.new()
@@ -66,7 +76,15 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_inventory_body.add_child(upper)
 	_build_equipment_preview(upper)
 	_build_crafting(upper)
-	_inventory_body.add_child(_label("MOCHILA · %d espaços" % LayoutOps.BACKPACK_SLOT_COUNT, 11, Color("315b43")))
+	var slots_heading := HBoxContainer.new()
+	var slots_icon := TextureRect.new()
+	slots_icon.texture = IconArt.texture_for("backpack")
+	slots_icon.custom_minimum_size = Vector2(16.0, 16.0)
+	slots_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	slots_icon.tooltip_text = "Espaços do inventário"
+	slots_heading.add_child(slots_icon)
+	slots_heading.add_child(_label("%d espaços" % LayoutOps.BACKPACK_SLOT_COUNT, 11, Color("315b43")))
+	_inventory_body.add_child(slots_heading)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -111,7 +129,8 @@ func _toggle_page() -> void:
 	var show_recipes := not _recipe_page.visible
 	_recipe_page.visible = show_recipes
 	_inventory_body.visible = not show_recipes
-	_view_toggle.text = "Mochila" if show_recipes else "Receitas"
+	_view_toggle.icon = IconArt.texture_for("backpack" if show_recipes else "recipe")
+	_view_toggle.tooltip_text = "Voltar ao inventário" if show_recipes else "Abrir receitas"
 	if not show_recipes:
 		refresh_inventory()
 

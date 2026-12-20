@@ -69,3 +69,7 @@ func ui_scale() -> float:
 
 func stick_sensitivity() -> float:
 	return float(_panel.call("setting_value", "stick_sensitivity"))
+
+
+func touch_button_scale() -> float:
+	return float(_panel.call("setting_value", "touch_button_scale"))

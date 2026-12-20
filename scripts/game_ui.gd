@@ -389,7 +389,7 @@ func _layout() -> void:
 	if _root == null:
 		return
 	var scale := float(_settings_ui.call("ui_scale")) if _settings_ui != null else 1.0
-	var layout: Dictionary = HudLayout.responsive_layout(get_viewport().get_visible_rect().size, Vector2(DisplayServer.window_get_size()), _touch_enabled, scale)
+	var layout: Dictionary = HudLayout.responsive_layout(get_viewport().get_visible_rect().size, Vector2(DisplayServer.window_get_size()), _touch_enabled, scale, float(_settings_ui.call("touch_button_scale")) if _settings_ui != null else 1.0)
 	_root.scale = Vector2.ONE * float(layout["scale_factor"])
 	var controls := {"status": _status_panel, "inventory": _inventory_button, "help": _help_button, "events": _events_button, "settings": _settings_ui.call("button"), "buildbar": _hotbar_scroll, "hotbar": _item_hotbar, "inventory_panel": _inventory_panel, "npc_panel": _npc_panel, "market_panel": _market_panel, "events_panel": _events_panel, "help_panel": _help_panel, "settings_panel": _settings_ui.call("panel")}
 	if _touch_enabled:

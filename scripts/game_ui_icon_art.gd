@@ -94,6 +94,21 @@ static func texture_for(icon_name: String) -> Texture2D:
 			_rect(image, 4, 8, 8, 4, Color("87b774"))
 			_rect(image, 7, 3, 3, 6, Color("263c32"))
 			_rect(image, 6, 2, 5, 4, Color("f3d276"))
+		"touch_buttons":
+			_rect(image, 2, 3, 5, 5, Color("263c32"))
+			_rect(image, 3, 4, 3, 3, Color("87b774"))
+			_rect(image, 9, 8, 5, 5, Color("263c32"))
+			_rect(image, 10, 9, 3, 3, Color("f3d276"))
+			_rect(image, 8, 2, 2, 4, Color("d55d4e"))
+			_rect(image, 7, 3, 4, 2, Color("d55d4e"))
+			_rect(image, 6, 10, 2, 4, Color("d55d4e"))
+			_rect(image, 5, 11, 4, 2, Color("d55d4e"))
+		"recipe":
+			_rect(image, 3, 2, 10, 12, Color("263c32"))
+			_rect(image, 4, 3, 8, 10, Color("e1d9b9"))
+			_rect(image, 5, 5, 6, 1, Color("87b774"))
+			_rect(image, 5, 8, 4, 1, Color("6e4c38"))
+			_rect(image, 5, 10, 6, 1, Color("d55d4e"))
 		"reset":
 			_rect(image, 4, 2, 8, 2, Color("263c32"))
 			_rect(image, 2, 4, 3, 5, Color("263c32"))

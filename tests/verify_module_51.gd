@@ -29,7 +29,8 @@ func _verify_core_21() -> bool:
 	var inventory_page: Control = panel.get("_inventory_body")
 	var slot_window_ok := grid.columns == 9 and hotbar.columns == 9 and grid.get_child_count() == 36 and hotbar.get_child_count() == 9 and not recipe_page.visible and inventory_page.visible
 	(panel.get("_view_toggle") as Button).emit_signal("pressed")
-	var recipe_toggle_ok := recipe_page.visible and not inventory_page.visible and str((panel.get("_view_toggle") as Button).text) == "Mochila"
+	var recipe_toggle: Button = panel.get("_view_toggle")
+	var recipe_toggle_ok := recipe_page.visible and not inventory_page.visible and recipe_toggle.text.is_empty() and recipe_toggle.icon != null and recipe_toggle.tooltip_text == "Voltar ao inventário"
 	(panel.get("_view_toggle") as Button).emit_signal("pressed")
 	var drag_ok := _verify_inventory_drag(panel, inventory, game)
 	ui.call("close_modal")

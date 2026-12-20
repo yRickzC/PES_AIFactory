@@ -7,9 +7,9 @@ static func scale_factor(viewport_size: Vector2, display_size: Vector2, touch_en
 	return maxf(1.0, viewport_size.x / display_size.x)
 
 
-static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool, user_scale := 1.0) -> Dictionary:
+static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool, user_scale := 1.0, touch_button_scale := 1.0) -> Dictionary:
 	var scale := scale_factor(viewport_size, display_size, touch_enabled) * clampf(user_scale, 0.9, 1.4)
-	var layout := calculate(viewport_size / scale, touch_enabled)
+	var layout := calculate(viewport_size / scale, touch_enabled, touch_button_scale)
 	layout["scale_factor"] = scale
 	return layout
 
@@ -22,9 +22,15 @@ static func apply_rects(controls: Dictionary, layout: Dictionary) -> void:
 		var rect: Rect2 = layout[key]
 		control.position = rect.position
 		control.size = rect.size
+		if key == "actions" and control is GridContainer:
+			control.columns = int(layout.get("action_columns", 2))
+			for child in control.get_children():
+				if child is Button:
+					child.custom_minimum_size = layout.get("action_button_size", Vector2(86.0, 38.0))
+					child.add_theme_constant_override("icon_max_width", roundi(minf(child.custom_minimum_size.y * 0.65, 24.0)))
 
 
-static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary:
+static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_scale := 1.0) -> Dictionary:
 	var width := maxf(1.0, viewport_size.x)
 	var height := maxf(1.0, viewport_size.y)
 	var margin := 10.0
@@ -48,15 +54,28 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
 	var stick := Rect2()
 	var actions := Rect2()
+	var action_button_size := Vector2(86.0, 38.0)
+	var action_columns := 2
 	if touch_enabled:
 		var stick_size := clampf(minf(width * 0.34, height * 0.30), 96.0, 128.0)
 		stick = Rect2(Vector2(margin, height - margin - stick_size), Vector2(stick_size, stick_size))
-		var action_size := Vector2(184.0, 132.0)
-		var action_y := height - margin - action_size.y
+		var button_scale := clampf(touch_button_scale, 0.8, 1.25)
+		var compact_landscape := height <= 500.0 and width >= 360.0
+		action_columns = 3 if compact_landscape else 2
+		var action_rows := ceili(7.0 / action_columns)
+		var button_height := (28.0 if height <= 500.0 else 38.0) * button_scale
+		var action_gap := 6.0
+		var action_height := action_rows * button_height + (action_rows - 1) * action_gap
+		var available_width := maxf(1.0, width - margin * 2.0 - stick_size - 10.0)
+		var action_width := available_width if compact_landscape else minf(178.0 * button_scale, available_width)
+		var action_y := hotbar.end.y + 10.0
 		if height > 500.0:
-			action_size.y = 174.0
-			action_y = hotbar_y + 58.0
-		actions = Rect2(Vector2(width - margin - action_size.x, action_y), action_size)
+			var overflow := maxf(0.0, action_y + action_height - (height - margin))
+			hotbar_y -= overflow
+			hotbar.position.y = hotbar_y
+			action_y -= overflow
+		actions = Rect2(Vector2(width - margin - action_width, action_y), Vector2(action_width, action_height))
+		action_button_size = Vector2((action_width - (action_columns - 1) * action_gap) / action_columns, button_height)
 	var panel_width := minf(780.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
 	var panel_height := minf(660.0, height - margin * 2.0)
 	var inventory_panel := Rect2(Vector2((width - panel_width) * 0.5, (height - panel_height) * 0.5), Vector2(panel_width, panel_height))
@@ -73,7 +92,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var events_height_panel := minf(560.0, height - margin * 2.0)
 	var events_panel := Rect2(Vector2((width - events_width_panel) * 0.5, (height - events_height_panel) * 0.5), Vector2(events_width_panel, events_height_panel))
 	var settings_width := minf(460.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
-	var settings_height := minf(560.0, height - margin * 2.0)
+	var settings_height := minf(620.0, height - margin * 2.0)
 	var settings_panel := Rect2(Vector2((width - settings_width) * 0.5, (height - settings_height) * 0.5), Vector2(settings_width, settings_height))
 	return {
 		"status": status,
@@ -85,6 +104,8 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 		"hotbar": hotbar,
 		"stick": stick,
 		"actions": actions,
+		"action_button_size": action_button_size,
+		"action_columns": action_columns,
 		"inventory_panel": inventory_panel,
 		"npc_panel": npc_panel,
 		"market_panel": market_panel,

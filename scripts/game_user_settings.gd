@@ -7,6 +7,7 @@ const DEFAULTS := {
 	"sfx_volume": 1.0,
 	"ui_scale": 1.0,
 	"stick_sensitivity": 1.0,
+	"touch_button_scale": 1.0,
 }
 
 
@@ -22,6 +23,7 @@ static func load_values() -> Dictionary:
 			values[key] = clampf(float(config.get_value("audio", key, values[key])), 0.0, 1.0)
 		values["ui_scale"] = clampf(float(config.get_value("interface", "ui_scale", values["ui_scale"])), 0.9, 1.4)
 		values["stick_sensitivity"] = clampf(float(config.get_value("controls", "stick_sensitivity", values["stick_sensitivity"])), 0.5, 1.5)
+		values["touch_button_scale"] = clampf(float(config.get_value("controls", "touch_button_scale", values["touch_button_scale"])), 0.8, 1.25)
 	ensure_audio_buses()
 	apply_audio(values)
 	return values
@@ -33,6 +35,7 @@ static func save_values(values: Dictionary) -> void:
 		config.set_value("audio", key, clampf(float(values.get(key, DEFAULTS[key])), 0.0, 1.0))
 	config.set_value("interface", "ui_scale", clampf(float(values.get("ui_scale", DEFAULTS.ui_scale)), 0.9, 1.4))
 	config.set_value("controls", "stick_sensitivity", clampf(float(values.get("stick_sensitivity", DEFAULTS.stick_sensitivity)), 0.5, 1.5))
+	config.set_value("controls", "touch_button_scale", clampf(float(values.get("touch_button_scale", DEFAULTS.touch_button_scale)), 0.8, 1.25))
 	config.save(PATH)
 	ensure_audio_buses()
 	apply_audio(values)

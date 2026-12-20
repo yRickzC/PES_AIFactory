@@ -18,17 +18,18 @@ func _verify_core_36() -> bool:
 	(sliders["ui_scale"] as HSlider).value = 1.25
 	(sliders["sfx_volume"] as HSlider).value = 0.4
 	(sliders["stick_sensitivity"] as HSlider).value = 1.35
+	(sliders["touch_button_scale"] as HSlider).value = 1.2
 	for slider in sliders.values():
 		(slider as HSlider).emit_signal("drag_ended", true)
 	var loaded := SettingsStore.load_values()
-	var sliders_ok := sliders.size() == 5 and is_equal_approx(float(loaded["master_volume"]), 0.7) and is_equal_approx(float(loaded["music_volume"]), 0.35) and is_equal_approx(float(loaded["sfx_volume"]), 0.4) and is_equal_approx(float(loaded["ui_scale"]), 1.25) and is_equal_approx(float(loaded["stick_sensitivity"]), 1.35)
+	var sliders_ok := sliders.size() == 6 and is_equal_approx(float(loaded["master_volume"]), 0.7) and is_equal_approx(float(loaded["music_volume"]), 0.35) and is_equal_approx(float(loaded["sfx_volume"]), 0.4) and is_equal_approx(float(loaded["ui_scale"]), 1.25) and is_equal_approx(float(loaded["stick_sensitivity"]), 1.35) and is_equal_approx(float(loaded["touch_button_scale"]), 1.2)
 	var buses_ok := AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0
 	var icons_ok := true
-	for icon_name in ["backpack", "events", "help", "settings", "close", "volume", "music", "effects", "scale", "joystick", "reset"]:
+	for icon_name in ["backpack", "events", "help", "settings", "close", "volume", "music", "effects", "scale", "joystick", "touch_buttons", "recipe", "reset"]:
 		var icon: Texture2D = IconArt.texture_for(icon_name)
 		icons_ok = icons_ok and icon != null and icon.get_width() == 16 and icon.get_height() == 16
 	var row_icons_ok := true
-	for key in ["master_volume", "music_volume", "sfx_volume", "ui_scale", "stick_sensitivity"]:
+	for key in ["master_volume", "music_volume", "sfx_volume", "ui_scale", "stick_sensitivity", "touch_button_scale"]:
 		var row_slider: HSlider = sliders[key]
 		var heading: HBoxContainer = row_slider.get_parent().get_child(0)
 		var row_icon: TextureRect = heading.get_child(0)
@@ -37,7 +38,7 @@ func _verify_core_36() -> bool:
 	var reset_icon_ok: bool = reset_button.icon != null and reset_button.text == "Restaurar padrões" and reset_button.tooltip_text == "Restaurar configurações padrão"
 	reset_button.emit_signal("pressed")
 	var reset_values: Dictionary = SettingsStore.load_values()
-	var reset_values_ok: bool = is_equal_approx(float(reset_values["master_volume"]), 1.0) and is_equal_approx(float(reset_values["music_volume"]), 0.8) and is_equal_approx(float(reset_values["sfx_volume"]), 1.0) and is_equal_approx(float(reset_values["ui_scale"]), 1.0) and is_equal_approx(float(reset_values["stick_sensitivity"]), 1.0)
+	var reset_values_ok: bool = is_equal_approx(float(reset_values["master_volume"]), 1.0) and is_equal_approx(float(reset_values["music_volume"]), 0.8) and is_equal_approx(float(reset_values["sfx_volume"]), 1.0) and is_equal_approx(float(reset_values["ui_scale"]), 1.0) and is_equal_approx(float(reset_values["stick_sensitivity"]), 1.0) and is_equal_approx(float(reset_values["touch_button_scale"]), 1.0)
 	var mobile_layout: Dictionary = TestHudLayout.calculate(Vector2(390.0, 844.0), true)
 	var max_scale_layout: Dictionary = TestHudLayout.responsive_layout(Vector2(390.0, 844.0), Vector2(390.0, 844.0), true, 1.4)
 	var max_scale: float = max_scale_layout["scale_factor"]
