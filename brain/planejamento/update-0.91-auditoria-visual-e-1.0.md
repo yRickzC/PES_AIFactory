@@ -75,7 +75,8 @@ Plano publicado após a estabilidade do 0.90; a Actions #190 passou no smoke, ex
 - O usuário esclareceu que a fabricação pode continuar em lista ou grade, mas a mochila precisa aceitar arraste e soltura, e o equipamento do jogador precisa ter armaduras e múltiplos acessórios. Hoje há mochila 9×3 com drag and drop, botas no slot de pernas e um único slot de acessório; faltam peças de cabeça/peito e outros espaços de acessório. Registrar isso para o próximo pacote antes de 1.0.
 - A Actions #194 passou smoke, Android/Web/Windows e publicação Pages. A inspeção Web em 1280×720 confirmou o cartão de status com altura corrigida e a página sem erros de JavaScript.
 - A inspeção Web em 390×844 mostrou que expandir o aspecto sozinho deixa a HUD e os controles de toque pequenos demais: a tela virtual ainda parte de 1280 px de largura. O 0.91 segue aberto para escalar a HUD touch em coordenadas de tela e verificar joystick, ações, mochila e hotbar em retrato.
+- O ajuste de escala e zoom foi publicado na Actions 50569024534; smoke, exports Android/Web/Windows e Pages passaram. Em Chrome com toque emulado, status, joystick e hotbar agora ocupam tamanho de tela, mas os rótulos mínimos dos botões fazem o bloco de ações sair pela borda inferior/direita. Ajustar dimensões e posição da hotbar, depois conferir abertura da mochila e retrato novamente.
 
 ## Próximo estado
 
-Corrigir a escala da HUD touch e conferir o Web publicado em retrato e desktop, incluindo inventário sem o F3 aberto. Depois abrir o pacote de equipamento do jogador com slots de armadura e acessórios; manter 1.0 bloqueada se qualquer requisito continuar sem evidência.
+Concluir o encaixe do bloco de ações mobile e conferir o Web publicado em retrato e desktop, incluindo mochila aberta e controles sem F3. Depois abrir o pacote de equipamento do jogador com slots de armadura e acessórios; manter 1.0 bloqueada se qualquer requisito continuar sem evidência.
