@@ -7,6 +7,7 @@ const HudLayout = preload("res://scripts/game_ui_layout.gd")
 const IconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 var _game: Node
+var _game_ui: Node
 var _session: Node
 var _root: Control
 var _veil: ColorRect
@@ -33,6 +34,7 @@ func setup(game: Node, session: Node) -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 	var game_ui: Node = game.get("game_ui")
+	_game_ui = game_ui
 	_touch_enabled = bool(game_ui.get("_touch_enabled")) if game_ui != null else OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	_toggle_button = IconArt.create_button("duel", "Sala PvP", _touch_enabled)
 	_toggle_button.pressed.connect(func(): action_requested.emit("open", {}))
@@ -41,6 +43,7 @@ func setup(game: Node, session: Node) -> void:
 	var settings_controller: Variant = game_ui.get("_settings_ui") if game_ui != null else null
 	if settings_controller != null and settings_controller.has_signal("settings_changed"):
 		settings_controller.connect("settings_changed", Callable(self, "_layout"))
+	set_process(true)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	refresh(_session.call("get_view"))
@@ -53,8 +56,13 @@ func set_panel_open(open: bool) -> void:
 	_layout()
 
 
+func _process(_delta: float) -> void:
+	if _toggle_button != null and _game_ui != null:
+		_toggle_button.visible = not bool(_game_ui.call("is_modal_open"))
+
+
 func contains_screen_point(point: Vector2) -> bool:
-	return _toggle_button.get_global_rect().has_point(point) or (_panel.visible and _panel.get_global_rect().has_point(point))
+	return (_toggle_button.visible and _toggle_button.get_global_rect().has_point(point)) or (_panel.visible and _panel.get_global_rect().has_point(point))
 
 
 func refresh(view: Dictionary) -> void:
