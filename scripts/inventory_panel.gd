@@ -67,10 +67,19 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	close.name = "CloseInventoryButton"
 	close.pressed.connect(func(): action_requested.emit("close_inventory"))
 	heading.add_child(close)
+	var page_scroll := ScrollContainer.new()
+	page_scroll.name = "InventoryPageScroll"
+	page_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	column.add_child(page_scroll)
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page_scroll.add_child(pages)
 	_inventory_body = VBoxContainer.new()
-	_inventory_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_inventory_body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_inventory_body.add_theme_constant_override("separation", 8)
-	column.add_child(_inventory_body)
+	pages.add_child(_inventory_body)
 	var upper := HBoxContainer.new()
 	upper.add_theme_constant_override("separation", 12)
 	_inventory_body.add_child(upper)
@@ -87,6 +96,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_inventory_body.add_child(slots_heading)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size.y = 170.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_inventory_body.add_child(scroll)
 	_grid = GridContainer.new()
@@ -97,6 +107,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	var quick_heading := _label("BARRA RÁPIDA", 10, Color("526556"))
 	_inventory_body.add_child(quick_heading)
 	var hotbar_scroll := ScrollContainer.new()
+	hotbar_scroll.custom_minimum_size.y = 42.0
 	hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if touch_enabled else ScrollContainer.SCROLL_MODE_DISABLED
 	hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_inventory_body.add_child(hotbar_scroll)
@@ -114,11 +125,11 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_split_button.pressed.connect(func(): _split_stack(_selected_slot))
 	footer.add_child(_split_button)
 	_recipe_page = VBoxContainer.new()
-	_recipe_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_recipe_page.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_recipe_page.add_theme_constant_override("separation", 10)
 	_recipe_page.add_child(_label("RECEITAS · escolha o item para ver os ingredientes", 14, Color("294b3d")))
 	_recipe_page.visible = false
-	column.add_child(_recipe_page)
+	pages.add_child(_recipe_page)
 	_recipe_book.call("build_list", _recipe_page)
 	_recipe_buttons = _recipe_book.call("craft_buttons")
 	_select_recipe(_selected_recipe_action)

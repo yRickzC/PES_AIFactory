@@ -1,10 +1,10 @@
 # Graph Report - workspace  (2026-12-20)
 
 ## Corpus Check
-- 119 files · ~115,680 words
+- 119 files · ~115,828 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 452 file(s) not represented in the graph (top: .gd 190, .uid 190, .import 68)
-- WARNING: 452 of 661 files seen (68%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 452 of 672 files seen (67%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 1541 nodes · 1734 edges · 127 communities (125 shown, 2 thin omitted)
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `81d80453`
+- Built from commit: `4e63f02b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -679,7 +679,7 @@ Nodes (4): Critérios de saída, Documentação, Produção, Tarefas
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+  _High betweenness centrality (0.104) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**

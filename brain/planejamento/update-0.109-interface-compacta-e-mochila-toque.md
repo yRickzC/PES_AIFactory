@@ -6,6 +6,8 @@ O 0.108 adicionou ajuste separado de tamanho dos botões táteis e ícones acess
 
 Na auditoria visual da versão publicada, abri configurações e mochila em desktop 1280×720, mobile 390×844 e janela compacta 480×320. Não houve erro JavaScript. Em 480×320 os painéis ficaram reduzidos demais, embora o layout interno calcule espaço suficiente. Em 390×844 a mochila usa uma área pequena para seus slots. No inventário móvel, sem seleção ativa, a instrução ainda dizia “Clique e arraste · botão direito divide uma pilha”; o toque já permite escolher e mover entre slots, e o botão “Dividir” divide uma unidade.
 
+Depois da primeira correção de escala publicada, a janela de 480×320 ficou legível, mas a janela da mochila cortou a grade e a hotbar abaixo da área visível; seu X também ficou parcialmente sob o botão de camada do jogo. O 0.109 passa a incluir rolagem para o conteúdo inteiro da mochila e uma largura compacta que mantém o X livre.
+
 ## Pesquisa e evidência
 
 O navegador abriu uma busca no Google, que mostrou uma barreira automática de tráfego. As fontes primárias abaixo foram abertas diretamente:
@@ -25,6 +27,7 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 - Normalizar o fator de escala entre a resolução interna Godot e a área CSS do navegador, incluindo telas de alta densidade e janelas Web compactas.
 - Ajustar o viewport dos painéis para que mochila e configurações usem a área útil em 1280×720, 390×844 e 480×320; manter controles dentro da tela e separados.
+- Em tela compacta, liberar o X das janelas e permitir rolar o conteúdo completo da mochila até os slots e a hotbar.
 - Mostrar instrução de toque quando o jogo usa toque e instrução de mouse no desktop; manter tooltips de item corretos nos dois modos.
 - Confirmar seleção por toque, movimentação entre espaços, arrastar e soltar e divisão de pilha no inventário; preservar os ícones e valores configuráveis do 0.108.
 - Não adicionar novas receitas, sistemas de áudio ou ações de jogo neste update.

@@ -32,7 +32,8 @@ func _verify_core_43() -> bool:
 	var mobile_density_scale := TouchAuditLayout.scale_factor(Vector2(780.0, 1688.0), Vector2(390.0, 844.0), true)
 	var compact_web_layout: Dictionary = TouchAuditLayout.responsive_layout(Vector2(1280.0, 720.0), Vector2(480.0, 320.0), false)
 	var compact_settings_rect: Rect2 = compact_web_layout["settings_panel"]
-	var responsive_scale_ok := is_equal_approx(compact_web_scale, 1280.0 / 480.0) and is_equal_approx(mobile_density_scale, 2.0) and compact_settings_rect.position.x >= 0.0 and compact_settings_rect.position.y >= 0.0 and compact_settings_rect.end.x <= 480.0 and compact_settings_rect.end.y <= 320.0
+	var compact_inventory_rect: Rect2 = compact_web_layout["inventory_panel"]
+	var responsive_scale_ok := is_equal_approx(compact_web_scale, 1280.0 / 480.0) and is_equal_approx(mobile_density_scale, 2.0) and compact_settings_rect.size.x <= 420.0 and compact_settings_rect.position.x >= 0.0 and compact_settings_rect.position.y >= 0.0 and compact_settings_rect.end.x <= 480.0 and compact_settings_rect.end.y <= 320.0 and compact_inventory_rect.size.x <= 420.0
 
 	var game: Node = MAIN_SCENE.instantiate()
 	root.add_child(game)
@@ -54,6 +55,8 @@ func _verify_core_43() -> bool:
 	ui.call("toggle_inventory")
 	await process_frame
 	var inventory: Control = ui.get("_inventory_panel")
+	var page_scroll: ScrollContainer = inventory.find_child("InventoryPageScroll", true, false)
+	var compact_inventory_scroll_ok := page_scroll != null and page_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED and page_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
 	var selection_hint: Label = inventory.get("_selection_hint")
 	var touch_hint_ok := selection_hint.text.contains("Toque") and not selection_hint.text.contains("Clique") and not selection_hint.text.contains("botão direito")
 	var title_icon: TextureRect = inventory.find_child("InventoryTitleIcon", true, false)
@@ -70,4 +73,4 @@ func _verify_core_43() -> bool:
 	game.queue_free()
 	ui.queue_free()
 	await process_frame
-	return _expect(geometry_ok and compact_columns_ok and responsive_scale_ok and enlarged_button_ok and touch_hint_ok and controls_ok and recipe_tab_ok and close_action_ok, "Update 0.109 should fit web/mobile UI to the real display area and show touch-specific inventory guidance while preserving adjustable icon-led controls (geometry=%s compact_columns=%s responsive_scale=%s scale=%s touch_hint=%s icons=%s recipe=%s close=%s)." % [geometry_ok, compact_columns_ok, responsive_scale_ok, enlarged_button_ok, touch_hint_ok, controls_ok, recipe_tab_ok, close_action_ok])
+	return _expect(geometry_ok and compact_columns_ok and responsive_scale_ok and enlarged_button_ok and touch_hint_ok and compact_inventory_scroll_ok and controls_ok and recipe_tab_ok and close_action_ok, "Update 0.109 should fit compact web/mobile panels, keep the inventory scrollable, and show touch-specific guidance while preserving adjustable icon-led controls (geometry=%s compact_columns=%s responsive_scale=%s scale=%s touch_hint=%s inventory_scroll=%s icons=%s recipe=%s close=%s)." % [geometry_ok, compact_columns_ok, responsive_scale_ok, enlarged_button_ok, touch_hint_ok, compact_inventory_scroll_ok, controls_ok, recipe_tab_ok, close_action_ok])
