@@ -1,6 +1,7 @@
 extends "res://scripts/game_module_16.gd"
 
 func _load_game() -> void:
+	var recovered_rescue_ship := false
 	orbital_outpost_open = false
 	if is_instance_valid(player):
 		player.set_process(true)
@@ -316,6 +317,7 @@ func _load_game() -> void:
 			boss_hp = BOSS_MAX_HP
 		boss_state = "idle"
 		weapon_skill_level = clampi(int(payload.get("weapon_skill_level", 1)), 1, 2)
+	recovered_rescue_ship = bool(call("_try_grant_guardian_rescue_ship"))
 	boss_pattern_index = maxi(0, int(payload.get("boss_pattern_index", 0)))
 	boss_state_timer = 0.0
 	player_hurt_timer = 0.0
@@ -334,6 +336,8 @@ func _load_game() -> void:
 	if not has_scout:
 		scout_rumor_state = "available"
 	status_message = "Save carregado. Seed %d restaurada." % world_seed
+	if recovered_rescue_ship:
+		status_message += " Nave de resgate recuperada; toque em Rotas ou pressione N."
 	_advance_power_grid(0.0)
 	queue_redraw()
 	_sync_tree_canopies()

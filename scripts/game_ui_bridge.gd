@@ -9,7 +9,7 @@ func _try_player_dodge() -> bool:
 	return player.try_dodge()
 
 func _on_mobile_action(action: String) -> void:
-	if market_open or element_catalog_open or shipyard_open or orbital_outpost_open:
+	if market_open or element_catalog_open or shipyard_open or orbital_outpost_open or ship_routes_open:
 		return
 	match action:
 		"interact":
@@ -35,6 +35,8 @@ func _on_mobile_action(action: String) -> void:
 			_toggle_cave_layer()
 		"eat":
 			_eat_field_food()
+		"routes":
+			_ensure_ship_routes_open()
 		"craft_wire":
 			_craft_copper_wire()
 		"craft_pickaxe":

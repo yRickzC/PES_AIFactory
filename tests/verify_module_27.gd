@@ -27,7 +27,7 @@ func _verify_mobile_interface(game: Node) -> bool:
 	touch_start.position = touch_stick.size * 0.5 + Vector2(0.0, -float(touch_stick.get("_radius")) * 0.65)
 	touch_stick.call("_gui_input", touch_start)
 	var moved_direction := player_direction(game)
-	if not _expect(moved_direction.y < -0.5 and touch_ui.get("_action_pad").get_child_count() == 7, "The mobile joystick should move immediately and expose the direct action buttons, including the optional leap icon."):
+	if not _expect(moved_direction.y < -0.5 and touch_ui.get("_action_pad").get_child_count() == 8, "The mobile joystick should move immediately and expose the direct action buttons, including leap and orbital routes."):
 		return false
 	var touch_release := InputEventScreenTouch.new()
 	touch_release.pressed = false

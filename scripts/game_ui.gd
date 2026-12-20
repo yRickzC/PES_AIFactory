@@ -111,7 +111,7 @@ func refresh(game: Node) -> void:
 		modal_state_changed.emit(modal_open)
 
 func contains_screen_point(point: Vector2) -> bool: return _contains_point(_root, point)
-func is_modal_open() -> bool: return _inventory_open or _help_open or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
+func is_modal_open() -> bool: return _inventory_open or _help_open or bool(_game.get("ship_routes_open")) or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
 func close_modal() -> void:
 	if _settings_ui != null and _settings_ui.call("is_open"):
 		_settings_ui.call("close")
@@ -288,7 +288,7 @@ func _build_touch_controls() -> void:
 	_action_pad.add_theme_constant_override("v_separation", 6)
 	_root.add_child(_action_pad)
 	var action_button_size := Vector2(86.0, 28.0 if get_viewport().get_visible_rect().size.y <= 500.0 else 38.0)
-	for action in [["Atacar", "attack"], ["Usar", "interact"], ["Esquiva", "dodge"], ["Poder", "skill"], ["Caverna", "cave"], ["Comer", "eat"], ["Salto", "jump"]]: _add_action_button(_action_pad, action[0], action[1], action_button_size)
+	for action in [["Atacar", "attack"], ["Usar", "interact"], ["Esquiva", "dodge"], ["Poder", "skill"], ["Caverna", "cave"], ["Comer", "eat"], ["Salto", "jump"], ["", "routes"]]: _add_action_button(_action_pad, action[0], action[1], action_button_size)
 
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
 	var button := _button(label)
@@ -296,7 +296,7 @@ func _add_action_button(parent: Control, label: String, action: String, button_s
 	button.add_theme_font_size_override("font_size", 13 if _touch_enabled else 11)
 	button.pressed.connect(func(): action_requested.emit(action))
 	parent.add_child(button)
-	button.name = action; button.icon = HudIconArt.texture_for("leap" if action == "jump" else action); button.add_theme_constant_override("icon_max_width", 18); button.tooltip_text = {"attack": "Atacar", "interact": "Interagir", "dodge": "Esquivar", "skill": "Usar habilidade", "cave": "Caverna", "eat": "Comer", "jump": "Salto duplo"}.get(action, label); _action_buttons[action] = button
+	button.name = action; button.icon = HudIconArt.texture_for("leap" if action == "jump" else action); button.add_theme_constant_override("icon_max_width", 24 if action == "routes" else 18); button.tooltip_text = {"attack": "Atacar", "interact": "Interagir", "dodge": "Esquivar", "skill": "Usar habilidade", "cave": "Caverna", "eat": "Comer", "jump": "Salto duplo", "routes": "Rotas orbitais"}.get(action, label); _action_buttons[action] = button
 	return button
 
 func _add_build_button(label: String, kind: String) -> void:

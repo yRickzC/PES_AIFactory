@@ -237,6 +237,8 @@ func _damage_boss(amount: int) -> void:
 		weapon_skill_level = 2
 		weapon_skill_cooldown = 0.0
 		status_message = "Guardião vencido: o Núcleo de Veio melhorou sua habilidade e abriu a saída."
+		if bool(call("_try_grant_guardian_rescue_ship")):
+			status_message += " Você recuperou uma nave: toque em Rotas ou pressione N para explorar o espaço."
 	queue_redraw()
 
 

@@ -27,6 +27,25 @@ func _ensure_ship_route_ui() -> void:
 	ship_route_ui.call("setup", self)
 
 
+func _try_grant_guardian_rescue_ship() -> bool:
+	if not boss_defeated or orbital_survey_unlocked or ship_orbital or not ship_modules.is_empty() or not ship_crew.is_empty() or ship_fuel > 0:
+		return false
+	ship_modules = {
+		Vector2i.ZERO: "core",
+		Vector2i.RIGHT: "hull",
+		Vector2i.DOWN: "engine",
+		Vector2i.LEFT: "tank",
+	}
+	ship_finishes = {Vector2i.ZERO: 0, Vector2i.RIGHT: 0, Vector2i.DOWN: 0, Vector2i.LEFT: 0}
+	ship_fuel = 3
+	ship_orbital = true
+	orbital_survey_unlocked = true
+	ship_current_body_id = SHIP_HOME_BODY_ID
+	ship_route_selected_body_id = SHIP_HOME_BODY_ID
+	ship_visited_bodies = {SHIP_HOME_BODY_ID: true}
+	return true
+
+
 func _local_star_system() -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world_seed * 104729 + 8675309
@@ -192,7 +211,7 @@ func _travel_to_selected_ship_route() -> void:
 
 func _ensure_ship_routes_open() -> void:
 	if not orbital_survey_unlocked or not ship_orbital:
-		status_message = "As rotas orbitais ficam disponíveis depois de lançar o satélite e uma nave."
+		status_message = "Explore a caverna e vença o Guardião, ou lance um satélite e uma nave pela fábrica para abrir as rotas."
 		return
 	if shipyard_open:
 		_close_ship_workshop()
@@ -202,6 +221,7 @@ func _ensure_ship_routes_open() -> void:
 	ship_route_selected_body_id = ship_current_body_id
 	ship_routes_open = true
 	ship_route_ui.call("open")
+	_refresh_hud()
 	queue_redraw()
 
 
@@ -209,6 +229,7 @@ func _close_ship_routes() -> void:
 	ship_routes_open = false
 	if is_instance_valid(ship_route_ui):
 		ship_route_ui.call("close")
+	_refresh_hud()
 	queue_redraw()
 
 

@@ -204,7 +204,10 @@ func _input(event: InputEvent) -> void:
 			KEY_H:
 				_use_bond_tonic()
 			KEY_N:
-				_eat_field_food()
+				if ship_orbital:
+					_ensure_ship_routes_open()
+				else:
+					_eat_field_food()
 			KEY_G:
 				_capture_nearest_creature()
 			KEY_B:

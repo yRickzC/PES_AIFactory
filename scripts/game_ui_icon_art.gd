@@ -36,6 +36,14 @@ static func texture_for(icon_name: String) -> Texture2D:
 			_rect(image, 10, 2, 2, 5, Color("f3d276"))
 			_rect(image, 5, 9, 2, 2, Color("527a4d"))
 			_rect(image, 9, 9, 2, 2, Color("527a4d"))
+		"routes":
+			_rect(image, 2, 10, 4, 4, Color("263c32"))
+			_rect(image, 3, 11, 2, 2, Color("f3d276"))
+			_rect(image, 10, 2, 4, 4, Color("263c32"))
+			_rect(image, 11, 3, 2, 2, Color("87b774"))
+			_rect(image, 5, 8, 2, 2, Color("d9c987"))
+			_rect(image, 7, 6, 2, 2, Color("d9c987"))
+			_rect(image, 9, 4, 2, 2, Color("d9c987"))
 		"help":
 			_rect(image, 4, 2, 8, 3, Color("263c32"))
 			_rect(image, 10, 4, 4, 4, Color("263c32"))

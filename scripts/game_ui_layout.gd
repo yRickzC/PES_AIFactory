@@ -84,7 +84,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		var button_scale := clampf(touch_button_scale, 0.8, 1.25)
 		var compact_landscape := height <= 500.0 and width >= 360.0
 		action_columns = 4 if compact_landscape else 2
-		var action_rows := ceili(7.0 / action_columns)
+		var action_rows := ceili(8.0 / action_columns)
 		var standard_touch_height := height > 360.0 or compact_landscape
 		var button_height := (48.0 if standard_touch_height else 28.0) * button_scale
 		var action_gap := 6.0

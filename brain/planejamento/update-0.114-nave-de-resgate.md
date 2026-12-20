@@ -33,4 +33,4 @@ A oficina inicial só abre em uma plataforma orbital construída e depois de lib
 
 ## Estado
 
-Plano registrado; implementação ainda não começou.
+Implementação local concluída. A suíte Godot passou nos 47 grupos de regressão, incluindo layouts touch de 320×568, 390×844 e 480×320. A conferência dos exports e do deploy continua pendente no GitHub Actions; o export Web local não rodou porque faltam os templates de exportação da versão Godot 4.7.2 instalada neste ambiente.

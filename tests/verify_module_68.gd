@@ -1,8 +1,8 @@
 extends "res://tests/verify_module_67.gd"
 
 const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
-const ActionIds := ["attack", "interact", "dodge", "skill", "cave", "eat", "jump"]
-const ActionLabels := {"attack": "Atacar", "interact": "Usar", "dodge": "Esquiva", "skill": "Poder", "cave": "Caverna", "eat": "Comer", "jump": "Salto"}
+const ActionIds := ["attack", "interact", "dodge", "skill", "cave", "eat", "jump", "routes"]
+const ActionLabels := {"attack": "Atacar", "interact": "Usar", "dodge": "Esquiva", "skill": "Poder", "cave": "Caverna", "eat": "Comer", "jump": "Salto", "routes": ""}
 const BuildIds := ["drill", "belt", "smelter", "advanced_drill", "wall", "watchtower", "settlement_beacon", "residential_house", "rover", "farm_plot", "pumpjack", "cooler"]
 
 
@@ -39,4 +39,4 @@ func _verify_core_38() -> bool:
 	touch_ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(art_ok and actions_ok and builds_ok and activation_ok and width_ok and compact_no_overlap, "Update 0.102 should show 16px action/building icons with concise labels, accessible tooltips and no compact-screen overlap (art=%s actions=%s builds=%s active=%s width=%s compact=%s)." % [art_ok, actions_ok, builds_ok, activation_ok, width_ok, compact_no_overlap])
+	return _expect(art_ok and actions_ok and builds_ok and activation_ok and width_ok and compact_no_overlap, "The touch HUD should show 16px action/building icons with concise labels, accessible tooltips and no compact-screen overlap (art=%s actions=%s builds=%s active=%s width=%s compact=%s)." % [art_ok, actions_ok, builds_ok, activation_ok, width_ok, compact_no_overlap])
