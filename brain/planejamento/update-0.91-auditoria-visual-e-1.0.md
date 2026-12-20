@@ -73,7 +73,9 @@ Plano publicado após a estabilidade do 0.90; a Actions #190 passou no smoke, ex
 - As Actions #192 e #193 falharam na regressão do cartão com Godot 4.4.1; esperar um frame não foi suficiente. A correção agora usa um painel de tamanho fixo, sem deixar o container expandir até a altura mínima inicial do rótulo. Em Godot 4.7.2 a caixa mede 460×116 e a suíte completa passou; aguardar nova execução remota.
 - A interface Android física, o gesto de arrastar itens com objetos presentes e a leitura visual de Windows ainda precisam de evidência. O build Web permite conferir os controles touch, mas não substitui teste em aparelho físico.
 - O usuário esclareceu que a fabricação pode continuar em lista ou grade, mas a mochila precisa aceitar arraste e soltura, e o equipamento do jogador precisa ter armaduras e múltiplos acessórios. Hoje há mochila 9×3 com drag and drop, botas no slot de pernas e um único slot de acessório; faltam peças de cabeça/peito e outros espaços de acessório. Registrar isso para o próximo pacote antes de 1.0.
+- A Actions #194 passou smoke, Android/Web/Windows e publicação Pages. A inspeção Web em 1280×720 confirmou o cartão de status com altura corrigida e a página sem erros de JavaScript.
+- A inspeção Web em 390×844 mostrou que expandir o aspecto sozinho deixa a HUD e os controles de toque pequenos demais: a tela virtual ainda parte de 1280 px de largura. O 0.91 segue aberto para escalar a HUD touch em coordenadas de tela e verificar joystick, ações, mochila e hotbar em retrato.
 
 ## Próximo estado
 
-Aguardar Actions do código 0.91 e conferir o Web publicado em desktop, inventário sem o F3 aberto e retrato mobile. Depois abrir o pacote de equipamento do jogador com slots de armadura e acessórios; manter 1.0 bloqueada se qualquer requisito continuar sem evidência.
+Corrigir a escala da HUD touch e conferir o Web publicado em retrato e desktop, incluindo inventário sem o F3 aberto. Depois abrir o pacote de equipamento do jogador com slots de armadura e acessórios; manter 1.0 bloqueada se qualquer requisito continuar sem evidência.
