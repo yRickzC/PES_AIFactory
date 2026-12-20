@@ -2,7 +2,7 @@ extends "res://scripts/game_module_20.gd"
 
 const SHIP_PART_COSTS: Dictionary = {
 	"core": {"circuit": 2, "silicon_wafer": 1},
-	"hull": {"steel_plate": 1},
+	"hull": {"steel_plate": 1, "structural_alloy": 1},
 	"engine": {"steel_plate": 3, "nichrome_bar": 1, "bronze_bar": 1},
 	"tank": {"steel_plate": 1, "aluminum_plate": 2},
 	"cargo_hold": {"steel_plate": 2, "circuit": 1},
@@ -11,7 +11,7 @@ const SHIP_PART_COSTS: Dictionary = {
 	"hydroponics": {"steel_plate": 2, "circuit": 1, "aluminum_plate": 1},
 	"ship_cannon": {"steel_plate": 2, "circuit": 1},
 	"boarding_pod": {"steel_plate": 1, "circuit": 1, "aluminum_plate": 1},
-	"orbital_scanner": {"steel_plate": 2, "circuit": 2, "silicon_wafer": 1},
+	"orbital_scanner": {"steel_plate": 2, "circuit": 2, "silicon_wafer": 1, "resonance_lattice": 1},
 	"spectral_array": {"spectral_data": 2, "circuit": 2, "silicon_wafer": 1},
 }
 const SHIP_PART_MASS: Dictionary = {"core": 3, "hull": 1, "engine": 5, "tank": 3, "cargo_hold": 4, "crew_quarters": 4, "orbital_foundry": 7, "hydroponics": 6, "ship_cannon": 5, "boarding_pod": 3, "orbital_scanner": 3, "spectral_array": 1}

@@ -325,6 +325,7 @@ func _refuel_power_generator(cell: Vector2i) -> void:
 	var refined_fuel := int(inventory.get("refined_fuel", 0))
 	var carbon := int(inventory.get("carbon_ore", 0))
 	var uranium := int(inventory.get(URANIUM_INGOT_ID, 0))
+	var isotope_cells := int(inventory.get("isotope_cell", 0))
 	if refined_fuel > 0 and free_charge >= REFINED_FUEL_VALUE:
 		inventory["refined_fuel"] = refined_fuel - 1
 		charge += REFINED_FUEL_VALUE
@@ -341,8 +342,12 @@ func _refuel_power_generator(cell: Vector2i) -> void:
 		inventory[URANIUM_INGOT_ID] = uranium - 1
 		charge += URANIUM_FUEL_VALUE
 		status_message = "Urânio abasteceu 6 unidades de carga."
-	elif uranium > 0:
-		status_message = "O lingote de urânio exige 6 cargas livres; use combustível comum antes."
+	elif isotope_cells > 0 and free_charge >= URANIUM_FUEL_VALUE:
+		inventory["isotope_cell"] = isotope_cells - 1
+		charge += URANIUM_FUEL_VALUE
+		status_message = "Célula isotópica abasteceu 6 unidades de carga."
+	elif uranium > 0 or isotope_cells > 0:
+		status_message = "Urânio e célula isotópica exigem 6 cargas livres; use combustível comum antes."
 		return
 	else:
 		status_message = "Falta carbono, combustível refinado ou urânio no inventário."

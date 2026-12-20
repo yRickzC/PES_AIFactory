@@ -1,12 +1,15 @@
 extends RefCounted
 
 const PixelArt = preload("res://scripts/pixel_art.gd")
+const PeriodicIndustryArt = preload("res://scripts/periodic_industry_art.gd")
 static var _cache: Dictionary = {}
 
 
 static func texture_for(item_id: String) -> Texture2D:
 	if _cache.has(item_id):
 		return _cache[item_id]
+	if ["structural_alloy", "isotope_cell", "resonance_lattice"].has(item_id):
+		return PeriodicIndustryArt.texture_for(item_id)
 	if not ["field_boots", "guard_brooch", "copper_cap", "iron_vest", "runner_charm", "prospector_charm"].has(item_id):
 		return PixelArt.inventory_texture(item_id)
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)

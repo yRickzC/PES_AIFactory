@@ -195,7 +195,7 @@ func _advance_factory_logistics(cell: Vector2i, building: Dictionary, kind: Stri
 						building["cargo"] = ""
 						building["timer"] = 0.0
 				elif str(destination.get("kind", "")) == "power_generator":
-					var fuel_charge := 1 if cargo == "carbon_ore" else REFINED_FUEL_VALUE if cargo == "refined_fuel" else URANIUM_FUEL_VALUE if cargo == URANIUM_INGOT_ID else 0
+					var fuel_charge := 1 if cargo == "carbon_ore" else REFINED_FUEL_VALUE if cargo == "refined_fuel" else URANIUM_FUEL_VALUE if cargo in [URANIUM_INGOT_ID, "isotope_cell"] else 0
 					var generator_charge := clampi(int(destination.get("power_charge", 0)), 0, POWER_GENERATOR_CHARGE_CAPACITY)
 					if fuel_charge > 0 and POWER_GENERATOR_CHARGE_CAPACITY - generator_charge >= fuel_charge:
 						destination["power_charge"] = generator_charge + fuel_charge

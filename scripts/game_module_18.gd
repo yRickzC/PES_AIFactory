@@ -149,7 +149,7 @@ func _refresh_hud() -> void:
 		action_controls += "\nE perto do distribuidor: definir/limpar filtro"
 		action_controls += "\nF12 combinador de correias"
 		action_controls += "\nE perto do combinador: alternar/priorizar entradas"
-		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR → SPEC"
+		action_controls += "\nE perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR → SPEC → PER"
 		action_controls += "\n5 muralha · 6 torre · Shift+F6 marco urbano · clique construir · direito desmontar"
 		action_controls += "\n7 rastreador · V montar/estacionar · E abastecer"
 		action_controls += "\n8 canteiro · N comer fruta solar"

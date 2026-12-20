@@ -17,6 +17,7 @@ func _verify_ship_workshop(game: Node) -> bool:
 		"circuit": 1,
 		"silicon_wafer": 1,
 		"steel_plate": 5,
+		"structural_alloy": 1,
 		"nichrome_bar": 1,
 		"bronze_bar": 1,
 		"aluminum_plate": 2,

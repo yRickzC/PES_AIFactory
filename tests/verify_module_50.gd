@@ -56,7 +56,7 @@ func _verify_core_20() -> bool:
 	for module_variant in save_payload.get("ship_design", {}).get("modules", []):
 		if str(module_variant.get("kind", "")) == "orbital_scanner":
 			saved_scanner = true
-	var save_ok := int(save_payload.get("save_version", 0)) == 56 and save_rows.has("moon_orbit") and save_ok_has_no_unknown(save_rows) and saved_scanner
+	var save_ok := int(save_payload.get("save_version", 0)) == 57 and save_rows.has("moon_orbit") and save_ok_has_no_unknown(save_rows) and saved_scanner
 	(game.get("surveyed_body_ids") as Dictionary).clear()
 	game.call("_load_game")
 	var loaded_bodies: Dictionary = game.get("surveyed_body_ids")

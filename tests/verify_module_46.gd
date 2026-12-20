@@ -127,7 +127,7 @@ func _verify_core_16() -> bool:
 	var legacy_empty_ok := empty_equipment.size() == 6 and str(empty_equipment.get("legs", "")) == "" and str(empty_equipment.get("accessory_1", "")) == ""
 	_restore_city_test_save(old_save)
 	game.queue_free()
-	return _expect(gear_art_ok and save_ok and current_load_ok and migration_ok and legacy_empty_ok, "Save v56 should preserve player gear, migrate legacy boots/brooch fields from v55 and keep older saves empty.")
+	return _expect(gear_art_ok and save_ok and current_load_ok and migration_ok and legacy_empty_ok, "The current save should preserve player gear, migrate legacy boots/brooch fields from v55 and keep older saves empty.")
 
 
 func _equipment_item_index(game: Node, item_id: String) -> int:

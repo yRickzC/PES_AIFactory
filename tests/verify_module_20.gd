@@ -186,7 +186,7 @@ func _ore_buffer_count_for_test(ore_buffer: Dictionary) -> int:
 
 
 func _verify_smelter_recipe_modes(game: Node) -> bool:
-	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"], ["silicon_wafer", "Si"], ["aluminum_plate", "Al"], ["nichrome_bar", "NiCr"], ["bronze_bar", "BR"], ["spectrum_analysis", "SPEC"]]
+	var badge_cases: Array = [["automatic", "AUTO"], ["copper_plate", "Cu"], ["iron_plate", "Fe"], ["steel_plate", "AÇO"], ["silicon_wafer", "Si"], ["aluminum_plate", "Al"], ["nichrome_bar", "NiCr"], ["bronze_bar", "BR"], ["spectrum_analysis", "SPEC"], ["periodic_refining", "PER"]]
 	for badge_case in badge_cases:
 		if not _expect(str(game.call("_smelter_recipe_badge_text", str(badge_case[0]))) == str(badge_case[1]), "Each smelter mode should have its explicit short map label."):
 			return false
@@ -222,7 +222,7 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 	game.set("vehicle_state", distant_vehicle)
 	game.set("buildings", {near_cell: near_smelter, other_cell: other_smelter})
 	player.position = _cell_center(near_cell)
-	for expected_mode in ["copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "bronze_bar", "spectrum_analysis", "automatic"]:
+	for expected_mode in ["copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "nichrome_bar", "bronze_bar", "spectrum_analysis", "periodic_refining", "automatic"]:
 		var interact_key := InputEventKey.new()
 		interact_key.pressed = true
 		interact_key.keycode = KEY_E
@@ -235,7 +235,7 @@ func _verify_smelter_recipe_modes(game: Node) -> bool:
 			return false
 	game.call("_refresh_hud")
 	var hud_label: Label = game.get("hud_label")
-	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR → SPEC") and hud_label.text.contains("placa Al"), "The surface HUD should explain all smelter recipes and show processed stock."):
+	if not _expect(hud_label != null and hud_label.text.contains("E perto da fundidora: AUTO → Cu → Fe → AÇO → Si → Al → NiCr → BR → SPEC → PER") and hud_label.text.contains("placa Al"), "The surface HUD should explain all smelter recipes and show processed stock."):
 		return false
 
 	var recipe_cell := Vector2i(50, 50)

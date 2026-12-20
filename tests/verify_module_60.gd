@@ -115,7 +115,7 @@ func _verify_core_30() -> bool:
 		for row_variant in saved_payload.get("ship_design", {}).get("modules", []):
 			if row_variant is Dictionary and str(row_variant.get("kind", "")) == "spectral_array":
 				saved_array = true
-	var save_ok: bool = saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 56 and int(saved_payload.get("inventory", {}).get(spectral_data, 0)) == 7 and str(saved_building.get("smelter_recipe_mode", "")) == mode and int(saved_building.get("ore_buffer", {}).get(mineral_product, 0)) == 1 and saved_array
+	var save_ok: bool = saved_payload is Dictionary and int(saved_payload.get("save_version", 0)) == 57 and int(saved_payload.get("inventory", {}).get(spectral_data, 0)) == 7 and str(saved_building.get("smelter_recipe_mode", "")) == mode and int(saved_building.get("ore_buffer", {}).get(mineral_product, 0)) == 1 and saved_array
 	game.call("_load_game")
 	var loaded_building: Dictionary = (game.get("buildings") as Dictionary).get(smelter_cell, {})
 	var loaded_array_count := int((game.call("_ship_stats")["counts"] as Dictionary).get("spectral_array", 0))
