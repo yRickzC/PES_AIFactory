@@ -37,4 +37,4 @@ Em 320×568, a janela da mochila passava da borda direita. A inspeção localizo
 
 ## Estado da entrega
 
-A implementação está preparada na branch local e a suíte completa passou até 0.112. A publicação e a revisão Web da versão corrigida ainda aguardam o push de código e o Actions.
+Concluído e estável no commit 47f0a4f. A suíte completa local passou; o Actions 50660128419 passou gameplay smoke, exports Android/Web/Windows e deploy Pages. Na Web publicada, inventário e configurações foram abertos em 320×568, 390×844, 480×320 e 1280×720. Em 320×568 a escala máxima de 140% mantém mochila e configurações dentro do viewport. Não houve erros JavaScript.
