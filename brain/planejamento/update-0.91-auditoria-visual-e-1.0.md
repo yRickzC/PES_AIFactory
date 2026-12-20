@@ -76,7 +76,9 @@ Plano publicado após a estabilidade do 0.90; a Actions #190 passou no smoke, ex
 - A Actions #194 passou smoke, Android/Web/Windows e publicação Pages. A inspeção Web em 1280×720 confirmou o cartão de status com altura corrigida e a página sem erros de JavaScript.
 - A inspeção Web em 390×844 mostrou que expandir o aspecto sozinho deixa a HUD e os controles de toque pequenos demais: a tela virtual ainda parte de 1280 px de largura. O 0.91 segue aberto para escalar a HUD touch em coordenadas de tela e verificar joystick, ações, mochila e hotbar em retrato.
 - O ajuste de escala e zoom foi publicado na Actions 50569024534; smoke, exports Android/Web/Windows e Pages passaram. Em Chrome com toque emulado, status, joystick e hotbar agora ocupam tamanho de tela, mas os rótulos mínimos dos botões fazem o bloco de ações sair pela borda inferior/direita. Ajustar dimensões e posição da hotbar, depois conferir abertura da mochila e retrato novamente.
+- Validação final: a suíte completa local passou e a Actions 50569889942 passou smoke, exports Android/Web/Windows e Pages. Em Chrome 1280×720 e 390×844 com toque emulado, a página não teve erros JavaScript; joystick, seis ações e hotbar cabem no retrato, e a mochila abre com grade de 9×3 e slots usáveis. O teste automatizado existente cobre mover pilhas por arraste no desktop e seleção por toque.
+- Não houve aparelho Android físico nem sessão nativa Windows disponível nesta execução; a confirmação de plataforma é pelo export, e a conferência interativa mobile foi feita no Web com toque emulado.
 
 ## Próximo estado
 
-Concluir o encaixe do bloco de ações mobile e conferir o Web publicado em retrato e desktop, incluindo mochila aberta e controles sem F3. Depois abrir o pacote de equipamento do jogador com slots de armadura e acessórios; manter 1.0 bloqueada se qualquer requisito continuar sem evidência.
+0.91 está concluído. Abrir o 0.92 para completar equipamento do jogador com cabeça, peito, pernas e vários acessórios. A 1.0 continua bloqueada até as lacunas restantes terem evidência de implementação e estabilidade.

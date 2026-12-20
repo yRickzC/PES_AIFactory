@@ -806,7 +806,8 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 - **0.88:** concluído e estável — combate PvP autoritativo e retorno de sala; Pages HTTPS continua sem transporte WSS validado.
 - **0.89:** concluído e estável — coerção, fuga/sabotagem, persistência v54 e interface desktop/mobile.
 - **0.90:** concluído e estável — análise espectral para os 118 produtos, transporte por correias/depósitos, matriz de nave com economia de combustível, save v55 e migração v54. Suíte local e Actions #189 passaram; código `a740b13`.
-- **0.91:** auditoria visual em desktop/mobile e revisão requisito por requisito com teste/evidência. Corrigir bloqueios observados; só publicar 1.0 se não houver gap do usuário sem comprovação.
+- **0.91:** concluído — HUD/joystick dimensionados para retrato, seis ações e hotbar sem corte, câmera mais próxima no mobile, inventário 9×3 e janela sem F3. Suíte local e Actions `50569889942` passaram smoke, exports Android/Web/Windows e Pages; desktop e Web com toque emulado foram conferidos.
+- **0.92:** armaduras e acessórios equipáveis do jogador: slots de cabeça, peito, pernas e três acessórios; arrastar/soltar na mochila e migração do save v55. Manter a apresentação de crafting como lista/grade atual, sem copiá-la da mochila.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
 
@@ -816,6 +817,7 @@ Os números são pacotes de conteúdo, não prazo automático. Se a auditoria en
 - Temperatura ambiental que pode interromper máquinas incompatíveis, aquecedores para recuperar a operação e regras térmicas diferentes por planeta.
 - Tabela periódica completa com fontes de obtenção, receitas úteis, alternativas de recursos, subprodutos e cadeias industriais sem itens inúteis.
 - Combate em tempo real com armas, defesa, esquiva e habilidades; dungeons, chefes difíceis com padrões e adaptação limitada; criaturas procedurais, ecologia, captura e batalhas automáticas em tempo real.
+- Equipamento do jogador com armaduras de cabeça, peito e pernas, além de vários acessórios que alteram atributos sem mecânicas de salto incompatíveis com o mapa top-down.
 - Espécies inteligentes, vilas, NPCs com rotinas/profissões/relações, comércio, trabalho em fábricas e nave, construção/expansão de cidades, conquista, coerção e defesa.
 - Logística terrestre com veículos e trem, lançamentos industriais de foguetes, naves modulares com camadas lógica/visual, peso, propulsão, tripulação e combustível finito.
 - Universo com galáxias, planetas e luas, postos/comunidades gerados, cargueiros com rotas justificadas e manifestos, comércio, abordagem, combate espacial, dungeons e eventos que tenham causa e destino coerentes.

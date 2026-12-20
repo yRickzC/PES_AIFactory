@@ -370,7 +370,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.90
+## Gaps verificados após o 0.91
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
@@ -380,5 +380,6 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Rotas morais de NPCs e cidades: coerção, fuga/sabotagem e consequências sociais estáveis no 0.89.
 - [x] Uso industrial dos elementos: todos os 118 produtos aceitos pela análise espectral, amostras das quatro classes de fonte processadas, dados usados na matriz da nave no 0.90.
 - [ ] PvP Web em Pages HTTPS depende de um host WSS; o teste confirmado é nativo/local. Reavaliar no fechamento de 1.0 se essa rota faz parte do alvo de lançamento.
-- [ ] Auditoria visual e teste de uso com a janela completa do jogo em desktop/mobile; comparar com os requisitos e referências do usuário no 0.91.
+- [x] Auditoria Web em desktop 1280×720 e mobile com toque emulado 390×844: status, controles, mochila 9×3, hotbar e ações cabem; Actions `50569889942` publicou todos os exports.
+- [ ] Equipar armaduras de cabeça/peito/pernas e três acessórios com drag-and-drop e seleção por toque, efeitos úteis, migração v55→v56 e testes de slots, atributos e salvamento no 0.92.
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
