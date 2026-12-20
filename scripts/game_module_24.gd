@@ -59,12 +59,42 @@ func _active_cargo_ship() -> Dictionary:
 
 func _inspect_active_cargo_ship() -> bool:
 	var vessel := _active_cargo_ship()
-	if not bool(vessel["loaded"]) or str(vessel["body_id"]) != ship_current_body_id:
+	return _inspect_cargo_shipment(str(vessel.get("shipment_id", "")))
+
+
+func _cargo_route_by_id(route_id: String) -> Dictionary:
+	var route := _local_cargo_route()
+	return route if str(route.get("id", "")) == route_id else {}
+
+
+func _cargo_route_for_shipment(shipment_id: String) -> Dictionary:
+	return _cargo_route_by_id(shipment_id.get_slice("-", 0))
+
+
+func _cargo_ship_for_shipment(shipment_id: String) -> Dictionary:
+	var vessel := _active_cargo_ship()
+	return vessel if str(vessel.get("shipment_id", "")) == shipment_id else {}
+
+
+func _inspect_cargo_shipment(shipment_id: String) -> bool:
+	var route := _cargo_route_for_shipment(shipment_id)
+	var vessel := _cargo_ship_for_shipment(shipment_id)
+	if route.is_empty() or vessel.is_empty() or not bool(vessel.get("loaded", false)) or str(vessel.get("body_id", "")) != ship_current_body_id:
 		status_message = "Nenhum cargueiro com carga inspecionável nesta órbita."
 		if is_instance_valid(ship_route_ui):
 			ship_route_ui.call("refresh")
 		return false
-	var route := _local_cargo_route()
+	_record_cargo_inspection(route, vessel)
+	var quantity := 0
+	for amount_variant in (vessel.get("manifest", {}) as Dictionary).values():
+		quantity += maxi(0, int(amount_variant))
+	status_message = "Computador: %d item(ns) de %s para %s." % [quantity, str(route["origin_name"]), str(route["destination_name"])]
+	if is_instance_valid(ship_route_ui):
+		ship_route_ui.call("refresh")
+	return true
+
+
+func _record_cargo_inspection(route: Dictionary, vessel: Dictionary) -> void:
 	var log_entry := {
 		"shipment_id": str(vessel["shipment_id"]),
 		"route_id": str(route["id"]),
@@ -89,10 +119,6 @@ func _inspect_active_cargo_ship() -> bool:
 	ship_cargo_inspection_log.append(log_entry)
 	while ship_cargo_inspection_log.size() > CARGO_LOG_LIMIT:
 		ship_cargo_inspection_log.pop_front()
-	status_message = "Computador: %d placas de ferro de %s para %s." % [int(route["quantity"]), str(route["origin_name"]), str(route["destination_name"])]
-	if is_instance_valid(ship_route_ui):
-		ship_route_ui.call("refresh")
-	return true
 
 
 func _serialize_ship_cargo_log() -> Array[Dictionary]:
@@ -103,7 +129,6 @@ func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> voi
 	ship_cargo_inspection_log.clear()
 	if saved_version < 39:
 		return
-	var route_id := str(_local_cargo_route()["id"])
 	var saved_rows: Variant = payload.get("ship_cargo_inspection_log", [])
 	if not saved_rows is Array:
 		return
@@ -111,7 +136,10 @@ func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> voi
 		if not row_variant is Dictionary:
 			continue
 		var row: Dictionary = row_variant
-		if str(row.get("route_id", "")) != route_id or str(row.get("shipment_id", "")).is_empty():
+		var route_id := str(row.get("route_id", ""))
+		var route := _cargo_route_by_id(route_id)
+		var shipment_id := str(row.get("shipment_id", ""))
+		if route.is_empty() or shipment_id.is_empty() or not shipment_id.begins_with(route_id + "-"):
 			continue
 		var history: Array[Dictionary] = []
 		var saved_history: Variant = row.get("history", [])
@@ -121,7 +149,7 @@ func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> voi
 					continue
 				var visit: Dictionary = history_variant
 				var body_id := str(visit.get("body_id", ""))
-				if CARGO_ROUTE_CYCLE.has(body_id):
+				if (route.get("path", []) as Array).has(body_id):
 					history.append({"body_id": body_id, "step": maxi(0, int(visit.get("step", 0)))})
 		if history.is_empty():
 			continue
@@ -131,12 +159,12 @@ func _deserialize_ship_cargo_log(payload: Dictionary, saved_version: int) -> voi
 			"observed_body_id": str(row.get("observed_body_id", history.back()["body_id"])),
 			"step": maxi(0, int(row.get("step", 0))),
 			"manifest": _normalize_cargo_manifest(row.get("manifest", {})),
-			"origin_body_id": "belt_orbit",
-			"destination_body_id": "dry_orbit",
-			"origin_facility": "Mina de ferro e fundidora orbital",
-			"destination_facility": "Estaleiro de reparo de casco",
-			"production_chain": ["iron_ore", "smelter", "iron_plate"],
-			"demand_reason": "placas de ferro para reparar cascos de naves",
+			"origin_body_id": str(route.get("origin_body_id", "")),
+			"destination_body_id": str(route.get("destination_body_id", "")),
+			"origin_facility": str(route.get("origin_facility", "")),
+			"destination_facility": str(route.get("destination_facility", "")),
+			"production_chain": (route.get("production_chain", []) as Array).duplicate(true),
+			"demand_reason": str(route.get("demand_reason", "")),
 			"history": history,
 		})
 	while ship_cargo_inspection_log.size() > CARGO_LOG_LIMIT:

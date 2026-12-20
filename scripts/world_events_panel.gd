@@ -113,7 +113,7 @@ func _add_event_card(event: Dictionary) -> void:
 		inspect_button.tooltip_text = "Consultar carga, origem e destino do cargueiro."
 		inspect_button.disabled = bool(event.get("inspected", false))
 		_style_button(inspect_button)
-		inspect_button.pressed.connect(func(): _inspect_cargo_manifest())
+		inspect_button.pressed.connect(func(): _inspect_cargo_manifest(str(event.get("shipment_id", ""))))
 		content.add_child(inspect_button)
 		var shipment_id := str(event.get("shipment_id", ""))
 		var hull := int(event.get("combat_hull", 3))
@@ -172,9 +172,9 @@ func _add_event_card(event: Dictionary) -> void:
 		_add_text(content, "Manifesto desconhecido até a inspeção.")
 
 
-func _inspect_cargo_manifest() -> void:
-	if bool(_game.call("_inspect_active_cargo_ship")):
-		_game.call("_mark_active_cargo_event_inspected")
+func _inspect_cargo_manifest(shipment_id: String) -> void:
+	if bool(_game.call("_inspect_cargo_shipment", shipment_id)):
+		_game.call("_mark_cargo_event_inspected", shipment_id)
 		refresh(_game)
 
 

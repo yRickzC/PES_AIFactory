@@ -101,9 +101,12 @@ func _sync_village_raid_event() -> void:
 
 func _sync_cargo_sighting() -> void:
 	var vessel := _active_cargo_ship()
+	var local_route_id := str(_local_cargo_route().get("id", ""))
 	for index in range(world_event_history.size()):
 		var event: Dictionary = world_event_history[index]
 		if str(event.get("type", "")) != "cargo_sighting" or str(event.get("state", "")) != "active":
+			continue
+		if str(event.get("route_id", local_route_id)) != local_route_id:
 			continue
 		if not ship_orbital or str(event.get("shipment_id", "")) != str(vessel.get("shipment_id", "")) or str(event.get("body_id", "")) != ship_current_body_id:
 			if bool(event.get("combat_started", false)) and int(event.get("combat_hull", CARGO_FREIGHTER_HULL)) <= 0:
@@ -126,6 +129,7 @@ func _sync_cargo_sighting() -> void:
 	var next_leg_seconds := CARGO_ROUTE_LEG_SECONDS - fposmod(elapsed, CARGO_ROUTE_LEG_SECONDS)
 	_add_world_event({
 		"source_key": key,
+		"route_id": str(route.get("id", "")),
 		"shipment_id": shipment_id,
 		"body_id": ship_current_body_id,
 		"type": "cargo_sighting",
@@ -154,7 +158,7 @@ func _cargo_interception_status(shipment_id: String) -> Dictionary:
 	if index < 0:
 		return {"ready": false, "message": "Não há cargueiro ativo para interceptar nesta órbita."}
 	var event: Dictionary = world_event_history[index]
-	var vessel := _active_cargo_ship()
+	var vessel := _cargo_ship_for_shipment(shipment_id)
 	if not ship_orbital or str(event.get("body_id", "")) != ship_current_body_id or str(vessel.get("shipment_id", "")) != shipment_id or str(vessel.get("body_id", "")) != ship_current_body_id or not bool(vessel.get("loaded", false)):
 		return {"ready": false, "message": "Fique na mesma órbita do cargueiro durante a passagem."}
 	if int(event.get("combat_hull", CARGO_FREIGHTER_HULL)) <= 0:
@@ -178,8 +182,8 @@ func _attack_cargo_shipment(shipment_id: String) -> bool:
 	var index := _find_active_world_event("cargo:%s" % shipment_id)
 	var event: Dictionary = world_event_history[index]
 	if not bool(event.get("inspected", false)):
-		_inspect_active_cargo_ship()
-		_mark_active_cargo_event_inspected()
+		_inspect_cargo_shipment(shipment_id)
+		call("_mark_cargo_event_inspected", shipment_id)
 		event = world_event_history[index]
 	_consume_ship_cargo("iron_plate")
 	ship_fuel -= 1
@@ -207,7 +211,7 @@ func _cargo_boarding_status(shipment_id: String) -> Dictionary:
 	if index < 0:
 		return {"ready": false, "message": "Não há destroço ativo nesta órbita."}
 	var event: Dictionary = world_event_history[index]
-	var vessel := _active_cargo_ship()
+	var vessel := _cargo_ship_for_shipment(shipment_id)
 	if not ship_orbital or str(event.get("body_id", "")) != ship_current_body_id or str(vessel.get("shipment_id", "")) != shipment_id or str(vessel.get("body_id", "")) != ship_current_body_id:
 		return {"ready": false, "message": "O destroço não está nesta órbita."}
 	if int(event.get("combat_hull", CARGO_FREIGHTER_HULL)) > 0:
@@ -281,16 +285,7 @@ func _manifest_unit_count(manifest: Dictionary) -> int:
 
 func _mark_active_cargo_event_inspected() -> void:
 	var vessel := _active_cargo_ship()
-	var index := _find_active_world_event("cargo:%s" % str(vessel.get("shipment_id", "")))
-	if index < 0 or str(vessel.get("body_id", "")) != ship_current_body_id:
-		return
-	var log: Array = ship_cargo_inspection_log
-	if log.is_empty():
-		return
-	var entry: Dictionary = log.back()
-	if str(entry.get("shipment_id", "")) == str(vessel.get("shipment_id", "")):
-		world_event_history[index]["inspected"] = true
-		world_event_history[index]["inspection_result"] = "Manifesto, origem, destino e histórico salvos no registro de carga."
+	call("_mark_cargo_event_inspected", str(vessel.get("shipment_id", "")))
 
 
 func _resolve_missing_wildlife_events() -> void:

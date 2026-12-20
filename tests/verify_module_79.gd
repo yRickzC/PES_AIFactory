@@ -1,0 +1,123 @@
+extends "res://tests/verify_module_78.gd"
+
+
+func _verify_core_49() -> bool:
+	var game: Node = MAIN_SCENE.instantiate()
+	root.add_child(game)
+	await process_frame
+	await process_frame
+	game.set_process(false)
+	game.set("world_seed", 77421)
+	game.set("world_day_count", 0)
+	game.set("world_clock", 0.0)
+	game.set("ship_orbital", true)
+	game.set("ship_current_body_id", "belt_orbit")
+	game.set("world_event_history", [])
+	game.set("world_event_sequence", 0)
+	game.set("ship_cargo_inspection_log", [])
+	var route: Dictionary = game.call("_intergalactic_cargo_route")
+	var repeated_route: Dictionary = game.call("_intergalactic_cargo_route")
+	var system: Dictionary = game.call("_local_star_system")
+	var path: Array = route.get("path", [])
+	var gate_found := false
+	var connected := path.size() >= 3 and str(route.get("origin_body_id", "")) == "belt_orbit" and str(route.get("destination_body_id", "")) == "g2_dry_orbit"
+	for index in range(path.size() - 1):
+		var edge: Dictionary = game.call("_ship_route_record", system["routes"], str(path[index]), str(path[index + 1]))
+		connected = connected and not edge.is_empty()
+		gate_found = gate_found or str(edge.get("kind", "")) == "black_hole"
+	var vessel: Dictionary = game.call("_active_intergalactic_cargo_ship")
+	var route_ok := route == repeated_route and connected and gate_found and (route.get("production_chain", []) as Array) == ["iron_ore", "smelter", "iron_plate"] and bool(vessel.get("loaded", false)) and int((vessel.get("manifest", {}) as Dictionary).get("iron_plate", 0)) == 4
+	game.call("_advance_world_events", 0.1)
+	var cross_event: Dictionary = _find_intergalactic_cargo_event(game, str(vessel.get("shipment_id", "")))
+	var event_ok := not cross_event.is_empty() and str(cross_event.get("route_id", "")) == str(route.get("id", ""))
+	var inspected := event_ok and bool(game.call("_inspect_cargo_shipment", str(vessel.get("shipment_id", ""))))
+	var inspection_log: Array = game.get("ship_cargo_inspection_log")
+	var inspection_ok := inspected and not inspection_log.is_empty() and str(inspection_log.back().get("route_id", "")) == str(route.get("id", "")) and str(inspection_log.back().get("destination_body_id", "")) == "g2_dry_orbit"
+	var route_ui_ok := false
+	game.call("_ensure_ship_route_ui")
+	var route_ui: CanvasLayer = game.get("ship_route_ui")
+	if is_instance_valid(route_ui):
+		route_ui.call("refresh")
+		route_ui.open()
+		route_ui.call("refresh")
+		route_ui_ok = str(route_ui.get("_cargo_label").text).contains("Buraco negro") and str(route_ui.get("_cargo_label").text).contains("Estaleiro")
+	game.set("world_day_count", 2)
+	game.call("_advance_world_events", 0.1)
+	var yard_after_delivery: Dictionary = game.call("_intergalactic_shipyard_status")
+	var delivered_once := int(yard_after_delivery.get("delivered_units", 0)) == 4 and int(yard_after_delivery.get("repairs_completed", 0)) == 2 and int(yard_after_delivery.get("shipyard_demand", -1)) == 8
+	game.call("_advance_world_events", 0.1)
+	var yard_after_repeat: Dictionary = game.call("_intergalactic_shipyard_status")
+	var no_duplicate := int(yard_after_repeat.get("delivered_units", 0)) == 4 and int(yard_after_repeat.get("repairs_completed", 0)) == 2
+	var saved_outpost: Dictionary = game.call("_serialize_orbital_outpost")
+	game.set("intergalactic_cargo_state", {})
+	game.call("_deserialize_orbital_outpost", {"orbital_outpost": saved_outpost}, 60)
+	var restored_yard: Dictionary = game.call("_intergalactic_shipyard_status")
+	var save_ok := int(restored_yard.get("delivered_units", 0)) == 4 and int(restored_yard.get("repairs_completed", 0)) == 2
+	game.set("world_day_count", 4)
+	game.call("_deserialize_orbital_outpost", {"orbital_outpost": {}}, 59)
+	var migrated_state: Dictionary = game.get("intergalactic_cargo_state")
+	var current_cycle := floori(float(game.call("_cargo_cycle_step")) / float((path.size() - 1) * 2))
+	var migration_ok := int(migrated_state.get("last_departure_cycle", -1)) == current_cycle and int(migrated_state.get("delivered_units", -1)) == 0
+	game.queue_free()
+	await process_frame
+	if not _expect(route_ok and event_ok and inspection_ok and route_ui_ok and delivered_once and no_duplicate and save_ok and migration_ok, "The cross-galaxy cargo ship should follow connected black-hole routes, expose its real production and destination, deliver its plates once, persist yard repairs and avoid retroactive delivery on v59 saves."):
+		return false
+	var raider: Node = MAIN_SCENE.instantiate()
+	root.add_child(raider)
+	await process_frame
+	await process_frame
+	raider.set_process(false)
+	raider.set("world_seed", 77421)
+	raider.set("world_day_count", 0)
+	raider.set("world_clock", 0.0)
+	raider.set("ship_orbital", true)
+	raider.set("ship_current_body_id", "belt_orbit")
+	raider.set("ship_modules", _intergalactic_test_modules())
+	raider.set("ship_fuel", 20)
+	raider.set("ship_cargo", {"iron_plate": 3})
+	raider.set("ship_cargo_inspection_log", [])
+	raider.set("world_event_history", [])
+	raider.set("world_event_sequence", 0)
+	raider.call("_advance_world_events", 0.1)
+	var raider_route: Dictionary = raider.call("_intergalactic_cargo_route")
+	var raider_vessel: Dictionary = raider.call("_active_intergalactic_cargo_ship")
+	var raider_shipment_id := str(raider_vessel.get("shipment_id", ""))
+	var readiness: Dictionary = raider.call("_cargo_interception_status", raider_shipment_id)
+	var attacks_ok := bool(readiness.get("ready", false))
+	for _shot in range(3):
+		attacks_ok = attacks_ok and bool(raider.call("_attack_cargo_shipment", raider_shipment_id))
+	var boarding: Dictionary = raider.call("_cargo_boarding_status", raider_shipment_id)
+	var boarded := bool(boarding.get("ready", false)) and bool(raider.call("_board_cargo_shipment", raider_shipment_id))
+	raider.set("world_day_count", 2)
+	raider.call("_advance_world_events", 0.1)
+	var intercepted_yard: Dictionary = raider.call("_intergalactic_shipyard_status")
+	var interception_ok := attacks_ok and boarded and int(intercepted_yard.get("intercepted_units", 0)) == 4 and int(intercepted_yard.get("delivered_units", 0)) == 0
+	raider.queue_free()
+	await process_frame
+	return _expect(interception_ok, "Disabling and boarding a cross-galaxy freighter should steal its manifest and prevent the destination shipyard from receiving that delivery.")
+
+
+func _find_intergalactic_cargo_event(game: Node, shipment_id: String) -> Dictionary:
+	for event_variant in game.get("world_event_history"):
+		if not event_variant is Dictionary:
+			continue
+		var event: Dictionary = event_variant
+		if str(event.get("type", "")) == "cargo_sighting" and str(event.get("shipment_id", "")) == shipment_id:
+			return event
+	return {}
+
+
+func _intergalactic_test_modules() -> Dictionary:
+	return {
+		Vector2i(0, 0): "core",
+		Vector2i(1, 0): "hull",
+		Vector2i(2, 0): "engine",
+		Vector2i(3, 0): "engine",
+		Vector2i(4, 0): "engine",
+		Vector2i(5, 0): "engine",
+		Vector2i(0, 1): "tank",
+		Vector2i(1, 1): "tank",
+		Vector2i(2, 1): "cargo_hold",
+		Vector2i(3, 1): "ship_cannon",
+		Vector2i(4, 1): "boarding_pod",
+	}

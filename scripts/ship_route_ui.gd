@@ -242,12 +242,27 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 	var fuel_cargo := int(fuel_manifest.get("refined_fuel", 0))
 	var fuel_status := "%d combustível refinado · %s" % [fuel_cargo, str(fuel_vessel["phase"])]
 	_cargo_label.text += "\n%s · %s em %s\n%s: %s → %s: %s · próxima entrega em %.2f dias" % [str(fuel_vessel["ship_name"]), fuel_status, str(bodies.get(str(fuel_vessel["body_id"]), {}).get("name", fuel_vessel["body_id"])), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_vessel["next_arrival_days"])]
-	var can_inspect := loaded and body_id == str(_game.get("ship_current_body_id"))
+	var intergalactic_route: Dictionary = _game.call("_intergalactic_cargo_route")
+	var intergalactic_vessel: Dictionary = _game.call("_active_intergalactic_cargo_ship")
+	var shipyard: Dictionary = _game.call("_intergalactic_shipyard_status")
+	if not intergalactic_route.is_empty():
+		var intergalactic_body := str(intergalactic_vessel.get("body_id", ""))
+		var intergalactic_manifest: Dictionary = intergalactic_vessel.get("manifest", {})
+		var intergalactic_quantity := int(intergalactic_manifest.get("iron_plate", 0))
+		var intergalactic_location := str(bodies.get(intergalactic_body, {}).get("name", intergalactic_body))
+		_cargo_label.text += "\nBuraco negro: %d placas · %s → %s" % [intergalactic_quantity, str(intergalactic_route["origin_name"]), str(intergalactic_route["destination_name"])]
+		_cargo_label.text += "\nTrecho: %s · estaleiro reparou %d casco(s)" % [intergalactic_location, int(shipyard.get("repairs_completed", 0))]
+		_cargo_label.text += "\nOrigem: %d placas · demanda restante: %d" % [int(shipyard.get("source_stock", 0)), int(shipyard.get("shipyard_demand", 0))]
+	var local_can_inspect := loaded and body_id == str(_game.get("ship_current_body_id"))
+	var intergalactic_can_inspect := bool(intergalactic_vessel.get("loaded", false)) and str(intergalactic_vessel.get("body_id", "")) == str(_game.get("ship_current_body_id"))
+	var can_inspect := local_can_inspect or intergalactic_can_inspect
 	_inspect_cargo_button.disabled = not can_inspect
 	if bool(vessel.get("intercepted", false)):
 		_inspect_cargo_button.text = "Remessa interceptada"
 	elif bool(vessel.get("disabled", false)):
 		_inspect_cargo_button.text = "Carga no destroço"
+	elif intergalactic_can_inspect and not local_can_inspect:
+		_inspect_cargo_button.text = "Ver carga G2"
 	else:
 		_inspect_cargo_button.text = "Ver carga" if can_inspect else "Cargueiro distante"
 	_map.queue_redraw()

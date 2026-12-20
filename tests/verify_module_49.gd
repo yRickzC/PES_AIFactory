@@ -20,6 +20,7 @@ func _verify_core_19() -> bool:
 	game.set("world_event_sequence", 0)
 	game.set("wild_creatures", {})
 	game.set("village_raid", {"state": "locked"})
+	var local_route_id := str((game.call("_local_cargo_route") as Dictionary).get("id", ""))
 	var vessel: Dictionary = game.call("_active_cargo_ship")
 	game.set("ship_current_body_id", str(vessel.get("body_id", "belt_orbit")))
 	var return_reserve := int(game.call("_ship_minimum_return_fuel", str(vessel.get("body_id", "belt_orbit"))))
@@ -32,7 +33,7 @@ func _verify_core_19() -> bool:
 	var original_manifest := 0
 	var legacy_event: Dictionary = {}
 	for row_variant in events:
-		if str(row_variant.get("type", "")) == "cargo_sighting":
+		if str(row_variant.get("type", "")) == "cargo_sighting" and str(row_variant.get("route_id", "")) == local_route_id:
 			shipment_id = str(row_variant.get("shipment_id", ""))
 			original_manifest = int((row_variant.get("manifest", {}) as Dictionary).get("iron_plate", 0))
 			legacy_event = (row_variant as Dictionary).duplicate(true)
@@ -62,7 +63,10 @@ func _verify_core_19() -> bool:
 	for card in cards.get_children():
 		if card.get_child_count() == 0:
 			continue
-		for child in card.get_child(0).get_children():
+		var content: Node = card.get_child(0)
+		if content.get_child_count() == 0 or not str((content.get_child(0) as Label).text).begins_with("Cargueiro em rota"):
+			continue
+		for child in content.get_children():
 			if child is Button and str(child.text).begins_with("Disparar canhão"):
 				attack_button = child
 	var ui_attack_ok := attack_button != null and not attack_button.disabled
@@ -77,12 +81,13 @@ func _verify_core_19() -> bool:
 				shots_after_ui = int(row_variant.get("shots_fired", 0))
 	var ui_hit_ok := ui_attack_ok and shots_after_ui == 1
 	var direct_hits := 0
-	while event_created and direct_hits < 3 and int(((game.call("_get_world_event_history") as Array)[0] as Dictionary).get("combat_hull", 3)) > 0:
+	var local_event := _cargo_event_for_shipment(game.call("_get_world_event_history"), shipment_id)
+	while event_created and direct_hits < 3 and int(local_event.get("combat_hull", 3)) > 0:
 		if not bool(game.call("_attack_cargo_shipment", shipment_id)):
 			break
 		direct_hits += 1
 	var combat_events: Array = game.call("_get_world_event_history")
-	var combat_event: Dictionary = combat_events[0] if not combat_events.is_empty() else {}
+	var combat_event: Dictionary = _cargo_event_for_shipment(combat_events, shipment_id)
 	var combat_ok := int(combat_event.get("combat_hull", 3)) == 0 and int(combat_event.get("shots_fired", 0)) == 3 and int(game.get("ship_fuel")) == return_reserve and int((game.get("ship_cargo") as Dictionary).get("iron_plate", 0)) == 0 and bool(game.call("_active_cargo_ship").get("disabled", false))
 	var missing_pod_blocked: bool = false
 	if event_created:
@@ -99,14 +104,14 @@ func _verify_core_19() -> bool:
 		var boarding_status: Dictionary = game.call("_cargo_boarding_status", shipment_id)
 		var boarded := bool(game.call("_board_cargo_shipment", shipment_id))
 		var after_first_sack: Array = game.call("_get_world_event_history")
-		var partial_event: Dictionary = after_first_sack[0] if not after_first_sack.is_empty() else {}
+		var partial_event: Dictionary = _cargo_event_for_shipment(after_first_sack, shipment_id)
 		var cargo_after_first: Dictionary = game.get("ship_cargo")
 		first_sack_ok = bool(boarding_status.get("ready", false)) and boarded and int(cargo_after_first.get("wood", 0)) == 23 and int(cargo_after_first.get("iron_plate", 0)) == 1 and int(game.call("_ship_cargo_unit_count")) == 24 and int((partial_event.get("manifest", {}) as Dictionary).get("iron_plate", 0)) == original_manifest - 1 and str(partial_event.get("state", "")) == "active"
 	var repeat_sacks_ok := true
 	var retries := 0
 	while event_created and retries < 6:
 		var current: Array = game.call("_get_world_event_history")
-		var current_event: Dictionary = current[0] if not current.is_empty() else {}
+		var current_event: Dictionary = _cargo_event_for_shipment(current, shipment_id)
 		if str(current_event.get("state", "")) == "resolved":
 			break
 		var cargo: Dictionary = game.get("ship_cargo")
@@ -117,14 +122,14 @@ func _verify_core_19() -> bool:
 			repeat_sacks_ok = false
 			break
 		var after: Array = game.call("_get_world_event_history")
-		var after_event: Dictionary = after[0] if not after.is_empty() else {}
+		var after_event: Dictionary = _cargo_event_for_shipment(after, shipment_id)
 		var after_remaining := int((after_event.get("manifest", {}) as Dictionary).get("iron_plate", 0))
 		if int(game.call("_ship_cargo_unit_count")) > 24 or after_remaining >= before_remaining:
 			repeat_sacks_ok = false
 			break
 		retries += 1
 	var final_events: Array = game.call("_get_world_event_history")
-	var final_event: Dictionary = final_events[0] if not final_events.is_empty() else {}
+	var final_event: Dictionary = _cargo_event_for_shipment(final_events, shipment_id)
 	var intercepted_vessel: Dictionary = game.call("_active_cargo_ship")
 	var outcome_ok := str(final_event.get("state", "")) == "resolved" and str(final_event.get("result_code", "")) == "cargo_intercepted" and str(final_event.get("destination_body_id", "")).length() > 0 and int(game.call("_ship_cargo_unit_count")) <= 24 and not bool(intercepted_vessel.get("loaded", true)) and bool(intercepted_vessel.get("intercepted", false))
 	game.call("_save_game")
@@ -132,7 +137,7 @@ func _verify_core_19() -> bool:
 	var saved_ship: Dictionary = save_payload.get("ship_design", {})
 	var saved_world_events: Dictionary = save_payload.get("world_events", {})
 	var saved_history: Array = saved_world_events.get("history", [])
-	var saved_event: Dictionary = saved_history[0] if not saved_history.is_empty() else {}
+	var saved_event: Dictionary = _cargo_event_for_shipment(saved_history, shipment_id)
 	var saved_cannon := false
 	for module_variant in saved_ship.get("modules", []):
 		if str(module_variant.get("kind", "")) == "ship_cannon":
@@ -142,7 +147,7 @@ func _verify_core_19() -> bool:
 	(game.get("ship_modules") as Dictionary).clear()
 	game.call("_load_game")
 	var loaded_events: Array = game.call("_get_world_event_history")
-	var loaded_event: Dictionary = loaded_events[0] if not loaded_events.is_empty() else {}
+	var loaded_event: Dictionary = _cargo_event_for_shipment(loaded_events, shipment_id)
 	var load_v47_ok := int((game.call("_ship_stats")["counts"] as Dictionary).get("ship_cannon", 0)) == 1 and str(loaded_event.get("result_code", "")) == "cargo_intercepted" and bool(game.call("_active_cargo_ship").get("intercepted", false))
 	var legacy_payload: Dictionary = save_payload.duplicate(true)
 	legacy_payload["save_version"] = 46
@@ -156,11 +161,18 @@ func _verify_core_19() -> bool:
 		save_file.close()
 	game.call("_load_game")
 	var legacy_events: Array = game.call("_get_world_event_history")
-	var loaded_legacy_event: Dictionary = legacy_events[0] if not legacy_events.is_empty() else {}
+	var loaded_legacy_event: Dictionary = _cargo_event_for_shipment(legacy_events, shipment_id)
 	var load_v46_ok := int((game.call("_ship_stats")["counts"] as Dictionary).get("ship_cannon", 0)) == 0 and str(loaded_legacy_event.get("state", "")) == "active" and not bool(game.call("_active_cargo_ship").get("intercepted", false)) and bool(game.call("_active_cargo_ship").get("loaded", false))
 	_restore_city_test_save(old_save)
 	game.queue_free()
 	return _expect(event_created and fuel_plan_ok and no_cannon_blocked and not bool(no_ammo.get("ready", true)) and not bool(no_fuel.get("ready", true)) and ui_hit_ok and direct_hits == 2 and combat_ok and missing_pod_blocked and first_sack_ok and repeat_sacks_ok and outcome_ok and save_ok and load_v47_ok and load_v46_ok, "Cargo interception should use a craftable cannon and boarding pod, spend iron plates and only fuel above the calculated return reserve, transfer available cargo space and persist the lost shipment through v47 while loading v46 saves.")
+
+
+func _cargo_event_for_shipment(events: Array, shipment_id: String) -> Dictionary:
+	for event_variant in events:
+		if event_variant is Dictionary and str(event_variant.get("shipment_id", "")) == shipment_id:
+			return event_variant
+	return {}
 
 
 func _interception_test_modules() -> Dictionary:

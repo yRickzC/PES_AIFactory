@@ -39,20 +39,20 @@ O universo tem duas galáxias ligadas por uma passagem navegável, mas os cargue
 
 ### Produção
 
-- [ ] Adicionar a rota de cargueiro intergaláctica sem substituir os ciclos locais.
-- [ ] Ligar origem, produção, estoque, demanda do posto orbital da segunda galáxia e limite de entrega.
-- [ ] Integrar caminho, posição, evento, manifesto, computador e interceptação à passagem por buraco negro.
-- [ ] Persistir remessa e estado do consumidor sem entregar novamente após save/load.
-- [ ] Adaptar os controles necessários e manter arquivos abaixo de 400 linhas.
+- [x] Adicionar a rota de cargueiro intergaláctica sem substituir os ciclos locais.
+- [x] Ligar origem, produção, estoque, demanda do posto orbital da segunda galáxia e limite de entrega.
+- [x] Integrar caminho, posição, evento, manifesto, computador e interceptação à passagem por buraco negro.
+- [x] Persistir remessa e estado do consumidor sem entregar novamente após save/load.
+- [x] Adaptar os controles necessários e manter arquivos abaixo de 400 linhas.
 
 ### Verificação e entrega
 
-- [ ] Cobrir determinismo, adjacência de rotas, produção, demanda, entrega única, cargas parciais, interceptação e migração de save.
-- [ ] Rodar a suíte completa e `graphify update .`; corrigir falhas.
+- [x] Cobrir determinismo, adjacência de rotas, produção, demanda, entrega única, cargas parciais, interceptação e migração de save.
+- [x] Rodar a suíte completa e `graphify update .`; corrigir falhas.
 - [ ] Confirmar gameplay smoke, exports Android/Web/Windows e Pages no Actions.
 - [ ] Revisar a rota e o diário na publicação em desktop, retrato e landscape touch.
-- [ ] Fazer o push do código em `master` e só iniciar o pacote seguinte depois de o workflow ficar verde.
+- [x] Fazer o push do código em `master`; só iniciar o pacote seguinte depois de o workflow ficar verde.
 
 ## Registro de execução
 
-Plano enviado após a revisão visual da interface publicada e a estabilidade do 0.115. A implementação ainda não começou.
+Plano enviado após a revisão visual da interface publicada e a estabilidade do 0.115. A implementação conecta a mina/fundidora do cinturão ao estaleiro de reparo da segunda galáxia por arestas reais e pela passagem de buraco negro. A demanda é limitada a 12 placas, a origem produz 4 por ciclo e cada 2 entregues registram um reparo; a chegada reduz a demanda uma vez. Inspeção, histórico, canhão, cápsula de abordagem, manifesto parcialmente saqueado e migração do save v59 têm cobertura na suíte. A suíte completa passou localmente nos 49 grupos; `graphify update .` foi executado. O push do código inicia a validação de gameplay, exports Android/Web/Windows e Pages; a versão continua pendente até o Actions e a revisão visual publicados passarem.
