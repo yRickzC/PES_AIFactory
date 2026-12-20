@@ -34,4 +34,4 @@ Fazer o jogador reconhecer as ações de NPC, mercado e eventos com ícones e r�
 
 ## Estado
 
-Planejado após a inspeção do 0.102. Este documento vai para `master` antes da implementação; o pacote só será marcado estável depois da suíte, exports e inspeção visual.
+Estável em `master` com o código `2ebd2a9`. A suíte local passou com 39 verificações; Actions `50609656328` passou gameplay smoke, exports Android/Web/Windows, artefato e Pages. A publicação foi aberta em 1280×720, 390×844 e 480×320, sem erro JavaScript; diário de eventos conferido visualmente. Os testes verificam ícones, tooltips, encaminhamento de ações e limites dos painéis nas três resoluções. A auditoria de 1.0 continua aberta.

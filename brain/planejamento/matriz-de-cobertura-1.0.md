@@ -4,7 +4,7 @@ Esta matriz transforma a visão original do usuário em verificações rastreáv
 
 | Área pedida | Evidência atual | Estado da auditoria | Próximo trabalho |
 |---|---|---|---|
-| Interface jogável em desktop e mobile: mochila arrastável, atalhos visuais, opções de volume/tamanho/sensibilidade | 0.91, 0.100, 0.102; `tests/verify_module_66.gd` e `verify_module_68.gd`; Actions `50600309242` e `50607774568`; inspeção publicada 1280×720, 390×844 e 480×320 | Parcial: inventário, configurações, ícones e HUD compacto passaram; falta revisar a jornada completa pelos painéis de NPC, mercado e eventos | Fazer percurso final com interação de NPC/mercado/eventos e confirmar estados de fechar/retornar |
+| Interface jogável em desktop e mobile: mochila arrastável, atalhos visuais, opções de volume/tamanho/sensibilidade | 0.91, 0.100, 0.102, 0.103; `tests/verify_module_66.gd`, `verify_module_68.gd` e `verify_module_69.gd`; Actions `50600309242`, `50607774568` e `50609656328`; inspeção publicada 1280×720, 390×844 e 480×320 | Parcial: mochila, sliders de áudio/escala, HUD e painéis contextuais passam; falta uma verificação final de navegação por todos os painéis e pistas visuais nas configurações | Adicionar ícones às opções de configuração em 0.104; depois revisar a jornada completa pelos painéis e confirmar estados de fechar/retornar |
 | Exploração top-down, combate com esquiva, acessórios de velocidade/mineração/defesa | 0.3, 0.75, 0.92, 0.99 e 0.101; `tests/verify_module_46.gd` e `verify_module_67.gd`; Actions `50604682544` | Parcial: salto vetorial cobre travessia de água; falta auditoria ponta a ponta dos tiers de combate, habilidades e acessórios em exploração/caverna/PvP | Verificar uma rota de progressão de cada estilo e preservar a diferença entre combate local e PvP autoritativo |
 | Regiões, planetas e luas procedurais; superfície e subsolo com depósitos ligados | 0.1, 0.33, 0.46, 0.79–0.85; `tests/verify_module_01.gd` e testes de expedição orbital | Parcial: várias fatias existem, mas falta uma verificação ponta a ponta das regras por corpo, save, retorno e exploração | Auditar os tipos de corpo e cenários inteiros antes da 1.0 |
 | Temperatura de planeta, parada de máquina e proteção térmica | 0.45, 0.56, 0.57; `tests/verify_module_22.gd`, `verify_module_33.gd` e `verify_module_34.gd` | Parcial: frio/calor e aquecedor/resfriador estão testados; ainda falta provar diferenças térmicas entre corpos durante a exploração espacial | Montar casos de corpo quente, frio e temperado na matriz final |
@@ -17,7 +17,7 @@ Esta matriz transforma a visão original do usuário em verificações rastreáv
 
 ## Decisão imediata
 
-O gap de mobilidade top-down e a lacuna de ícones das ações touch foram cobertos por 0.101 e 0.102. O 0.103 melhora a leitura e a verificação dos painéis de NPC, mercado e eventos. A matriz continua aberta; depois disso, a auditoria volta às diferenças entre corpos procedurais.
+O gap de mobilidade top-down e a lacuna de ícones das ações touch foram cobertos por 0.101 e 0.102. O 0.103 melhorou os painéis de NPC, mercado e eventos. O 0.104 dá pistas visuais às opções de configuração que já existem; em seguida, a auditoria volta às diferenças entre corpos procedurais.
 
 ## Regra de fechamento
 
