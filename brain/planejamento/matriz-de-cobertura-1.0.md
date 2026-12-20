@@ -17,7 +17,7 @@ Esta matriz transforma a visão original do usuário em verificações rastreáv
 
 ## Decisão imediata
 
-Os updates 0.105–0.110 tornaram legíveis os biomas orbitais, ajustaram a sala PvP, adicionaram fábricas persistentes com clima por corpo e corrigiram mochila/modal em telas compactas. O 0.109–0.110 estão estáveis: publicação testada em desktop, toque móvel e janela compacta, sem erro JavaScript; mochila por mouse/toque, ajustes, status e ícones de equipamento foram conferidos. A próxima inspeção abrange diálogo de NPC, banca local e diário de eventos. O 0.111 usa o caso de 320 px de largura: quatro botões touch de 76 px com separação de 8 px ocupam 328 px dentro de uma janela que só oferece 280 px, então o layout do diálogo precisa se adaptar.
+Os updates 0.100–0.116 estão estáveis; o 0.116 conectou produção industrial à segunda galáxia e validou o painel orbital responsivo em 320×568, 390×844 e 480×320. Actions `50681576144` passou exports e Pages; a página publicada respondeu sem erros JavaScript em desktop e mobile. A captura mobile do jogo revelou que a barra de construção corta os atalhos à direita e não deixa clara a rolagem. O 0.117 registra essa lacuna e vai reorganizar os 12 atalhos em grade touch, preservando ícones, rótulos curtos, tooltips e a barra desktop. A 1.0 continua bloqueada até a cobertura ponta a ponta do escopo original estar estável.
 
 ## Regra de fechamento
 
