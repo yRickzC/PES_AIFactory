@@ -46,7 +46,7 @@ func setup(touch_enabled: bool) -> void:
 	_reset_button = IconArt.create_button("reset", "Restaurar configurações padrão", touch_enabled)
 	_reset_button.text = "Restaurar padrões"
 	_reset_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_reset_button.custom_minimum_size = Vector2(0.0, 40.0 if touch_enabled else 34.0)
+	_reset_button.custom_minimum_size = Vector2(0.0, 44.0 if touch_enabled else 34.0)
 	_reset_button.pressed.connect(_reset_defaults)
 	body.add_child(_reset_button)
 
@@ -124,7 +124,7 @@ func _add_slider(parent: Control, title: String, key: String, minimum: float, ma
 	slider.step = step
 	slider.value = setting_value(key)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.custom_minimum_size.y = 32.0 if _touch_enabled else 25.0
+	slider.custom_minimum_size.y = 44.0 if _touch_enabled else 25.0
 	slider.tooltip_text = description
 	slider.value_changed.connect(func(value: float): _set_value(key, value, suffix))
 	slider.drag_ended.connect(func(_changed: bool): _commit_slider(key))

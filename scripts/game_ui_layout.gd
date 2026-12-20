@@ -46,9 +46,9 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var width := maxf(1.0, viewport_size.x)
 	var height := maxf(1.0, viewport_size.y)
 	var margin := 10.0
-	var gap := 4.0 if touch_enabled else 6.0
-	var nav_button_width := 40.0 if touch_enabled else 42.0
-	var widget_height := 42.0
+	var gap := 6.0
+	var nav_button_width := 44.0 if touch_enabled else 42.0
+	var widget_height := 44.0 if touch_enabled else 42.0
 	var help := Rect2(Vector2(width - margin - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var settings := Rect2(Vector2(help.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var events := Rect2(Vector2(settings.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
@@ -58,29 +58,31 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
-	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, 42.0))
+	var buildbar_height := 44.0 if touch_enabled else 42.0
+	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, buildbar_height))
 	var hotbar_width := width - margin * 2.0 if touch_enabled else minf(470.0, width - margin * 2.0)
 	var hotbar_x := margin if touch_enabled else (width - hotbar_width) * 0.5
 	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 250.0
-	if touch_enabled and height <= 500.0: hotbar_y = buildbar.end.y + 4.0
+	if touch_enabled and height <= 500.0: hotbar_y = buildbar.end.y + (0.0 if width >= 360.0 else 4.0)
 	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
 	var stick := Rect2()
 	var actions := Rect2()
-	var action_button_size := Vector2(86.0, 38.0)
+	var action_button_size := Vector2(86.0, 44.0)
 	var action_columns := 2
 	if touch_enabled:
 		var stick_size := clampf(minf(width * 0.34, height * 0.30), 96.0, 128.0)
 		stick = Rect2(Vector2(margin, height - margin - stick_size), Vector2(stick_size, stick_size))
 		var button_scale := clampf(touch_button_scale, 0.8, 1.25)
 		var compact_landscape := height <= 500.0 and width >= 360.0
-		action_columns = 3 if compact_landscape else 2
+		action_columns = 4 if compact_landscape else 2
 		var action_rows := ceili(7.0 / action_columns)
-		var button_height := (28.0 if height <= 500.0 else 38.0) * button_scale
+		var standard_touch_height := height > 360.0 or compact_landscape
+		var button_height := (44.0 if standard_touch_height else 28.0) * button_scale
 		var action_gap := 6.0
 		var action_height := action_rows * button_height + (action_rows - 1) * action_gap
 		var available_width := maxf(1.0, width - margin * 2.0 - stick_size - 10.0)
 		var action_width := available_width if compact_landscape else minf(178.0 * button_scale, available_width)
-		var action_y := hotbar.end.y + 10.0
+		var action_y := hotbar.end.y + (4.0 if compact_landscape else 10.0)
 		if height > 500.0:
 			var overflow := maxf(0.0, action_y + action_height - (height - margin))
 			hotbar_y -= overflow

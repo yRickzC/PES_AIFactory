@@ -16,6 +16,7 @@ var _work_button: Button
 var _crew_button: Button
 var _coerce_button: Button
 var _close_button: Button
+var _action_grid: GridContainer
 var _touch_enabled := false
 var _villager_id := ""
 
@@ -55,26 +56,41 @@ func setup(touch_enabled: bool) -> void:
 	identity.add_child(_role_label)
 	var divider := HSeparator.new()
 	column.add_child(divider)
+	var dialogue_scroll := ScrollContainer.new()
+	dialogue_scroll.name = "NpcDialogueScroll"
+	dialogue_scroll.custom_minimum_size.y = 68.0 if touch_enabled else 72.0
+	dialogue_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dialogue_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dialogue_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	column.add_child(dialogue_scroll)
 	_dialogue_label = _label("O morador observa você.", 16, Color("38493e"))
 	_dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_dialogue_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_dialogue_label)
-	var crew_actions := HBoxContainer.new()
+	_dialogue_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialogue_scroll.add_child(_dialogue_label)
+	var crew_actions := GridContainer.new()
+	crew_actions.columns = 2
+	crew_actions.add_theme_constant_override("h_separation", 6)
+	crew_actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(crew_actions)
-	_crew_button = _button("Recrutar tripulante")
+	_crew_button = _button("Tripulação")
 	_crew_button.icon = HudIconArt.texture_for("crew")
 	_crew_button.tooltip_text = "Recrutar este morador como tripulante."
 	_crew_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_crew_button.pressed.connect(func(): action_requested.emit("npc_crew:" + _villager_id))
 	crew_actions.add_child(_crew_button)
-	_coerce_button = _button("Forçar trabalho")
+	_coerce_button = _button("Forçar")
 	_coerce_button.icon = HudIconArt.texture_for("attack")
+	_coerce_button.tooltip_text = "Forçar este morador a trabalhar."
 	_coerce_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_coerce_button.pressed.connect(func(): action_requested.emit("npc_coerce:" + _villager_id))
 	crew_actions.add_child(_coerce_button)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 8)
-	column.add_child(actions)
+	_action_grid = GridContainer.new()
+	_action_grid.name = "NpcActionGrid"
+	_action_grid.columns = 4
+	_action_grid.add_theme_constant_override("h_separation", 6)
+	_action_grid.add_theme_constant_override("v_separation", 6)
+	_action_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(_action_grid)
 	_talk_button = _button("Conversar")
 	_talk_button.icon = HudIconArt.texture_for("interact")
 	_talk_button.tooltip_text = "Conversar e ouvir o pedido deste morador."
@@ -94,7 +110,21 @@ func setup(touch_enabled: bool) -> void:
 	_close_button.pressed.connect(func(): action_requested.emit("npc_close"))
 	for button in [_talk_button, _market_button, _work_button, _close_button]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		actions.add_child(button)
+		_action_grid.add_child(button)
+	_update_action_columns()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		_update_action_columns()
+
+
+func _update_action_columns() -> void:
+	if _action_grid == null:
+		return
+	var columns := 2 if _touch_enabled and size.x < 400.0 else 4
+	if _action_grid.columns != columns:
+		_action_grid.columns = columns
 
 
 func open(villager: Dictionary, work_status: String = "", crew_status: String = "", coercion_status: String = "") -> void:
@@ -166,7 +196,7 @@ func _button(value: String) -> Button:
 	var button := Button.new()
 	button.text = value
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(92, 42) if not _touch_enabled else Vector2(76, 38)
+	button.custom_minimum_size = Vector2(92, 42) if not _touch_enabled else Vector2(76, 44)
 	button.add_theme_constant_override("icon_max_width", 18)
 	button.add_theme_color_override("font_color", Color("284333"))
 	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("edf0e4"), Color("718970")))

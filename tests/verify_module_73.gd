@@ -28,7 +28,7 @@ func _verify_core_43() -> bool:
 			var touch_button_size: Vector2 = layout["action_button_size"]
 			geometry_ok = geometry_ok and action_physical.position.x >= 0.0 and action_physical.position.y >= 0.0 and action_physical.end.x <= display.x and action_physical.end.y <= display.y and not action_physical.intersects(stick_physical) and not action_physical.intersects(hotbar_physical) and touch_button_size.x > 0.0
 	var compact: Dictionary = TouchAuditLayout.calculate(Vector2(480.0, 320.0), true, 1.25)
-	var compact_columns_ok := int(compact["action_columns"]) == 3
+	var compact_columns_ok := int(compact["action_columns"]) == 4
 	var compact_web_scale := TouchAuditLayout.scale_factor(Vector2(1280.0, 720.0), Vector2(480.0, 320.0), false)
 	var mobile_density_scale := TouchAuditLayout.scale_factor(Vector2(780.0, 1688.0), Vector2(390.0, 844.0), true)
 	var compact_web_layout: Dictionary = TouchAuditLayout.responsive_layout(Vector2(1280.0, 720.0), Vector2(480.0, 320.0), false)

@@ -85,7 +85,7 @@ func refresh(game: Node) -> void:
 		var offer: Dictionary = offers[index]
 		var item_id := str(offer.get("item", ""))
 		var row := Button.new()
-		row.custom_minimum_size.y = 38.0 if not _touch_enabled else 34.0
+		row.custom_minimum_size.y = 38.0 if not _touch_enabled else 44.0
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.text = "%s   ·   %d cr" % [str(game.call("_item_name", item_id)).capitalize(), int(offer.get("price", 0))]
 		row.icon = PixelArt.inventory_texture(item_id)
@@ -131,7 +131,7 @@ func _button(value: String) -> Button:
 	var button := Button.new()
 	button.text = value
 	button.focus_mode = Control.FOCUS_NONE
-	button.custom_minimum_size = Vector2(85, 38) if not _touch_enabled else Vector2(75, 34)
+	button.custom_minimum_size = Vector2(85, 38) if not _touch_enabled else Vector2(75, 44)
 	button.add_theme_constant_override("icon_max_width", 18)
 	button.add_theme_color_override("font_color", Color("294333"))
 	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("edf0e4"), Color("718970")))
