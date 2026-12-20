@@ -26,4 +26,4 @@ Mostrar ao jogador quais biomas foram encontrados e verificar que os relatórios
 
 ## Estado
 
-Planejado e documentado antes da implementação. A matriz continua aberta; fábricas persistentes com clima próprio em outros corpos continuam como trabalho posterior.
+Concluído e estável. A suíte local passou com 40 verificações; o Actions `50614543808` passou no smoke test e exportou Android, Web e Windows com Pages. A publicação respondeu em 200 em desktop e mobile com toque, sem erros JavaScript. A matriz continua aberta; fábricas persistentes com clima próprio em outros corpos continuam como trabalho posterior.

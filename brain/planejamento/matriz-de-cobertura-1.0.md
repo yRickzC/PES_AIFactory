@@ -17,7 +17,7 @@ Esta matriz transforma a visão original do usuário em verificações rastreáv
 
 ## Decisão imediata
 
-O gap de mobilidade top-down e as lacunas de iconografia dos painéis e configurações foram cobertos por 0.101–0.104. O 0.105 torna os biomas orbitais legíveis na expedição; depois, a auditoria segue para fábricas persistentes e clima em outros corpos.
+O gap de mobilidade top-down e as lacunas de iconografia dos painéis e configurações foram cobertos por 0.101–0.104. O 0.105 torna os biomas orbitais legíveis na expedição. A inspeção em touch achou a sala PvP minúscula, então 0.106 corrige escala e alvos de toque antes da próxima auditoria de fábricas persistentes e clima em outros corpos.
 
 ## Regra de fechamento
 
