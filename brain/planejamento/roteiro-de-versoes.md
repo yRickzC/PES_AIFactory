@@ -786,8 +786,15 @@ Plano: [`update-0.88-combate-retorno-pvp.md`](update-0.88-combate-retorno-pvp.md
 
 Plano: [`update-0.89-trabalho-coercivo-e-consequencias.md`](update-0.89-trabalho-coercivo-e-consequencias.md).
 
-- **Estado:** próximo pacote documental após 0.88 estável.
-- **Escopo:** auditoria de cobertura e fechamento da rota em que intimidação permite forçar ferreiro/fazendeiro a trabalhar; o ganho curto vem com fuga/sabotagem, perda de reputação e migração de save v54. A auditoria também registra lacunas de uso industrial dos 118 elementos para o pacote 0.90.
+- **Estado:** estável em `master`; código `d347c2d` e Actions #187 passaram gameplay smoke, exports Android/Web/Windows e Pages.
+- **Escopo entregue:** coerção de ferreiro/fazendeiro após intimidação, trabalho em posto compatível, dispensa, fuga e sabotagem após dois dias, consequências de reputação/integridade, interface de NPC, save v54 e migração v53.
+
+## Update 0.90 — Análise espectral e usos periódicos
+
+Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analise-espectral-e-usos-periodicos.md).
+
+- **Estado:** plano documental enviado; aguarda CI antes do código.
+- **Escopo:** modo de fundidora que transforma uma barra de qualquer elemento em dado espectral transportável; matriz espectral opcional na nave usa esse produto para economizar combustível por trecho. A cobertura será verificada nos 118 IDs sem criar 118 receitas.
 
 ## Caminho restante até 1.0
 
@@ -797,8 +804,8 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 - **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
 - **0.87:** concluído e estável — sala direta local para duas instâncias, handshake com seed/corpo, movimento remoto e rejeição de seed incompatível.
 - **0.88:** concluído e estável — combate PvP autoritativo e retorno de sala; Pages HTTPS continua sem transporte WSS validado.
-- **0.89:** fechar a rota moral de trabalho coercivo com consequência, persistência e testes; auditar eventos, dungeons e migrações existentes.
-- **0.90:** dar usos de fábrica verificáveis aos materiais periódicos por rotas compreensíveis, sem criar 118 receitas redundantes; fechar as lacunas de utilidade identificadas na auditoria.
+- **0.89:** concluído e estável — coerção, fuga/sabotagem, persistência v54 e interface desktop/mobile.
+- **0.90:** implementar e estabilizar a análise espectral, uso de `spectral_data` na nave, transporte, save v55 e cobertura dos 118 elementos.
 - **0.91:** estabilidade e inspeção visual completa em desktop e mobile; revisar cada requisito do usuário com teste/evidência. Só depois publicar 1.0.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.

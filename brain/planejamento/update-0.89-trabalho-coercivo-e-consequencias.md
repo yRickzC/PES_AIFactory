@@ -47,4 +47,5 @@ Completar a rota moral da vila: o jogador pode exigir trabalho de um morador ame
 - Ferreiros e fazendeiros explicitamente intimidados podem trabalhar em um posto compatível. `P` abre/encerra o contrato no desktop; a janela de NPC oferece a mesma ação no toque.
 - Iniciar a coerção custa 15 de relação e 8 de reputação. No segundo dia, o morador escapa, deixa a rotina de fuga salva, reduz a integridade da cidade em 12 e a reputação em 10. A rota não pode ser repetida com esse morador.
 - Save v54 persiste coerção, resistência e fuga; a migração v53 mantém os contratos antigos e inicia os campos novos em estado neutro.
-- A suíte completa local passou, incluindo interface mobile, contrato voluntário, produção, penalidade no segundo dia, persistência v54 e migração v53. Exports e Pages aguardam a CI do push de código.
+- A suíte completa local passou, incluindo interface mobile, contrato voluntário, produção, penalidade no segundo dia, persistência v54 e migração v53.
+- O código `d347c2d` passou smoke de gameplay, exports Android/Web/Windows, upload e deploy Pages na Actions run #187 (`50558896153`); update 0.89 está estável em `master`.
