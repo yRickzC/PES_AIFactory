@@ -1,0 +1,56 @@
+# Update 0.109 — Interface compacta e mochila ao toque
+
+## Origem e inspeção
+
+O 0.108 adicionou ajuste separado de tamanho dos botões táteis e ícones acessíveis na mochila. A suíte local passou com 43 verificações, e Actions `50624761709` publicou Android, Web e Windows e atualizou Pages.
+
+Na auditoria visual da versão publicada, abri configurações e mochila em desktop 1280×720, mobile 390×844 e janela compacta 480×320. Não houve erro JavaScript. Em 480×320 os painéis ficaram reduzidos demais, embora o layout interno calcule espaço suficiente. Em 390×844 a mochila usa uma área pequena para seus slots. No inventário móvel, sem seleção ativa, a instrução ainda dizia “Clique e arraste · botão direito divide uma pilha”; o toque já permite escolher e mover entre slots, e o botão “Dividir” divide uma unidade.
+
+## Pesquisa e evidência
+
+O navegador abriu uma busca no Google, que mostrou uma barreira automática de tráfego. As fontes primárias abaixo foram abertas diretamente:
+
+- [Game Accessibility Guidelines — lista completa](https://gameaccessibilityguidelines.com/full-list/): recomenda controles simples e reconfiguráveis, interfaces redimensionáveis e reorganizáveis, acesso por um único método de entrada e volume separado para música/ambiente e efeitos.
+- [Game Accessibility Guidelines — controles virtuais grandes e espaçados](https://gameaccessibilityguidelines.com/ensure-interactive-elements-virtual-controls-are-large-and-well-spaced-particularly-on-small-or-touch-screens/): indica 0,96 cm como mínimo recomendado para alvos de toque em telefones; distância entre alvos também importa.
+- [Game Accessibility Guidelines — sensibilidade configurável](https://gameaccessibilityguidelines.com/include-an-option-to-adjust-the-sensitivity-of-controls/): a resposta precisa ser ajustável para diferentes jogadores e dispositivos.
+- [Godot — Audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html): buses independentes dão controle separado de música e efeitos.
+
+Decisão deste pacote: preservar ferramentas familiares para arrastar e soltar, oferecer seleção por toque como alternativa, corrigir a instrução em cada tipo de entrada e dimensionar a interface pela área CSS real do navegador. Os rótulos ficam curtos; ícones de navegação mantêm nomes em tooltip.
+
+## Objetivo
+
+Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a mochila arrastável, a divisão de pilhas e os ajustes de áudio e controles já entregues.
+
+## Escopo fechado
+
+- Normalizar o fator de escala entre a resolução interna Godot e a área CSS do navegador, incluindo telas de alta densidade e janelas Web compactas.
+- Ajustar o viewport dos painéis para que mochila e configurações usem a área útil em 1280×720, 390×844 e 480×320; manter controles dentro da tela e separados.
+- Mostrar instrução de toque quando o jogo usa toque e instrução de mouse no desktop; manter tooltips de item corretos nos dois modos.
+- Confirmar seleção por toque, movimentação entre espaços, arrastar e soltar e divisão de pilha no inventário; preservar os ícones e valores configuráveis do 0.108.
+- Não adicionar novas receitas, sistemas de áudio ou ações de jogo neste update.
+
+## Tarefas
+
+### Documentação
+
+- [x] Registrar a inspeção real do 0.108 e a evidência de Actions.
+- [x] Anotar recomendações das fontes de acessibilidade e a decisão de layout.
+- [x] Publicar o plano antes de editar código.
+
+### Produção
+
+- [ ] Calcular escala usando o tamanho de janela do navegador e a resolução interna, sem alterar janelas desktop que já correspondem ao viewport.
+- [ ] Corrigir instruções de mouse/toque e verificar as ações da mochila.
+- [ ] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
+
+### Verificação e entrega
+
+- [ ] Executar a suíte local e inspecionar a página publicada em 1280×720, 390×844 e 480×320.
+- [ ] Abrir e fechar configurações, alterar e restaurar escala, abrir receitas e mover itens entre slots por mouse e toque.
+- [ ] Confirmar ausência de erros JavaScript e de sobreposição entre joystick, ações, hotbar e janelas.
+- [ ] Fazer exports Android, Web e Windows e confirmar o deploy Pages em Actions.
+- [ ] Atualizar a matriz de 1.0 com a evidência e seguir para o próximo gap do escopo original.
+
+## Estado
+
+Plano publicado; código ainda não iniciado. O 0.109 continua abaixo da 1.0.

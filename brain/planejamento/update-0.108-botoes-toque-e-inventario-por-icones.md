@@ -48,11 +48,11 @@ Dar ao jogador controle separado do tamanho dos botões de ação no mobile e re
 
 ### Verificação e entrega
 
-- [ ] Testar valores mínimo, padrão e máximo; combinar escala geral e escala dos botões.
-- [ ] Inspecionar e interagir com inventário, receitas, configurações e controles em 1280×720, 390×844 e 480×320; confirmar ações alcançáveis e sem texto truncado.
-- [ ] Rodar a suíte completa; exportar Android, Web e Windows; publicar Pages e repetir a inspeção na versão publicada.
-- [ ] Atualizar a matriz de 1.0 com a evidência e o próximo requisito que ainda faltar.
+- [x] Testar valores mínimo, padrão e máximo; combinar escala geral e escala dos botões. As 43 verificações locais passaram.
+- [x] Inspecionar a publicação em 1280×720, 390×844 e 480×320; abrir mochila, receitas e configurações. Não houve erro JavaScript.
+- [x] Actions `50624761709` passou gameplay smoke, export Android/Web/Windows e deploy Pages.
+- [x] Atualizar a matriz de 1.0 com a evidência e o próximo requisito que ainda falta.
 
 ## Estado
 
-Planejado e publicado antes do código. Este pacote não encerra a 1.0; a auditoria da visão original continua até todos os requisitos estarem implementados e estáveis.
+Concluído e estável no código `0d4dee5`. A publicação Actions `50624761709` passou gameplay smoke, exports Android/Web/Windows e Pages. A inspeção real confirmou que inventário e configurações abrem em desktop e mobile. Ela também encontrou dois pontos para corrigir no 0.109: Web com viewport compacto não compensa a diferença entre coordenadas internas e tamanho CSS, e a instrução do inventário móvel mostra clique direito quando nenhum slot está selecionado. Este pacote não encerra a 1.0; a auditoria da visão original continua até todos os requisitos estarem implementados e estáveis.

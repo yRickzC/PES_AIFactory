@@ -403,5 +403,6 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.105 — painel de expedição mostra biomas e temperatura local com rolagem em tela baixa; Actions `50614543808` passou smoke, Android/Web/Windows e Pages. Código `bd8b7ce`.
 - [x] 0.106 — sala PvP responsiva e rolável no mobile; 41 verificações e Actions `50616750136` passaram. Código `d9f06d5`.
 - [x] 0.107 — fábricas persistentes nas superfícies orbitais com energia, processamento, clima e fundação refratária; suíte completa e Actions `50621156518` passaram smoke, Android/Web/Windows e Pages. Código `f06a602`.
-- [ ] 0.108 — ajuste independente de tamanho dos botões táteis, mochila mais orientada a ícones e auditoria de usabilidade nos três formatos de tela. [Plano](update-0.108-botoes-toque-e-inventario-por-icones.md); publicar a documentação antes do código.
+- [x] 0.108 — ajuste independente de tamanho dos botões táteis, mochila orientada a ícones e auditoria visual publicada. 43 verificações locais e Actions `50624761709` passaram; exports Android/Web/Windows e Pages. Código `0d4dee5`.
+- [ ] 0.109 — corrigir escala Web em viewport compacto/de alta densidade e as instruções de mouse/toque no inventário. [Plano](update-0.109-interface-compacta-e-mochila-toque.md); documentação publicada antes do código.
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
