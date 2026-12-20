@@ -385,7 +385,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] PvP de combate: estável no 0.88 em teste de dois processos, incluindo ataque/dano autoritativos, esquiva, derrota, desconexão, reconexão e retorno.
 - [x] Rotas morais de NPCs e cidades: coerção, fuga/sabotagem e consequências sociais estáveis no 0.89.
 - [x] Uso industrial dos elementos: todos os 118 produtos aceitos pela análise espectral, amostras das quatro classes de fonte processadas, dados usados na matriz da nave no 0.90.
-- [ ] PvP Web em Pages HTTPS depende de um host WSS; o teste confirmado é nativo/local. Reavaliar no fechamento de 1.0 se essa rota faz parte do alvo de lançamento.
+- [x] Escopo de rede registrado para 1.0: PvP direto local/duas instâncias é a fatia implementada; Pages HTTPS não tem retransmissão WSS e não será anunciado como PvP online.
 - [x] Auditoria Web em desktop 1280×720 e mobile com toque emulado 390×844: status, controles, mochila 9×3, hotbar e ações cabem; Actions `50569889942` publicou todos os exports.
 - [x] Equipar armaduras de cabeça/peito/pernas e três acessórios com drag-and-drop e seleção por toque, efeitos úteis, migração v55→v56 e testes de slots, atributos e salvamento no 0.92.
 - [x] Uso industrial das saídas periódicas por quatro famílias de origem: liga estrutural, combustível, célula isotópica e malha de ressonância, com consumidores reais no casco, gerador, scanner e na logística (0.93).
@@ -395,4 +395,5 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Levar defesa das armaduras e redução do broche de guarda ao PvP, calculadas pelo anfitrião a partir de IDs de equipamento compatíveis com cada slot (0.97); código `34b7a14`, Actions `50587836526` passou smoke, Android, Web, Windows e Pages.
 - [x] Fechar opções defensivas de cabeça, peito e pernas com receitas de cobre/ferro e regressão da mochila arrastável e da fabricação em lista (0.98); código `edff1fe`, Actions `50589737691` passou smoke, Android, Web, Windows e Pages.
 - [x] Adicionar um acessório que acelera a recarga da esquiva no combate local e no PvP, preservando os acessórios de velocidade, mineração e defesa (0.99); código `c78fa7d8`, Actions `50591456579` passou smoke, Android, Web, Windows e Pages.
+- [ ] 1.0 — ampliar a mochila para 36 espaços em quatro linhas, manter hotbar 9, preservar drag-and-drop/toque e migrar layouts v58 sem perda de itens.
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
