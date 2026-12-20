@@ -287,7 +287,7 @@ func _build_touch_controls() -> void:
 	_action_pad.add_theme_constant_override("h_separation", 6)
 	_action_pad.add_theme_constant_override("v_separation", 6)
 	_root.add_child(_action_pad)
-	var action_button_size := Vector2(86.0, 32.0 if get_viewport().get_visible_rect().size.y <= 500.0 else 38.0)
+	var action_button_size := Vector2(86.0, 28.0 if get_viewport().get_visible_rect().size.y <= 500.0 else 38.0)
 	for action in [["Atacar", "attack"], ["Usar", "interact"], ["Esquiva", "dodge"], ["Poder", "skill"], ["Caverna", "cave"], ["Comer", "eat"], ["Salto", "jump"]]: _add_action_button(_action_pad, action[0], action[1], action_button_size)
 
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:

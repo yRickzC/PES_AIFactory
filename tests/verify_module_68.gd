@@ -34,7 +34,9 @@ func _verify_core_38() -> bool:
 	(action_buttons["attack"] as Button).emit_signal("pressed")
 	var activation_ok: bool = signal_payload["action"] == "attack"
 	var width_ok := is_equal_approx(float((action_buttons["attack"] as Button).custom_minimum_size.x), 86.0)
+	var compact_layout: Dictionary = HudLayout.calculate(Vector2(480.0, 320.0), true)
+	var compact_no_overlap: bool = compact_layout["actions"].position.y >= compact_layout["buildbar"].end.y and compact_layout["actions"].position.y >= compact_layout["hotbar"].end.y and compact_layout["actions"].end.y <= 320.0
 	touch_ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(art_ok and actions_ok and builds_ok and activation_ok and width_ok, "Update 0.102 should show 16px action/building icons with concise labels and accessible tooltips without changing touch actions (art=%s actions=%s builds=%s active=%s width=%s)." % [art_ok, actions_ok, builds_ok, activation_ok, width_ok])
+	return _expect(art_ok and actions_ok and builds_ok and activation_ok and width_ok and compact_no_overlap, "Update 0.102 should show 16px action/building icons with concise labels, accessible tooltips and no compact-screen overlap (art=%s actions=%s builds=%s active=%s width=%s compact=%s)." % [art_ok, actions_ok, builds_ok, activation_ok, width_ok, compact_no_overlap])
