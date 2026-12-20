@@ -194,7 +194,10 @@ func refresh_inventory() -> void:
 		_layout_signature = signature
 		_selected_slot = clampi(_selected_slot, -1, layout.size() - 1)
 		_update_summary(inventory)
-		_selection_hint.text = "Slot %d · toque outro slot para mover" % (_selected_slot + 1) if _touch_enabled and _selected_slot >= 0 else "Clique e arraste · botão direito divide uma pilha"
+		if _touch_enabled:
+			_selection_hint.text = "Toque no destino para mover · Dividir separa" if _selected_slot >= 0 else "Toque em dois espaços para mover"
+		else:
+			_selection_hint.text = "Arraste para mover · botão direito divide uma pilha"
 		_split_button.disabled = _selected_slot < 0 or int(layout[_selected_slot].get("count", 0)) < 2
 		_clear_slots(_grid)
 		_clear_slots(_hotbar_grid)

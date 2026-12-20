@@ -39,13 +39,14 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 ### Produção
 
-- [ ] Calcular escala usando o tamanho de janela do navegador e a resolução interna, sem alterar janelas desktop que já correspondem ao viewport.
-- [ ] Corrigir instruções de mouse/toque e verificar as ações da mochila.
-- [ ] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
+- [x] Calcular escala usando a área do navegador e a resolução interna, sem alterar janelas desktop que já correspondem ao viewport.
+- [x] Corrigir instruções de mouse/toque e verificar as ações da mochila.
+- [x] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
 
 ### Verificação e entrega
 
-- [ ] Executar a suíte local e inspecionar a página publicada em 1280×720, 390×844 e 480×320.
+- [x] Executar a suíte local: as 43 verificações passaram.
+- [ ] Inspecionar a página publicada em 1280×720, 390×844 e 480×320.
 - [ ] Abrir e fechar configurações, alterar e restaurar escala, abrir receitas e mover itens entre slots por mouse e toque.
 - [ ] Confirmar ausência de erros JavaScript e de sobreposição entre joystick, ações, hotbar e janelas.
 - [ ] Fazer exports Android, Web e Windows e confirmar o deploy Pages em Actions.
@@ -53,4 +54,4 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 ## Estado
 
-Plano publicado; código ainda não iniciado. O 0.109 continua abaixo da 1.0.
+Implementado localmente; as 43 verificações passaram. Falta o workflow remoto, os exports e a inspeção da versão publicada para declarar estabilidade. O 0.109 continua abaixo da 1.0.

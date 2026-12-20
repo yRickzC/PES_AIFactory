@@ -1,10 +1,22 @@
 extends RefCounted
 
 
-static func scale_factor(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool) -> float:
-	if not touch_enabled or display_size.x <= 0.0:
+static func scale_factor(viewport_size: Vector2, display_size: Vector2, _touch_enabled: bool) -> float:
+	if display_size.x <= 0.0 or display_size.y <= 0.0:
 		return 1.0
-	return maxf(1.0, viewport_size.x / display_size.x)
+	var width_scale := viewport_size.x / display_size.x
+	var height_scale := viewport_size.y / display_size.y
+	return maxf(1.0, maxf(width_scale, height_scale))
+
+
+static func display_area_size(fallback_size: Vector2) -> Vector2:
+	if not OS.has_feature("web"):
+		return fallback_size
+	var browser_width := float(JavaScriptBridge.eval("window.innerWidth"))
+	var browser_height := float(JavaScriptBridge.eval("window.innerHeight"))
+	if browser_width <= 0.0 or browser_height <= 0.0:
+		return fallback_size
+	return Vector2(browser_width, browser_height)
 
 
 static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool, user_scale := 1.0, touch_button_scale := 1.0) -> Dictionary:

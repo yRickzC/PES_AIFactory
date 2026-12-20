@@ -13,5 +13,5 @@ func _run_checks() -> void:
 			push_error("Verification failed in %s." % method_name)
 			quit(1)
 			return
-	print("All gameplay verification checks passed through update 0.108 touch controls and inventory icons.")
+	print("All gameplay verification checks passed through update 0.109 responsive UI and touch inventory guidance.")
 	quit(0)
