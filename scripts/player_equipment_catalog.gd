@@ -13,7 +13,11 @@ const ITEM_DATA := {
 	"field_boots": {"slot": "legs", "name": "botas de trilha", "effect": "+15% velocidade", "speed": 0.15},
 	"guard_brooch": {"slot": "accessory", "name": "broche de guarda", "effect": "reduz em 1 golpes de 2 ou mais", "damage_reduction": 1},
 	"copper_cap": {"slot": "head", "name": "capacete de cobre", "effect": "+1 defesa", "defense": 1},
+	"iron_helmet": {"slot": "head", "name": "elmo de ferro", "effect": "+2 defesa", "defense": 2},
+	"copper_cuirass": {"slot": "chest", "name": "peitoral de cobre", "effect": "+1 defesa", "defense": 1},
 	"iron_vest": {"slot": "chest", "name": "peitoral de ferro", "effect": "+2 defesa", "defense": 2},
+	"copper_greaves": {"slot": "legs", "name": "grevas de cobre", "effect": "+1 defesa", "defense": 1},
+	"iron_greaves": {"slot": "legs", "name": "grevas de ferro", "effect": "+2 defesa", "defense": 2},
 	"runner_charm": {"slot": "accessory", "name": "amuleto de corrida", "effect": "+10% velocidade", "speed": 0.1},
 	"prospector_charm": {"slot": "accessory", "name": "pingente de prospecção", "effect": "+1 tile de alcance para minerar", "mining_reach": 1.0},
 }
@@ -22,7 +26,11 @@ const RECIPE_DATA := [
 	{"action": "craft_field_boots", "item_id": "field_boots", "title": "Botas", "cost": "1 placa de ferro + 2 fios Cu", "ingredients": ["iron_plate", "copper_wire", "copper_wire"]},
 	{"action": "craft_guard_brooch", "item_id": "guard_brooch", "title": "Broche", "cost": "1 circuito + 1 placa de ferro", "ingredients": ["circuit", "iron_plate"]},
 	{"action": "craft_copper_cap", "item_id": "copper_cap", "title": "Capacete", "cost": "2 placas Cu + 1 placa Fe", "ingredients": ["copper_plate", "copper_plate", "iron_plate"]},
+	{"action": "craft_iron_helmet", "item_id": "iron_helmet", "title": "Elmo de ferro", "cost": "2 placas de ferro + 1 fio Cu", "ingredients": ["iron_plate", "iron_plate", "copper_wire"]},
+	{"action": "craft_copper_cuirass", "item_id": "copper_cuirass", "title": "Peitoral de cobre", "cost": "3 placas de cobre", "ingredients": ["copper_plate", "copper_plate", "copper_plate"]},
 	{"action": "craft_iron_vest", "item_id": "iron_vest", "title": "Peitoral", "cost": "3 placas de ferro", "ingredients": ["iron_plate", "iron_plate", "iron_plate"]},
+	{"action": "craft_copper_greaves", "item_id": "copper_greaves", "title": "Grevas de cobre", "cost": "2 placas de cobre + 1 fio Cu", "ingredients": ["copper_plate", "copper_plate", "copper_wire"]},
+	{"action": "craft_iron_greaves", "item_id": "iron_greaves", "title": "Grevas de ferro", "cost": "3 placas de ferro", "ingredients": ["iron_plate", "iron_plate", "iron_plate"]},
 	{"action": "craft_runner_charm", "item_id": "runner_charm", "title": "Amuleto", "cost": "2 fios Cu + 1 circuito", "ingredients": ["copper_wire", "copper_wire", "circuit"]},
 	{"action": "craft_prospector_charm", "item_id": "prospector_charm", "title": "Prospecção", "cost": "1 pedra + 1 placa Cu", "ingredients": ["stone", "copper_plate"]},
 ]

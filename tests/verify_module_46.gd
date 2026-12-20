@@ -54,19 +54,19 @@ func _verify_core_16() -> bool:
 		game.queue_free()
 		return false
 	inventory = game.get("inventory")
-	inventory["copper_plate"] = 3
-	inventory["iron_plate"] = 4
-	inventory["copper_wire"] = 2
+	inventory["copper_plate"] = 8
+	inventory["iron_plate"] = 9
+	inventory["copper_wire"] = 4
 	inventory["circuit"] = 1
 	inventory["stone"] = 1
 	game.set("inventory", inventory)
 	game.set("inventory_layout", panel.call("normalize_layout", game.get("inventory_layout"), inventory))
 	panel.call("refresh_inventory")
-	for action in ["craft_copper_cap", "craft_iron_vest", "craft_runner_charm", "craft_prospector_charm"]:
+	for action in ["craft_copper_cap", "craft_iron_helmet", "craft_copper_cuirass", "craft_iron_vest", "craft_copper_greaves", "craft_iron_greaves", "craft_runner_charm", "craft_prospector_charm"]:
 		(recipe_buttons[action] as Button).emit_signal("pressed")
 	panel.call("refresh_inventory")
 	var head_slot: Button = slots.get("head")
-	var catalog_ok := slots.size() == 6 and str(head_slot.text).contains("Cabeça") and head_slot.get_theme_color("font_color") == Color("294333") and recipe_buttons.has("craft_copper_cap") and recipe_buttons.has("craft_iron_vest") and recipe_buttons.has("craft_runner_charm") and recipe_buttons.has("craft_prospector_charm")
+	var catalog_ok := slots.size() == 6 and str(head_slot.text).contains("Cabeça") and head_slot.get_theme_color("font_color") == Color("294333") and recipe_buttons.has("craft_copper_cap") and recipe_buttons.has("craft_iron_helmet") and recipe_buttons.has("craft_copper_cuirass") and recipe_buttons.has("craft_iron_vest") and recipe_buttons.has("craft_copper_greaves") and recipe_buttons.has("craft_iron_greaves") and recipe_buttons.has("craft_runner_charm") and recipe_buttons.has("craft_prospector_charm")
 	var cap_index := _equipment_item_index(game, "copper_cap")
 	var vest_index := _equipment_item_index(game, "iron_vest")
 	var runner_index := _equipment_item_index(game, "runner_charm")
@@ -90,12 +90,28 @@ func _verify_core_16() -> bool:
 	panel.call("refresh_inventory")
 	var duplicate_index := _equipment_item_index(game, "runner_charm")
 	var duplicate_rejected := duplicate_index >= 0 and not bool(equipment_panel.call("_can_drop", "accessory_3", {"source_index": duplicate_index}))
+	var iron_helmet_index := _equipment_item_index(game, "iron_helmet")
+	var copper_cuirass_index := _equipment_item_index(game, "copper_cuirass")
+	var copper_greaves_index := _equipment_item_index(game, "copper_greaves")
+	var iron_greaves_index := _equipment_item_index(game, "iron_greaves")
+	var tier_items_ready := iron_helmet_index >= 0 and copper_cuirass_index >= 0 and copper_greaves_index >= 0 and iron_greaves_index >= 0
+	var tier_slots_ok := tier_items_ready and bool(equipment_panel.call("_can_drop", "head", {"source_index": iron_helmet_index})) and bool(equipment_panel.call("_can_drop", "chest", {"source_index": copper_cuirass_index})) and bool(equipment_panel.call("_can_drop", "legs", {"source_index": copper_greaves_index})) and not bool(equipment_panel.call("_can_drop", "head", {"source_index": copper_cuirass_index}))
+	if tier_slots_ok:
+		equipment_panel.call("_drop", "head", {"source_index": iron_helmet_index})
+		equipment_panel.call("_drop", "chest", {"source_index": copper_cuirass_index})
+		equipment_panel.call("_drop", "legs", {"source_index": copper_greaves_index})
+		iron_greaves_index = _equipment_item_index(game, "iron_greaves")
+		equipment_panel.call("_drop", "legs", {"source_index": iron_greaves_index})
+	var upgraded_loadout := (game.get("player_equipment") as Dictionary)
+	var upgrade_ok := tier_slots_ok and str(upgraded_loadout.get("head", "")) == "iron_helmet" and str(upgraded_loadout.get("chest", "")) == "copper_cuirass" and str(upgraded_loadout.get("legs", "")) == "iron_greaves" and int(game.call("_equipment_defense")) == 5 and int((game.get("inventory") as Dictionary).get("field_boots", 0)) == 1 and int((game.get("inventory") as Dictionary).get("copper_greaves", 0)) == 1
 	var full_layout: Array = []
 	for index in range(36):
 		full_layout.append({"item_id": "stone", "count": 64})
 	equipment_panel.call("_insert_one", full_layout, "copper_cap")
 	var full_bag_grew := full_layout.size() == 37 and str(full_layout[36].get("item_id", "")) == "copper_cap"
-	if not _expect(catalog_ok and cap_rules and swap_returned_brooch and slots_ok and stats_ok and duplicate_rejected and full_bag_grew, "The 0.92 gear set should craft and equip six slots, swap safely, reject duplicate accessories, apply stats and expand a full backpack."):
+	var storage_items: Array = game.get("STORAGE_ITEM_KINDS")
+	var storage_ok := storage_items.has("iron_helmet") and storage_items.has("copper_cuirass") and storage_items.has("copper_greaves") and storage_items.has("iron_greaves")
+	if not _expect(catalog_ok and cap_rules and swap_returned_brooch and slots_ok and stats_ok and duplicate_rejected and tier_slots_ok and upgrade_ok and storage_ok and full_bag_grew, "The 0.98 gear choices should craft and equip in the correct slots, replace safely, keep storage and preserve accessories and backpack behavior."):
 		game.queue_free()
 		return false
 	var gear_art_ok := _gear_art_is_distinct()
@@ -140,7 +156,7 @@ func _equipment_item_index(game: Node, item_id: String) -> int:
 
 func _gear_art_is_distinct() -> bool:
 	var images: Array[PackedByteArray] = []
-	for item_id in ["copper_cap", "iron_vest", "runner_charm", "prospector_charm"]:
+	for item_id in ["copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "runner_charm", "prospector_charm"]:
 		var texture: Texture2D = GearArt.texture_for(item_id)
 		if texture.get_size() != Vector2(16.0, 16.0):
 			return false

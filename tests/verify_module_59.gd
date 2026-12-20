@@ -123,8 +123,8 @@ func _verify_core_29() -> bool:
 	if int(_read_status(client_path).get("sword", 0)) != 1 or int(_read_status(client_path).get("hammer", 0)) != 1 or str(_read_status(client_path).get("duel", {}).get("local_weapon", "")) != "stone_hammer":
 		return _pvp_duel_fail(pids, files, "a reconexão alterou o inventário")
 	var equip_armor := _send_command(control_path, commands, "client", "equip_armor")
-	if not await _wait_action(client_path, equip_armor, 1000) or not await _wait_duel_number(client_path, "local_defense", 2, 1800) or not await _wait_duel_number(host_path, "opponent_defense", 2, 1800):
-		return _pvp_duel_fail(pids, files, "peitoral e broche não sincronizaram como defesa validada")
+	if not await _wait_action(client_path, equip_armor, 1000) or not await _wait_duel_number(client_path, "local_defense", 6, 1800) or not await _wait_duel_number(host_path, "opponent_defense", 6, 1800):
+		return _pvp_duel_fail(pids, files, "armadura completa e broche não sincronizaram como defesa validada")
 	var host_hammer := _send_command(control_path, commands, "host", "equip_hammer")
 	if not await _wait_action(host_path, host_hammer, 1000):
 		return _pvp_duel_fail(pids, files, "o anfitrião não selecionou o martelo para testar mitigação combinada")

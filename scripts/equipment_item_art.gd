@@ -10,7 +10,7 @@ static func texture_for(item_id: String) -> Texture2D:
 		return _cache[item_id]
 	if ["structural_alloy", "isotope_cell", "resonance_lattice"].has(item_id):
 		return PeriodicIndustryArt.texture_for(item_id)
-	if not ["field_boots", "guard_brooch", "copper_cap", "iron_vest", "runner_charm", "prospector_charm"].has(item_id):
+	if not ["field_boots", "guard_brooch", "copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "runner_charm", "prospector_charm"].has(item_id):
 		return PixelArt.inventory_texture(item_id)
 	var image := Image.create(16, 16, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.0, 0.0, 0.0, 0.0))
@@ -18,7 +18,11 @@ static func texture_for(item_id: String) -> Texture2D:
 		"field_boots": _draw_boots(image)
 		"guard_brooch": _draw_brooch(image)
 		"copper_cap": _draw_copper_cap(image)
+		"iron_helmet": _draw_iron_helmet(image)
+		"copper_cuirass": _draw_copper_cuirass(image)
 		"iron_vest": _draw_iron_vest(image)
+		"copper_greaves": _draw_copper_greaves(image)
+		"iron_greaves": _draw_iron_greaves(image)
 		"runner_charm": _draw_runner_charm(image)
 		"prospector_charm": _draw_prospector_charm(image)
 	var texture := ImageTexture.create_from_image(image)
@@ -73,6 +77,53 @@ static func _draw_iron_vest(image: Image) -> void:
 	_rect(image, 12, 6, 3, 5, Color("302e36"))
 	_rect(image, 4, 12, 8, 2, Color("302e36"))
 	_rect(image, 7, 7, 2, 2, Color("597f76"))
+
+
+static func _draw_iron_helmet(image: Image) -> void:
+	_rect(image, 3, 2, 10, 2, Color("302e36"))
+	_rect(image, 2, 4, 12, 7, Color("596f78"))
+	_rect(image, 4, 4, 8, 5, Color("c5d5d1"))
+	_rect(image, 5, 6, 6, 3, Color("302e36"))
+	_rect(image, 6, 6, 4, 1, Color("f3d37c"))
+	_rect(image, 1, 9, 14, 2, Color("302e36"))
+	_rect(image, 4, 11, 8, 2, Color("859b9b"))
+	_rect(image, 7, 12, 2, 2, Color("302e36"))
+
+
+static func _draw_copper_cuirass(image: Image) -> void:
+	_rect(image, 3, 2, 10, 2, Color("302e36"))
+	_rect(image, 1, 4, 14, 3, Color("8e4e39"))
+	_rect(image, 3, 4, 10, 8, Color("dc8144"))
+	_rect(image, 4, 5, 8, 6, Color("f2b75b"))
+	_rect(image, 2, 7, 2, 4, Color("b5643f"))
+	_rect(image, 12, 7, 2, 4, Color("b5643f"))
+	_rect(image, 5, 6, 2, 2, Color("ffe09a"))
+	_rect(image, 9, 6, 2, 2, Color("ffe09a"))
+	_rect(image, 4, 12, 8, 2, Color("302e36"))
+
+
+static func _draw_copper_greaves(image: Image) -> void:
+	_rect(image, 3, 2, 10, 2, Color("302e36"))
+	_rect(image, 3, 4, 4, 8, Color("b5643f"))
+	_rect(image, 9, 4, 4, 8, Color("b5643f"))
+	_rect(image, 4, 4, 2, 6, Color("f2b75b"))
+	_rect(image, 10, 4, 2, 6, Color("f2b75b"))
+	_rect(image, 2, 11, 6, 3, Color("8e4e39"))
+	_rect(image, 8, 11, 6, 3, Color("8e4e39"))
+	_rect(image, 4, 12, 2, 1, Color("ffe09a"))
+	_rect(image, 10, 12, 2, 1, Color("ffe09a"))
+
+
+static func _draw_iron_greaves(image: Image) -> void:
+	_rect(image, 3, 2, 10, 2, Color("302e36"))
+	_rect(image, 3, 4, 4, 8, Color("596f78"))
+	_rect(image, 9, 4, 4, 8, Color("596f78"))
+	_rect(image, 4, 4, 2, 6, Color("d1dfd7"))
+	_rect(image, 10, 4, 2, 6, Color("d1dfd7"))
+	_rect(image, 2, 11, 6, 3, Color("394b55"))
+	_rect(image, 8, 11, 6, 3, Color("394b55"))
+	_rect(image, 4, 12, 2, 1, Color("f3d37c"))
+	_rect(image, 10, 12, 2, 1, Color("f3d37c"))
 
 
 static func _draw_runner_charm(image: Image) -> void:

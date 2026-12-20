@@ -240,7 +240,7 @@ func _load_game() -> void:
 	var loaded_inventory: Variant = payload.get("inventory", {})
 	if loaded_inventory is Dictionary:
 		inventory = loaded_inventory.duplicate(true)
-		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "field_boots", "guard_brooch", "copper_cap", "iron_vest", "runner_charm", "prospector_charm", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar", "bronze_bar", "stone_pickaxe", "stone_sword", "belt"]:
+		for item in ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "silicon_ore", "aluminum_ore", "copper_plate", "iron_plate", "steel_plate", "silicon_wafer", "aluminum_plate", "copper_wire", "nickel_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "field_boots", "guard_brooch", "copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "runner_charm", "prospector_charm", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "nichrome_bar", "bronze_bar", "stone_pickaxe", "stone_sword", "belt"]:
 			if not inventory.has(item):
 				inventory[item] = 1 if item == "crop_seed" else 0
 		for element in periodic_elements:

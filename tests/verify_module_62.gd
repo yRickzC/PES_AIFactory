@@ -18,9 +18,9 @@ func _verify_core_32() -> bool:
 		if child is ScrollContainer:
 			scroll = child
 	var rows: VBoxContainer = scroll.get_child(0) if scroll != null and scroll.get_child_count() > 0 else null
-	var list_ok := rows != null and rows.get_child_count() == 13 and recipe_page.get_child_count() == 3
+	var list_ok := rows != null and rows.get_child_count() == 17 and recipe_page.get_child_count() == 3
 	var buttons: Dictionary = panel.get("_recipe_buttons")
-	list_ok = list_ok and buttons.size() == 13 and buttons.has("craft_hammer") and recipe_page.get_child(2) is ScrollContainer
+	list_ok = list_ok and buttons.size() == 17 and buttons.has("craft_hammer") and buttons.has("craft_iron_helmet") and buttons.has("craft_copper_cuirass") and buttons.has("craft_copper_greaves") and buttons.has("craft_iron_greaves") and recipe_page.get_child(2) is ScrollContainer
 	var inventory: Dictionary = game.get("inventory")
 	inventory["wood"] = 2
 	inventory["stone"] = 2
@@ -45,4 +45,4 @@ func _verify_core_32() -> bool:
 	_restore_city_test_save(old_save)
 	game.queue_free()
 	await process_frame
-	return _expect(list_ok and pickaxe_status == "Pode fabricar" and selected and crafted and preserved, "Update 0.95 should show 13 vertically scrollable recipes including the hammer, keep availability and dedicated craft buttons, and preserve the draggable 9x3 backpack, hotbar and six equipment slots (list=%s ready=%s selected=%s crafted=%s preserved=%s)." % [list_ok, pickaxe_status, selected, crafted, preserved])
+	return _expect(list_ok and pickaxe_status == "Pode fabricar" and selected and crafted and preserved, "Update 0.98 should show 17 vertically scrollable recipes including the metal armor choices, keep availability and dedicated craft buttons, and preserve the draggable 9x3 backpack, hotbar and six equipment slots (list=%s ready=%s selected=%s crafted=%s preserved=%s)." % [list_ok, pickaxe_status, selected, crafted, preserved])

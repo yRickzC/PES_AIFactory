@@ -13,5 +13,5 @@ func _run_checks() -> void:
 			push_error("Verification failed in %s." % method_name)
 			quit(1)
 			return
-	print("All gameplay verification checks passed through the 0.97 equipment-aware PvP update.")
+	print("All gameplay verification checks passed through the 0.98 armor progression update.")
 	quit(0)

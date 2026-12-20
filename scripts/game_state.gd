@@ -128,7 +128,7 @@ const FAST_BELT_SECONDS: float = 0.35
 const WIRE_MILL_SECONDS: float = 1.0
 const CIRCUIT_ASSEMBLER_SECONDS: float = 1.5
 const STORAGE_DEPOT_CAPACITY: int = 20
-const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate", "stone_pickaxe", "stone_sword", "stone_hammer", "belt", "field_boots", "guard_brooch", "copper_cap", "iron_vest", "runner_charm", "prospector_charm", "spectral_data", "structural_alloy", "isotope_cell", "resonance_lattice"]
+const BASE_STORAGE_ITEM_KINDS: Array = ["wood", "stone", "copper_ore", "carbon_ore", "iron_ore", "copper_plate", "iron_plate", "copper_wire", "circuit", "bio_capsule", "bond_charm", "bond_tonic", "crop_seed", "field_food", "credits", "crude_oil", "refined_fuel", "steel_plate", "silicon_ore", "silicon_wafer", "aluminum_ore", "aluminum_plate", "stone_pickaxe", "stone_sword", "stone_hammer", "belt", "field_boots", "guard_brooch", "copper_cap", "iron_helmet", "copper_cuirass", "iron_vest", "copper_greaves", "iron_greaves", "runner_charm", "prospector_charm", "spectral_data", "structural_alloy", "isotope_cell", "resonance_lattice"]
 const REFINED_FUEL_VALUE: int = 3
 const RAIL_TRAIN_CAPACITY: int = 8
 const RAIL_TRAIN_FUEL_CAPACITY: int = 4
@@ -243,7 +243,8 @@ var inventory: Dictionary = {
 	"stone_pickaxe": 0, "stone_sword": 0, "stone_hammer": 0,
 	"belt": 0,
 	"bond_charm": 0, "bond_tonic": 0, "field_boots": 0, "guard_brooch": 0,
-	"copper_cap": 0, "iron_vest": 0, "runner_charm": 0, "prospector_charm": 0,
+	"copper_cap": 0, "iron_helmet": 0, "copper_cuirass": 0, "iron_vest": 0,
+	"copper_greaves": 0, "iron_greaves": 0, "runner_charm": 0, "prospector_charm": 0,
 	"crop_seed": 0, "field_food": 0, "credits": 0,
 	"crude_oil": 0, "refined_fuel": 0,
 	"nichrome_bar": 0,
