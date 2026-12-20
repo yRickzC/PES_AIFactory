@@ -1,4 +1,4 @@
-extends "res://tests/verify_module_64.gd"
+extends "res://tests/verify_module_66.gd"
 
 
 func _initialize() -> void:
@@ -7,11 +7,11 @@ func _initialize() -> void:
 
 func _run_checks() -> void:
 	check_context.clear()
-	for method_name in ["_verify_core_01", "_verify_core_02", "_verify_core_03", "_verify_core_04", "_verify_core_05", "_verify_core_06", "_verify_core_07", "_verify_core_08", "_verify_core_09", "_verify_core_10", "_verify_core_11", "_verify_core_12", "_verify_core_13", "_verify_core_14", "_verify_core_15", "_verify_core_16", "_verify_core_17", "_verify_core_18", "_verify_core_19", "_verify_core_20", "_verify_core_21", "_verify_core_22", "_verify_core_23", "_verify_core_24", "_verify_core_25", "_verify_core_26", "_verify_core_27", "_verify_core_28", "_verify_core_29", "_verify_core_30", "_verify_core_31", "_verify_core_32", "_verify_core_33", "_verify_core_34"]:
+	for method_name in ["_verify_core_01", "_verify_core_02", "_verify_core_03", "_verify_core_04", "_verify_core_05", "_verify_core_06", "_verify_core_07", "_verify_core_08", "_verify_core_09", "_verify_core_10", "_verify_core_11", "_verify_core_12", "_verify_core_13", "_verify_core_14", "_verify_core_15", "_verify_core_16", "_verify_core_17", "_verify_core_18", "_verify_core_19", "_verify_core_20", "_verify_core_21", "_verify_core_22", "_verify_core_23", "_verify_core_24", "_verify_core_25", "_verify_core_26", "_verify_core_27", "_verify_core_28", "_verify_core_29", "_verify_core_30", "_verify_core_31", "_verify_core_32", "_verify_core_33", "_verify_core_34", "_verify_core_35", "_verify_core_36"]:
 		print("Running %s" % method_name)
 		if not await call(method_name):
 			push_error("Verification failed in %s." % method_name)
 			quit(1)
 			return
-	print("All gameplay verification checks passed through the 0.99 mobility accessory update.")
+	print("All gameplay verification checks passed through update 0.100 inventory and settings.")
 	quit(0)

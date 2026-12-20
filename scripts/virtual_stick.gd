@@ -6,6 +6,7 @@ var _active := false
 var _direction := Vector2.ZERO
 var _pointer := Vector2.ZERO
 var _radius := 54.0
+var sensitivity := 1.0
 
 
 func _notification(what: int) -> void:
@@ -59,7 +60,7 @@ func _update_direction_in_space(pointer_position: Vector2, is_global: bool) -> v
 		if is_global:
 			local = get_global_transform_with_canvas().affine_inverse() * pointer_position
 		var offset := local - size * 0.5
-		_direction = (offset / _radius).limit_length(1.0)
+		_direction = (offset / _radius * sensitivity).limit_length(1.0)
 		if _direction.length() < 0.12:
 			_direction = Vector2.ZERO
 		_pointer = size * 0.5 + _direction * _radius

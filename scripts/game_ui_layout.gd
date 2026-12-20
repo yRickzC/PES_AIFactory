@@ -7,11 +7,21 @@ static func scale_factor(viewport_size: Vector2, display_size: Vector2, touch_en
 	return maxf(1.0, viewport_size.x / display_size.x)
 
 
-static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool) -> Dictionary:
-	var scale := scale_factor(viewport_size, display_size, touch_enabled)
+static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool, user_scale := 1.0) -> Dictionary:
+	var scale := scale_factor(viewport_size, display_size, touch_enabled) * clampf(user_scale, 0.9, 1.4)
 	var layout := calculate(viewport_size / scale, touch_enabled)
 	layout["scale_factor"] = scale
 	return layout
+
+
+static func apply_rects(controls: Dictionary, layout: Dictionary) -> void:
+	for key in controls:
+		if not layout.has(key):
+			continue
+		var control: Control = controls[key]
+		var rect: Rect2 = layout[key]
+		control.position = rect.position
+		control.size = rect.size
 
 
 static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary:
@@ -19,16 +29,15 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var height := maxf(1.0, viewport_size.y)
 	var margin := 10.0
 	var gap := 4.0 if touch_enabled else 6.0
-	var inventory_width := 86.0 if touch_enabled else 132.0
-	var help_width := 36.0 if touch_enabled else 72.0
-	var events_width := 64.0 if touch_enabled else 82.0
-	var events := Rect2(Vector2(width - margin - help_width - gap - events_width, margin), Vector2(events_width, 42.0))
-	var inventory := Rect2(Vector2(events.position.x - gap - inventory_width, margin), Vector2(inventory_width, 42.0))
+	var nav_button_width := 40.0 if touch_enabled else 42.0
+	var widget_height := 42.0
+	var help := Rect2(Vector2(width - margin - nav_button_width, margin), Vector2(nav_button_width, widget_height))
+	var settings := Rect2(Vector2(help.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
+	var events := Rect2(Vector2(settings.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
+	var inventory := Rect2(Vector2(events.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var status_width := minf(460.0, maxf(92.0, inventory.position.x - margin - gap))
 	var status_height := 116.0
-	var widget_height := 42.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
-	var help := Rect2(Vector2(width - margin - help_width, margin), Vector2(help_width, widget_height))
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
 	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, 42.0))
@@ -58,11 +67,15 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var events_width_panel := minf(640.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
 	var events_height_panel := minf(560.0, height - margin * 2.0)
 	var events_panel := Rect2(Vector2((width - events_width_panel) * 0.5, (height - events_height_panel) * 0.5), Vector2(events_width_panel, events_height_panel))
+	var settings_width := minf(460.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
+	var settings_height := minf(560.0, height - margin * 2.0)
+	var settings_panel := Rect2(Vector2((width - settings_width) * 0.5, (height - settings_height) * 0.5), Vector2(settings_width, settings_height))
 	return {
 		"status": status,
 		"inventory": inventory,
 		"help": help,
 		"events": events,
+		"settings": settings,
 		"buildbar": buildbar,
 		"hotbar": hotbar,
 		"stick": stick,
@@ -72,4 +85,5 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 		"market_panel": market_panel,
 		"help_panel": help_panel,
 		"events_panel": events_panel,
+		"settings_panel": settings_panel,
 	}

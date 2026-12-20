@@ -41,8 +41,8 @@ func _verify_core_32() -> bool:
 	var equipment_slots: Dictionary = (panel.get("_equipment_panel") as Node).get("_slots")
 	var backpack_grid: GridContainer = panel.get("_grid")
 	var hotbar_grid: GridContainer = panel.get("_hotbar_grid")
-	var preserved := equipment_slots.size() == 6 and backpack_grid.columns == 9 and hotbar_grid.columns == 9
+	var preserved := equipment_slots.size() == 6 and backpack_grid.columns == 9 and backpack_grid.get_child_count() == 36 and hotbar_grid.columns == 9 and hotbar_grid.get_child_count() == 9
 	_restore_city_test_save(old_save)
 	game.queue_free()
 	await process_frame
-	return _expect(list_ok and pickaxe_status == "Pode fabricar" and selected and crafted and preserved, "Update 0.99 should show 18 vertically scrollable recipes including metal armor and the impulse charm, keep availability and dedicated craft buttons, and preserve the draggable 9x3 backpack, hotbar and six equipment slots (list=%s ready=%s selected=%s crafted=%s preserved=%s)." % [list_ok, pickaxe_status, selected, crafted, preserved])
+	return _expect(list_ok and pickaxe_status == "Pode fabricar" and selected and crafted and preserved, "Update 0.99 should show 18 vertically scrollable recipes including metal armor and the impulse charm, keep availability and dedicated craft buttons, and preserve the draggable 36-slot backpack, hotbar and six equipment slots (list=%s ready=%s selected=%s crafted=%s preserved=%s)." % [list_ok, pickaxe_status, selected, crafted, preserved])

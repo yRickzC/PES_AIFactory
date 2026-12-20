@@ -66,13 +66,13 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_inventory_body.add_child(upper)
 	_build_equipment_preview(upper)
 	_build_crafting(upper)
-	_inventory_body.add_child(_label("MOCHILA · 9 × 3 espaços", 11, Color("315b43")))
+	_inventory_body.add_child(_label("MOCHILA · %d espaços" % LayoutOps.BACKPACK_SLOT_COUNT, 11, Color("315b43")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_inventory_body.add_child(scroll)
 	_grid = GridContainer.new()
-	_grid.columns = 9
+	_grid.columns = LayoutOps.BACKPACK_COLUMNS
 	_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	_grid.add_theme_constant_override("v_separation", 3)
 	scroll.add_child(_grid)
@@ -83,7 +83,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_inventory_body.add_child(hotbar_scroll)
 	_hotbar_grid = GridContainer.new()
-	_hotbar_grid.columns = 9
+	_hotbar_grid.columns = LayoutOps.HOTBAR_SLOT_COUNT
 	_hotbar_grid.add_theme_constant_override("h_separation", 2 if touch_enabled else 3)
 	hotbar_scroll.add_child(_hotbar_grid)
 	var footer := HBoxContainer.new()
@@ -180,7 +180,7 @@ func refresh_inventory() -> void:
 		_clear_slots(_grid)
 		_clear_slots(_hotbar_grid)
 		for index in range(layout.size()):
-			_add_slot(_hotbar_grid if index < 9 else _grid, index, layout)
+			_add_slot(_hotbar_grid if index < LayoutOps.HOTBAR_SLOT_COUNT else _grid, index, layout)
 	else:
 		_update_summary(inventory)
 
@@ -196,7 +196,7 @@ static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float
 	if not touch_enabled:
 		return 52.0
 	var panel_width := minf(420.0, maxf(1.0, view_width - 20.0))
-	return clampf((panel_width - 50.0) / 9.0, 26.0, 37.0)
+	return clampf((panel_width - 50.0) / LayoutOps.BACKPACK_COLUMNS, 26.0, 37.0)
 
 
 func _clear_slots(parent_grid: GridContainer) -> void:

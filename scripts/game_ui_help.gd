@@ -1,10 +1,11 @@
 extends RefCounted
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
+const IconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 
-static func create(root: Control, toggle_callback: Callable) -> Dictionary:
-	var button := _button("Ajuda")
+static func create(root: Control, toggle_callback: Callable, touch_enabled := false) -> Dictionary:
+	var button := IconArt.create_button("help", "Ajuda", touch_enabled)
 	button.pressed.connect(toggle_callback)
 	root.add_child(button)
 	var panel := PanelContainer.new()
@@ -33,7 +34,8 @@ static func create(root: Control, toggle_callback: Callable) -> Dictionary:
 
 
 static func update_button(button: Button, is_open: bool) -> void:
-	button.text = "Fechar" if is_open else "Ajuda"
+	button.icon = IconArt.texture_for("close" if is_open else "help")
+	button.tooltip_text = "Fechar ajuda" if is_open else "Ajuda"
 
 
 static func _button(label: String) -> Button:

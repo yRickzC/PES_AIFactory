@@ -64,10 +64,10 @@ func _verify_core_24() -> bool:
 	var npc_panel := NpcDialogueScript.new()
 	npc_panel.call("setup", false)
 	var framed_ui := npc_panel is PanelContainer and panel is PanelContainer and hotbar.columns == 9 and backpack.columns == 9
-	framed_ui = framed_ui and hotbar.get_child_count() == 9 and backpack.get_child_count() == 27
+	framed_ui = framed_ui and hotbar.get_child_count() == 9 and backpack.get_child_count() == 36
 	var style := PanelStyle.make(Color("e1d9b9"), Color("263c32"))
 	framed_ui = framed_ui and style.get_border_width(SIDE_LEFT) == 4 and style.shadow_size == 5
-	if not _expect(framed_ui, "Inventory and NPC interfaces should use framed windows with nine-column item slots."):
+	if not _expect(framed_ui, "Inventory and NPC interfaces should use framed windows, a 36-slot backpack and a nine-slot hotbar."):
 		return false
 	game.queue_free()
 	panel.queue_free()

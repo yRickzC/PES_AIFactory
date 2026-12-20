@@ -369,7 +369,7 @@ func _create_hud() -> void:
 	raid_alarm_player = AudioStreamPlayer.new()
 	raid_alarm_player.name = "VillageRaidAlarm"
 	raid_alarm_player.stream = load("res://assets/audio/village_raid_alert.wav")
-	raid_alarm_player.volume_db = -13.0
+	raid_alarm_player.bus = "SFX"
 	add_child(raid_alarm_player)
 
 func _wildlife_hud_text() -> String:

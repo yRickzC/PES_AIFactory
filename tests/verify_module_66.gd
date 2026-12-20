@@ -1,0 +1,50 @@
+extends "res://tests/verify_module_65.gd"
+
+const SettingsPanelScript = preload("res://scripts/game_settings_panel.gd")
+const SettingsStore = preload("res://scripts/game_user_settings.gd")
+const IconArt = preload("res://scripts/game_ui_icon_art.gd")
+
+func _verify_core_36() -> bool:
+	var had_settings := FileAccess.file_exists(SettingsStore.PATH)
+	var previous := SettingsStore.load_values()
+	var panel: Control = SettingsPanelScript.new()
+	root.add_child(panel)
+	await process_frame
+	panel.call("setup", false)
+	var sliders: Dictionary = panel.get("_sliders")
+	(sliders["ui_scale"] as HSlider).value = 1.25
+	(sliders["sfx_volume"] as HSlider).value = 0.4
+	(sliders["ui_scale"] as HSlider).emit_signal("drag_ended", true)
+	(sliders["sfx_volume"] as HSlider).emit_signal("drag_ended", true)
+	var loaded := SettingsStore.load_values()
+	var sliders_ok := sliders.size() == 5 and is_equal_approx(float(loaded["ui_scale"]), 1.25) and is_equal_approx(float(loaded["sfx_volume"]), 0.4)
+	var buses_ok := AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0
+	var icons_ok := true
+	for icon_name in ["backpack", "events", "help", "settings", "close"]:
+		var icon: Texture2D = IconArt.texture_for(icon_name)
+		icons_ok = icons_ok and icon != null and icon.get_width() == 16 and icon.get_height() == 16
+	var mobile_layout: Dictionary = TestHudLayout.calculate(Vector2(390.0, 844.0), true)
+	var responsive: bool = mobile_layout["inventory"].end.x <= 390.0 and mobile_layout["settings"].end.x <= 390.0 and mobile_layout["help"].position.x > mobile_layout["settings"].position.x
+	var game: Node = MAIN_SCENE.instantiate()
+	root.add_child(game)
+	await process_frame
+	game.set_process(false)
+	var ui: Node = game.get("game_ui")
+	var settings_ui: RefCounted = ui.get("_settings_ui")
+	var settings_button: Button = settings_ui.call("button")
+	var icon_button_ok: bool = settings_button.text.is_empty() and settings_button.icon != null and settings_button.tooltip_text == "Configurações"
+	settings_button.emit_signal("pressed")
+	var settings_panel: Control = settings_ui.call("panel")
+	var opens_from_hud := settings_panel.visible and bool(ui.call("is_modal_open"))
+	settings_button.emit_signal("pressed")
+	var closes_from_hud := not settings_panel.visible and not bool(ui.call("is_modal_open"))
+	game.queue_free()
+	await process_frame
+	if had_settings:
+		SettingsStore.save_values(previous)
+	else:
+		SettingsStore.save_values(SettingsStore.default_values())
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SettingsStore.PATH))
+	panel.queue_free()
+	await process_frame
+	return _expect(sliders_ok and buses_ok and icons_ok and responsive and icon_button_ok and opens_from_hud and closes_from_hud, "Update 0.100 should persist settings, expose separate audio buses, use icon-only HUD controls and open/close its panel on desktop and mobile (sliders=%s buses=%s icons=%s layout=%s hud_icon=%s open=%s close=%s)." % [sliders_ok, buses_ok, icons_ok, responsive, icon_button_ok, opens_from_hud, closes_from_hud])

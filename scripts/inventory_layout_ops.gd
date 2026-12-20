@@ -1,7 +1,11 @@
 extends RefCounted
 
 const MAX_STACK_SIZE := 64
-const MIN_SLOT_COUNT := 36
+const HOTBAR_SLOT_COUNT := 9
+const BACKPACK_COLUMNS := 9
+const BACKPACK_ROWS := 4
+const BACKPACK_SLOT_COUNT := BACKPACK_COLUMNS * BACKPACK_ROWS
+const MIN_SLOT_COUNT := HOTBAR_SLOT_COUNT + BACKPACK_SLOT_COUNT
 
 
 static func normalize_layout(saved_layout: Array, inventory: Dictionary) -> Array:

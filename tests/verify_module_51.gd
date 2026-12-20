@@ -27,7 +27,7 @@ func _verify_core_21() -> bool:
 	var hotbar: GridContainer = panel.get("_hotbar_grid")
 	var recipe_page: Control = panel.get("_recipe_page")
 	var inventory_page: Control = panel.get("_inventory_body")
-	var slot_window_ok := grid.columns == 9 and hotbar.columns == 9 and grid.get_child_count() == 27 and hotbar.get_child_count() == 9 and not recipe_page.visible and inventory_page.visible
+	var slot_window_ok := grid.columns == 9 and hotbar.columns == 9 and grid.get_child_count() == 36 and hotbar.get_child_count() == 9 and not recipe_page.visible and inventory_page.visible
 	(panel.get("_view_toggle") as Button).emit_signal("pressed")
 	var recipe_toggle_ok := recipe_page.visible and not inventory_page.visible and str((panel.get("_view_toggle") as Button).text) == "Mochila"
 	(panel.get("_view_toggle") as Button).emit_signal("pressed")
@@ -35,7 +35,7 @@ func _verify_core_21() -> bool:
 	ui.call("close_modal")
 	_restore_city_test_save(old_save)
 	game.queue_free()
-	return _expect(art_ok and starts_empty and belt_is_craft_only and slot_window_ok and recipe_toggle_ok and drag_ok, "Update 0.80 art should use crisp, distinct sprites; show the mochila as 9x3 draggable slots with a separate recipe window; and keep new saves empty of free factory items.")
+	return _expect(art_ok and starts_empty and belt_is_craft_only and slot_window_ok and recipe_toggle_ok and drag_ok, "Update 0.80 art should use crisp, distinct sprites; show the mochila as 36 draggable slots with a separate recipe window; and keep new saves empty of free factory items.")
 
 
 func _verify_pixel_art_assets() -> bool:
