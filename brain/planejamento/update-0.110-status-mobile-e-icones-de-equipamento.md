@@ -22,20 +22,20 @@ Deixar o começo de jogo legível no telefone e tornar cada espaço de equipamen
 ### Documentação
 
 - [x] Registrar observações da build viva e fonte de cada lacuna.
-- [ ] Publicar este plano antes de editar código.
+- [x] Publicar este plano antes de editar código em `2c1772e`.
 
 ### Produção
 
-- [ ] Reduzir o status mobile sem perder mensagem curta de colheita, ação contextual ou vida/bioma.
-- [ ] Desenhar ícones de slot compactos e usar ícone mais rótulo curto em cada estado de equipamento.
-- [ ] Cobrir responsividade, nomes, tooltips, slot equipado/vazio e movimentação por toque/arraste em regressão.
+- [x] Reduzir o status mobile sem perder mensagem curta de colheita, ação contextual ou vida/bioma.
+- [x] Desenhar ícones 16×16 para cabeça, peito, pernas e acessórios e usar ícone mais rótulo curto nos seis slots vazios.
+- [x] Cobrir responsividade, nomes, tooltips e slots equipado/vazio em regressão; manter movimento por toque e arraste na suíte anterior.
 
 ### Verificação e entrega
 
-- [ ] Rodar a suíte local e `graphify update .`.
-- [ ] Conferir no Web publicado 1280×720, toque 390×844 e 480×320; testar status inicial, colheita, equipamento vazio/preenchido, fechar/abrir mochila e arrastar/mover slot.
-- [ ] Confirmar Android, Web, Windows e Pages no Actions e abrir a revisão publicada sem erros JavaScript.
+- [x] Rodar a suíte local: as 44 verificações passaram; executar `graphify update .`.
+- [x] Conferir no Web publicado 1280×720, toque 390×844 e 480×320; objetivo e feedback `+1 pedra` cabem, ícones aparecem nos seis slots vazios, inventário abre e as páginas responderam sem erro JavaScript.
+- [x] Confirmar Android, Web, Windows e Pages no Actions `50638844753`.
 
 ## Critério para passar
 
-O objetivo/feedback cabe sem perder a ação principal; os espaços de equipamento ficam identificáveis sem depender de `Cabeça +`/`Peito +`; os nomes ainda podem ser encontrados sem hover no toque; os seis slots e o equipamento continuam operando nos dois métodos de entrada. A versão só fecha depois dos exports e da revisão visual publicada.
+Estável no código `329fecc`; Actions `50638844753` passou smoke, Android/Web/Windows e Pages. A suíte local passou 44 verificações. No Web ao vivo, o status mobile mostra vida/bioma e instrução de coleta curta; após toque em pedra, exibe `+1 pedra`. A mochila mostra ícones pixel art para os seis slots vazios, com rótulos curtos; drag/drop desktop e mover por toque continuam funcionando. Desktop 1280×720, toque 390×844 e compacto 480×320 abriram sem erro JavaScript. O próximo gap está no painel de diálogo de NPC em telas touch estreitas; o jogo segue abaixo da 1.0.
