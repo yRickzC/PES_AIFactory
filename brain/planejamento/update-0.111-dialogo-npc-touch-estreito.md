@@ -34,22 +34,26 @@ Deixar ações touch principais fáceis de acertar e manter conversa, banca, con
 
 - [x] Registrar a medição do overflow potencial e o requisito do usuário.
 - [x] Pesquisar diretrizes públicas de usabilidade e registrar o que já existe no jogo.
-- [ ] Publicar o plano antes de fechar a implementação.
+- [x] Publicar o plano antes de fechar a implementação.
 
 ### Produção
 
-- [ ] Adaptar as colunas do diálogo de NPC à largura real do painel.
-- [ ] Aumentar o tamanho padrão dos alvos touch sem remover a configuração de escala.
-- [ ] Verificar ícones e configurações existentes no fluxo real, sem reintroduzir texto de “Mochila”.
-- [ ] Cobrir os três tipos de morador e os modos de contrato, tripulação e coerção.
-- [ ] Cobrir compra/venda, scroll de eventos e abertura/fechamento de modais em regressão.
+- [x] Adaptar as colunas do diálogo de NPC à largura real do painel.
+- [x] Aumentar o tamanho padrão dos alvos touch sem remover a configuração de escala.
+- [x] Verificar ícones e configurações existentes no fluxo real, sem reintroduzir texto de “Mochila”.
+- [x] Cobrir os três tipos de morador e os modos de contrato, tripulação e coerção.
+- [x] Cobrir compra/venda, scroll de eventos e abertura/fechamento de modais em regressão.
 
 ### Verificação e entrega
 
-- [ ] Rodar a suíte local e `graphify update .`.
-- [ ] Testar 320×568 com toque, 390×844 com toque e 1280×720; abrir mochila, configurações, diálogos, banca e eventos, confirmar alvos, nomes, ícones, scroll e fechamento.
-- [ ] Confirmar Android, Web, Windows e Pages no Actions e ausência de erros na página publicada.
+- [x] Rodar a suíte local e `graphify update .`.
+- [x] Testar 320×568 com toque, 390×844 com toque e 1280×720; abrir mochila, configurações, diálogos, banca e eventos, confirmar alvos, nomes, ícones, scroll e fechamento.
+- [x] Confirmar Android, Web, Windows e Pages no Actions e ausência de erros na página publicada.
 
 ## Critério para passar
 
 Todos os botões do NPC cabem dentro da janela de 320 px sem sobreposição; alvos touch padrão têm ao menos 44 px; ajustes de tamanho e áudio continuam acessíveis; mochila, configurações, compra/venda e eventos abrem, rolam e fecham corretamente. A versão só fecha depois dos exports e da inspeção da build publicada.
+
+## Registro de execução
+
+Concluído em `86e5a54`. A suíte local e o Actions `50643291852` passaram gameplay smoke, exports Android/Web/Windows e publicação Pages. A versão publicada foi inspecionada em desktop 1280×720, touch 320×568 e 390×844 e landscape compacto 480×320; mochila e configurações abriram, os controles couberam e o JavaScript não registrou erros. A revisão visual encontrou que os rótulos do HUD ainda ficam pequenos no retrato de 320 px; esse achado virou escopo do 0.112, sem reabrir o 0.111 já publicado.

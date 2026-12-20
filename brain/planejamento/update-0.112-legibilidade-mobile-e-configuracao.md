@@ -1,0 +1,51 @@
+# Update 0.112 — Legibilidade mobile e configuração
+
+## Origem
+
+Na revisão manual da página publicada em 320×568, 390×844, 480×320 e desktop 1280×720, ícones e controles estavam presentes, mas textos do HUD, da barra de construção e das ações perdiam leitura no retrato estreito. As configurações de áudio separado, escala da interface, sensibilidade do joystick e tamanho dos botões já existem e persistem; a próxima revisão deve provar que são legíveis e fáceis de ajustar durante uma partida.
+
+## Pesquisa de usabilidade
+
+- [Game Accessibility Guidelines — lista completa](https://gameaccessibilityguidelines.com/full-list/) recomenda controles virtuais grandes e espaçados, interface redimensionável, ajuste de sensibilidade, controles independentes para música e efeitos, ajuda contextual e informação reforçada visualmente.
+- [Nielsen Norman Group — Icon Usability](https://www.nngroup.com/articles/icon-usability/) recomenda consistência e rótulos ou ajuda quando um ícone não tem significado óbvio. A aplicação será ícone + nome curto para ações de jogo; tooltips e ajuda mantêm o significado completo.
+- A inspeção confirma ícones na navegação, mochila em grade arrastável e configurações de áudio/UI/toque. O gap é a leitura em retrato estreito, não a falta desses recursos.
+
+## Objetivo
+
+Fazer o jogador identificar a vida, o próximo passo e as ações principais sem decifrar texto miúdo; permitir ajustar tamanho de UI, botões, joystick e volumes sem sair do fluxo de jogo.
+
+## Escopo
+
+- Em retrato touch abaixo de 360 px, reorganizar navegação em um bloco 2×2 e reservar largura real para o status e a dica de ação; preservar a faixa única em touch largo, desktop e landscape compacto.
+- Aumentar a tipografia touch do HUD, da barra de construção, das ações e dos rótulos de configuração; manter ícones, nomes curtos e tooltips em ações ambíguas.
+- Fazer a barra de construção usar botões de toque de pelo menos 44 px, com largura suficiente para distinguir os nomes curtos e rolagem horizontal.
+- Manter botões de navegação com pelo menos 44×44 px, ações touch com altura mínima de 44 px e sliders/reset com alvos touch de 44 px.
+- Validar que escala da interface e tamanho de botões mudam a apresentação em tempo real, que sensibilidade e volumes têm resposta e que os valores sobrevivem ao fechar/reabrir configurações.
+- Exercitar o começo de uma sessão: colher recurso, selecionar e posicionar construção, abrir/fechar mochila e configurações; confirmar que o estado principal não fica escondido pelo HUD.
+- Não remover rótulos úteis, não alterar progressão, receitas, salvamento ou regras de combate.
+
+## Tarefas
+
+### Documentação
+
+- [x] Registrar os achados da revisão em 320×568 e a pesquisa de diretrizes.
+- [x] Publicar este plano antes de editar código.
+
+### Produção
+
+- [ ] Ajustar a disposição dos quatro ícones de navegação no retrato estreito e a largura da placa de estado.
+- [ ] Aumentar tipografia e alvos da barra de construção, HUD, ações e controles de configuração.
+- [ ] Preservar tooltip/ajuda e nomes curtos onde só o ícone não explica a ação.
+- [ ] Acrescentar regressão para 320×568, 360×640, 390×844 e 480×320, incluindo limites e não sobreposição.
+- [ ] Confirmar ajuste ao vivo de escala da interface, tamanho dos botões, joystick e áudio persistente.
+
+### Verificação e entrega
+
+- [ ] Rodar a suíte local, corrigir falhas e executar `graphify update .`.
+- [ ] Usar a versão Web publicada como jogador nos quatro tamanhos; abrir mochila e opções, navegar/rolar, testar construção inicial e fechar painéis.
+- [ ] Confirmar gameplay smoke, Android, Web, Windows e Pages no Actions, sem erros JavaScript.
+- [ ] Registrar screenshots e achados sem versionar capturas geradas.
+
+## Critério para passar
+
+No retrato estreito os quatro atalhos do topo têm alvos de 44×44 px, o status e os rótulos cabem sem corte, e a navegação não disputa o espaço do HUD. Os ajustes de áudio, escala, joystick e botões são encontráveis, operáveis por toque e persistentes. A versão fecha depois da suíte, dos exports e da inspeção visual da página publicada.
