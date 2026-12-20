@@ -3,11 +3,10 @@ extends PanelContainer
 signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
-const EquipmentItemArt = preload("res://scripts/equipment_item_art.gd")
 const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
 const InventorySlotScript = preload("res://scripts/inventory_slot.gd")
 const InventoryEquipmentPanelScript = preload("res://scripts/inventory_equipment_panel.gd")
-const EquipmentCatalog = preload("res://scripts/player_equipment_catalog.gd")
+const InventoryRecipeBookScript = preload("res://scripts/inventory_recipe_book.gd")
 const LayoutOps = preload("res://scripts/inventory_layout_ops.gd")
 
 var _game: Node
@@ -18,12 +17,11 @@ var _inventory_body: VBoxContainer
 var _recipe_page: VBoxContainer
 var _view_toggle: Button
 var _equipment_panel: Control
+var _recipe_book: RefCounted
 var _summary: Label
 var _selection_hint: Label
 var _split_button: Button
 var _recipe_buttons: Dictionary = {}
-var _craft_cells: Array[TextureRect] = []
-var _craft_result: TextureRect
 var _selected_slot: int = -1
 var _layout_signature: String = ""
 var _selected_recipe_action := "craft_pickaxe"
@@ -32,6 +30,10 @@ var _selected_recipe_action := "craft_pickaxe"
 func setup(game: Node, touch_enabled: bool) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
+	_recipe_book = InventoryRecipeBookScript.new()
+	_recipe_book.call("setup", game, touch_enabled)
+	_recipe_book.connect("selection_requested", Callable(self, "_select_recipe"))
+	_recipe_book.connect("craft_requested", Callable(self, "_on_recipe_pressed"))
 	add_theme_stylebox_override("panel", PanelStyle.make(Color("e1d9b9", 0.99), Color("263c32")))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var margin := MarginContainer.new()
@@ -99,7 +101,9 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_recipe_page.add_child(_label("RECEITAS · escolha o item para ver os ingredientes", 14, Color("294b3d")))
 	_recipe_page.visible = false
 	column.add_child(_recipe_page)
-	build_recipe_buttons(_recipe_page)
+	_recipe_book.call("build_list", _recipe_page)
+	_recipe_buttons = _recipe_book.call("craft_buttons")
+	_select_recipe(_selected_recipe_action)
 	refresh_inventory()
 
 
@@ -136,89 +140,7 @@ func _build_crafting(parent: Control) -> void:
 	craft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	craft.add_theme_constant_override("separation", 4)
 	parent.add_child(craft)
-	craft.add_child(_label("FABRICAÇÃO", 11, Color("294b3d")))
-	var recipe_layout := HBoxContainer.new()
-	recipe_layout.add_theme_constant_override("separation", 7)
-	craft.add_child(recipe_layout)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 2)
-	grid.add_theme_constant_override("v_separation", 2)
-	recipe_layout.add_child(grid)
-	for index in range(4):
-		var cell := Panel.new()
-		cell.custom_minimum_size = Vector2(34, 30) if _touch_enabled else Vector2(40, 34)
-		cell.add_theme_stylebox_override("panel", PanelStyle.make(Color("b9b9a2"), Color("43594a")))
-		var icon := TextureRect.new()
-		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_child(icon)
-		_craft_cells.append(icon)
-		grid.add_child(cell)
-	var arrow := _label("➜", 23, Color("718373"))
-	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	recipe_layout.add_child(arrow)
-	var output := Panel.new()
-	output.custom_minimum_size = Vector2(47, 45)
-	output.add_theme_stylebox_override("panel", PanelStyle.make(Color("f5e7ae"), Color("6f793e")))
-	_craft_result = TextureRect.new()
-	_craft_result.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_craft_result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_craft_result.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
-	_craft_result.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_craft_result.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	output.add_child(_craft_result)
-	recipe_layout.add_child(output)
-	var note := _label("2×2 · ferramentas e materiais básicos", 10, Color("607260"))
-	craft.add_child(note)
-	_select_recipe("craft_pickaxe")
-
-
-func build_recipe_buttons(parent: Control) -> void:
-	var recipes := GridContainer.new()
-	recipes.columns = 3 if not _touch_enabled else 2
-	recipes.add_theme_constant_override("h_separation", 4)
-	recipes.add_theme_constant_override("v_separation", 4)
-	parent.add_child(recipes)
-	_add_recipe(recipes, "Picareta", "craft_pickaxe", "2 madeira + 2 pedra")
-	_add_recipe(recipes, "Espada", "craft_sword", "2 madeira + 1 pedra")
-	_add_recipe(recipes, "Esteira", "craft_belt", "1 madeira + 1 pedra")
-	_add_recipe(recipes, "Fio Cu", "craft_wire", "1 placa de cobre")
-	_add_recipe(recipes, "Circuito", "craft_circuit", "2 fios + 1 placa de ferro")
-	_add_recipe(recipes, "Bio-selo", "craft_capsule", "madeira + pedra")
-	for recipe in EquipmentCatalog.recipes():
-		_add_recipe(recipes, str(recipe.get("title", "")), str(recipe.get("action", "")), str(recipe.get("cost", "")))
-
-
-func _add_recipe(parent: Control, title: String, action: String, recipe: String) -> void:
-	var button := _button(title)
-	button.custom_minimum_size = Vector2(112, 38) if not _touch_enabled else Vector2(88, 36)
-	button.icon = EquipmentItemArt.texture_for(_recipe_item_id(action))
-	button.expand_icon = true
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.tooltip_text = recipe
-	button.pressed.connect(_on_recipe_pressed.bind(action))
-	_recipe_buttons[action] = button
-	parent.add_child(button)
-	if action == _selected_recipe_action:
-		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("c9e58d"), Color("41684a")))
-
-
-func _recipe_item_id(action: String) -> String:
-	match action:
-		"craft_pickaxe": return "stone_pickaxe"
-		"craft_sword": return "stone_sword"
-		"craft_belt": return "belt"
-		"craft_wire": return "copper_wire"
-		"craft_circuit": return "circuit"
-		"craft_capsule": return "bio_capsule"
-	var gear_recipe := EquipmentCatalog.recipe_for_action(action)
-	if not gear_recipe.is_empty():
-		return str(gear_recipe.get("item_id", ""))
-	return ""
+	_recipe_book.call("build_preview", craft)
 
 
 func _on_recipe_pressed(action: String) -> void:
@@ -230,28 +152,7 @@ func _on_recipe_pressed(action: String) -> void:
 
 func _select_recipe(action: String) -> void:
 	_selected_recipe_action = action
-	var ingredients: Array[String] = []
-	var result := ""
-	match action:
-		"craft_pickaxe": ingredients = ["wood", "wood", "stone", "stone"]; result = "stone_pickaxe"
-		"craft_sword": ingredients = ["wood", "wood", "stone"]; result = "stone_sword"
-		"craft_belt": ingredients = ["wood", "stone"]; result = "belt"
-		"craft_wire": ingredients = ["copper_plate"]; result = "copper_wire"
-		"craft_circuit": ingredients = ["copper_wire", "copper_wire", "iron_plate"]; result = "circuit"
-		"craft_capsule": ingredients = ["wood", "wood", "stone", "stone"]; result = "bio_capsule"
-	var gear_recipe := EquipmentCatalog.recipe_for_action(action)
-	if result.is_empty() and not gear_recipe.is_empty():
-		for ingredient in gear_recipe.get("ingredients", []):
-			ingredients.append(str(ingredient))
-		result = str(gear_recipe.get("item_id", ""))
-	for index in range(_craft_cells.size()):
-		var item_id := ingredients[index] if index < ingredients.size() else ""
-		_craft_cells[index].texture = EquipmentItemArt.texture_for(item_id) if not item_id.is_empty() else null
-	_craft_result.texture = EquipmentItemArt.texture_for(result) if not result.is_empty() else null
-	for action_id in _recipe_buttons:
-		var button: Button = _recipe_buttons[action_id]
-		var selected := str(action_id) == action
-		button.add_theme_stylebox_override("normal", PanelStyle.make(Color("c9e58d"), Color("41684a")) if selected else PanelStyle.make(Color("f0e8cb"), Color("60755d")))
+	_recipe_book.call("select_recipe", action)
 
 
 func open() -> void:
@@ -261,6 +162,7 @@ func open() -> void:
 func refresh_inventory() -> void:
 	if _game == null or _grid == null:
 		return
+	_recipe_book.call("refresh")
 	_equipment_panel.call("refresh")
 	var inventory: Dictionary = _game.get("inventory")
 	var saved_layout: Variant = _game.get("inventory_layout")
