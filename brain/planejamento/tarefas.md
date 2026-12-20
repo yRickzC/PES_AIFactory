@@ -358,7 +358,9 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.88 — duelo PvP autoritativo com ataque, habilidade, esquiva, retorno e reconexão; suíte local e Actions `50555822544` passaram. O PvP Web HTTPS segue sem validação porque Pages não fornece host WSS. Código `7a78a81`. Plano: [`update-0.88-combate-retorno-pvp.md`](update-0.88-combate-retorno-pvp.md).
 - [x] 0.89 — coerção de trabalhadores, fuga/sabotagem e consequências sociais; save v54. Actions #187 passou smoke, Android, Web, Windows e Pages. Código `d347c2d`. Plano: [`update-0.89-trabalho-coercivo-e-consequencias.md`](update-0.89-trabalho-coercivo-e-consequencias.md).
 - [x] 0.90 — análise espectral útil para os 118 produtos periódicos, correias/depósitos, matriz de nave e save v55. Suíte local completa e Actions #189 passaram. Código `a740b13`. Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analise-espectral-e-usos-periodicos.md).
-- [ ] 0.91 — auditoria visual desktop/mobile, F3, mochila/janelas, arte, controles touch, nome e ícones; fechar 1.0 apenas com evidências dos requisitos do usuário. Plano: [`update-0.91-auditoria-visual-e-1.0.md`](update-0.91-auditoria-visual-e-1.0.md).
+- [x] 0.91 — auditoria visual desktop/mobile, F3, mochila/janelas, arte, controles touch, nome e ícones. Estável; Actions `50569889942` passou smoke, Android, Web, Windows e Pages; desktop e toque emulado 390×844 foram verificados. Plano: [`update-0.91-auditoria-visual-e-1.0.md`](update-0.91-auditoria-visual-e-1.0.md).
+- [x] 0.92 — mochila arrastável, fabricação em lista/grade, armadura de cabeça/peito/pernas, três acessórios, bônus, migração v55→v56 e contraste/legibilidade mobile. Suíte local, Actions `50574184614` e Pages passaram; código `5def05a`; interface conferida em 1280×720 e 390×844. Plano: [`update-0.92-armaduras-e-acessorios.md`](update-0.92-armaduras-e-acessorios.md).
+- [ ] 0.93 — usar os 118 elementos por quatro rotas de refino equivalentes, com saída ligada a um uso concreto de fábrica, combustível, gerador ou nave. Plano: [`update-0.93-uso-industrial-dos-elementos.md`](update-0.93-uso-industrial-dos-elementos.md).
 - [ ] Antes de 1.0 — concluir cidades, relações, profissões, trabalho na fábrica e rotas morais de coerção, fuga e sabotagem.
 - [ ] Antes de 1.0 — ampliar o mundo procedural para planetas e luas habitáveis/inóspitos, biomas e camadas sincronizadas com veios equivalentes de superfície e caverna.
 - [ ] Antes de 1.0 — incluir clima térmico por planeta; máquinas incompatíveis devem parar até serem protegidas ou aquecidas por uma rede de aquecedores.
@@ -370,7 +372,7 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [ ] Antes de 1.0 — definir e implementar o PvP solicitado e catalogar os elementos químicos com receitas úteis e progressão.
 - [ ] 1.0 — fechar como estável todo o escopo que o usuário descreveu. Não iniciar propostas próprias antes deste marco; depois de fechá-lo, as ideias do assistente começam a partir da 1.0.
 
-## Gaps verificados após o 0.91
+## Gaps verificados após o 0.92
 
 - [x] Catálogo com 118 elementos: números atômicos 1–118, fontes, IDs brutos/processados, inventário, armazenamento e conversão genérica na fundidora são cobertos por testes. A auditoria 1.0 ainda verifica uso e progressão de ponta a ponta.
 - [x] Ruína e guardião nas cavernas orbitais: estável no 0.85, com recompensa e save v52 por corpo.
@@ -381,5 +383,6 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Uso industrial dos elementos: todos os 118 produtos aceitos pela análise espectral, amostras das quatro classes de fonte processadas, dados usados na matriz da nave no 0.90.
 - [ ] PvP Web em Pages HTTPS depende de um host WSS; o teste confirmado é nativo/local. Reavaliar no fechamento de 1.0 se essa rota faz parte do alvo de lançamento.
 - [x] Auditoria Web em desktop 1280×720 e mobile com toque emulado 390×844: status, controles, mochila 9×3, hotbar e ações cabem; Actions `50569889942` publicou todos os exports.
-- [ ] Equipar armaduras de cabeça/peito/pernas e três acessórios com drag-and-drop e seleção por toque, efeitos úteis, migração v55→v56 e testes de slots, atributos e salvamento no 0.92.
+- [x] Equipar armaduras de cabeça/peito/pernas e três acessórios com drag-and-drop e seleção por toque, efeitos úteis, migração v55→v56 e testes de slots, atributos e salvamento no 0.92.
+- [ ] Dar uso industrial a todas as saídas periódicas por rotas equivalentes, sem criar receitas manuais para cada elemento; cada família precisa de um destino funcional no 0.93.
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.

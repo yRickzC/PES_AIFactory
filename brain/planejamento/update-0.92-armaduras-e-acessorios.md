@@ -74,4 +74,4 @@ Completar o equipamento do personagem com peças visíveis, fabricáveis e útei
 
 ## Estado
 
-Planejado e documentado antes de código. Só avançar depois de a Actions do 0.91 permanecer verde.
+Estável em `master`. Código final `5def05a`; suíte completa local e Actions `50574184614` passaram smoke, exports Android/Web/Windows e Pages. A interface publicada foi conferida em 1280×720 e 390×844: mochila 9×3 e seis slots de equipamento visíveis, texto dos slots legível, sem erro JavaScript.

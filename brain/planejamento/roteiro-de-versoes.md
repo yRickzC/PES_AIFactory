@@ -806,8 +806,9 @@ A 1.0 continua bloqueada por critérios da visão original que não têm impleme
 - **0.88:** concluído e estável — combate PvP autoritativo e retorno de sala; Pages HTTPS continua sem transporte WSS validado.
 - **0.89:** concluído e estável — coerção, fuga/sabotagem, persistência v54 e interface desktop/mobile.
 - **0.90:** concluído e estável — análise espectral para os 118 produtos, transporte por correias/depósitos, matriz de nave com economia de combustível, save v55 e migração v54. Suíte local e Actions #189 passaram; código `a740b13`.
-- **0.91:** concluído — HUD/joystick dimensionados para retrato, seis ações e hotbar sem corte, câmera mais próxima no mobile, inventário 9×3 e janela sem F3. Suíte local e Actions `50569889942` passaram smoke, exports Android/Web/Windows e Pages; desktop e Web com toque emulado foram conferidos.
-- **0.92:** armaduras e acessórios equipáveis do jogador: slots de cabeça, peito, pernas e três acessórios; arrastar/soltar na mochila e migração do save v55. Manter a apresentação de crafting como lista/grade atual, sem copiá-la da mochila.
+- **0.91:** concluído e estável — HUD/joystick dimensionados para retrato, seis ações e hotbar sem corte, câmera mais próxima no mobile, inventário 9×3 e janela sem F3. Suíte local e Actions `50569889942` passaram; desktop e Web com toque emulado foram conferidos.
+- **0.92:** concluído e estável — slots de cabeça, peito, pernas e três acessórios; drag-and-drop na mochila, seleção por toque, bônus e migração v55→v56. A mochila continua em grade e a fabricação em lista/grade. Suíte local e Actions `50574184614` passaram; UI publicada foi conferida em desktop e mobile 390×844; código `5def05a`.
+- **0.93:** dar uso industrial direto aos produtos periódicos por quatro saídas de refino baseadas na classe de origem. Ligar liga estrutural ao casco, combustível volátil aos sistemas existentes, célula isotópica ao gerador e dados espectrais à matriz de nave. O pacote prioriza receitas compartilhadas e rastreabilidade em correias/depósitos, sem 118 receitas manuais.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
 
