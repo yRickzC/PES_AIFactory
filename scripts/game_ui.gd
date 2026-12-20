@@ -395,6 +395,6 @@ func _layout() -> void:
 	if _touch_enabled:
 		controls["stick"] = _stick
 		controls["actions"] = _action_pad
-	HudLayout.apply_rects(controls, layout)
 	if _touch_enabled:
 		_item_hotbar.call("fit_touch_slots", layout["hotbar"].size.x)
+	HudLayout.apply_rects(controls, layout)

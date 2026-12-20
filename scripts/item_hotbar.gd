@@ -8,6 +8,7 @@ signal slot_selected(index: int)
 var _touch_enabled: bool = false
 var _slots: Array[Button] = []
 var _game: Node
+var _touch_slot_width := 34.0
 
 
 func setup(game: Node, touch_enabled: bool) -> void:
@@ -40,15 +41,14 @@ func refresh(game: Node) -> void:
 		var item_id := str(stack.get("item_id", ""))
 		var count := mini(int(stack.get("count", 0)), int(inventory.get(item_id, 0)))
 		var display_name := str(game.call("_item_name", item_id)) if not item_id.is_empty() else ""
-		(_slots[index] as Node).call("bind", index, item_id, count, selected == index, _touch_enabled, display_name)
+		(_slots[index] as Node).call("bind", index, item_id, count, selected == index, _touch_enabled, display_name, _touch_slot_width)
 
 
 func fit_touch_slots(available_width: float) -> void:
 	if not _touch_enabled or _slots.is_empty():
 		return
-	var slot_width := maxf(22.0, (available_width - 32.0) / _slots.size())
-	for slot in _slots:
-		slot.custom_minimum_size.x = minf(34.0, slot_width)
+	_touch_slot_width = minf(34.0, maxf(22.0, (available_width - 40.0) / _slots.size()))
+	refresh(_game)
 
 
 func _layout_matches_inventory(layout: Array, inventory: Dictionary) -> bool:

@@ -46,10 +46,10 @@ func _ensure_labels() -> void:
 	add_child(key_label)
 
 
-func bind(index: int, item_id: String, count: int, is_selected: bool, touch_enabled: bool, display_name: String = "") -> void:
+func bind(index: int, item_id: String, count: int, is_selected: bool, touch_enabled: bool, display_name: String = "", touch_slot_width := 34.0) -> void:
 	_ensure_labels()
 	slot_index = index
-	custom_minimum_size = Vector2(34.0, 38.0) if touch_enabled else Vector2(48.0, 48.0)
+	custom_minimum_size = Vector2(touch_slot_width, 38.0) if touch_enabled else Vector2(48.0, 48.0)
 	var bg := Color("487f68") if is_selected else Color("2c463e")
 	var border := Color("ffe18a") if is_selected else Color("789773")
 	add_theme_stylebox_override("normal", _style(bg, border))

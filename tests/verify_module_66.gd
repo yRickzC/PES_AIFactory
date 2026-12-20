@@ -53,11 +53,12 @@ func _verify_core_36() -> bool:
 	root.add_child(touch_hotbar)
 	await process_frame
 	touch_hotbar.call("fit_touch_slots", max_scale_layout["hotbar"].size.x)
+	touch_hotbar.size = Vector2(max_scale_layout["hotbar"].size.x, 48.0)
 	var touch_slots: Array = touch_hotbar.get("_slots")
 	var touch_slot_width := 0.0
 	for slot in touch_slots:
 		touch_slot_width += (slot as Control).custom_minimum_size.x
-	var hotbar_fits: bool = touch_slot_width + 32.0 <= max_scale_layout["hotbar"].size.x + 0.1
+	var hotbar_fits: bool = touch_slot_width + 40.0 <= max_scale_layout["hotbar"].size.x + 0.1 and touch_hotbar.size.x <= max_scale_layout["hotbar"].size.x + 0.1
 	touch_hotbar.queue_free()
 	game.queue_free()
 	await process_frame
