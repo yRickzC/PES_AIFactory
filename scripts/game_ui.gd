@@ -285,6 +285,7 @@ func _build_touch_controls() -> void:
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
 	var button := _button(label)
 	button.custom_minimum_size = button_size
+	button.add_theme_font_size_override("font_size", 11)
 	button.pressed.connect(func(): action_requested.emit(action))
 	parent.add_child(button)
 	return button
