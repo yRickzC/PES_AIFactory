@@ -56,4 +56,4 @@ Trocar a seleção de receitas em grade e a prévia visual de bancada 2×2 por u
 
 ## Estado
 
-Planejado depois de 0.93 ficar estável em `master` (`f51f96c`, Actions `50576757794`). O trabalho de código deste update começa após publicar este documento.
+Estável em `master` no código `9934974`, após o plano `e441459`. A suíte completa local passou; Actions `50578270663` passou smoke, Android, Web, Windows e Pages. A lista e a mochila foram inspecionadas em desktop 1280×720 e mobile 390×844; canvas presente e sem erros JavaScript. A lista rola no celular, as linhas têm área de fabricação própria, e a aba da mochila mantém a grade 9×3 e os seis slots de equipamento.
