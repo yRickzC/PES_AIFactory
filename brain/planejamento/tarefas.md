@@ -389,5 +389,5 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] Uso industrial das saídas periódicas por quatro famílias de origem: liga estrutural, combustível, célula isotópica e malha de ressonância, com consumidores reais no casco, gerador, scanner e na logística (0.93).
 - [x] Interface de fabricação em lista, independente da mochila drag-and-drop e dos slots de armadura/acessório (0.94).
 - [x] Duas armas com ataques e habilidades distintos, martelo craftável, adaptação limitada e esquivável do Guardião, e migração v57→v58 (0.95).
-- [ ] Confirmar e polir as interações de mochila, equipamento e receitas conforme a clarificação do usuário: referências inspiram a experiência, sem exigir cópia literal; crafting permanece em lista, mochila arrastável e armaduras/acessórios equipáveis (0.96).
+- [ ] Integrar espada e martelo equipados ao PvP autoritativo, com ataques/habilidades próprios e validação no anfitrião; retestar sem regressão a mochila arrastável, as armaduras/acessórios e a lista de receitas (0.96).
 - [ ] Verificar a cobertura ponta a ponta restante da visão original (progressão, cidades, indústria, espaço, eventos e PvP) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.

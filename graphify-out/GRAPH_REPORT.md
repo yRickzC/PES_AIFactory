@@ -1,10 +1,10 @@
 # Graph Report - workspace  (2026-12-20)
 
 ## Corpus Check
-- 104 files · ~105,355 words
+- 104 files · ~105,457 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 358 file(s) not represented in the graph (top: .gd 174, .uid 174, .import 6)
-- WARNING: 358 of 473 files seen (76%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- WARNING: 358 of 474 files seen (76%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
 - 1408 nodes · 1586 edges · 101 communities (100 shown, 1 thin omitted)
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `340ddd29`
+- Built from commit: `8c9d8741`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -92,7 +92,7 @@
 - Update 0.72 — Reforço de arte e interface
 - Update 0.73 — Cidade em expansão e novos moradores
 - Update 0.78 — Interceptação e saque de cargueiro
-- Update 0.96 — Inventário, receitas e equipamento
+- Update 0.96 — Armas equipadas no PvP
 - Update 0.83 — Reforma visual: personagens, mundo e interface
 - Update 0.60 — Defesa dos distritos
 - Update 0.77 — Segundo ofício e hidroponia orbital
@@ -445,7 +445,7 @@ Nodes (11): Critérios de saída, Escopo fechado, Fora deste pacote, Moradia e c
 Cohesion: 0.13
 Nodes (14): Combate e abordagem, Critérios de saída, Design e documentação, Escopo fechado, Fora deste pacote, Objetivo, Origem, Preparar a nave (+6 more)
 
-### Community 75 - "Update 0.96 — Inventário, receitas e equipamento"
+### Community 75 - "Update 0.96 — Armas equipadas no PvP"
 Cohesion: 0.17
 Nodes (11): Critérios de saída, Documentação, Escopo fechado, Estado, Fora deste pacote, Objetivo, Origem, Produção (+3 more)
 
@@ -554,13 +554,13 @@ Nodes (9): Contexto e lacunas confirmados, Decisão de design, Escopo, Fora dest
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.108) - this node is a cross-community bridge._
+  _High betweenness centrality (0.107) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `tarefas.md` be split into smaller, more focused modules?**
   _Cohesion score 0.043478260869565216 - nodes in this community are weakly interconnected._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
