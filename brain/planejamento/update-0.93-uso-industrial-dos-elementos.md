@@ -19,7 +19,7 @@ Usar os grupos já registrados no catálogo: 68 minerais, 14 voláteis, 10 radio
 | Mineral | `structural_alloy` | Construção de casco modular da nave, junto dos materiais estruturais atuais |
 | Volátil | `refined_fuel` | Gerador, veículo e tanque da nave pelos fluxos de combustível atuais |
 | Radioativo | `isotope_cell` | Gerador elétrico, com carga equivalente à do lingote de urânio; funciona no abastecimento manual e pela correia |
-| Anomalia | `spectral_data` | Matriz espectral e economia de combustível da nave existentes |
+| Anomalia | `resonance_lattice` | Scanner orbital existente |
 
 As rotas antigas continuam disponíveis. A análise espectral do 0.90 continua aceitando todos os produtos e produzindo `spectral_data`; o modo novo oferece o refino pela origem para criar escolhas logísticas.
 
@@ -29,8 +29,9 @@ As rotas antigas continuam disponíveis. A análise espectral do 0.90 continua a
 - Gerar as quatro rotas pelos campos `source` e `product_id` do catálogo. Não manter listas manuais de 118 IDs, nem consumir minério cru nesse modo.
 - `structural_alloy` passa a ser exigido na construção de casco novo, sem invalidar cascos já presentes em saves.
 - `isotope_cell` abastece geradores por interação e por correia, incluindo buffers de gerador e validação de capacidade. O combustível não pode perder carga se o gerador estiver cheio.
+- `resonance_lattice` passa a ser exigida na construção de scanner orbital novo. Scanners existentes e os dados espectrais continuam válidos.
 - `refined_fuel` e `spectral_data` mantêm seus fluxos, preços e nomes atuais; a nova entrada de combustível não substitui urânio bruto nem altera receitas antigas.
-- Adicionar só os dois itens novos ao inventário, depósitos, tradução, ícones pixel art de 16×16 e save v57. Saves v56 iniciam esses estoques em zero; buffers, receitas e itens desconhecidos continuam preservados.
+- Adicionar só os três itens novos ao inventário, depósitos, tradução, ícones pixel art de 16×16 e save v57. Saves v56 iniciam esses estoques em zero; buffers, receitas e itens desconhecidos continuam preservados.
 - Respeitar o limite de 400 linhas por arquivo GDScript; extrair dados/mapeamento para helper quando necessário.
 
 ## Tarefas
@@ -45,7 +46,7 @@ As rotas antigas continuam disponíveis. A análise espectral do 0.90 continua a
 
 - Implementar e nomear o modo de refino periódico sem quebrar automático, análise espectral ou ligas atuais.
 - Produzir `structural_alloy`, `refined_fuel`, `isotope_cell` ou `spectral_data` conforme a origem da barra.
-- Ligar a liga ao casco e a célula isotópica ao abastecimento manual e por correia do gerador.
+- Ligar a liga ao casco, a célula isotópica ao abastecimento manual e por correia do gerador, e a malha ao scanner orbital.
 - Persistir os novos itens em mochila, depósitos e save v57; migrar v56 com estoques neutros.
 - Mostrar modo, entrada e saída no painel da fundidora e representar as duas peças novas com ícones legíveis.
 
@@ -69,7 +70,7 @@ As rotas antigas continuam disponíveis. A análise espectral do 0.90 continua a
 ## Critérios de saída
 
 - Os 118 produtos periódicos têm uma rota de refino funcional e determinística por grupo.
-- Cada saída tem consumidor real: casco, gerador, combustível atual ou matriz da nave.
+- Cada saída tem consumidor real: casco, gerador/combustível atual ou scanner orbital; a análise espectral antiga continua produzindo a matriz da nave.
 - Correias e depósitos transportam as novas peças e o modo não consome materiais em caso de falha.
 - Saves v57 carregam; saves v56 migram com novos estoques zerados e sem perda de estado anterior.
 - A suíte, os exports e a publicação Pages passam.
