@@ -1,0 +1,82 @@
+extends "res://tests/verify_module_75.gd"
+
+const NarrowHudLayout := preload("res://scripts/game_ui_layout.gd")
+const HudUI := preload("res://scripts/game_ui.gd")
+const MobileSettingsStore := preload("res://scripts/game_user_settings.gd")
+
+
+func _verify_core_46() -> bool:
+	var sizes := [Vector2(320.0, 568.0), Vector2(360.0, 640.0), Vector2(390.0, 844.0), Vector2(480.0, 320.0)]
+	var layouts: Array[Dictionary] = []
+	var layout_bounds_ok := true
+	for viewport_size in sizes:
+		var layout: Dictionary = NarrowHudLayout.calculate(viewport_size, true)
+		layouts.append(layout)
+		for key in ["inventory", "events", "settings", "help"]:
+			var rect: Rect2 = layout[key]
+			layout_bounds_ok = layout_bounds_ok and rect.size.x >= 44.0 and rect.size.y >= 44.0 and rect.position.x >= 0.0 and rect.position.y >= 0.0 and rect.end.x <= viewport_size.x and rect.end.y <= viewport_size.y
+		var action_size: Vector2 = layout["action_button_size"]
+		layout_bounds_ok = layout_bounds_ok and action_size.y >= 44.0 and (layout["actions"] as Rect2).end.y <= viewport_size.y
+	var narrow: Dictionary = layouts[0]
+	var narrow_status: Rect2 = narrow["status"]
+	var narrow_inventory: Rect2 = narrow["inventory"]
+	var narrow_events: Rect2 = narrow["events"]
+	var narrow_settings: Rect2 = narrow["settings"]
+	var narrow_help: Rect2 = narrow["help"]
+	var narrow_buildbar: Rect2 = narrow["buildbar"]
+	var narrow_top_ok := narrow_status.size.x >= 190.0 and narrow_status.size.y >= 90.0 and narrow_inventory.position.x > narrow_status.end.x and narrow_events.position.y == narrow_inventory.position.y and narrow_settings.position.y >= narrow_inventory.end.y and narrow_help.position.y == narrow_settings.position.y and narrow_buildbar.position.y >= narrow_settings.end.y
+	var portrait_controls_separate := not (narrow["actions"] as Rect2).intersects(narrow["stick"] as Rect2)
+	var game: Node = MAIN_SCENE.instantiate()
+	root.add_child(game)
+	await process_frame
+	game.set_process(false)
+	var ui: Node = HudUI.new()
+	root.add_child(ui)
+	ui.call("setup", game, true)
+	await process_frame
+	var build_buttons: Dictionary = ui.get("_build_buttons")
+	var action_buttons: Dictionary = ui.get("_action_buttons")
+	var buttons_readable := not build_buttons.is_empty() and not action_buttons.is_empty()
+	for kind in build_buttons:
+		var button: Button = build_buttons[kind]
+		buttons_readable = buttons_readable and button.custom_minimum_size.x >= 72.0 and button.custom_minimum_size.y >= 44.0 and button.get_theme_font_size("font_size") >= 12
+	for action in action_buttons:
+		var button: Button = action_buttons[action]
+		buttons_readable = buttons_readable and button.get_theme_font_size("font_size") >= 13 and button.icon != null and not button.tooltip_text.is_empty()
+	var settings_controller: Variant = ui.get("_settings_ui")
+	var settings_panel: Control = settings_controller.call("panel")
+	var sliders: Dictionary = settings_panel.get("_sliders")
+	var settings_readable := true
+	for key in sliders:
+		var slider: HSlider = sliders[key]
+		var heading: HBoxContainer = slider.get_parent().get_child(0)
+		var label: Label = heading.get_child(1)
+		settings_readable = settings_readable and slider.custom_minimum_size.y >= 44.0 and label.get_theme_font_size("font_size") >= 15
+	var ui_scale_slider: HSlider = sliders["ui_scale"]
+	var scale_before := (ui.get("_root") as Control).scale.x
+	ui_scale_slider.value = 1.2
+	ui_scale_slider.emit_signal("drag_ended", true)
+	await process_frame
+	var scale_value := float(settings_controller.call("ui_scale"))
+	var scale_after := (ui.get("_root") as Control).scale.x
+	var scale_live := is_equal_approx(scale_value, 1.2) and scale_after > scale_before
+	var button_scale_slider: HSlider = sliders["touch_button_scale"]
+	button_scale_slider.value = 1.15
+	await process_frame
+	var scaled_action: Button = action_buttons.values()[0]
+	var button_scale_live := float(settings_controller.call("touch_button_scale")) == 1.15 and scaled_action.custom_minimum_size.y >= 50.5
+	var master_slider: HSlider = sliders["master_volume"]
+	var music_slider: HSlider = sliders["music_volume"]
+	var sfx_slider: HSlider = sliders["sfx_volume"]
+	master_slider.value = 0.55
+	music_slider.value = 0.35
+	sfx_slider.value = 0.65
+	music_slider.emit_signal("drag_ended", true)
+	var music_index := AudioServer.get_bus_index("Music")
+	var saved := MobileSettingsStore.load_values()
+	var settings_live := music_index >= 0 and is_equal_approx(AudioServer.get_bus_volume_linear(music_index), 0.35) and is_equal_approx(float(saved["master_volume"]), 0.55) and is_equal_approx(float(saved["music_volume"]), 0.35) and is_equal_approx(float(saved["sfx_volume"]), 0.65)
+	(settings_panel as Node).call("_reset_defaults")
+	ui.queue_free()
+	game.queue_free()
+	await process_frame
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and scale_live and button_scale_live and settings_live, "Update 0.112 should keep a readable, non-overlapping touch HUD across phone sizes and apply control/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s ui_scale=%s value=%.3f root=%.3f>%.3f button_scale=%s audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, scale_live, scale_value, scale_after, scale_before, button_scale_live, settings_live])

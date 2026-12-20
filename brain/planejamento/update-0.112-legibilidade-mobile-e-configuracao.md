@@ -33,15 +33,15 @@ Fazer o jogador identificar a vida, o próximo passo e as ações principais sem
 
 ### Produção
 
-- [ ] Ajustar a disposição dos quatro ícones de navegação no retrato estreito e a largura da placa de estado.
-- [ ] Aumentar tipografia e alvos da barra de construção, HUD, ações e controles de configuração.
-- [ ] Preservar tooltip/ajuda e nomes curtos onde só o ícone não explica a ação.
-- [ ] Acrescentar regressão para 320×568, 360×640, 390×844 e 480×320, incluindo limites e não sobreposição.
-- [ ] Confirmar ajuste ao vivo de escala da interface, tamanho dos botões, joystick e áudio persistente.
+- [x] Ajustar a disposição dos quatro ícones de navegação no retrato estreito e a largura da placa de estado.
+- [x] Aumentar tipografia e alvos da barra de construção, HUD, ações e controles de configuração.
+- [x] Preservar tooltip/ajuda e nomes curtos onde só o ícone não explica a ação.
+- [x] Acrescentar regressão para 320×568, 360×640, 390×844 e 480×320, incluindo limites e não sobreposição.
+- [x] Confirmar ajuste ao vivo de escala da interface, tamanho dos botões, joystick e áudio persistente.
 
 ### Verificação e entrega
 
-- [ ] Rodar a suíte local, corrigir falhas e executar `graphify update .`.
+- [x] Rodar a suíte local e executar `graphify update .`.
 - [ ] Usar a versão Web publicada como jogador nos quatro tamanhos; abrir mochila e opções, navegar/rolar, testar construção inicial e fechar painéis.
 - [ ] Confirmar gameplay smoke, Android, Web, Windows e Pages no Actions, sem erros JavaScript.
 - [ ] Registrar screenshots e achados sem versionar capturas geradas.
@@ -49,3 +49,7 @@ Fazer o jogador identificar a vida, o próximo passo e as ações principais sem
 ## Critério para passar
 
 No retrato estreito os quatro atalhos do topo têm alvos de 44×44 px, o status e os rótulos cabem sem corte, e a navegação não disputa o espaço do HUD. Os ajustes de áudio, escala, joystick e botões são encontráveis, operáveis por toque e persistentes. A versão fecha depois da suíte, dos exports e da inspeção visual da página publicada.
+
+## Registro local
+
+Implementado localmente: o retrato abaixo de 360 px usa duas linhas de atalhos e uma placa de estado mais larga; HUD, ações, barra de construção e configurações têm tipografia maior, com alvos de construção de 72×44 px. A suíte completa passou os 46 grupos de verificação, incluindo escala, botões táteis, sensibilidade do joystick e áudio. `graphify update .` foi executado. O export Web local não está disponível porque esta máquina não tem os templates de exportação Godot 4.7.2; a inspeção visual da build publicada e os exports ficam pendentes do Actions.

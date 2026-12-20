@@ -66,7 +66,7 @@ func _build_header(parent: Control) -> void:
 	title.text = "CONFIGURAÇÕES"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_color_override("font_color", Color("294b3d"))
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_size_override("font_size", 20 if _touch_enabled else 18)
 	row.add_child(title)
 	var close := IconArt.create_button("close", "Fechar configurações", _touch_enabled)
 	close.pressed.connect(_close)
@@ -80,7 +80,7 @@ func _add_section(parent: Control, title: String, icon_name: String) -> void:
 	parent.add_child(row)
 	var icon := TextureRect.new()
 	icon.texture = IconArt.texture_for(icon_name)
-	icon.custom_minimum_size = Vector2(18.0, 18.0)
+	icon.custom_minimum_size = Vector2(22.0, 22.0) if _touch_enabled else Vector2(18.0, 18.0)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.tooltip_text = title
@@ -88,7 +88,7 @@ func _add_section(parent: Control, title: String, icon_name: String) -> void:
 	var label := Label.new()
 	label.text = title
 	label.add_theme_color_override("font_color", Color("315b43"))
-	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_font_size_override("font_size", 14 if _touch_enabled else 12)
 	row.add_child(label)
 
 
@@ -102,7 +102,7 @@ func _add_slider(parent: Control, title: String, key: String, minimum: float, ma
 	row.add_child(heading)
 	var icon := TextureRect.new()
 	icon.texture = IconArt.texture_for(icon_name)
-	icon.custom_minimum_size = Vector2(18.0, 18.0)
+	icon.custom_minimum_size = Vector2(22.0, 22.0) if _touch_enabled else Vector2(18.0, 18.0)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.tooltip_text = description
@@ -112,11 +112,13 @@ func _add_slider(parent: Control, title: String, key: String, minimum: float, ma
 	label.tooltip_text = description
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_color_override("font_color", Color("294b3d"))
+	label.add_theme_font_size_override("font_size", 15 if _touch_enabled else 14)
 	heading.add_child(label)
 	var value_label := Label.new()
 	value_label.custom_minimum_size.x = 58.0
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.add_theme_color_override("font_color", Color("526556"))
+	value_label.add_theme_font_size_override("font_size", 15 if _touch_enabled else 14)
 	heading.add_child(value_label)
 	var slider := HSlider.new()
 	slider.min_value = minimum

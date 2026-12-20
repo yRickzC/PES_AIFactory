@@ -120,8 +120,11 @@ func _verify_core_12() -> bool:
 	var status: Rect2 = mobile_layout["status"]
 	var inventory: Rect2 = mobile_layout["inventory"]
 	var events_button: Rect2 = mobile_layout["events"]
+	var settings_button: Rect2 = mobile_layout["settings"]
 	var help: Rect2 = mobile_layout["help"]
-	if not _expect(status.end.x <= inventory.position.x and inventory.end.x <= events_button.position.x and events_button.end.x <= help.position.x and help.end.x <= 320.0, "Mobile status, inventory, event, and help buttons should fit without overlap."):
+	var buildbar: Rect2 = mobile_layout["buildbar"]
+	var narrow_nav_fits := status.end.x <= inventory.position.x and inventory.end.x <= events_button.position.x and events_button.end.x <= 320.0 and events_button.position.y == inventory.position.y and settings_button.position.x == inventory.position.x and help.position.x == events_button.position.x and settings_button.position.y == help.position.y and buildbar.position.y >= settings_button.end.y
+	if not _expect(narrow_nav_fits, "Narrow mobile status and two-row icon navigation should fit without overlapping the buildbar."):
 		game.queue_free()
 		return false
 	var responsive := TestHudLayout.responsive_layout(Vector2(1280.0, 2770.0), Vector2(390.0, 844.0), true)

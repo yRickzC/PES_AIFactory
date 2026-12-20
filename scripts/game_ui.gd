@@ -193,13 +193,13 @@ func _build_top_status() -> void:
 	_status_panel.add_child(column)
 	_top_status = Label.new()
 	_top_status.add_theme_color_override("font_color", Color("fff2cf"))
-	_top_status.add_theme_font_size_override("font_size", 14 if _touch_enabled else 17)
+	_top_status.add_theme_font_size_override("font_size", 15 if _touch_enabled else 17)
 	_top_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_top_status.text = "♥ 6/6 · Floresta"
 	column.add_child(_top_status)
 	_status_hint = Label.new()
 	_status_hint.add_theme_color_override("font_color", Color("d6dfc3"))
-	_status_hint.add_theme_font_size_override("font_size", 11 if _touch_enabled else 13)
+	_status_hint.add_theme_font_size_override("font_size", 13 if _touch_enabled else 13)
 	_status_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status_hint.text = "Toque no mundo para colher"
 	column.add_child(_status_hint)
@@ -293,7 +293,7 @@ func _build_touch_controls() -> void:
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
 	var button := _button(label)
 	button.custom_minimum_size = button_size
-	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_font_size_override("font_size", 13 if _touch_enabled else 11)
 	button.pressed.connect(func(): action_requested.emit(action))
 	parent.add_child(button)
 	button.name = action; button.icon = HudIconArt.texture_for("leap" if action == "jump" else action); button.add_theme_constant_override("icon_max_width", 18); button.tooltip_text = {"attack": "Atacar", "interact": "Interagir", "dodge": "Esquivar", "skill": "Usar habilidade", "cave": "Caverna", "eat": "Comer", "jump": "Salto duplo"}.get(action, label); _action_buttons[action] = button
@@ -301,12 +301,12 @@ func _add_action_button(parent: Control, label: String, action: String, button_s
 
 func _add_build_button(label: String, kind: String) -> void:
 	var button := _button(label)
-	button.custom_minimum_size = Vector2(60.0, 40.0); button.icon = HudIconArt.texture_for(kind)
+	button.custom_minimum_size = Vector2(72.0, 44.0) if _touch_enabled else Vector2(60.0, 40.0); button.icon = HudIconArt.texture_for(kind)
 	button.pressed.connect(func(): _game.call("_select_building", kind))
 	button.text = HudIconArt.short_label(kind)
 	var cost_text := str(_game.call("_cost_text", _game.call("_building_cost", kind)))
 	button.tooltip_text = "%s\nCusto: %s" % [label, cost_text] if not cost_text.is_empty() else label
-	button.add_theme_font_size_override("font_size", 11)
+	button.add_theme_font_size_override("font_size", 12 if _touch_enabled else 11)
 	_build_buttons[kind] = button
 	_quickbar.add_child(button)
 
