@@ -26,8 +26,8 @@ func setup(game: Node, touch_enabled: bool, inventory_panel: Control) -> void:
 	for slot_variant in EquipmentCatalog.slots():
 		var slot_key := str(slot_variant.get("key", ""))
 		var slot: Button = EquipmentSlotScript.new()
-		slot.custom_minimum_size = Vector2(72, 30) if touch_enabled else Vector2(92, 31)
-		slot.add_theme_font_size_override("font_size", 9 if touch_enabled else 10)
+		slot.custom_minimum_size = Vector2(72, 34) if touch_enabled else Vector2(92, 31)
+		slot.add_theme_font_size_override("font_size", 11 if touch_enabled else 10)
 		slot.call("bind", self, slot_key)
 		grid.add_child(slot)
 		_slots[slot_key] = slot
