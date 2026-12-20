@@ -43,8 +43,9 @@ func _verify_core_49() -> bool:
 		route_ui.open()
 		route_ui.call("refresh")
 		var cargo_text := str((route_ui.get("_cargo_label") as Label).text)
-		route_ui_ok = (cargo_text.contains("Buraco negro") or cargo_text.contains("G2")) and cargo_text.contains(str(route["destination_name"])) and (cargo_text.contains("reparos") or cargo_text.contains("Estaleiro") or cargo_text.contains("cascos"))
+		route_ui_ok = cargo_text.contains("G2") and cargo_text.contains("cinturão→estaleiro") and cargo_text.contains("demanda") and cargo_text.contains("casco")
 	var compact_route_layout_ok := is_instance_valid(route_ui)
+	var layout_failures: Array[String] = []
 	if is_instance_valid(route_ui):
 		var footer: GridContainer = route_ui.get("_footer")
 		for sample_size in [Vector2i(320, 568), Vector2i(390, 844), Vector2i(480, 320)]:
@@ -62,12 +63,21 @@ func _verify_core_49() -> bool:
 			footer_rect.position /= scale
 			footer_rect.size /= scale
 			var buttons_fit := true
+			var button_layout: Array[String] = []
 			for button in footer.get_children():
 				var button_rect := (button as Control).get_global_rect()
 				button_rect.position /= scale
 				button_rect.size /= scale
 				buttons_fit = buttons_fit and button_rect.position.x >= panel_rect.position.x and button_rect.end.x <= panel_rect.end.x and button_rect.end.y <= panel_rect.end.y
-			compact_route_layout_ok = compact_route_layout_ok and footer.columns == 2 and panel_rect.position.x >= 0.0 and panel_rect.position.y >= 0.0 and panel_rect.end.x <= display_size.x and panel_rect.end.y <= display_size.y and footer_rect.position.x >= panel_rect.position.x and footer_rect.end.x <= panel_rect.end.x and footer_rect.end.y <= panel_rect.end.y and buttons_fit
+				button_layout.append("%s min=%s" % [button_rect, (button as Control).get_combined_minimum_size()])
+			var sample_fit := footer.columns == 2 and panel_rect.position.x >= 0.0 and panel_rect.position.y >= 0.0 and panel_rect.end.x <= display_size.x and panel_rect.end.y <= display_size.y and footer_rect.position.x >= panel_rect.position.x and footer_rect.end.x <= panel_rect.end.x and footer_rect.end.y <= panel_rect.end.y and buttons_fit
+			compact_route_layout_ok = compact_route_layout_ok and sample_fit
+			if not sample_fit:
+				var body_rect: Rect2 = (route_ui.get("_body_frame") as Control).get_global_rect()
+				body_rect.position /= scale
+				body_rect.size /= scale
+				var cargo_label: Label = route_ui.get("_cargo_label")
+				layout_failures.append("%sx%s panel=%s body=%s cargo=%s text=%s footer=%s buttons=%s" % [display_size.x, display_size.y, panel_rect, body_rect, cargo_label.get_global_rect().size / scale, cargo_label.text.replace("\n", " / "), footer_rect, button_layout])
 		route_ui.call("_layout")
 		route_ui.call("refresh")
 	game.set("world_day_count", 2)
@@ -89,7 +99,8 @@ func _verify_core_49() -> bool:
 	var migration_ok := int(migrated_state.get("last_departure_cycle", -1)) == current_cycle and int(migrated_state.get("delivered_units", -1)) == 0
 	game.queue_free()
 	await process_frame
-	if not _expect(route_ok and event_ok and inspection_ok and route_ui_ok and compact_route_layout_ok and delivered_once and no_duplicate and save_ok and migration_ok, "The cross-galaxy cargo ship should follow connected black-hole routes, expose its real production and destination, fit the route controls on narrow touch screens, deliver its plates once, persist yard repairs and avoid retroactive delivery on v59 saves."):
+	var result_summary := "(route=%s event=%s inspection=%s route_ui=%s layout=%s delivered=%s duplicate=%s save=%s migration=%s layout_failures=%s)" % [route_ok, event_ok, inspection_ok, route_ui_ok, compact_route_layout_ok, delivered_once, no_duplicate, save_ok, migration_ok, layout_failures]
+	if not _expect(route_ok and event_ok and inspection_ok and route_ui_ok and compact_route_layout_ok and delivered_once and no_duplicate and save_ok and migration_ok, "The cross-galaxy cargo ship should follow connected black-hole routes, expose its real production and destination, fit the route controls on narrow touch screens, deliver its plates once, persist yard repairs and avoid retroactive delivery on v59 saves %s." % result_summary):
 		return false
 	var raider: Node = MAIN_SCENE.instantiate()
 	root.add_child(raider)

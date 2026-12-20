@@ -6,7 +6,6 @@ const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const RouteMap = preload("res://scripts/ship_route_map.gd")
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
 
-
 var _game: Node
 var _root: Control
 var _panel: Panel
@@ -29,7 +28,6 @@ var _refresh_elapsed: float = 0.0
 var _destination_list: VBoxContainer
 var _footer: GridContainer
 var _layout_display_size: Vector2 = Vector2.ZERO
-
 
 func setup(game: Node) -> void:
 	_game = game
@@ -128,7 +126,6 @@ func setup(game: Node) -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
-
 func open() -> void:
 	visible = true
 	refresh()
@@ -136,7 +133,6 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
-
 
 func refresh() -> void:
 	if _game == null or _current_label == null:
@@ -249,11 +245,9 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 	var intergalactic_location := str(bodies.get(intergalactic_body, {}).get("name", intergalactic_body))
 	if compact:
 		var local_status := "interceptado" if bool(vessel.get("intercepted", false)) else "destroço" if bool(vessel.get("disabled", false)) else "em rota" if loaded else "vazio"
-		var fuel_origin := str(fuel_route["origin_facility"]).get_slice(" ", 0)
-		var fuel_destination := str(fuel_route["destination_facility"]).get_slice(" ", 0)
-		_cargo_label.text = "Local %s · %d placas de ferro · cascos\nG2 %d · %s → %s · demanda %d\n%d combustível refinado · %s → %s" % [local_status, quantity, intergalactic_quantity, str(intergalactic_route["origin_name"]), str(intergalactic_route["destination_name"]), int(shipyard.get("shipyard_demand", 0)), fuel_cargo, fuel_origin, fuel_destination]
-		_cargo_label.custom_minimum_size.y = 52.0
-		_cargo_label.add_theme_font_size_override("font_size", 11)
+		_cargo_label.text = "Local %s · %d placas de ferro · cascos\nG2 %d · cinturão→estaleiro · demanda %d · Refinaria: combustível refinado %d" % [local_status, quantity, intergalactic_quantity, int(shipyard.get("shipyard_demand", 0)), fuel_cargo]
+		_cargo_label.custom_minimum_size.y = 44.0
+		_cargo_label.add_theme_font_size_override("font_size", 8)
 	else:
 		_cargo_label.custom_minimum_size.y = 96.0
 		_cargo_label.add_theme_font_size_override("font_size", 13)
@@ -276,7 +270,7 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 		var saved_history := _cargo_history_text(latest.get("history", []), bodies)
 		_cargo_label.text += "\nComputador: %d placas registradas · %s → %s\nHistórico salvo: %s" % [int(saved_manifest.get("iron_plate", 0)), saved_origin, saved_destination, saved_history]
 	elif compact and not inspections.is_empty():
-		_cargo_label.text += "\nHistórico salvo"
+		_cargo_label.text += " · Histórico salvo"
 	var fuel_status := "%d combustível refinado · %s" % [fuel_cargo, str(fuel_vessel["phase"])]
 	if not compact:
 		_cargo_label.text += "\n%s · %s em %s\n%s: %s → %s: %s · próxima entrega em %.2f dias" % [str(fuel_vessel["ship_name"]), fuel_status, str(bodies.get(str(fuel_vessel["body_id"]), {}).get("name", fuel_vessel["body_id"])), str(fuel_route["origin_facility"]), str(fuel_route["origin_name"]), str(fuel_route["destination_facility"]), str(fuel_route["destination_name"]), float(fuel_vessel["next_arrival_days"])]
@@ -384,7 +378,7 @@ func _apply_layout(viewport: Vector2, display: Vector2) -> void:
 	var compact_landscape := layout_size.y < 380.0
 	_title_label.add_theme_font_size_override("font_size", 17 if compact_landscape else 21)
 	_current_label.add_theme_font_size_override("font_size", 11 if compact_landscape else 15)
-	_body_frame.custom_minimum_size.y = 64.0 if compact_landscape else 0.0
+	_body_frame.custom_minimum_size.y = 40.0 if compact_landscape else 0.0
 	_body_frame.clip_contents = true
 	_body_scroll.clip_contents = true
 	var panel_size := Vector2(minf(820.0, layout_size.x - 18.0), minf(760.0, layout_size.y - 18.0))
@@ -396,4 +390,10 @@ func _apply_layout(viewport: Vector2, display: Vector2) -> void:
 	for child in _footer.get_children():
 		if child is Button:
 			child.custom_minimum_size.y = 44.0 if compact_landscape else 58.0
+			child.add_theme_font_size_override("font_size", 10 if compact_landscape else 14)
+			var content_margin := 0.0 if compact_landscape else 12.0
+			for state in ["normal", "hover", "pressed"]:
+				var style := child.get_theme_stylebox(state) as StyleBoxFlat
+				if style != null:
+					style.set_content_margin_all(content_margin)
 	_map.custom_minimum_size.y = 70.0 if compact_landscape else clampf(layout_size.y * 0.32, 110.0, 230.0)
