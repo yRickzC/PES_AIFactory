@@ -34,4 +34,4 @@ Fazer as opções existentes serem reconhecidas rapidamente por ícones pixel ar
 
 ## Estado
 
-Planejado; documentado antes da implementação. Não fecha a auditoria original nem a versão 1.0.
+Estável em `master` com o código `8fe3bfd`. A suíte local passou nas 39 verificações, incluindo gravação e restauração de todos os ajustes. Actions `50612004193` passou gameplay smoke, exports Android/Web/Windows e deploy de Pages. A publicação foi conferida em 1280×720, 390×844 e 480×320, sem erros JavaScript; os ícones, escala em 125%, reset e volume de música em 40% responderam como esperado. Os controles continuam roláveis em 480×320. A busca do Google devolveu HTTP 429; as fontes primárias listadas acima foram consultadas diretamente.

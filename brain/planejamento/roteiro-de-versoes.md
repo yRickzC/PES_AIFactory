@@ -798,7 +798,7 @@ Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analis
 
 ## Caminho restante até 1.0
 
-A 0.1–0.103 têm pacotes implementados; a auditoria ponta a ponta da visão do usuário continua. A 1.0 continua sendo o marco final e não será usado até todo o escopo original estar implementado e estável. O catálogo contém os 118 elementos; mundo procedural, indústria, cidades, naves, expedições, fauna orbital, interface e eventos têm entregas anteriores, mas a cobertura completa ainda precisa ser provada. Se a auditoria achar um requisito sem evidência estável, ele volta a um pacote 0.x.
+A 0.1–0.104 têm pacotes implementados; a auditoria ponta a ponta da visão do usuário continua. A 1.0 continua sendo o marco final e não será usado até todo o escopo original estar implementado e estável. O catálogo contém os 118 elementos; mundo procedural, indústria, cidades, naves, expedições, fauna orbital, interface e eventos têm entregas anteriores, mas a cobertura completa ainda precisa ser provada. Se a auditoria achar um requisito sem evidência estável, ele volta a um pacote 0.x.
 
 - **0.85:** concluído e estável — dungeon opcional, guardião e recompensa nas cavernas orbitais.
 - **0.86:** concluído e estável — minijogo original no entreposto, ligado a cargueiro real, rumor e combustível útil.
@@ -819,7 +819,8 @@ A 0.1–0.103 têm pacotes implementados; a auditoria ponta a ponta da visão do
 - **0.101:** estável — amuleto de salto vetorial com arco visual, um salto sobre água e segundo impulso no ar; `Alt` no desktop e ação por ícone no mobile. Suíte e Actions `50604682544` passaram smoke, exports Android/Web/Windows e Pages. Desktop e mobile publicados responderam sem erro JavaScript; inventário e configurações abriram e couberam na tela. Código `26b00e2`; [plano](update-0.101-salto-vetorial.md).
 - **0.102:** estável — ícones pixel art nas ações touch e barra de construção, rótulos curtos e nomes/custos nos tooltips. Layout compacto separa status, construção, hotbar, joystick e ações em 480×320. Os 38 checks locais e Actions `50607774568` passaram smoke, Android/Web/Windows e Pages; publicação verificada sem erros JS em 1280×720, 390×844 e 480×320. Código final `54318ac`; [plano](update-0.102-icones-de-controle.md).
 - **0.103:** estável — ícones e tooltips nos painéis de NPC, banca e eventos; Actions `50609656328` passou smoke, exports Android/Web/Windows e Pages; inspeção publicada em 1280×720, 390×844 e 480×320. Código `2ebd2a9`; [plano](update-0.103-paineis-contextuais.md).
-- **0.104:** planejado — ícones pixel art para áudio, escala da interface, joystick e restaurar padrões. Os sliders e a persistência já existem desde 0.100; este pacote cobre a descoberta visual das opções. [Plano](update-0.104-icones-das-configuracoes.md).
+- **0.104:** estável — ícones pixel art e tooltips para volumes, escala da interface, joystick e restaurar padrões; os cinco valores são gravados e restaurados. Actions `50612004193` passou smoke, Android/Web/Windows e Pages; UI publicada revisada em 1280×720, 390×844 e 480×320. Código `8fe3bfd`; [plano](update-0.104-icones-das-configuracoes.md).
+- **0.105:** planejado — biomas do relatório orbital visíveis no painel de expedição e testes de clima nos corpos procedurais. [Plano](update-0.105-biomas-visiveis-na-expedicao.md).
 - **1.0:** marco final, sem plano de versão fechado ainda. Só será declarado depois que a matriz confirmar implementação e estabilidade de cada requisito do usuário.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
