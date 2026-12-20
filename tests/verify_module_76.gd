@@ -16,6 +16,8 @@ func _verify_core_46() -> bool:
 		for key in ["inventory", "events", "settings", "help"]:
 			var rect: Rect2 = layout[key]
 			layout_bounds_ok = layout_bounds_ok and rect.size.x >= 44.0 and rect.size.y >= 44.0 and rect.position.x >= 0.0 and rect.position.y >= 0.0 and rect.end.x <= viewport_size.x and rect.end.y <= viewport_size.y
+		var help_panel_rect: Rect2 = layout["help_panel"]
+		layout_bounds_ok = layout_bounds_ok and help_panel_rect.position.x >= 0.0 and help_panel_rect.position.y >= 0.0 and help_panel_rect.end.x <= viewport_size.x and help_panel_rect.end.y <= viewport_size.y
 		var action_size: Vector2 = layout["action_button_size"]
 		layout_bounds_ok = layout_bounds_ok and action_size.y >= 48.0 and (layout["actions"] as Rect2).end.y <= viewport_size.y
 	var narrow: Dictionary = layouts[0]
@@ -77,6 +79,15 @@ func _verify_core_46() -> bool:
 	NarrowHudLayout.apply_rects({"buildbar": desktop_bar}, desktop_layout)
 	await process_frame
 	var desktop_toolbar_ok := desktop_quickbar is HBoxContainer and desktop_buttons.size() == 12 and desktop_bar.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
+	var desktop_help_panel: PanelContainer = desktop_ui.get("_help_panel")
+	var desktop_help_column: VBoxContainer = desktop_help_panel.get_child(0)
+	var desktop_help_grid: GridContainer = desktop_help_column.get_child(1)
+	var desktop_help_text := ""
+	for card_variant in desktop_help_grid.get_children():
+		var card_row: HBoxContainer = (card_variant as PanelContainer).get_child(0)
+		var card_labels: VBoxContainer = card_row.get_child(1)
+		desktop_help_text += " " + str((card_labels.get_child(1) as Label).text)
+	var desktop_help_ok := desktop_help_grid.columns == 2 and desktop_help_grid.get_child_count() == 8 and desktop_help_text.contains("WASD") and desktop_help_text.contains("N")
 	var desktop_toolbar_errors: Array[String] = []
 	for button_variant in desktop_buttons.values():
 		var build_button: Control = button_variant
@@ -87,6 +98,30 @@ func _verify_core_46() -> bool:
 		desktop_toolbar_ok = desktop_toolbar_ok and desktop_button_fits
 	desktop_ui.queue_free()
 	await process_frame
+	var touch_help_panel: PanelContainer = ui.get("_help_panel")
+	var touch_help_column: VBoxContainer = touch_help_panel.get_child(0)
+	var touch_help_grid: GridContainer = touch_help_column.get_child(1)
+	var touch_help_ok := touch_help_grid.columns == 2 and touch_help_grid.get_child_count() == 8
+	for card_variant in touch_help_grid.get_children():
+		var card: PanelContainer = card_variant
+		var card_row: HBoxContainer = card.get_child(0)
+		var icon: TextureRect = card_row.get_child(0)
+		var labels: VBoxContainer = card_row.get_child(1)
+		touch_help_ok = touch_help_ok and icon.texture != null and not str((labels.get_child(0) as Label).text).is_empty() and not str((labels.get_child(1) as Label).text).is_empty()
+	var touch_help_fits := true
+	for viewport_size in sizes:
+		var layout: Dictionary = NarrowHudLayout.calculate(viewport_size, true)
+		NarrowHudLayout.apply_rects({"help_panel": touch_help_panel}, layout)
+		await process_frame
+		var help_rect: Rect2 = layout["help_panel"]
+		var help_bounds := touch_help_panel.get_global_rect()
+		touch_help_fits = touch_help_fits and help_bounds.position.x >= 0.0 and help_bounds.position.y >= 0.0 and help_bounds.end.x <= viewport_size.x and help_bounds.end.y <= viewport_size.y and touch_help_panel.get_combined_minimum_size().y <= help_rect.size.y + 1.0
+		for card_variant in touch_help_grid.get_children():
+			var card_bounds := (card_variant as Control).get_global_rect()
+			touch_help_fits = touch_help_fits and card_bounds.position.x >= help_bounds.position.x and card_bounds.position.y >= help_bounds.position.y and card_bounds.end.x <= help_bounds.end.x and card_bounds.end.y <= help_bounds.end.y
+		var close_bounds := (touch_help_column.get_child(2) as Control).get_global_rect()
+		touch_help_fits = touch_help_fits and close_bounds.position.x >= help_bounds.position.x and close_bounds.position.y >= help_bounds.position.y and close_bounds.end.x <= help_bounds.end.x and close_bounds.end.y <= help_bounds.end.y
+	ui.call("_layout")
 	var settings_controller: Variant = ui.get("_settings_ui")
 	var narrow_panel: Control = CompactInventoryPanelScript.new()
 	narrow_panel.call("setup", game, true, 320.0)
@@ -194,4 +229,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Update 0.113 should keep 48 px touch controls, show all build tools without clipping on touch or desktop, fit the backpack and settings at 320 px and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and touch_help_ok and touch_help_fits and desktop_help_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Responsive HUD should keep build tools, icon help, inventory and configurable controls usable on touch and desktop (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s help_touch=%s help_fits=%s help_desktop=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, touch_help_ok, touch_help_fits, desktop_help_ok, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])

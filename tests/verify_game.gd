@@ -13,5 +13,5 @@ func _run_checks() -> void:
 			push_error("Verification failed in %s." % method_name)
 			quit(1)
 			return
-	print("All gameplay verification checks passed through update 0.116 intergalactic cargo route.")
+	print("All gameplay verification checks passed, including responsive touch help and build controls.")
 	quit(0)

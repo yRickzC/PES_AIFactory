@@ -149,7 +149,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var market_height := minf(560.0, height - margin * 2.0)
 	var market_panel := Rect2(Vector2((width - market_width) * 0.5, (height - market_height) * 0.5), Vector2(market_width, market_height))
 	var help_panel_width := minf(400.0, width - margin * 2.0)
-	var help_panel_height := minf(232.0, height - margin * 2.0)
+	var help_panel_height := minf(310.0 if touch_enabled else 330.0, height - margin * 2.0)
 	var help_panel := Rect2(Vector2((width - help_panel_width) * 0.5, (height - help_panel_height) * 0.5), Vector2(help_panel_width, help_panel_height))
 	var events_width_panel := minf(640.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
 	var events_height_panel := minf(560.0, height - margin * 2.0)
