@@ -11,7 +11,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	var panel := PanelContainer.new()
 	panel.visible = false
 	var panel_style := PanelStyle.make(Color("1d2a2b", 0.98), Color("d2bb80"))
-	panel_style.set_content_margin_all(8.0)
+	panel_style.set_content_margin_all(6.0)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(panel)
@@ -33,7 +33,11 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	var close := IconArt.create_button("close", "Voltar ao jogo", touch_enabled)
 	close.text = "Voltar" if touch_enabled else "Voltar ao jogo"
 	close.add_theme_constant_override("icon_max_width", 20 if touch_enabled else 18)
-	close.custom_minimum_size = Vector2(0.0, 40.0 if touch_enabled else 36.0)
+	close.custom_minimum_size = Vector2(0.0, 36.0)
+	for state in ["normal", "hover", "pressed"]:
+		var close_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
+		close_style.set_content_margin_all(4.0)
+		close.add_theme_stylebox_override(state, close_style)
 	close.pressed.connect(toggle_callback)
 	column.add_child(close)
 	return {"button": button, "panel": panel}
@@ -65,10 +69,10 @@ static func _guide_entries(touch_enabled: bool) -> Array[Dictionary]:
 
 static func _guide_card(entry: Dictionary, touch_enabled: bool) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(0.0, 34.0 if touch_enabled else 38.0)
+	card.custom_minimum_size = Vector2(0.0, 32.0 if touch_enabled else 38.0)
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var card_style := PanelStyle.make(Color("293c33"), Color("789063"))
-	card_style.set_content_margin_all(3.0)
+	card_style.set_content_margin_all(2.0)
 	card.add_theme_stylebox_override("panel", card_style)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
