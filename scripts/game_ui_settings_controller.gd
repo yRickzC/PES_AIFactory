@@ -27,8 +27,14 @@ func apply_layout(layout: Dictionary) -> void:
 	var panel_rect: Rect2 = layout["settings_panel"]
 	_button.position = button_rect.position
 	_button.size = button_rect.size
+	_panel.call("configure_panel_width", panel_rect.size.x)
 	_panel.position = panel_rect.position
 	_panel.size = panel_rect.size
+
+
+func configure_panel_width(panel_width: float) -> void:
+	if _panel != null:
+		_panel.call("configure_panel_width", panel_width)
 
 
 func open() -> void:

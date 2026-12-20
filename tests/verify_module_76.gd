@@ -107,12 +107,29 @@ func _verify_core_46() -> bool:
 		settings_readable = settings_readable and slider.custom_minimum_size.y >= 44.0 and label.get_theme_font_size("font_size") >= 15
 	var ui_scale_slider: HSlider = sliders["ui_scale"]
 	var scale_before := (ui.get("_root") as Control).scale.x
-	ui_scale_slider.value = 1.2
+	ui_scale_slider.value = 1.4
 	ui_scale_slider.emit_signal("drag_ended", true)
 	await process_frame
 	var scale_value := float(settings_controller.call("ui_scale"))
 	var scale_after := (ui.get("_root") as Control).scale.x
-	var scale_live := is_equal_approx(scale_value, 1.2) and scale_after > scale_before
+	var scaled_settings_layout: Dictionary = NarrowHudLayout.responsive_layout(Vector2(320.0, 568.0), Vector2(320.0, 568.0), true, 1.4, 1.0)
+	var scaled_settings_root := Control.new()
+	root.add_child(scaled_settings_root)
+	scaled_settings_root.scale = Vector2.ONE * float(scaled_settings_layout["scale_factor"])
+	var scaled_settings_panel: Control = SettingsPanelScript.new()
+	scaled_settings_panel.call("setup", true)
+	scaled_settings_root.add_child(scaled_settings_panel)
+	var scaled_settings_rect: Rect2 = scaled_settings_layout["settings_panel"]
+	scaled_settings_panel.call("configure_panel_width", scaled_settings_rect.size.x)
+	scaled_settings_panel.position = scaled_settings_rect.position
+	scaled_settings_panel.size = scaled_settings_rect.size
+	scaled_settings_panel.visible = true
+	await process_frame
+	var settings_bounds := scaled_settings_panel.get_global_rect()
+	var settings_fits_at_max := settings_bounds.position.x >= 0.0 and settings_bounds.position.y >= 0.0 and settings_bounds.end.x <= 320.0 and settings_bounds.end.y <= 568.0
+	var settings_title_compact := (scaled_settings_panel.get("_title_label") as Label).text == "AJUSTES"
+	scaled_settings_root.queue_free()
+	var scale_live := is_equal_approx(scale_value, 1.4) and scale_after > scale_before
 	var button_scale_slider: HSlider = sliders["touch_button_scale"]
 	button_scale_slider.value = 1.15
 	await process_frame
@@ -134,4 +151,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and compact_inventory_ok and scaled_ui_fits and scale_live and button_scale_live and settings_live, "Update 0.113 should keep 48 px touch controls, fit the backpack at 320 px across UI scale values and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s inventory=%s scaled=%s rect=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, compact_inventory_ok, scaled_ui_fits, scaled_bounds, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Update 0.113 should keep 48 px touch controls, fit the backpack and settings at 320 px across UI scale values and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])

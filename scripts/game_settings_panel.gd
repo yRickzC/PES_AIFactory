@@ -11,7 +11,10 @@ var _touch_enabled := false
 var _values: Dictionary = {}
 var _sliders: Dictionary = {}
 var _value_labels: Dictionary = {}
+var _slider_labels: Dictionary = {}
+var _slider_titles: Dictionary = {}
 var _reset_button: Button
+var _title_label: Label
 
 
 func setup(touch_enabled: bool) -> void:
@@ -51,6 +54,24 @@ func setup(touch_enabled: bool) -> void:
 	body.add_child(_reset_button)
 
 
+func configure_panel_width(panel_width: float) -> void:
+	var compact := _touch_enabled and panel_width < 260.0
+	if _title_label == null:
+		return
+	_title_label.text = "AJUSTES" if compact else "CONFIGURAÇÕES"
+	_title_label.add_theme_font_size_override("font_size", 16 if compact else 20 if _touch_enabled else 18)
+	_reset_button.text = "Padrões" if compact else "Restaurar padrões"
+	for key in _slider_labels:
+		var label: Label = _slider_labels[key]
+		var title: String = _slider_titles[key]
+		if compact and key == "master_volume":
+			label.text = "Geral"
+		elif compact and key == "touch_button_scale":
+			label.text = "Botões"
+		else:
+			label.text = title
+
+
 func setting_value(key: String) -> float:
 	return float(_values.get(key, 1.0))
 
@@ -62,12 +83,12 @@ func save() -> void:
 func _build_header(parent: Control) -> void:
 	var row := HBoxContainer.new()
 	parent.add_child(row)
-	var title := Label.new()
-	title.text = "CONFIGURAÇÕES"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", Color("294b3d"))
-	title.add_theme_font_size_override("font_size", 20 if _touch_enabled else 18)
-	row.add_child(title)
+	_title_label = Label.new()
+	_title_label.text = "CONFIGURAÇÕES"
+	_title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_label.add_theme_color_override("font_color", Color("294b3d"))
+	_title_label.add_theme_font_size_override("font_size", 20 if _touch_enabled else 18)
+	row.add_child(_title_label)
 	var close := IconArt.create_button("close", "Fechar configurações", _touch_enabled)
 	close.pressed.connect(_close)
 	row.add_child(close)
@@ -134,6 +155,8 @@ func _add_slider(parent: Control, title: String, key: String, minimum: float, ma
 	row.add_child(slider)
 	_sliders[key] = slider
 	_value_labels[key] = value_label
+	_slider_labels[key] = label
+	_slider_titles[key] = title
 	_update_value_label(key, suffix)
 
 
