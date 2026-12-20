@@ -31,16 +31,18 @@ Na revisão ao vivo do 0.117, os atalhos de construção, a mochila e as configu
 - [ ] Trocar as linhas genéricas da ajuda touch por cartões com ícones existentes e nomes concisos.
 - [ ] Expor a função dos ícones de mochila, eventos, configurações e ajuda dentro da própria legenda.
 - [ ] Ajustar o painel e o botão de retorno para caberem em retrato e landscape curto.
+- [ ] Remover a sobreposição do atalho PvP na HUD touch e deixar a sala acessível pela ajuda.
 - [ ] Manter o texto desktop com WASD, mouse e teclas atuais.
 
 ### Verificação e entrega
 
 - [ ] Verificar abrir/fechar ajuda e todos os oito cartões em 320×568, 390×844 e 480×320.
 - [ ] Verificar que os cartões não cobrem o jogador nem os controles quando a ajuda fecha, e que a UI permanece dentro do viewport.
+- [ ] Abrir a sala PvP pela ajuda touch e conferir que o atalho não cobre mochila, ajuda, grade, hotbar, joystick ou ações.
 - [ ] Conferir mochila e configurações em touch e testar a legenda de teclado no desktop.
 - [ ] Rodar a suíte completa com Godot 4.4.1 e `graphify update .`.
 - [ ] Publicar Android, Web, Windows e Pages e revisar os quatro viewports sem erros de runtime.
 
 ## Critério para passar
 
-Um jogador mobile consegue associar cada ícone do topo e cada ação principal a um nome e uma instrução curta, sem ler um bloco corrido. Os oito cartões e o botão de retorno ficam alcançáveis em 320×568, 390×844 e 480×320; o desktop conserva as instruções de teclado e F3 continua restrito aos dados de desenvolvedor.
+Um jogador mobile consegue associar cada ícone do topo e cada ação principal a um nome e uma instrução curta, sem ler um bloco corrido. Os oito cartões, a entrada da Sala PvP e o botão de retorno ficam alcançáveis sem colisão em 320×568, 390×844 e 480×320; o desktop conserva as instruções de teclado e F3 continua restrito aos dados de desenvolvedor.
