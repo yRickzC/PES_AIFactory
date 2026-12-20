@@ -85,7 +85,7 @@ func _verify_core_12() -> bool:
 		if child is Button and child.text == "Inspecionar manifesto":
 			inspect_button = child
 			break
-	if not _expect(inspect_button != null and inspect_button.text == "Inspecionar manifesto", "The active cargo card should offer a real manifest inspection."):
+	if not _expect(inspect_button != null and inspect_button.text == "Inspecionar manifesto" and inspect_button.icon != null and inspect_button.tooltip_text.contains("origem e destino"), "The active cargo card should offer a real manifest inspection with an icon and a useful tooltip."):
 		game.queue_free()
 		return false
 	inspect_button.emit_signal("pressed")

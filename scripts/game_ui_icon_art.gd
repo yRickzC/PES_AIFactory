@@ -184,6 +184,32 @@ static func texture_for(icon_name: String) -> Texture2D:
 			_rect(image, 10, 3, 2, 2, Color("87b774"))
 			_rect(image, 4, 11, 2, 2, Color("87b774"))
 			_rect(image, 10, 11, 2, 2, Color("87b774"))
+		"shop":
+			_rect(image, 2, 6, 12, 8, Color("263c32"))
+			_rect(image, 4, 8, 8, 5, Color("87b774"))
+			_rect(image, 1, 3, 14, 4, Color("d55d4e"))
+			_rect(image, 4, 3, 3, 4, Color("f3d276"))
+			_rect(image, 10, 8, 2, 3, Color("263c32"))
+		"crew":
+			_rect(image, 2, 8, 5, 6, Color("263c32"))
+			_rect(image, 3, 9, 3, 4, Color("87b774"))
+			_rect(image, 3, 3, 4, 5, Color("263c32"))
+			_rect(image, 4, 4, 2, 3, Color("f3d276"))
+			_rect(image, 8, 8, 6, 6, Color("263c32"))
+			_rect(image, 9, 9, 4, 4, Color("e1d9b9"))
+			_rect(image, 9, 3, 4, 5, Color("263c32"))
+			_rect(image, 10, 4, 2, 3, Color("f3d276"))
+		"trade":
+			_rect(image, 2, 4, 9, 3, Color("87b774"))
+			_rect(image, 9, 2, 4, 7, Color("87b774"))
+			_rect(image, 5, 9, 9, 3, Color("f3d276"))
+			_rect(image, 3, 7, 4, 7, Color("f3d276"))
+		"investigate":
+			_rect(image, 2, 2, 9, 9, Color("263c32"))
+			_rect(image, 3, 3, 7, 7, Color("e1d9b9"))
+			_rect(image, 5, 5, 3, 3, Color("87b774"))
+			_rect(image, 10, 10, 4, 4, Color("263c32"))
+			_rect(image, 11, 11, 2, 2, Color("f3d276"))
 	return ImageTexture.create_from_image(image)
 
 

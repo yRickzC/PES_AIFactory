@@ -4,6 +4,7 @@ signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const PixelActorArt = preload("res://scripts/pixel_actor_art.gd")
+const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 var _name_label: Label
 var _role_label: Label
@@ -14,6 +15,7 @@ var _market_button: Button
 var _work_button: Button
 var _crew_button: Button
 var _coerce_button: Button
+var _close_button: Button
 var _touch_enabled := false
 var _villager_id := ""
 
@@ -60,10 +62,13 @@ func setup(touch_enabled: bool) -> void:
 	var crew_actions := HBoxContainer.new()
 	column.add_child(crew_actions)
 	_crew_button = _button("Recrutar tripulante")
+	_crew_button.icon = HudIconArt.texture_for("crew")
+	_crew_button.tooltip_text = "Recrutar este morador como tripulante."
 	_crew_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_crew_button.pressed.connect(func(): action_requested.emit("npc_crew:" + _villager_id))
 	crew_actions.add_child(_crew_button)
 	_coerce_button = _button("Forçar trabalho")
+	_coerce_button.icon = HudIconArt.texture_for("attack")
 	_coerce_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_coerce_button.pressed.connect(func(): action_requested.emit("npc_coerce:" + _villager_id))
 	crew_actions.add_child(_coerce_button)
@@ -71,15 +76,23 @@ func setup(touch_enabled: bool) -> void:
 	actions.add_theme_constant_override("separation", 8)
 	column.add_child(actions)
 	_talk_button = _button("Conversar")
+	_talk_button.icon = HudIconArt.texture_for("interact")
+	_talk_button.tooltip_text = "Conversar e ouvir o pedido deste morador."
 	_talk_button.add_theme_stylebox_override("normal", PanelStyle.make(Color("f3d27b"), Color("765b39")))
 	_talk_button.pressed.connect(func(): action_requested.emit("npc_talk"))
-	_market_button = _button("Abrir banca")
+	_market_button = _button("Banca")
+	_market_button.icon = HudIconArt.texture_for("shop")
+	_market_button.tooltip_text = "Abrir a banca para comprar e vender."
 	_market_button.pressed.connect(func(): action_requested.emit("npc_market"))
 	_work_button = _button("Contratar")
+	_work_button.icon = HudIconArt.texture_for("drill")
+	_work_button.tooltip_text = "Contratar ou dispensar este morador."
 	_work_button.pressed.connect(func(): action_requested.emit("npc_work"))
-	var close := _button("Fechar")
-	close.pressed.connect(func(): action_requested.emit("npc_close"))
-	for button in [_talk_button, _market_button, _work_button, close]:
+	_close_button = _button("Fechar")
+	_close_button.icon = HudIconArt.texture_for("close")
+	_close_button.tooltip_text = "Fechar a conversa."
+	_close_button.pressed.connect(func(): action_requested.emit("npc_close"))
+	for button in [_talk_button, _market_button, _work_button, _close_button]:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.add_child(button)
 
@@ -111,7 +124,8 @@ func open(villager: Dictionary, work_status: String = "", crew_status: String = 
 	if not coercion_status.is_empty():
 		details.append(coercion_status)
 	_dialogue_label.text = _dialogue_for(villager) + ("\n\n" + "\n".join(details) if not details.is_empty() else "")
-	_talk_button.text = "Conversar / pedido"
+	_talk_button.text = "Conversar"
+	_talk_button.tooltip_text = "Conversar e receber o pedido ou resposta do morador."
 
 
 func _dialogue_for(villager: Dictionary) -> String:
@@ -153,6 +167,7 @@ func _button(value: String) -> Button:
 	button.text = value
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(92, 42) if not _touch_enabled else Vector2(76, 38)
+	button.add_theme_constant_override("icon_max_width", 18)
 	button.add_theme_color_override("font_color", Color("284333"))
 	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("edf0e4"), Color("718970")))
 	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("f4e4a7"), Color("59865f")))

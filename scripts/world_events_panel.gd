@@ -1,12 +1,14 @@
 extends PanelContainer
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
+const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 signal close_requested
 
 var _game: Node
 var _touch_enabled := false
 var _cards: VBoxContainer
+var _close_button: Button
 
 
 func setup(game: Node, touch_enabled: bool) -> void:
@@ -31,11 +33,13 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	title.add_theme_color_override("font_color", Color("fff2cf"))
 	title.add_theme_font_size_override("font_size", 20 if not touch_enabled else 17)
 	header.add_child(title)
-	var close := Button.new()
-	close.text = "Fechar"
-	close.pressed.connect(func(): close_requested.emit())
-	_style_button(close)
-	header.add_child(close)
+	_close_button = Button.new()
+	_close_button.text = "Fechar"
+	_close_button.icon = HudIconArt.texture_for("close")
+	_close_button.tooltip_text = "Fechar o diário de eventos."
+	_close_button.pressed.connect(func(): close_requested.emit())
+	_style_button(_close_button)
+	header.add_child(_close_button)
 	var subtitle := Label.new()
 	subtitle.text = "Registros surgem de encontros e rotas que existem no mundo."
 	subtitle.add_theme_color_override("font_color", Color("d6dfc3"))
@@ -105,6 +109,8 @@ func _add_event_card(event: Dictionary) -> void:
 	if str(event.get("type", "")) == "cargo_sighting" and str(event.get("state", "")) == "active":
 		var inspect_button := Button.new()
 		inspect_button.text = "Manifesto inspecionado" if bool(event.get("inspected", false)) else "Inspecionar manifesto"
+		inspect_button.icon = HudIconArt.texture_for("investigate")
+		inspect_button.tooltip_text = "Consultar carga, origem e destino do cargueiro."
 		inspect_button.disabled = bool(event.get("inspected", false))
 		_style_button(inspect_button)
 		inspect_button.pressed.connect(func(): _inspect_cargo_manifest())
@@ -116,6 +122,8 @@ func _add_event_card(event: Dictionary) -> void:
 			_add_text(content, str(attack_status.get("message", "")))
 			var attack_button := Button.new()
 			attack_button.text = "Disparar canhão · casco %d/3" % hull
+			attack_button.icon = HudIconArt.texture_for("attack")
+			attack_button.tooltip_text = "Atacar o cargueiro com o canhão da nave."
 			attack_button.disabled = not bool(attack_status.get("ready", false))
 			_style_button(attack_button)
 			attack_button.pressed.connect(func(): _attack_cargo_shipment(shipment_id))
@@ -125,6 +133,8 @@ func _add_event_card(event: Dictionary) -> void:
 			_add_text(content, str(boarding_status.get("message", "")))
 			var boarding_button := Button.new()
 			boarding_button.text = "Abordar e transferir carga"
+			boarding_button.icon = HudIconArt.texture_for("interact")
+			boarding_button.tooltip_text = "Abordar o cargueiro e transferir itens."
 			boarding_button.disabled = not bool(boarding_status.get("ready", false))
 			_style_button(boarding_button)
 			boarding_button.pressed.connect(func(): _board_cargo_shipment(shipment_id))
@@ -192,6 +202,7 @@ func _add_text(parent: Node, text: String) -> void:
 func _style_button(button: Button) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.add_theme_constant_override("icon_max_width", 18)
 	button.add_theme_font_size_override("font_size", 13)
 	button.add_theme_color_override("font_color", Color("f6eed2"))
 	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("344b43"), Color("9cae83")))

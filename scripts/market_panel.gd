@@ -2,6 +2,7 @@ extends PanelContainer
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const PixelArt = preload("res://scripts/pixel_art.gd")
+const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 
 var _game: Node
 var _list: VBoxContainer
@@ -9,6 +10,7 @@ var _credits: Label
 var _status: Label
 var _mode_button: Button
 var _trade_button: Button
+var _close_button: Button
 var _signature := ""
 var _touch_enabled := false
 
@@ -33,6 +35,8 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_credits = _label("0 créditos", 13, Color("7a6337"))
 	header.add_child(_credits)
 	_mode_button = _button("Comprar")
+	_mode_button.icon = HudIconArt.texture_for("shop")
+	_mode_button.tooltip_text = "Alternar entre comprar e vender."
 	_mode_button.pressed.connect(_toggle_mode)
 	column.add_child(_mode_button)
 	var scroll := ScrollContainer.new()
@@ -50,18 +54,23 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	footer.add_theme_constant_override("separation", 6)
 	column.add_child(footer)
 	_trade_button = _button("Trocar 1")
+	_trade_button.icon = HudIconArt.texture_for("trade")
+	_trade_button.tooltip_text = "Executar a troca da oferta selecionada."
 	_trade_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_trade_button.pressed.connect(_trade_selected)
 	footer.add_child(_trade_button)
-	var close := _button("Fechar banca")
-	close.pressed.connect(func(): _game.call("_close_village_market", "Banca fechada."))
-	footer.add_child(close)
+	_close_button = _button("Fechar")
+	_close_button.icon = HudIconArt.texture_for("close")
+	_close_button.tooltip_text = "Fechar a banca."
+	_close_button.pressed.connect(func(): _game.call("_close_village_market", "Banca fechada."))
+	footer.add_child(_close_button)
 
 
 func refresh(game: Node) -> void:
 	_game = game
 	var side := str(game.get("market_side"))
 	_mode_button.text = "Vender" if side == "sell" else "Comprar"
+	_mode_button.tooltip_text = "Vender itens da mochila." if side == "sell" else "Comprar itens da banca."
 	_credits.text = "%d créditos" % int((game.get("inventory") as Dictionary).get("credits", 0))
 	var offers: Array = game.call("_market_offers")
 	var signature := "%s:%d:%s" % [side, int(game.get("market_selection")), JSON.stringify(offers)]
@@ -123,6 +132,7 @@ func _button(value: String) -> Button:
 	button.text = value
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(85, 38) if not _touch_enabled else Vector2(75, 34)
+	button.add_theme_constant_override("icon_max_width", 18)
 	button.add_theme_color_override("font_color", Color("294333"))
 	button.add_theme_stylebox_override("normal", PanelStyle.make(Color("edf0e4"), Color("718970")))
 	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("f4e4a7"), Color("59865f")))
