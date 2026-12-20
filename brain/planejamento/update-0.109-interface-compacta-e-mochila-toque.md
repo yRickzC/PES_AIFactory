@@ -10,6 +10,8 @@ Depois da primeira correção de escala publicada, a janela de 480×320 ficou le
 
 Na inspeção seguinte, confirmei que a navegação já usa ícones e que configurações já separa volume geral, música, efeitos, escala da interface, sensibilidade do joystick e tamanho dos botões táteis. Os ajustes têm persistência. Também encontrei controles do HUD, joystick e botões de ação ainda visíveis por trás das janelas; eles competem por espaço e deixam dois caminhos para fechar mochila/configurações. A continuação do 0.109 esconde o HUD de jogo enquanto um painel modal está aberto e deixa o botão de fechar de cada janela como controle visível.
 
+Depois do deploy dessa correção, a nova inspeção visual encontrou mais um botão fora do `GameUI`: o atalho da Sala PvP permanece no canto superior direito e encosta no X em 480×320. O 0.109 também deve esconder esse atalho durante modais e restaurá-lo ao fechar.
+
 ## Pesquisa e evidência
 
 O navegador abriu uma busca no Google, que mostrou uma barreira automática de tráfego. As fontes primárias abaixo foram abertas diretamente:
@@ -31,7 +33,7 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 - Ajustar o viewport dos painéis para que mochila e configurações usem a área útil em 1280×720, 390×844 e 480×320; manter controles dentro da tela e separados.
 - Em tela compacta, liberar o X das janelas e permitir rolar o conteúdo completo da mochila até os slots e a hotbar.
 - Mostrar instrução de toque quando o jogo usa toque e instrução de mouse no desktop; manter tooltips de item corretos nos dois modos.
-- Ocultar status, atalhos, hotbar, joystick e ações durante a mochila, configurações, ajuda, eventos ou diálogos modais; restaurar o HUD ao fechar a janela.
+- Ocultar status, atalhos, hotbar, joystick, ações e Sala PvP durante a mochila, configurações, ajuda, eventos ou diálogos modais; restaurar tudo ao fechar a janela.
 - Confirmar seleção por toque, movimentação entre espaços, arrastar e soltar e divisão de pilha no inventário; preservar os ícones e valores configuráveis do 0.108.
 - Não adicionar novas receitas, sistemas de áudio ou ações de jogo neste update.
 
@@ -48,7 +50,8 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 - [x] Calcular escala usando a área do navegador e a resolução interna, sem alterar janelas desktop que já correspondem ao viewport.
 - [x] Corrigir instruções de mouse/toque e verificar as ações da mochila.
 - [x] Ampliar testes de geometria, interação e configurações em tamanhos mínimo, padrão e máximo.
-- [x] Cobrir em regressão que mochila/configurações escondem e restauram controles do HUD.
+- [x] Cobrir em regressão que mochila/configurações escondem e restauram o HUD principal.
+- [ ] Cobrir em regressão que o atalho da Sala PvP também some e volta com modais.
 
 ### Verificação e entrega
 
@@ -61,4 +64,4 @@ Deixar os painéis e alvos de toque legíveis em telas pequenas sem perder a moc
 
 ## Estado
 
-Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento do HUD modal estão implementados localmente; as 43 verificações passaram. O follow-up de isolamento dos painéis ainda aguarda push, workflow, exports e inspeção publicada. O 0.109 continua abaixo da 1.0.
+Escala Web compacta, rolagem da mochila, dicas por tipo de entrada e isolamento do HUD principal estão implementados e publicados; 43 verificações e os exports passaram. A auditoria compacta encontrou o botão independente da Sala PvP sobre o X; falta integrá-lo à regra modal, publicar e repetir a inspeção. O 0.109 continua abaixo da 1.0.
