@@ -200,7 +200,7 @@ func refresh_inventory() -> void:
 	var layout := normalize_layout(layout_source, inventory)
 	if layout != layout_source:
 		_game.set("inventory_layout", layout.duplicate(true))
-	var signature := "%d:%s" % [_selected_slot, JSON.stringify(layout)]
+	var signature := "%d:%.1f:%s" % [_selected_slot, slot_side_for_width(_slot_view_width(), _touch_enabled), JSON.stringify(layout)]
 	if signature != _layout_signature:
 		_layout_signature = signature
 		_selected_slot = clampi(_selected_slot, -1, layout.size() - 1)
@@ -220,16 +220,24 @@ func refresh_inventory() -> void:
 
 func _add_slot(parent_grid: GridContainer, index: int, layout: Array) -> void:
 	var slot: Button = InventorySlotScript.new()
-	var view_width := get_viewport_rect().size.x if is_inside_tree() else (320.0 if _touch_enabled else 1280.0)
-	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled, slot_side_for_width(view_width, _touch_enabled))
+	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled, slot_side_for_width(_slot_view_width(), _touch_enabled))
 	parent_grid.add_child(slot)
+
+
+func _slot_view_width() -> float:
+	if size.x > 0.0:
+		return size.x
+	if is_inside_tree():
+		return get_viewport_rect().size.x
+	return 320.0 if _touch_enabled else 1280.0
 
 
 static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float:
 	if not touch_enabled:
-		return 40.0
+		return 36.0 if view_width <= 400.0 else 40.0
 	var panel_width := minf(420.0, maxf(1.0, view_width - 20.0))
-	return clampf((panel_width - 50.0) / LayoutOps.BACKPACK_COLUMNS, 26.0, 37.0)
+	var slot_gaps := float(LayoutOps.BACKPACK_COLUMNS - 1) * 2.0
+	return clampf((panel_width - 14.0 - slot_gaps) / LayoutOps.BACKPACK_COLUMNS, 26.0, 37.0)
 
 
 func _clear_slots(parent_grid: GridContainer) -> void:

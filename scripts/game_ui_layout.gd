@@ -88,7 +88,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 			action_y -= overflow
 		actions = Rect2(Vector2(width - margin - action_width, action_y), Vector2(action_width, action_height))
 		action_button_size = Vector2((action_width - (action_columns - 1) * action_gap) / action_columns, button_height)
-	var inventory_max_width := 420.0 if touch_enabled or height <= 400.0 else 780.0
+	var inventory_max_width := 380.0 if height <= 400.0 else 420.0 if touch_enabled else 780.0
 	var panel_width := minf(inventory_max_width, width - margin * 2.0)
 	var panel_height := minf(660.0, height - margin * 2.0)
 	var inventory_panel := Rect2(Vector2((width - panel_width) * 0.5, (height - panel_height) * 0.5), Vector2(panel_width, panel_height))
@@ -104,7 +104,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var events_width_panel := minf(640.0, width - margin * 2.0) if not touch_enabled else minf(420.0, width - margin * 2.0)
 	var events_height_panel := minf(560.0, height - margin * 2.0)
 	var events_panel := Rect2(Vector2((width - events_width_panel) * 0.5, (height - events_height_panel) * 0.5), Vector2(events_width_panel, events_height_panel))
-	var settings_max_width := 420.0 if touch_enabled or height <= 400.0 else 460.0
+	var settings_max_width := 380.0 if height <= 400.0 else 420.0 if touch_enabled else 460.0
 	var settings_width := minf(settings_max_width, width - margin * 2.0)
 	var settings_height := minf(620.0, height - margin * 2.0)
 	var settings_panel := Rect2(Vector2((width - settings_width) * 0.5, (height - settings_height) * 0.5), Vector2(settings_width, settings_height))

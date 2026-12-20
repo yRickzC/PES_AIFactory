@@ -1,6 +1,7 @@
 extends "res://tests/verify_module_72.gd"
 
 const TouchAuditLayout = preload("res://scripts/game_ui_layout.gd")
+const TouchAuditInventoryPanel = preload("res://scripts/inventory_panel.gd")
 const TouchAuditSettings = preload("res://scripts/game_user_settings.gd")
 const TouchAuditGameUI = preload("res://scripts/game_ui.gd")
 
@@ -33,7 +34,8 @@ func _verify_core_43() -> bool:
 	var compact_web_layout: Dictionary = TouchAuditLayout.responsive_layout(Vector2(1280.0, 720.0), Vector2(480.0, 320.0), false)
 	var compact_settings_rect: Rect2 = compact_web_layout["settings_panel"]
 	var compact_inventory_rect: Rect2 = compact_web_layout["inventory_panel"]
-	var responsive_scale_ok := is_equal_approx(compact_web_scale, 1280.0 / 480.0) and is_equal_approx(mobile_density_scale, 2.0) and compact_settings_rect.size.x <= 420.0 and compact_settings_rect.position.x >= 0.0 and compact_settings_rect.position.y >= 0.0 and compact_settings_rect.end.x <= 480.0 and compact_settings_rect.end.y <= 320.0 and compact_inventory_rect.size.x <= 420.0
+	var compact_slot_size_ok := is_equal_approx(TouchAuditInventoryPanel.slot_side_for_width(380.0, false), 36.0) and is_equal_approx(TouchAuditInventoryPanel.slot_side_for_width(380.0, true), 330.0 / 9.0)
+	var responsive_scale_ok := is_equal_approx(compact_web_scale, 1280.0 / 480.0) and is_equal_approx(mobile_density_scale, 2.0) and compact_settings_rect.size.x <= 380.0 and compact_settings_rect.position.x >= 0.0 and compact_settings_rect.position.y >= 0.0 and compact_settings_rect.end.x <= 480.0 and compact_settings_rect.end.y <= 320.0 and compact_inventory_rect.size.x <= 380.0 and compact_slot_size_ok
 
 	var game: Node = MAIN_SCENE.instantiate()
 	root.add_child(game)
