@@ -35,7 +35,7 @@ func _verify_core_38() -> bool:
 	var activation_ok: bool = signal_payload["action"] == "attack"
 	var width_ok := is_equal_approx(float((action_buttons["attack"] as Button).custom_minimum_size.x), 86.0)
 	var compact_layout: Dictionary = HudLayout.calculate(Vector2(480.0, 320.0), true)
-	var compact_no_overlap: bool = compact_layout["actions"].position.y >= compact_layout["buildbar"].end.y and compact_layout["actions"].position.y >= compact_layout["hotbar"].end.y and compact_layout["actions"].end.y <= 320.0
+	var compact_no_overlap: bool = compact_layout["buildbar"].position.y >= compact_layout["status"].end.y and compact_layout["hotbar"].position.y >= compact_layout["buildbar"].end.y and compact_layout["actions"].position.y >= compact_layout["hotbar"].end.y and compact_layout["actions"].position.y >= compact_layout["buildbar"].end.y and compact_layout["actions"].end.y <= 320.0
 	touch_ui.queue_free()
 	game.queue_free()
 	await process_frame

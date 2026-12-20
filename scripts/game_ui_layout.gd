@@ -36,7 +36,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var events := Rect2(Vector2(settings.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var inventory := Rect2(Vector2(events.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var status_width := minf(460.0, maxf(1.0, inventory.position.x - margin - gap))
-	var status_height := 116.0
+	var status_height := 56.0 if touch_enabled and height <= 500.0 else 116.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
@@ -44,6 +44,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool) -> Dictionary
 	var hotbar_width := width - margin * 2.0 if touch_enabled else minf(470.0, width - margin * 2.0)
 	var hotbar_x := margin if touch_enabled else (width - hotbar_width) * 0.5
 	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 250.0
+	if touch_enabled and height <= 500.0: hotbar_y = buildbar.end.y + 4.0
 	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
 	var stick := Rect2()
 	var actions := Rect2()
