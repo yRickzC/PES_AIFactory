@@ -1,5 +1,4 @@
 extends CanvasLayer
-
 signal action_requested(action: String)
 signal modal_state_changed(modal_open: bool)
 
@@ -16,7 +15,6 @@ const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 const SettingsControllerScript = preload("res://scripts/game_ui_settings_controller.gd")
 const ModalVisibility = preload("res://scripts/game_ui_modal_visibility.gd")
 const PLAYER_HP_MAX := 6
-
 var _game: Node
 var _root: Control
 var _touch_enabled := false
@@ -33,7 +31,7 @@ var _help_panel: PanelContainer
 var _stick: Control
 var _hotbar_scroll: ScrollContainer
 var _item_hotbar: Control
-var _quickbar: HBoxContainer
+var _quickbar: Container
 var _action_pad: GridContainer
 var _action_buttons: Dictionary = {}
 var _inventory_button: Button
@@ -43,7 +41,6 @@ var _settings_ui: RefCounted
 var _build_buttons: Dictionary = {}
 var _last_selected_building := ""
 var _last_modal_open := false
-
 func setup(game: Node, enable_touch: bool) -> void:
 	_game = game
 	_touch_enabled = enable_touch
@@ -246,12 +243,11 @@ func toggle_events() -> void:
 	refresh(_game)
 func _build_quickbar() -> void:
 	_hotbar_scroll = ScrollContainer.new()
-	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _touch_enabled else ScrollContainer.SCROLL_MODE_AUTO
 	_hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_hotbar_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_hotbar_scroll)
-	_quickbar = HBoxContainer.new()
-	_quickbar.add_theme_constant_override("separation", 3)
+	_quickbar = HudLayout.create_build_container(_touch_enabled)
 	_hotbar_scroll.add_child(_quickbar)
 	_add_build_button("1 · Mina", "drill")
 	_add_build_button("2 · Esteira", "belt")
@@ -265,7 +261,6 @@ func _build_quickbar() -> void:
 	_add_build_button("8 · Horta", "farm_plot")
 	_add_build_button("9 · Bomba", "pumpjack")
 	_add_build_button("Shift+F2 · Resfriador", "cooler")
-
 func _build_item_hotbar() -> void:
 	_item_hotbar = ItemHotbarScript.new()
 	_item_hotbar.call("setup", _game, _touch_enabled)
@@ -304,6 +299,7 @@ func _add_build_button(label: String, kind: String) -> void:
 	button.custom_minimum_size = Vector2(72.0, 44.0) if _touch_enabled else Vector2(60.0, 40.0); button.icon = HudIconArt.texture_for(kind)
 	button.pressed.connect(func(): _game.call("_select_building", kind))
 	button.text = HudIconArt.short_label(kind)
+	button.set_meta("short_label", button.text)
 	var cost_text := str(_game.call("_cost_text", _game.call("_building_cost", kind)))
 	button.tooltip_text = "%s\nCusto: %s" % [label, cost_text] if not cost_text.is_empty() else label
 	button.add_theme_font_size_override("font_size", 12 if _touch_enabled else 11)

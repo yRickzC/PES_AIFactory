@@ -21,9 +21,27 @@ static func display_area_size(fallback_size: Vector2) -> Vector2:
 
 static func responsive_layout(viewport_size: Vector2, display_size: Vector2, touch_enabled: bool, user_scale := 1.0, touch_button_scale := 1.0) -> Dictionary:
 	var scale := scale_factor(viewport_size, display_size, touch_enabled) * clampf(user_scale, 0.9, 1.4)
-	var layout := calculate(viewport_size / scale, touch_enabled, touch_button_scale)
+	var layout := calculate(viewport_size / scale, touch_enabled, touch_button_scale, touch_build_columns(display_size, touch_enabled), display_size.x > display_size.y)
 	layout["scale_factor"] = scale
 	return layout
+
+
+static func touch_build_columns(display_size: Vector2, touch_enabled: bool) -> int:
+	if not touch_enabled:
+		return 12
+	return 6 if display_size.x >= 360.0 and display_size.y <= 500.0 else 4
+
+
+static func create_build_container(touch_enabled: bool) -> Container:
+	if touch_enabled:
+		var grid := GridContainer.new()
+		grid.columns = 4
+		grid.add_theme_constant_override("h_separation", 3)
+		grid.add_theme_constant_override("v_separation", 3)
+		return grid
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	return row
 
 
 static func apply_rects(controls: Dictionary, layout: Dictionary) -> void:
@@ -34,6 +52,22 @@ static func apply_rects(controls: Dictionary, layout: Dictionary) -> void:
 		var rect: Rect2 = layout[key]
 		control.position = rect.position
 		control.size = rect.size
+		if key == "buildbar" and control is ScrollContainer and control.get_child_count() > 0:
+			var grid: Node = control.get_child(0)
+			if grid is GridContainer:
+				grid.columns = int(layout.get("build_columns", 4))
+				var separator := 3.0
+				var cell_width := (rect.size.x - separator * float(grid.columns - 1)) / float(grid.columns)
+				for button in grid.get_children():
+					if button is Button:
+						button.custom_minimum_size = Vector2(cell_width, float(layout.get("build_button_height", 48.0)))
+						button.add_theme_font_size_override("font_size", 10 if cell_width < 78.0 else 12)
+						button.add_theme_constant_override("icon_max_width", roundi(minf(18.0, cell_width * 0.3)))
+						button.text = str(button.get_meta("short_label", button.text)) if cell_width >= 78.0 else ""
+						for state in ["normal", "hover", "pressed"]:
+							var style := button.get_theme_stylebox(state) as StyleBoxFlat
+							if style != null:
+								style.set_content_margin_all(2.0)
 		if key == "actions" and control is GridContainer:
 			control.columns = int(layout.get("action_columns", 2))
 			for child in control.get_children():
@@ -42,7 +76,7 @@ static func apply_rects(controls: Dictionary, layout: Dictionary) -> void:
 					child.add_theme_constant_override("icon_max_width", roundi(minf(child.custom_minimum_size.y * 0.65, 24.0)))
 
 
-static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_scale := 1.0) -> Dictionary:
+static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_scale := 1.0, build_columns_override := 0, landscape_override := false) -> Dictionary:
 	var width := maxf(1.0, viewport_size.x)
 	var height := maxf(1.0, viewport_size.y)
 	var margin := 10.0
@@ -65,15 +99,21 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var status_width := minf(460.0, maxf(1.0, inventory.position.x - margin - gap))
 	var status_height := 98.0 if narrow_portrait else 56.0 if touch_enabled and height <= 500.0 else 72.0 if touch_enabled else 116.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
-	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(720.0, width - margin * 2.0)
+	var touch_landscape := touch_enabled and (landscape_override if build_columns_override > 0 else width > height)
+	var build_columns := build_columns_override if build_columns_override > 0 else touch_build_columns(Vector2(width, height), touch_enabled)
+	var build_rows := ceili(12.0 / float(build_columns))
+	var compact_landscape := touch_landscape and build_columns == 6
+	var build_button_height := 44.0 if compact_landscape else 48.0 if touch_enabled else 60.0
+	var buildbar_height := build_rows * build_button_height + (build_rows - 1) * (3.0 if touch_enabled else 0.0)
+	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(1000.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
-	var buildbar_height := 44.0 if touch_enabled else 42.0
 	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, buildbar_height))
 	var hotbar_width := width - margin * 2.0 if touch_enabled else minf(470.0, width - margin * 2.0)
 	var hotbar_x := margin if touch_enabled else (width - hotbar_width) * 0.5
 	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 250.0
-	if touch_enabled and height <= 500.0: hotbar_y = buildbar.end.y + (0.0 if width >= 360.0 else 4.0)
-	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, 48.0))
+	if touch_landscape: hotbar_y = buildbar.end.y
+	var hotbar_height := 40.0 if compact_landscape else 48.0
+	var hotbar := Rect2(Vector2(hotbar_x, hotbar_y), Vector2(hotbar_width, hotbar_height))
 	var stick := Rect2()
 	var actions := Rect2()
 	var action_button_size := Vector2(86.0, 48.0)
@@ -82,17 +122,16 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		var stick_size := clampf(minf(width * 0.34, height * 0.30), 96.0, 128.0)
 		stick = Rect2(Vector2(margin, height - margin - stick_size), Vector2(stick_size, stick_size))
 		var button_scale := clampf(touch_button_scale, 0.8, 1.25)
-		var compact_landscape := height <= 500.0 and width >= 360.0
 		action_columns = 4 if compact_landscape else 2
 		var action_rows := ceili(8.0 / action_columns)
 		var standard_touch_height := height > 360.0 or compact_landscape
-		var button_height := (48.0 if standard_touch_height else 28.0) * button_scale
-		var action_gap := 6.0
+		var button_height := minf(48.0 * button_scale, 55.0) if compact_landscape else (48.0 if standard_touch_height else 28.0) * button_scale
+		var action_gap := 4.0 if compact_landscape else 6.0
 		var action_height := action_rows * button_height + (action_rows - 1) * action_gap
 		var available_width := maxf(1.0, width - margin * 2.0 - stick_size - 10.0)
 		var action_width := available_width if compact_landscape else minf(178.0 * button_scale, available_width)
 		var action_y := hotbar.end.y + (4.0 if compact_landscape else 10.0)
-		if height > 500.0:
+		if not touch_landscape:
 			var overflow := maxf(0.0, action_y + action_height - (height - margin))
 			hotbar_y -= overflow
 			hotbar.position.y = hotbar_y
@@ -126,6 +165,9 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		"events": events,
 		"settings": settings,
 		"buildbar": buildbar,
+		"build_columns": build_columns,
+		"build_button_height": build_button_height,
+		"touch_landscape": touch_landscape,
 		"hotbar": hotbar,
 		"stick": stick,
 		"actions": actions,

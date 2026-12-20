@@ -44,6 +44,49 @@ func _verify_core_46() -> bool:
 	for action in action_buttons:
 		var button: Button = action_buttons[action]
 		buttons_readable = buttons_readable and button.get_theme_font_size("font_size") >= 13 and button.icon != null and not button.tooltip_text.is_empty()
+	var buildbar: ScrollContainer = ui.get("_hotbar_scroll")
+	var quickbar: Container = ui.get("_quickbar")
+	var toolbar_layouts_ok := quickbar is GridContainer and build_buttons.size() == 12 and buildbar.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED
+	var toolbar_layout_failures: Array[String] = []
+	if quickbar is GridContainer:
+		for viewport_size in sizes:
+			var layout: Dictionary = NarrowHudLayout.calculate(viewport_size, true)
+			NarrowHudLayout.apply_rects({"buildbar": buildbar}, layout)
+			await process_frame
+			var bar_rect: Rect2 = layout["buildbar"]
+			var sample_ok: bool = quickbar.columns == int(layout["build_columns"]) and bar_rect.position.x >= 0.0 and bar_rect.end.x <= viewport_size.x and bar_rect.end.y <= viewport_size.y and (layout["hotbar"] as Rect2).position.y >= (layout["buildbar"] as Rect2).end.y
+			if not sample_ok:
+				toolbar_layout_failures.append("%s bar=%s expected=%s hotbar=%s columns=%d" % [viewport_size, bar_rect, layout["buildbar"], layout["hotbar"], quickbar.columns])
+			toolbar_layouts_ok = toolbar_layouts_ok and sample_ok
+			for button_variant in build_buttons.values():
+				var build_button: Control = button_variant
+				var build_rect := Rect2(build_button.position, build_button.size)
+				var button_fits := build_rect.position.x >= 0.0 and build_rect.end.x <= bar_rect.size.x and build_rect.position.y >= 0.0 and build_rect.end.y <= bar_rect.size.y
+				if not button_fits:
+					toolbar_layout_failures.append("%s button=%s rect=%s bar=%s" % [viewport_size, (button_variant as Button).text, build_rect, bar_rect])
+				toolbar_layouts_ok = toolbar_layouts_ok and button_fits
+	ui.call("_layout")
+	var desktop_ui: Node = HudUI.new()
+	root.add_child(desktop_ui)
+	desktop_ui.call("setup", game, false)
+	await process_frame
+	var desktop_bar: ScrollContainer = desktop_ui.get("_hotbar_scroll")
+	var desktop_quickbar: Container = desktop_ui.get("_quickbar")
+	var desktop_buttons: Dictionary = desktop_ui.get("_build_buttons")
+	var desktop_layout := NarrowHudLayout.calculate(Vector2(1280.0, 720.0), false)
+	NarrowHudLayout.apply_rects({"buildbar": desktop_bar}, desktop_layout)
+	await process_frame
+	var desktop_toolbar_ok := desktop_quickbar is HBoxContainer and desktop_buttons.size() == 12 and desktop_bar.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
+	var desktop_toolbar_errors: Array[String] = []
+	for button_variant in desktop_buttons.values():
+		var build_button: Control = button_variant
+		var build_rect := Rect2(build_button.position, build_button.size)
+		var desktop_button_fits := build_rect.position.x >= 0.0 and build_rect.end.x <= (desktop_layout["buildbar"] as Rect2).size.x and build_rect.end.y <= (desktop_layout["buildbar"] as Rect2).size.y
+		if not desktop_button_fits:
+			desktop_toolbar_errors.append("%s %s" % [build_button.text, build_rect])
+		desktop_toolbar_ok = desktop_toolbar_ok and desktop_button_fits
+	desktop_ui.queue_free()
+	await process_frame
 	var settings_controller: Variant = ui.get("_settings_ui")
 	var narrow_panel: Control = CompactInventoryPanelScript.new()
 	narrow_panel.call("setup", game, true, 320.0)
@@ -151,4 +194,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Update 0.113 should keep 48 px touch controls, fit the backpack and settings at 320 px across UI scale values and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Update 0.113 should keep 48 px touch controls, show all build tools without clipping on touch or desktop, fit the backpack and settings at 320 px and apply UI/audio settings live (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])

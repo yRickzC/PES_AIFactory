@@ -9,7 +9,7 @@ Na revisão da publicação 0.116, a barra de construção ficou cortada na dire
 - [Game Accessibility Guidelines — lista completa](https://gameaccessibilityguidelines.com/full-list/) recomenda controles touch grandes e separados, com interface que se adapta à tela.
 - [Nielsen Norman Group — Icon Usability](https://www.nngroup.com/articles/icon-usability/) observa que ícones não têm significado universal. Manter ícone, nome curto e tooltip para cada tipo de construção.
 - Trocar a rolagem horizontal da barra touch por uma grade: quatro colunas em retrato e seis em landscape curto. Deixar a barra desktop horizontal.
-- Recalcular a altura da barra e os controles inferiores para que o joystick, a hotbar e as ações continuem dentro da tela; respeitar a configuração de tamanho dos botões touch.
+- Recalcular a altura da barra e os controles inferiores para que o joystick, a hotbar e as ações continuem dentro da tela; preservar a escala geral da interface e o ajuste de tamanho já aplicado ao painel de ações touch.
 
 ## Escopo
 
