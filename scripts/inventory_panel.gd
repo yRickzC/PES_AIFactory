@@ -75,6 +75,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	column.add_child(page_scroll)
 	var pages := VBoxContainer.new()
 	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page_scroll.add_child(pages)
 	_inventory_body = VBoxContainer.new()
 	_inventory_body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -125,7 +126,7 @@ func setup(game: Node, touch_enabled: bool) -> void:
 	_split_button.pressed.connect(func(): _split_stack(_selected_slot))
 	footer.add_child(_split_button)
 	_recipe_page = VBoxContainer.new()
-	_recipe_page.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_recipe_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_recipe_page.add_theme_constant_override("separation", 10)
 	_recipe_page.add_child(_label("RECEITAS · escolha o item para ver os ingredientes", 14, Color("294b3d")))
 	_recipe_page.visible = false

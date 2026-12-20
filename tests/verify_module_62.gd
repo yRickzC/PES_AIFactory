@@ -21,6 +21,16 @@ func _verify_core_32() -> bool:
 	var list_ok := rows != null and rows.get_child_count() == 19 and recipe_page.get_child_count() == 3
 	var buttons: Dictionary = panel.get("_recipe_buttons")
 	list_ok = list_ok and buttons.size() == 19 and buttons.has("craft_hammer") and buttons.has("craft_iron_helmet") and buttons.has("craft_copper_cuirass") and buttons.has("craft_copper_greaves") and buttons.has("craft_iron_greaves") and buttons.has("craft_impulse_charm") and buttons.has("craft_vector_leap_charm") and recipe_page.get_child(2) is ScrollContainer
+	(panel.get("_view_toggle") as Button).emit_signal("pressed")
+	await process_frame
+	await process_frame
+	var first_row_visible := false
+	if scroll != null and rows != null and rows.get_child_count() > 0:
+		var first_row: HBoxContainer = rows.get_child(0)
+		var craft_button: Button = first_row.get_child(1)
+		first_row_visible = scroll.size.y >= 150.0 and rows.size.y > scroll.size.y and craft_button.text == "Fabricar" and scroll.get_global_rect().intersects(craft_button.get_global_rect())
+	(panel.get("_view_toggle") as Button).emit_signal("pressed")
+	await process_frame
 	var inventory: Dictionary = game.get("inventory")
 	inventory["wood"] = 2
 	inventory["stone"] = 2
@@ -45,4 +55,4 @@ func _verify_core_32() -> bool:
 	_restore_city_test_save(old_save)
 	game.queue_free()
 	await process_frame
-	return _expect(list_ok and pickaxe_status == "Pode fabricar" and selected and crafted and preserved, "The recipe list should show 19 vertically scrollable items including the leap charm, keep availability and dedicated craft buttons, and preserve the draggable 36-slot backpack, hotbar and six equipment slots (list=%s ready=%s selected=%s crafted=%s preserved=%s)." % [list_ok, pickaxe_status, selected, crafted, preserved])
+	return _expect(list_ok and first_row_visible and pickaxe_status == "Pode fabricar" and selected and crafted and preserved, "The recipe page should allocate a visible scrolling list for 19 craftable items and preserve the draggable 36-slot backpack, hotbar and six equipment slots (list=%s row=%s ready=%s selected=%s crafted=%s preserved=%s)." % [list_ok, first_row_visible, pickaxe_status, selected, crafted, preserved])
