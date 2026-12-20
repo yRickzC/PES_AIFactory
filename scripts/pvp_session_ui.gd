@@ -199,6 +199,13 @@ static func responsive_layout(viewport_size: Vector2, display_size: Vector2, tou
 	var layout_size := viewport_size / scale_factor
 	var button_size := Vector2(45.0, 47.0) if touch_enabled else Vector2(42.0, 42.0)
 	var toggle_rect := Rect2(Vector2(maxf(10.0, layout_size.x - 10.0 - button_size.x), 58.0), button_size)
+	if touch_enabled and display_size.y > display_size.x:
+		var hud_layout: Dictionary = HudLayout.calculate(layout_size, true, 1.0, HudLayout.touch_build_columns(display_size, true), false)
+		var buildbar_rect: Rect2 = hud_layout["buildbar"]
+		var stick_rect: Rect2 = hud_layout["stick"]
+		var safe_gap := maxf(0.0, stick_rect.position.y - buildbar_rect.end.y)
+		var safe_size := Vector2(button_size.x, minf(button_size.y, safe_gap))
+		toggle_rect = Rect2(Vector2(10.0, buildbar_rect.end.y), safe_size)
 	var panel_size := Vector2(minf(440.0, maxf(1.0, layout_size.x - 20.0)), minf(maxf(220.0, content_height + 24.0), maxf(1.0, layout_size.y - 20.0)))
 	var panel_rect := Rect2((layout_size - panel_size) * 0.5, panel_size)
 	var duel_size := Vector2(minf(340.0, maxf(1.0, layout_size.x - 16.0)), 38.0 if touch_enabled else 34.0)

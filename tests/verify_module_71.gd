@@ -18,9 +18,12 @@ func _verify_core_41() -> bool:
 	var toggle_ok := toggle.icon != null and toggle.icon.get_size() == Vector2(16.0, 16.0) and toggle.text.is_empty() and toggle.tooltip_text == "Sala PvP" and toggle.custom_minimum_size.x >= 40.0
 	var layouts_ok := true
 	var touch_targets_ok := true
+	var touch_navigation_clear := true
+	var touch_navigation_failures: Array[String] = []
 	var compact_scroll_ok := true
 	var samples := [
 		{"viewport": Vector2(1280.0, 720.0), "display": Vector2(1280.0, 720.0), "touch": false},
+		{"viewport": Vector2(1024.0, 1817.6), "display": Vector2(320.0, 568.0), "touch": true},
 		{"viewport": Vector2(1248.0, 2700.8), "display": Vector2(390.0, 844.0), "touch": true},
 		{"viewport": Vector2(1536.0, 1024.0), "display": Vector2(480.0, 320.0), "touch": true},
 	]
@@ -38,6 +41,13 @@ func _verify_core_41() -> bool:
 			layouts_ok = layouts_ok and factor > 0.0 and toggle_physical.position.x >= 0.0 and toggle_physical.position.y >= 0.0 and toggle_physical.end.x <= display.x and toggle_physical.end.y <= display.y and panel_physical.position.x >= 0.0 and panel_physical.position.y >= 0.0 and panel_physical.end.x <= display.x and panel_physical.end.y <= display.y
 			if bool(sample["touch"]):
 				touch_targets_ok = touch_targets_ok and toggle_rect.size.x * ui_scale >= 40.0 and toggle_rect.size.y * ui_scale >= 42.0
+				if display.y > display.x:
+					var layout_size: Vector2 = sample["viewport"] / factor
+					var hud_layout: Dictionary = LayoutHelper.calculate(layout_size, true, 1.0, LayoutHelper.touch_build_columns(display, true), false)
+					for hud_key in ["help", "buildbar", "hotbar", "actions", "stick"]:
+						if toggle_rect.intersects(hud_layout[hud_key]):
+							touch_navigation_failures.append("display=%s scale=%.2f toggle=%s overlaps=%s %s" % [display, user_scale, toggle_rect, hud_key, hud_layout[hud_key]])
+							touch_navigation_clear = false
 				if display.y == 320.0:
 					compact_scroll_ok = compact_scroll_ok and panel_rect.size.y < 524.0
 	var game_ui: Node = game.get("game_ui")
@@ -59,4 +69,4 @@ func _verify_core_41() -> bool:
 	ui.call("set_panel_open", false)
 	game.queue_free()
 	await process_frame
-	return _expect(toggle_ok and layouts_ok and touch_targets_ok and compact_scroll_ok and expanded_scale_ok and restored_scale_ok and button_opens_panel, "Update 0.106 should show an icon-only PvP entry, scale it with settings, keep touch-sized controls and fit or scroll the session panel at desktop/mobile sizes (button=%s layouts=%s targets=%s scroll=%s expand=%s restore=%s opens=%s)." % [toggle_ok, layouts_ok, touch_targets_ok, compact_scroll_ok, expanded_scale_ok, restored_scale_ok, button_opens_panel])
+	return _expect(toggle_ok and layouts_ok and touch_targets_ok and touch_navigation_clear and compact_scroll_ok and expanded_scale_ok and restored_scale_ok and button_opens_panel, "Update 0.106 should show an icon-only PvP entry, keep it clear of touch help/build controls, scale it with settings, retain touch-sized targets and fit or scroll the session panel (button=%s layouts=%s targets=%s touch_clear=%s conflicts=%s scroll=%s expand=%s restore=%s opens=%s)." % [toggle_ok, layouts_ok, touch_targets_ok, touch_navigation_clear, touch_navigation_failures, compact_scroll_ok, expanded_scale_ok, restored_scale_ok, button_opens_panel])
