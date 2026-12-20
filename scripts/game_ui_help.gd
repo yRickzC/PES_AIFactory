@@ -25,6 +25,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	column.add_child(title)
 	var guide := GridContainer.new()
 	guide.columns = 2
+	guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	guide.add_theme_constant_override("h_separation", 6)
 	guide.add_theme_constant_override("v_separation", 3)
 	column.add_child(guide)
@@ -70,6 +71,7 @@ static func _guide_entries(touch_enabled: bool) -> Array[Dictionary]:
 static func _guide_card(entry: Dictionary, touch_enabled: bool) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(0.0, 32.0 if touch_enabled else 38.0)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var card_style := PanelStyle.make(Color("293c33"), Color("789063"))
 	card_style.set_content_margin_all(2.0)

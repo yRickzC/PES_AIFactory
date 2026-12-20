@@ -80,13 +80,19 @@ func _verify_core_46() -> bool:
 	await process_frame
 	var desktop_toolbar_ok := desktop_quickbar is HBoxContainer and desktop_buttons.size() == 12 and desktop_bar.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
 	var desktop_help_panel: PanelContainer = desktop_ui.get("_help_panel")
+	desktop_help_panel.visible = true
+	desktop_ui.call("_layout")
+	await process_frame
 	var desktop_help_column: VBoxContainer = desktop_help_panel.get_child(0)
 	var desktop_help_grid: GridContainer = desktop_help_column.get_child(1)
 	var desktop_help_text := ""
+	var desktop_help_legible := true
 	for card_variant in desktop_help_grid.get_children():
 		var card_row: HBoxContainer = (card_variant as PanelContainer).get_child(0)
-		desktop_help_text += " " + str((card_row.get_child(1) as Label).text)
-	var desktop_help_ok := desktop_help_grid.columns == 2 and desktop_help_grid.get_child_count() == 8 and desktop_help_text.contains("WASD") and desktop_help_text.contains("N")
+		var desktop_label: Label = card_row.get_child(1)
+		desktop_help_text += " " + str(desktop_label.text)
+		desktop_help_legible = desktop_help_legible and desktop_label.size.x >= 80.0
+	var desktop_help_ok := desktop_help_grid.columns == 2 and desktop_help_grid.get_child_count() == 8 and desktop_help_text.contains("WASD") and desktop_help_text.contains("N") and desktop_help_legible
 	var desktop_toolbar_errors: Array[String] = []
 	for button_variant in desktop_buttons.values():
 		var build_button: Control = button_variant
@@ -109,6 +115,8 @@ func _verify_core_46() -> bool:
 		touch_help_ok = touch_help_ok and icon.texture != null and not label.text.is_empty()
 	var touch_help_fits := true
 	var touch_help_failures: Array[String] = []
+	var touch_help_labels_visible := true
+	var touch_help_label_failures: Array[String] = []
 	touch_help_panel.visible = true
 	for viewport_size in sizes:
 		var layout: Dictionary = NarrowHudLayout.calculate(viewport_size, true)
@@ -118,8 +126,15 @@ func _verify_core_46() -> bool:
 		var help_bounds := touch_help_panel.get_global_rect()
 		var sample_fits: bool = help_bounds.position.x >= 0.0 and help_bounds.position.y >= 0.0 and help_bounds.end.x <= viewport_size.x and help_bounds.end.y <= viewport_size.y and touch_help_panel.get_combined_minimum_size().y <= help_rect.size.y + 1.0
 		for card_variant in touch_help_grid.get_children():
-			var card_bounds := (card_variant as Control).get_global_rect()
+			var card: Control = card_variant
+			var card_bounds := card.get_global_rect()
 			sample_fits = sample_fits and card_bounds.position.x >= help_bounds.position.x and card_bounds.position.y >= help_bounds.position.y and card_bounds.end.x <= help_bounds.end.x and card_bounds.end.y <= help_bounds.end.y
+			var card_row: HBoxContainer = card.get_child(0)
+			var label: Label = card_row.get_child(1)
+			var label_ok := card_bounds.size.x >= 100.0 and label.size.x >= 72.0
+			if not label_ok:
+				touch_help_label_failures.append("%s card=%s label=%s text=%s" % [viewport_size, card_bounds, label.size, label.text])
+			touch_help_labels_visible = touch_help_labels_visible and label_ok
 		var close_bounds := (touch_help_column.get_child(2) as Control).get_global_rect()
 		sample_fits = sample_fits and close_bounds.position.x >= help_bounds.position.x and close_bounds.position.y >= help_bounds.position.y and close_bounds.end.x <= help_bounds.end.x and close_bounds.end.y <= help_bounds.end.y
 		if not sample_fits:
@@ -234,4 +249,4 @@ func _verify_core_46() -> bool:
 	ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and touch_help_ok and touch_help_fits and desktop_help_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Responsive HUD should keep build tools, icon help, inventory and configurable controls usable on touch and desktop (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s help_touch=%s help_fits=%s help_failures=%s help_desktop=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, touch_help_ok, touch_help_fits, touch_help_failures, desktop_help_ok, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
+	return _expect(layout_bounds_ok and narrow_top_ok and portrait_controls_separate and buttons_readable and toolbar_layouts_ok and desktop_toolbar_ok and touch_help_ok and touch_help_fits and touch_help_labels_visible and desktop_help_ok and settings_readable and compact_inventory_ok and scaled_ui_fits and settings_fits_at_max and settings_title_compact and scale_live and button_scale_live and settings_live, "Responsive HUD should keep build tools, readable icon help, inventory and configurable controls usable on touch and desktop (bounds=%s narrow=%s controls=%s buttons=%s toolbar=%s toolbar_errors=%s desktop_toolbar=%s desktop_errors=%s help_touch=%s help_fits=%s help_failures=%s help_labels=%s label_failures=%s help_desktop=%s settings=%s inventory=%s scaled=%s settings_fit=%s settings_rect=%s title=%s min=%s columns=%d scale=%s value=%.3f root=%.3f>%.3f button_scale=%s value=%.3f height=%.2f audio=%s)." % [layout_bounds_ok, narrow_top_ok, portrait_controls_separate, buttons_readable, toolbar_layouts_ok, toolbar_layout_failures, desktop_toolbar_ok, desktop_toolbar_errors, touch_help_ok, touch_help_fits, touch_help_failures, touch_help_labels_visible, touch_help_label_failures, desktop_help_ok, settings_readable, compact_inventory_ok, scaled_ui_fits, settings_fits_at_max, settings_bounds, settings_title_compact, scaled_minimum, scaled_columns, scale_live, scale_value, scale_after, scale_before, button_scale_live, button_scale_value, action_height, settings_live])
