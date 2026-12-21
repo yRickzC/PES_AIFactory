@@ -1,18 +1,18 @@
 # Graph Report - workspace  (2026-12-21)
 
 ## Corpus Check
-- 132 files · ~124,462 words
+- 133 files · ~125,085 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 567 file(s) not represented in the graph (top: .gd 201, .uid 201, .import 161)
-- WARNING: 567 of 915 files seen (62%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 615 file(s) not represented in the graph (top: .import 207, .gd 202, .uid 202)
+- WARNING: 615 of 968 files seen (64%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1645 nodes · 1745 edges · 134 communities (132 shown, 2 thin omitted)
+- 1654 nodes · 1755 edges · 135 communities (133 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6ecf6a51`
+- Built from commit: `f1dc583c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -124,6 +124,7 @@
 - Update 0.86 — Memória do manifesto
 - Update 0.87 — Sessão PvP direta
 - Update 0.101 — Acessório de salto vetorial
+- Update 0.120 — Da mão vazia à primeira linha industrial
 - Decisão de design: excursão sem pousar a nave
 - Decisão de design: levantamento orbital
 - Update 0.89 — Trabalho coercivo e consequências sociais
@@ -163,19 +164,19 @@
 10. `Update 0.91 — Auditoria visual e fechamento pré-1.0` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `master branch` --references--> `push`  [INFERRED]
+- `GitHub Pages` --references--> `deploy-web`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
 - `master branch` --references--> `pull_request`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
-- `Manual workflow dispatch` --references--> `workflow_dispatch`  [INFERRED]
+- `master branch` --references--> `push`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
-- `GitHub Pages` --references--> `deploy-web`  [INFERRED]
+- `Manual workflow dispatch` --references--> `workflow_dispatch`  [INFERRED]
   README.md → .github/workflows/godot-build.yml
 
 ## Import Cycles
 - None detected.
 
-## Communities (134 total, 2 thin omitted)
+## Communities (135 total, 2 thin omitted)
 
 ### Community 0 - "godot-build.yml"
 Cohesion: 0.20
@@ -605,6 +606,10 @@ Nodes (7): Contexto e decisões, Escopo, Fora deste pacote, Objetivo, Registro d
 Cohesion: 0.25
 Nodes (7): Escopo fechado, Estado, Fora deste pacote, Objetivo, Origem, Update 0.101 — Acessório de salto vetorial, Verificação
 
+### Community 107 - "Update 0.120 — Da mão vazia à primeira linha industrial"
+Cohesion: 0.25
+Nodes (7): Critério para passar, Decisões, Escopo do jogador, Objetivo, Origem, Update 0.120 — Da mão vazia à primeira linha industrial, Verificação e entrega
+
 ### Community 108 - "Decisão de design: excursão sem pousar a nave"
 Cohesion: 0.40
 Nodes (4): Decisão de design: excursão sem pousar a nave, Limites, Por que esta fatia, Proposta
@@ -702,25 +707,25 @@ Cohesion: 0.18
 Nodes (10): Critério para passar, Documentação, Escopo, Origem, Pesquisa e decisões, Produção, Resultado estável, Tarefas (+2 more)
 
 ### Community 134 - "Update 0.119 — Feedback de construção touch"
-Cohesion: 0.22
-Nodes (9): Critério para passar, Documentação, Escopo, Origem, Pesquisa e decisões, Produção, Tarefas, Update 0.119 — Feedback de construção touch (+1 more)
+Cohesion: 0.20
+Nodes (10): Critério para passar, Documentação, Escopo, Origem, Pesquisa e decisões, Produção, Registro da entrega, Tarefas (+2 more)
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1240 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1247 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.081) - this node is a cross-community bridge._
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Visão do jogo` be split into smaller, more focused modules?**

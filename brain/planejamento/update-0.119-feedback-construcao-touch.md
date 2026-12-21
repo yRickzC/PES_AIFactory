@@ -35,11 +35,18 @@ Na revisão do 0.118, a grade móvel de construção apareceu inteira, mas os 12
 ### Verificação e entrega
 
 - [x] Testar seleção, troca e cancelamento de construção em touch.
-- [ ] Confirmar visualmente que nome, custo e instrução cabem em 320×568, 390×844 e 480×320.
+- [x] Confirmar visualmente que nome, custo e instrução cabem em 320×568, 390×844 e 480×320.
 - [x] Confirmar pela suíte que falta de material continua visível e que a mensagem muda ou some conforme a seleção.
-- [x] Rodar a suíte local completa (50 grupos) e atualizar Graphify; Actions com exports Android/Web/Windows e Pages aguardando o push do código.
-- [ ] Revisar a página publicada sem erros de runtime.
+- [x] Rodar a suíte local completa (50 grupos), atualizar Graphify e Actions com exports Android/Web/Windows e Pages.
+- [x] Revisar a página publicada sem erros de runtime.
 
 ## Critério para passar
 
 Ao tocar num dos 12 atalhos, o jogador vê qual ícone ficou ativo, seu nome curto, o custo e onde tocar para posicioná-lo. A informação permanece legível nas três telas mobile, some ao cancelar a seleção, e mensagens de erro de materiais continuam tendo prioridade. O desktop mantém seus nomes e tooltips atuais.
+
+## Registro da entrega
+
+- Código: `f1dc583` na `master`.
+- Suíte local: 50 grupos passaram no Godot.
+- Actions run `50712747592` (execução 298): smoke, exports Android/Web/Windows e Pages passaram.
+- Web publicado: HTTP 200, sem erros JavaScript, revisão visual com seleção ativa em 320×568, 390×844 e 480×320.
