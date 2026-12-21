@@ -1,6 +1,7 @@
 extends "res://scripts/game_module_42.gd"
 
 const ExpeditionCavern = preload("res://scripts/planetary_expedition_cavern.gd")
+const CavernFauna = preload("res://scripts/planetary_cavern_fauna.gd")
 const CAVERN_WALK_DISTANCE: float = 2.4
 const CAVERN_NODE_COUNT_PER_VEIN: int = 2
 
@@ -31,7 +32,16 @@ func _build_active_planetary_surface() -> void:
 	planetary_expedition_surface["veins"] = veins
 	_populate_cavern_vein_nodes()
 	_apply_saved_expedition_veins()
+	_restore_or_seed_cavern_fauna(planetary_expedition_worlds.get(planetary_expedition_body_id, {}))
 	planetary_expedition_surface["cavern"] = planetary_expedition_cavern
+
+
+func _restore_or_seed_cavern_fauna(world_state: Dictionary) -> void:
+	if bool(world_state.get("cavern_fauna_initialized", false)):
+		planetary_expedition_cavern["creatures"] = _deserialize_expedition_fauna(world_state.get("cavern_creatures", []), planetary_expedition_body_id, "cavern")
+		planetary_expedition_cavern["fauna_initialized"] = true
+		return
+	planetary_expedition_cavern = CavernFauna.ensure_population(planetary_expedition_cavern, world_seed, planetary_expedition_body_id, Callable(self, "_make_creature"))
 
 
 func _make_expedition_veins() -> Dictionary:
@@ -161,6 +171,8 @@ func _save_active_planetary_surface() -> void:
 		return
 	var world_state: Dictionary = planetary_expedition_worlds.get(planetary_expedition_body_id, {})
 	world_state["veins"] = _serialize_expedition_veins()
+	world_state["cavern_creatures"] = _serialize_expedition_fauna(planetary_expedition_cavern.get("creatures", {}))
+	world_state["cavern_fauna_initialized"] = bool(planetary_expedition_cavern.get("fauna_initialized", false))
 	planetary_expedition_worlds[planetary_expedition_body_id] = world_state
 
 
@@ -186,6 +198,8 @@ func _serialize_planetary_expedition() -> Dictionary:
 		var row: Dictionary = row_variant
 		var world_state: Dictionary = planetary_expedition_worlds.get(str(row.get("body_id", "")), {})
 		row["veins"] = (world_state.get("veins", []) as Array).duplicate(true)
+		row["cavern_creatures"] = (world_state.get("cavern_creatures", []) as Array).duplicate(true)
+		row["cavern_fauna_initialized"] = bool(world_state.get("cavern_fauna_initialized", false))
 	payload["worlds"] = rows
 	return payload
 
@@ -222,9 +236,17 @@ func _deserialize_planetary_expedition(payload: Dictionary, saved_version: int) 
 				var maximum := clampi(int(vein.get("maximum", 1)), 1, 1000)
 				valid_rows.append({"id": vein_id, "kind": kind, "remaining": clampi(int(vein.get("remaining", maximum)), 0, maximum), "maximum": maximum})
 			world_state["veins"] = valid_rows
+			var saved_cavern_fauna: Variant = row.get("cavern_creatures", null)
+			if saved_version >= 63 and saved_cavern_fauna is Array:
+				world_state["cavern_creatures"] = saved_cavern_fauna.duplicate(true)
+				world_state["cavern_fauna_initialized"] = bool(row.get("cavern_fauna_initialized", true))
 			planetary_expedition_worlds[body_id] = world_state
 	if planetary_expedition_active:
 		planetary_expedition_layer = "cavern" if saved_layer == "cavern" else "surface"
+		var active_state: Dictionary = planetary_expedition_worlds.get(planetary_expedition_body_id, {})
+		if bool(active_state.get("cavern_fauna_initialized", false)):
+			planetary_expedition_cavern["creatures"] = _deserialize_expedition_fauna(active_state.get("cavern_creatures", []), planetary_expedition_body_id, "cavern")
+			planetary_expedition_cavern["fauna_initialized"] = true
 		_apply_saved_expedition_veins()
 		if not is_walkable(player.position):
 			player.position = _cell_center(planetary_expedition_cavern.get("spawn", Vector2i.ZERO)) if planetary_expedition_layer == "cavern" else _cell_center(planetary_expedition_cavern.get("surface_entrance", Vector2i.ZERO))
@@ -280,39 +302,30 @@ func is_walkable(world_position: Vector2) -> bool:
 	return cell.x >= 0 and cell.y >= 0 and cell.x < size and cell.y < size and int((planetary_expedition_cavern.get("terrain", {}) as Dictionary).get(cell, TERRAIN_WATER)) == TERRAIN_GRASS
 
 
-func _advance_wildlife(delta: float) -> void:
-	if current_layer == "expedition" and planetary_expedition_layer == "cavern":
-		_advance_companion_recovery(delta)
-		return
-	super._advance_wildlife(delta)
+func _active_expedition_fauna_layer() -> String:
+	return planetary_expedition_layer
 
 
-func _attack_nearest_wild_creature() -> void:
-	if current_layer == "expedition" and planetary_expedition_layer == "cavern":
-		status_message = "O silêncio da caverna não revela criaturas para atacar."
-		return
-	super._attack_nearest_wild_creature()
+func _expedition_fauna_storage(layer: String) -> Dictionary:
+	return planetary_expedition_cavern if layer == "cavern" else super._expedition_fauna_storage(layer)
 
 
-func _capture_nearest_creature() -> void:
-	if current_layer == "expedition" and planetary_expedition_layer == "cavern":
-		status_message = "Não há fauna nesta caverna para capturar."
-		return
-	super._capture_nearest_creature()
-
-
-func _start_creature_battle() -> void:
-	if current_layer == "expedition" and planetary_expedition_layer == "cavern":
-		status_message = "Não há predadores nesta caverna para iniciar uma batalha."
-		return
-	super._start_creature_battle()
+func _store_expedition_fauna(layer: String, creatures: Dictionary) -> void:
+	if layer == "cavern":
+		planetary_expedition_cavern["creatures"] = creatures
+		planetary_expedition_cavern["fauna_initialized"] = true
+	else:
+		super._store_expedition_fauna(layer, creatures)
 
 
 func _player_attack() -> void:
-	if current_layer == "expedition" and planetary_expedition_layer == "cavern":
-		status_message = "Não há criaturas por perto para atacar."
+	if current_layer != "expedition":
+		super._player_attack()
 		return
-	super._player_attack()
+	var context := _begin_expedition_fauna_context()
+	player.play_action("stone_sword" if int(inventory.get("stone_sword", 0)) > 0 else "")
+	_attack_nearest_wild_creature()
+	_end_expedition_fauna_context(context)
 
 
 func _draw_planetary_expedition() -> void:
@@ -321,7 +334,9 @@ func _draw_planetary_expedition() -> void:
 		_draw_surface_cave_entrance()
 		return
 	_draw_expedition_cavern()
-	_draw_cavern_companion()
+	var context := _begin_expedition_fauna_context()
+	_draw_wildlife()
+	_end_expedition_fauna_context(context)
 
 
 func _draw_surface_cave_entrance() -> void:
@@ -369,17 +384,10 @@ func _draw_expedition_cavern() -> void:
 	draw_arc(entrance, 25.0, 0.0, TAU, 20, Color("dfc27f"), 2.0)
 
 
-func _draw_cavern_companion() -> void:
-	var companion_index := _companion_index(selected_companion_id)
-	if companion_index < 0:
-		return
-	var companion: Dictionary = creature_catalog[companion_index]
-	_draw_creature_actor(player.global_position + Vector2(-24.0, 19.0), companion, true)
-
-
 func _expedition_fauna_summary() -> String:
 	if current_layer == "expedition" and planetary_expedition_layer == "cavern":
-		return "Subsolo · %d veios ligados à superfície" % (planetary_expedition_surface.get("veins", {}) as Dictionary).size()
+		var creature_count := (planetary_expedition_cavern.get("creatures", {}) as Dictionary).size()
+		return "Subsolo · %d veios · %d criaturas" % [(planetary_expedition_surface.get("veins", {}) as Dictionary).size(), creature_count]
 	return super._expedition_fauna_summary()
 
 
@@ -388,4 +396,4 @@ func _expedition_layer_button_text() -> String:
 
 
 func _expedition_can_use_fauna() -> bool:
-	return current_layer == "expedition" and planetary_expedition_layer == "surface"
+	return current_layer == "expedition"

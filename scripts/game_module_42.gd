@@ -11,11 +11,13 @@ const EXPEDITION_FAUNA_TEMPLATES: Dictionary = {
 
 var expedition_fauna_context: bool = false
 var expedition_fauna_ui_timer: float = 0.0
+var expedition_fauna_layer: String = "surface"
 
 
 func _generate_world() -> void:
 	super._generate_world()
 	expedition_fauna_context = false
+	expedition_fauna_layer = "surface"
 
 
 func _build_active_planetary_surface() -> void:
@@ -148,7 +150,7 @@ func _serialize_expedition_fauna(value: Variant) -> Array[Dictionary]:
 	return rows
 
 
-func _deserialize_expedition_fauna(value: Variant, body_id: String) -> Dictionary:
+func _deserialize_expedition_fauna(value: Variant, body_id: String, layer := "surface") -> Dictionary:
 	var fauna: Dictionary = {}
 	if not value is Array:
 		return fauna
@@ -161,9 +163,9 @@ func _deserialize_expedition_fauna(value: Variant, body_id: String) -> Dictionar
 		if creature_id.is_empty() or not creature_id.begins_with("exp_%s_" % body_id):
 			continue
 		var position: Vector2 = creature.get("position", Vector2.ZERO)
-		if not _expedition_wild_walkable(position):
+		if not _expedition_wild_walkable(position, layer):
 			continue
-		creature["target_position"] = position if not _expedition_wild_walkable(creature.get("target_position", position)) else creature.get("target_position", position)
+		creature["target_position"] = position if not _expedition_wild_walkable(creature.get("target_position", position), layer) else creature.get("target_position", position)
 		creature["habitat_biome"] = str(row.get("habitat_biome", "highlands"))
 		if str(creature.get("state", "")) == "battle":
 			creature["state"] = "resting"
@@ -172,17 +174,19 @@ func _deserialize_expedition_fauna(value: Variant, body_id: String) -> Dictionar
 	return fauna
 
 
-func _expedition_wild_walkable(position: Vector2) -> bool:
-	var size := int(planetary_expedition_surface.get("size", 0))
+func _expedition_wild_walkable(position: Vector2, layer := "surface") -> bool:
+	var world := _expedition_fauna_storage(layer)
+	var size := int(world.get("size", 0))
 	var cell := _world_to_cell(position)
 	if cell.x < 1 or cell.y < 1 or cell.x >= size - 1 or cell.y >= size - 1:
 		return false
-	return int((planetary_expedition_surface.get("terrain", {}) as Dictionary).get(cell, TERRAIN_WATER)) != TERRAIN_WATER
+	var terrain_kind := int((world.get("terrain", {}) as Dictionary).get(cell, TERRAIN_WATER))
+	return terrain_kind == TERRAIN_GRASS if layer == "cavern" else terrain_kind != TERRAIN_WATER
 
 
 func _is_wild_walkable(position: Vector2) -> bool:
 	if expedition_fauna_context:
-		return _expedition_wild_walkable(position)
+		return _expedition_wild_walkable(position, expedition_fauna_layer)
 	return super._is_wild_walkable(position)
 
 
@@ -201,20 +205,37 @@ func _advance_wildlife(delta: float) -> void:
 
 
 func _begin_expedition_fauna_context() -> Dictionary:
-	var context := {"home_wildlife": wild_creatures, "home_biomes": biomes, "layer": current_layer, "fauna_context": expedition_fauna_context}
-	wild_creatures = (planetary_expedition_surface.get("creatures", {}) as Dictionary).duplicate(true)
-	biomes = (planetary_expedition_surface.get("biomes", {}) as Dictionary).duplicate(true)
+	var active_layer := _active_expedition_fauna_layer() if current_layer == "expedition" else "surface"
+	var source: Dictionary = _expedition_fauna_storage(active_layer)
+	var context := {"home_wildlife": wild_creatures, "home_biomes": biomes, "layer": current_layer, "fauna_context": expedition_fauna_context, "fauna_layer": expedition_fauna_layer, "active_fauna_layer": active_layer}
+	wild_creatures = (source.get("creatures", {}) as Dictionary).duplicate(true)
+	biomes = (source.get("biomes", {}) as Dictionary).duplicate(true)
 	current_layer = "surface"
 	expedition_fauna_context = true
+	expedition_fauna_layer = active_layer
 	return context
 
 
 func _end_expedition_fauna_context(context: Dictionary) -> void:
-	planetary_expedition_surface["creatures"] = wild_creatures.duplicate(true)
+	_store_expedition_fauna(str(context.get("active_fauna_layer", expedition_fauna_layer)), wild_creatures.duplicate(true))
 	wild_creatures = context.get("home_wildlife", {})
 	biomes = context.get("home_biomes", {})
 	current_layer = str(context.get("layer", "expedition"))
 	expedition_fauna_context = bool(context.get("fauna_context", false))
+	expedition_fauna_layer = str(context.get("fauna_layer", "surface"))
+
+
+func _active_expedition_fauna_layer() -> String:
+	return "surface"
+
+
+func _expedition_fauna_storage(layer: String) -> Dictionary:
+	return planetary_expedition_surface
+
+
+func _store_expedition_fauna(layer: String, creatures: Dictionary) -> void:
+	var source := _expedition_fauna_storage(layer)
+	source["creatures"] = creatures
 
 
 func _capture_nearest_creature() -> void:

@@ -35,7 +35,8 @@ Levar ao subsolo a ecologia procedural já usada na superfície: animais passivo
 
 ## Registro de execução
 
-- [ ] Implementar população determinística e contexto de simulação para cavernas.
-- [ ] Ligar desenho, combate, captura e resumo da expedição ao estado cavernícola.
-- [ ] Persistir estado por corpo e cobrir migração v62.
-- [ ] Passar testes, exports, deploy e revisão visual da caverna publicada.
+- [x] Implementar população determinística separada por corpo e contexto de simulação para cavernas.
+- [x] Ligar desenho, ataque, batalha, captura e resumo da expedição ao estado cavernícola.
+- [x] Persistir fauna restante por corpo em save v63; save v62 sem fauna inicializa o subsolo uma vez.
+- [x] Passar 64 verificações locais no Godot 4.7.2, incluindo posicionamento, captura, batalha, round-trip v63 e migração v62.
+- [ ] Confirmar exports e publicação pelo GitHub Actions. O workspace não tem templates de export do Godot nem Android SDK instalados.

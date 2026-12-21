@@ -9,6 +9,6 @@ O registro detalhado está dividido para manter cada arquivo fácil de revisar.
 
 ## Estado atual
 
-O 0.129 continua estável; Actions #321 publicou Android, Web, Windows e Pages. Os dois planetas temperados completam oito corpos exploráveis com clima, biomas, fauna, rotas e veios ligados; portal, wiki e jogo responderam HTTP 200. O catálogo visual 0.130 passou localmente nas 61 verificações; o workflow de exports e deploy está pendente em Actions #323.
+O 0.134 está em validação: 64 verificações locais cobrem fauna determinística nas cavernas de expedição, combate, captura, save v63 e migração v62. Exports Android/Web/Windows e publicação Pages aguardam o workflow após o push; o workspace local não tem templates de export nem Android SDK.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.

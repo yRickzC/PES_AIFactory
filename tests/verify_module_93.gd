@@ -1,6 +1,8 @@
 extends "res://tests/verify_module_92.gd"
 
 const CompanionExpeditionWorld = preload("res://scripts/planetary_expedition_world.gd")
+const ExpeditionCaveGenerator = preload("res://scripts/planetary_expedition_cavern.gd")
+const CavernFauna = preload("res://scripts/planetary_cavern_fauna.gd")
 
 
 func _verify_core_62() -> bool:
@@ -35,7 +37,7 @@ func _verify_core_62() -> bool:
 	var dry_capture := _capture_from_test_body(game, "dry_orbit", "arid")
 	var dry_companion_id := str(dry_capture.get("id", ""))
 	var both_captures_ok := _capture_is_valid(game, dry_capture, "dry_orbit") and dry_companion_id != moon_companion_id
-	var cave_actions_blocked := _cave_actions_blocked(game)
+	var cave_fauna_available := _cave_fauna_available(game)
 	var later_wins_ok := true
 	for victory_index in range(2, 5):
 		later_wins_ok = _win_test_expedition_battle(game, "dry_orbit", victory_index) and later_wins_ok
@@ -65,8 +67,8 @@ func _verify_core_62() -> bool:
 	reload_ok = reload_ok and str(game.get("selected_companion_id")) == moon_companion_id
 	_restore_city_test_save(previous_save)
 	game.queue_free()
-	var details := "first_capture=%s first_win=%s battle=%s msg=%s bond=%s second_capture=%s/%s cave=%s progression=%s health=%s origins=%s reload=%s index=%s" % [first_capture_ok, first_win_ok, first_battle_after, first_message_after, _test_bond_xp(game, moon_companion_id), dry_capture.get("id", ""), dry_capture.get("biome", ""), cave_actions_blocked, progression_ok, evolved_health_ok, origins_visible, reload_ok, moon_companion_index]
-	return _expect(first_capture_ok and first_win_ok and both_captures_ok and cave_actions_blocked and progression_ok and evolved_health_ok and origins_visible and reload_ok and moon_companion_index == 0, "Update 0.131 should preserve expedition body/biome origin, display captured worlds, and retain companion bond, ability, evolution and selection through multi-body wins and save/load (%s)." % details)
+	var details := "first_capture=%s first_win=%s battle=%s msg=%s bond=%s second_capture=%s/%s cave_fauna=%s progression=%s health=%s origins=%s reload=%s index=%s" % [first_capture_ok, first_win_ok, first_battle_after, first_message_after, _test_bond_xp(game, moon_companion_id), dry_capture.get("id", ""), dry_capture.get("biome", ""), cave_fauna_available, progression_ok, evolved_health_ok, origins_visible, reload_ok, moon_companion_index]
+	return _expect(first_capture_ok and first_win_ok and both_captures_ok and cave_fauna_available and progression_ok and evolved_health_ok and origins_visible and reload_ok and moon_companion_index == 0, "Update 0.131 should preserve expedition body/biome origin, display captured worlds, and retain companion bond, ability, evolution and selection through multi-body wins and save/load (%s)." % details)
 
 
 func _capture_from_test_body(game: Node, body_id: String, body_class: String) -> Dictionary:
@@ -108,17 +110,17 @@ func _capture_is_valid(game: Node, capture: Dictionary, body_id: String) -> bool
 	return not companion.is_empty() and str(companion.get("origin_body_id", "")) == body_id and str(companion.get("habitat_biome", "")) == str(capture.get("biome", "")) and not str(capture.get("biome", "")).is_empty()
 
 
-func _cave_actions_blocked(game: Node) -> bool:
+func _cave_fauna_available(game: Node) -> bool:
+	var cavern: Dictionary = game.get("planetary_expedition_cavern")
+	if cavern.is_empty():
+		var generator = ExpeditionCaveGenerator.new()
+		cavern = generator.generate(int(game.get("world_seed")), str(game.get("planetary_expedition_body_id")), game.get("planetary_expedition_surface"), 80)
+		cavern = CavernFauna.ensure_population(cavern, int(game.get("world_seed")), str(game.get("planetary_expedition_body_id")), Callable(game, "_make_creature"))
+		game.set("planetary_expedition_cavern", cavern)
 	game.set("planetary_expedition_layer", "cavern")
-	var inventory: Dictionary = game.get("inventory")
-	inventory["bio_capsule"] = 1
-	game.set("inventory", inventory)
-	game.call("_capture_nearest_creature")
-	var capture_did_not_spend := int((game.get("inventory") as Dictionary).get("bio_capsule", 0)) == 1
-	game.call("_start_creature_battle")
-	var battle_blocked := not bool((game.get("creature_battle") as Dictionary).get("active", false)) and str(game.get("status_message")).contains("caverna")
+	var available := bool(game.call("_expedition_can_use_fauna")) and not (cavern.get("creatures", {}) as Dictionary).is_empty()
 	game.set("planetary_expedition_layer", "surface")
-	return capture_did_not_spend and battle_blocked
+	return available
 
 
 func _win_test_expedition_battle(game: Node, body_id: String, victory_index: int) -> bool:
