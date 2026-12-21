@@ -71,10 +71,17 @@ jobs:
 
       - name: Export all targets
         run: |
-          mkdir -p build/android build/web build/windows
+          mkdir -p build/android build/web/jogo build/windows
           godot --headless --verbose --path . --export-debug "Android" build/android/AIFactory.apk
-          godot --headless --path . --export-release "Web" build/web/index.html
+          godot --headless --path . --export-release "Web" build/web/jogo/index.html
           godot --headless --path . --export-release "Windows Desktop" build/windows/AIFactory.exe
+
+      - name: Assemble game portal and Brain wiki
+        run: |
+          mkdir -p build/web/wiki
+          cp -R site/. build/web/
+          cp -R brain/Docs/. build/web/wiki/
+          touch build/web/.nojekyll
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
