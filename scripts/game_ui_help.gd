@@ -11,12 +11,12 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	var panel := PanelContainer.new()
 	panel.visible = false
 	var panel_style := PanelStyle.make(Color("1d2a2b", 0.98), Color("d2bb80"))
-	panel_style.set_content_margin_all(6.0)
+	panel_style.set_content_margin_all(4.0)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	root.add_child(panel)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 5 if touch_enabled else 7)
+	column.add_theme_constant_override("separation", 4 if touch_enabled else 7)
 	panel.add_child(column)
 	var title := Label.new()
 	title.text = "COMO JOGAR"
@@ -34,7 +34,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 		if pvp_callback.is_valid():
 			pvp_button = IconArt.create_button("duel", "Sala PvP", true)
 			pvp_button.text = "PvP"
-			pvp_button.custom_minimum_size = Vector2(72.0, 48.0)
+			pvp_button.custom_minimum_size = Vector2(72.0, 44.0)
 			pvp_button.add_theme_constant_override("icon_max_width", 20)
 			for state in ["normal", "hover", "pressed"]:
 				var pvp_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
@@ -46,7 +46,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 			)
 			header.add_child(pvp_button)
 		close.text = ""
-		close.custom_minimum_size = Vector2(48.0, 48.0)
+		close.custom_minimum_size = Vector2(44.0, 44.0)
 		close.add_theme_constant_override("icon_max_width", 20)
 		for state in ["normal", "hover", "pressed"]:
 			var close_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
@@ -61,7 +61,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	guide.columns = 2
 	guide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	guide.add_theme_constant_override("h_separation", 6)
-	guide.add_theme_constant_override("v_separation", 3)
+	guide.add_theme_constant_override("v_separation", 1 if touch_enabled else 3)
 	column.add_child(guide)
 	for entry in _guide_entries(touch_enabled):
 		guide.add_child(_guide_card(entry, touch_enabled))
