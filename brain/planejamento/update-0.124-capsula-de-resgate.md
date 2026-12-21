@@ -27,12 +27,16 @@ Levar a rota do Guardião até uma primeira expedição de superfície e de volt
 
 ## Verificação e entrega
 
-- [ ] Regressão da recompensa nova e migração da nave de resgate v60.
-- [ ] Fluxo de rota, levantamento, descida, mineração, subida e retorno usando as ações da interface.
-- [ ] Save/load da posição da nave, combustível, corpo visitado e estado da expedição.
-- [ ] Passar a suíte local e o workflow com smoke, Android, Web, Windows e Pages.
-- [ ] Revisar a interface publicada em desktop e nos três tamanhos touch.
+- [x] Regressão da recompensa nova e migração da nave de resgate v60.
+- [x] Fluxo de rota, levantamento, descida, mineração, subida e retorno usando as ações da interface.
+- [x] Save/load da posição da nave, combustível, corpo visitado e estado da expedição.
+- [x] Passar as 55 verificações locais e o Actions #311 (`50736823871`) com smoke, Android, Web, Windows e Pages.
+- [x] Revisar a interface publicada em desktop e nos três tamanhos touch; jogo Web e wiki responderam em 200 sem erros JavaScript.
 
 ## Critério para passar
 
 Depois de vencer o Guardião, o jogador consegue usar a nave recuperada para chegar à Lua, levantar dados, fazer uma expedição de cápsula e voltar sem exceder combustível ou perder estado. Saves existentes preservam projetos que não sejam a antiga nave de resgate.
+
+## Resultado
+
+A recompensa agora tem computador, casco, três motores, dois tanques, scanner orbital e cápsula de abordagem. Com cinco unidades de combustível, a rota da Lua permite viajar, escanear, descer, minerar, subir e voltar ao planeta inicial. Uma expedição preserva a posição e camada de origem, mesmo quando começa numa caverna. A migração reconhece apenas o projeto antigo de resgate v60; outros projetos de nave ficam intactos. As 55 verificações passaram, e o Actions #311 publicou Android, Web, Windows e Pages.
