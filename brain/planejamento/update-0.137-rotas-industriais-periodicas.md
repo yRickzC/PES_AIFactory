@@ -36,11 +36,11 @@ Fazer o catálogo explicar de onde sai cada barra, em que a fundição a transfo
 - [x] Cobrir catálogo, refino, consumo e save existente com regressão.
 - [x] Atualizar wiki e matriz com o resultado observado.
 - [x] Passar localmente as 67 verificações, incluindo as 118 rotas.
-- [ ] Validar o pacote no workflow e no Pages.
+- [x] Validar o pacote no workflow e no Pages: Actions #341 passou smoke, exports Android/Web/Windows e Pages.
 
 ## Registro de execução
 
 - A fundição mantém quatro rotas compartilhadas; não foram criadas 118 receitas.
 - A tabela mostra a saída industrial e o consumidor do elemento selecionado.
 - As 67 verificações locais passaram, incluindo casco, combustível/gerador, célula isotópica e scanner.
-- Android, Web, Windows e Pages aguardam o workflow do push de código.
+- Actions #341 passou; `/`, `/wiki/` e `/jogo/` responderam HTTP 200 e a wiki publicada contém os destinos industriais dos 118 elementos.
