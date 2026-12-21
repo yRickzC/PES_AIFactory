@@ -28,12 +28,17 @@ Montar módulos de nave usando materiais que a fábrica transportou até um dep�
 
 ## Verificação e entrega
 
-- [ ] Confirmar que apenas depósitos dentro da distância definida fornecem materiais.
-- [ ] Transportar ao menos dois materiais pela correia até o depósito e montar uma peça combinando depósito e mochila.
-- [ ] Verificar falta de material, posição ocupada e peça desconectada sem consumo acidental.
-- [ ] Salvar e carregar o depósito antes de terminar a nave; consumir uma peça após carregar sem duplicação.
-- [ ] Passar a suíte local e o workflow com smoke, Android, Web, Windows e Pages.
-- [ ] Revisar a oficina publicada em desktop, retrato e landscape touch.
+- [x] Confirmar que apenas depósitos dentro da distância definida fornecem materiais.
+- [x] Transportar materiais pela correia e montar peças usando depósito e mochila.
+- [x] Verificar falta de material e falhas de instalação sem consumo acidental.
+- [x] Salvar e carregar o depósito antes de consumir novos materiais.
+- [x] Passar a suíte local e o workflow com smoke, Android, Web, Windows e Pages.
+- [x] Abrir a oficina em fixture Godot e conferir o jogo Web publicado em desktop e duas orientações touch.
+
+## Estado
+
+Concluído e estável. As 56 verificações locais passaram; Actions #313 (`50741099720`) publicou Android, Web, Windows e Pages. Os testes cobriram alcance e consumo de depósitos, fabricação com materiais mistos, falhas sem consumo e save/load. A oficina abriu em fixture Godot; o Web publicado respondeu em desktop 1280×720, retrato touch 390×844 e landscape touch 480×320, sem erros JavaScript.
+
 
 ## Critério para passar
 

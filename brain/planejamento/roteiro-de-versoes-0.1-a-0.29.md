@@ -1,0 +1,365 @@
+# Roadmap de versões
+
+O roadmap transforma uma visão de muitos anos em pacotes com saída verificável. As versões futuras são intenção e podem ser reordenadas quando os protótipos mostrarem o que funciona. Nenhuma versão deve absorver escopo infinito.
+
+## Update 0.1 — Primeiro planeta jogável
+
+**Objetivo:** provar o ciclo básico de movimento, coleta, fabricação e exploração em uma área procedural pequena.
+
+- Mundo de superfície 2D top-down com seed reproduzível.
+- Movimento, câmera, interação e HUD claros.
+- Recursos iniciais limitados; coleta manual e uma máquina simples de extração.
+- Um encadeamento curto de fabricação e logística visível.
+- Uma entrada para uma área subterrânea simples ou uma demonstração de como depósitos de superfície e subterrâneos se relacionam.
+- Objetivo curto para o jogador concluir a sessão e voltar a jogar; não depende de conteúdo espacial.
+- Sem multiplayer online, arte/áudio gerados ou simulação de centenas de entidades.
+
+**Critério de saída:** projeto abre e inicia; o jogador consegue se mover, coletar, fabricar algo útil e completar o pequeno objetivo; o save ou a seed não contradiz a geração. Build/deploy do workflow existente fica verde para os alvos que o projeto já exporta.
+
+## Update 0.2 — Fábrica útil
+
+**Objetivo:** tornar automação e recursos locais em um ciclo que convide a otimizar.
+
+- Mais de uma família de minério de início e receitas equivalentes.
+- Minerador, transporte, transformação e armazenamento com fluxo observável.
+- Zonas de mineração e transformação; gargalos reais de distância e throughput.
+- Itens iniciais com usos em construção, produção, ferramenta ou comércio.
+- Persistência para máquinas e recursos alterados.
+
+**Critério de saída:** uma cadeia pode funcionar sem alimentação manual constante e o jogador tem motivo para redesenhar sua logística.
+
+**Estado:** concluído e estável; entrega detalhada e evidências estão em [`update-0.2-fabrica-util.md`](update-0.2-fabrica-util.md).
+
+## Update 0.3 — Cavernas, equipamentos e chefes
+
+**Objetivo:** dar à exploração uma progressão comparável à indústria.
+
+- Camada subterrânea persistente, escadas/transições e depósitos sincronizados.
+- Mineração manual de veios subterrâneos e uma sala de dungeon modular com guardião.
+- Ataque direcional, esquiva com janela de invulnerabilidade e habilidade de arma melhorável.
+- Chefe com investida e golpe em área telegrafados; reage levemente a esquivas repetidas e vitória libera a sala e uma melhoria de arma.
+- Regras para dungeon indestrutível até derrotar o guardião.
+
+**Critério de saída:** explorar a caverna e automatizar a superfície são atividades diferentes, mas ambas progridem o personagem.
+
+**Status:** estável. O smoke test, os exports Android/Web/Windows e o deploy Pages passaram no Actions run #19, com o código em `3b94e653997b5ae96da9a017424e8b2c35fd161b`.
+
+## Update 0.4 — Vida selvagem e criaturas
+
+**Objetivo:** provar geração de espécies e simulação ambiental antes dos NPCs de cidade.
+
+- Gerador de criaturas a partir de templates e tags compatíveis.
+- Criaturas pacíficas com alimentação/abrigo simples; predadores detectam, perseguem e abandonam alvos.
+- Captura, catálogo de espécies e identidade estável por seed.
+- Batalha observável de duas criaturas com ações próprias e habilidades limitadas.
+- Sem catálogo enorme no início: medir variedade e balanceamento com poucas combinações.
+
+**Status:** estável. Smoke test, exports Android/Web/Windows, uploads e deploy Pages passaram no Actions run #21; código em `ebd98338d5a8625a7522887ac5c41d5c78dc7281`.
+
+## Update 0.5 — Vila viva, ofícios e relações
+
+**Objetivo:** introduzir atores persistentes com rotinas e motivo para o jogador interagir.
+
+- Um vilarejo seedado com moradores de nomes, profissões, casas e postos de trabalho persistentes.
+- Rotina curta em um relógio comprimido; os moradores caminham entre casa, trabalho e ponto de encontro.
+- Pedidos de recursos e uma troca profissional que usa itens existentes.
+- Reputação coletiva e relação individual; ajudar abre o serviço do ferreiro, intimidar fecha confiança e serviço.
+- **Status:** estável. Smoke local e Actions run #23 passaram em gameplay, exports Android/Web/Windows e deploy Pages; código `d15a79f28e3fa2491f79d6cbcf3dca42ee1f3037`.
+
+## Update 0.6 — Expansão da vila e defesa
+
+**Objetivo:** deixar o assentamento fisicamente ampliável e provar um evento de defesa que nasce de uma dungeon próxima.
+
+- Construir segmentos de muralha e uma torre de vigia com itens já existentes, dentro do raio da vila.
+- Um ataque ligado a uma dungeon próxima tem aviso, origem, participantes, janela de resposta e resultado persistente.
+- Moradores procuram abrigo; o jogador e as defesas locais podem repelir o grupo ou reduzir o dano à cidade.
+- Preservar a rota cooperativa e as consequências sociais da intimidação. Sistema amplo de governo e trabalho forçado fica para um pacote próprio.
+- **Status:** estável; Actions run #25 passou em gameplay, exports Android/Web/Windows, uploads e Pages. Código em `2c72337`.
+
+## Update 0.7 — Veículos e logística de mundo
+
+**Objetivo:** dar uma etapa intermediária entre caminhar e montar uma nave.
+
+- Veículo terrestre útil por uma faixa longa de progressão.
+- Um veículo terrestre com combustível finito e alcance legível; o jogador precisa decidir entre reservar carbono para a fábrica ou usá-lo em deslocamentos.
+- Trem e transporte pesado ficam para depois de testar a utilidade do veículo individual e existir uma necessidade de carga em distâncias maiores.
+- Compradores, vendedores e recursos raros que tornam transporte útil.
+- Condições planetárias que mudam onde máquinas e fundações funcionam.
+
+**Status:** estável. O push documental passou no Actions run #26; o código `453f730` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #27.
+
+## Update 0.8 — Companheiros e equipamento
+
+**Objetivo:** aprofundar a rota de criaturas sem tornar a fábrica obrigatória para quem prefere aventura.
+
+- Dar três afinidades originais às famílias de criaturas existentes, com vantagem pequena e legível no combate.
+- Converter vitórias em níveis: o vínculo nível 2 desbloqueia a habilidade existente; o nível 3 demonstra uma evolução de uma etapa.
+- Adicionar um amuleto de vínculo equipável e um tônico de cura feito com recursos que já existem.
+- Permitir o uso do tônico durante batalhas em tempo real, sem pausa, com recarga e cura limitada à vida máxima.
+- Preservar batalhas automáticas, identidade da espécie e progressão de saves; a fábrica dá acesso ao amuleto, mas não bloqueia a rota de aventura.
+
+Plano e tarefas: [`update-0.8-companheiros-equipamento.md`](update-0.8-companheiros-equipamento.md).
+
+**Status:** estável. Código `b4361ca`; Actions run #29 passou smoke, exports Android/Web/Windows, uploads e Pages. O push documental `f3ba77a` também passou no run #28.
+
+## Update 0.9 — Trabalho, rotas e autonomia dos moradores
+
+- Dar ao ferreiro um contrato cooperativo para operar uma fundidora construída pelo jogador, depois que o jogador completar o pedido dele.
+- Fazer o morador caminhar até a máquina na fase de trabalho; produção fica 50% mais rápida só enquanto ele está no posto e não está fugindo de uma invasão.
+- Permitir contratar e dispensar o trabalhador perto dele; uma máquina e um funcionário nesta primeira fatia.
+- Preservar o veículo terrestre como opção de transporte; manter trens e logística de carga para um pacote posterior.
+- Deixar trabalho forçado, fuga e sabotagem para uma versão futura, após o contrato cooperativo funcionar e ser testado.
+
+Plano e tarefas: [`update-0.9-trabalho-e-autonomia.md`](update-0.9-trabalho-e-autonomia.md).
+
+- **Status:** estável; código `ab2a772`, Actions run #31 verde. Inclui save v9 e migração v8.
+
+## Update 0.10 — Cultivo e comida de campo
+
+- Adicionar um canteiro, uma cultura plantável, crescimento que persiste no save e colheita renovável.
+- Dar utilidade imediata à comida com cura pequena do jogador e custo claro em sementes.
+- Manter a lavoura manual e pequena; contratação de fazendeiro, automação, irrigação e várias culturas aguardam teste do ciclo básico.
+- Usar apresentação geométrica, sem geração externa de imagem ou som.
+
+Plano e tarefas: [`update-0.10-cultivo-e-comida.md`](update-0.10-cultivo-e-comida.md).
+
+- **Status:** estável; código `f1fa819`, Actions run #33 verde para gameplay, exports/uploads Android/Web/Windows e Pages.
+
+## Update 0.11 — Fazendeiro cooperativo
+
+- Contratar o fazendeiro já presente na vila para cuidar de um canteiro construído pelo jogador.
+- Aproveitar o contrato social e a rotina de trabalho existentes; o fazendeiro planta e colhe apenas quando chega ao posto durante o expediente.
+- Reusar a semente, a cultura, o crescimento e o save v10 do Update 0.10. Não introduzir culturas, receitas ou uma nova versão de save sem necessidade.
+- Manter uma pessoa por canteiro; não simular salários, coerção, irrigação ou cadeias agrícolas neste pacote.
+
+Plano e tarefas: [`update-0.11-fazendeiro-cooperativo.md`](update-0.11-fazendeiro-cooperativo.md).
+
+- **Status:** estável. Plano `709c8fe` (Actions run #34) e código `259dd23` (Actions run #35) verdes em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.12 — Mercado local
+
+- Liberar a banca do comerciante depois de concluir seu pedido e alcançar relação suficiente.
+- Usar créditos persistentes, preços fixos e diferença entre compra e venda; a comida e os produtos industriais passam a ter um uso econômico.
+- Pausar a simulação enquanto a interface estiver aberta e migrar saves v10 para v11 sem perder a partida.
+
+Plano: [`update-0.12-mercado-local.md`](update-0.12-mercado-local.md).
+
+- **Status:** estável. Plano `b42e876` (Actions run #36) e código `4c31808` (Actions run #37) verdes para gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.13 — Petróleo e combustível refinado
+
+- Introduzir um primeiro recurso fluido procedural: petróleo bruto em jazidas de superfície finitas, que não podem ser mineradas à mão.
+- Fechar uma linha industrial pequena: bomba extratora → tubos direcionais → tanque → refinaria → combustível refinado.
+- Fazer o combustível refinado abastecer o rastreador com mais energia por unidade que o carbono, sem remover o combustível de carbono já existente.
+- Persistir jazidas, conteúdo dos tubos e tanques, timers e inventário; migrar saves v11 para v12 com os novos itens zerados.
+- Usar desenhos geométricos existentes e manter química, pressão e redes ramificadas para versões futuras.
+
+Plano: [`update-0.13-petroleo-e-combustivel.md`](update-0.13-petroleo-e-combustivel.md).
+
+- **Status:** estável. Plano `c297f90` (Actions run #38) e código `6f711d3` (Actions run #39) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.14 — Energia industrial básica
+
+- Introduzir o primeiro gerador e postes para conduzir energia em uma rede curta e legível.
+- Abastecer o gerador com carbono ou combustível refinado; combustível refinado mantém a rede por mais tempo.
+- Exigir energia apenas da bomba extratora e da refinaria nesta primeira fatia. Máquinas mecânicas anteriores continuam operando como antes.
+- Usar alcance, capacidade do gerador e posição dos postes para criar gargalos sem bateria, tensão, perda em cabos ou gerenciamento manual de prioridade.
+- Persistir carga e timer do gerador; saves v12 continuam com a fábrica existente e nenhum gerador novo.
+
+Plano: [`update-0.14-energia-industrial.md`](update-0.14-energia-industrial.md).
+
+- **Status:** estável. Plano `fa3d29f` (Actions run #40) e código `9fded5c` (Actions run #41) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.15 — Combustível em esteira e gerador automático
+
+- Permitir à refinaria entregar combustível refinado numa esteira à frente, mantendo a saída no inventário quando não houver esteira.
+- Transportar combustível refinado e carbono pelas esteiras até um gerador, convertendo os itens em carga sem duplicação ou perda quando o buffer não tiver espaço.
+- Se a esteira de saída estiver bloqueada, a refinaria espera com insumos e progresso preservados até conseguir transferir o produto.
+- Fechar o ciclo petróleo → combustível refinado → energia sem introduzir novas receitas, máquinas ou campos de save.
+
+Plano: [`update-0.15-combustivel-automatizado.md`](update-0.15-combustivel-automatizado.md).
+
+- **Status:** estável. Plano `6d92b17` (Actions run #42), consolidação da visão `6826e79` (run #43) e código `9825601` (run #44) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.16 — Mineração elétrica de superfície
+
+- Adicionar uma perfuradora elétrica para depósitos minerais da superfície, alimentada pela rede existente e com saída para uma esteira direcionada.
+- Manter as perfuradoras mecânicas como opção barata e funcional sem eletricidade.
+- Preservar depósito e progresso quando a máquina estiver sem energia ou sua esteira de saída estiver ocupada.
+- Usar prioridade determinística da rede e indicador existente de consumidores sem energia; manter save v13 sem novos campos.
+
+Plano: [`update-0.16-mineracao-eletrica.md`](update-0.16-mineracao-eletrica.md).
+
+- **Status:** estável. Plano `95f96c9` (Actions run #45), código `69c3de1` (run #46) e correção de apresentação `288edf0` (run #47) passaram em gameplay, Android, Web, Windows, uploads e Pages.
+
+## Update 0.17 — Estiradora de fio de cobre
+
+- Permitir que a fundidora direcione uma placa de cobre ou ferro à esteira à frente; sem esteira, manter a saída atual no inventário.
+- Se a esteira estiver ocupada, conservar o minério na fila e o progresso concluído da fundidora.
+- Adicionar uma estiradora que recebe uma placa de cobre por esteira e produz dois fios de cobre, insumo que já serve para circuitos e postes.
+- Conservar placa e progresso se a estiradora estiver cheia ou receber material que não processa; saves permanecem em v13.
+
+Plano: [`update-0.17-estiradora-fio-cobre.md`](update-0.17-estiradora-fio-cobre.md).
+
+- **Status:** estável. Plano `906ab9d` (Actions run #48) e código `a2fa089` (run #49) passaram em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.18 — Saída de fios pela esteira
+
+- Permitir que a estiradora envie os dois fios produzidos a uma esteira vazia na direção de saída; entregar um fio por vaga, respeitando o ritmo da correia.
+- Sem correia à frente, manter os dois fios no inventário, como no 0.17.
+- Persistir em save v14 a quantidade de fios aguardando saída; uma correia ocupada pausa a expedição e não perde material.
+- Impedir nova entrada de placa enquanto a estiradora ainda tiver fios pendentes, e migrar saves v13 com fila nova vazia.
+
+Plano: [`update-0.18-saida-de-fios.md`](update-0.18-saida-de-fios.md).
+
+- **Status:** estável. Plano `d7f078c` (Actions run #50) e código `acec947` (run #51) passaram em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.19 — Montadora de circuitos
+
+- Adicionar uma montadora que recebe por esteira dois fios de cobre e uma placa de ferro, usando a receita manual de circuito que já existe.
+- Guardar os insumos até completar a receita; item incompatível ou buffer cheio continua na esteira, sem consumo parcial.
+- Processar um circuito em tempo fixo e entregar o resultado ao inventário; manter `C` como rota manual.
+- Persistir o buffer de ingredientes em save v15 e migrar save v14 com entradas vazias.
+
+Plano: [`update-0.19-montadora-de-circuitos.md`](update-0.19-montadora-de-circuitos.md).
+
+- **Status:** estável. Plano `0748b72` (Actions run #52) e código `a57d27a` (run #53) verdes para gameplay, Android, Web, Windows, Pages e quatro artefatos.
+
+## Update 0.20 — Depósito de carga
+
+- Adicionar um depósito local que recebe por esteira até 20 itens registrados no inventário.
+- O jogador recolhe todo o conteúdo com `E` quando está perto; uma correia bloqueada por incompatibilidade ou depósito cheio conserva a carga.
+- Salvar o conteúdo em v16, restaurar ao carregar e devolver itens ao desmontar o depósito.
+- Não adicionar novas receitas ou itens; fazer um coletor útil para saídas das linhas atuais.
+
+Plano: [`update-0.20-deposito-de-carga.md`](update-0.20-deposito-de-carga.md).
+
+- **Status:** estável. Plano `9627131` (Actions run #54) e código `7ef1908` (run #55) verdes para gameplay, Android, Web, Windows, Pages e quatro artefatos.
+
+## Update 0.21 — Saída de circuitos pela esteira
+
+- A montadora pode enviar um circuito pronto pela esteira que aponta para a saída; sem esteira, continua entregando no inventário.
+- Se a saída está ocupada, guardar um circuito pendente e bloquear novas entradas até liberar o espaço.
+- A saída conecta a linha de circuitos ao depósito do Update 0.20, para coleta local pelo jogador.
+- Persistir a unidade pendente em save v17 e migrar save v16 com saída vazia.
+
+Plano: [`update-0.21-saida-de-circuitos.md`](update-0.21-saida-de-circuitos.md).
+
+- **Status:** estável. O push documental `0b15dbb` passou no Actions run #56; o código `6ace460` passou gameplay, exports Android/Web/Windows e Pages no run #57.
+
+## Update 0.22 — Distribuidor de correias
+
+**Objetivo:** acrescentar uma decisão de roteamento física à fábrica sem multiplicar receitas ou materiais.
+
+- Uma junção de um tile recebe uma esteira pela traseira e distribui a carga entre duas saídas laterais.
+- Alternar as saídas após cada entrega; se a preferida estiver ausente ou bloqueada, tentar a outra.
+- Manter somente um item no buffer local. Se as duas saídas não aceitarem carga, guardar o item e deixar a esteira de entrada esperando.
+- Reusar itens existentes. Construção custa duas placas de ferro e um circuito; `F11` seleciona, `R` gira, com save v18.
+- Sem filtros, receitas ou itens novos nesta versão.
+
+Plano: [`update-0.22-distribuidor-de-correias.md`](update-0.22-distribuidor-de-correias.md).
+
+- **Status:** estável. O push documental `c6d96f6` passou no Actions run #58; o código `c585ad8` passou gameplay, exports Android/Web/Windows e Pages no run #59.
+
+## Update 0.23 — Combinador de correias
+
+**Objetivo:** combinar duas linhas de materiais numa única saída, completando as bifurcações logísticas introduzidas no 0.22.
+
+- Um combinador de um tile recebe esteiras pelas laterais e envia uma carga por vez à esteira que aponta para a frente.
+- Alternar entre as duas entradas quando ambas têm carga; quando a entrada preferida estiver vazia, usar a outra.
+- Um buffer unitário aguarda a saída livre e bloqueia ambas as entradas enquanto estiver ocupado.
+- A direção aponta para a esteira de saída. Reusar itens existentes; custo de duas placas de ferro e um circuito, `F12` seleciona, `R` gira, save v19.
+- Sem filtros, filas grandes, receitas ou itens novos.
+
+Plano: [`update-0.23-combinador-de-correias.md`](update-0.23-combinador-de-correias.md).
+
+- **Status:** estável. A documentação `68c6a05` passou no run #60; o código `d12a41c` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #61.
+
+## Update 0.24 — Esteira rápida
+
+**Objetivo:** oferecer mais vazão às linhas congestionadas usando uma esteira mais cara, sem acrescentar materiais ou receitas.
+
+- Uma esteira rápida mantém o buffer unitário, a orientação e as regras de carga da esteira comum.
+- Move carga em cerca de metade do intervalo da esteira comum, sem descartar item quando a saída fica ocupada.
+- Requer duas placas de ferro e um circuito; `Shift+2` seleciona e `R` gira.
+- Reusa os dados genéricos de construção e carga, mantendo o save v19.
+- Sem variantes rápidas de máquinas, distribuidores ou combinadores neste pacote.
+
+Plano: [`update-0.24-esteira-rapida.md`](update-0.24-esteira-rapida.md).
+
+- **Status:** estável. O plano `e7f7596` passou no run #62; o código `28181d6` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #63.
+
+## Update 0.25 — Distribuidor por item
+
+**Objetivo:** deixar o jogador orientar cargas por tipo, aproveitando as linhas separadas sem introduzir itens ou receitas.
+
+- Configurar o distribuidor existente com uma carga válida que esteja na esteira traseira; a interação próxima usa `E`.
+- O item configurado sai sempre pelo lado esquerdo; itens válidos diferentes saem pelo lado direito.
+- Se o filtro estiver vazio, preservar o roteamento alternado do Update 0.22.
+- O filtro bloqueia ambos os lados da máquina quando a saída correta estiver ausente, desalinhada ou ocupada; nunca enviar o item ao lado errado.
+- Persistir o filtro em save v20; save v19 começa sem filtro e conserva preferência, buffers e cargas anteriores.
+- Sem novo item, receita, construção separada ou interface ampla de configuração.
+
+Plano: [`update-0.25-distribuidor-por-item.md`](update-0.25-distribuidor-por-item.md).
+
+- **Status:** estável. O plano `b4cfbf2` passou no run #64; o código `a095457` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #65.
+
+## Update 0.26 — Prioridade no combinador
+
+**Objetivo:** dar controle sobre qual linha alimenta primeiro um combinador, sem remover a alternância justa já disponível.
+
+- Ciclar com `E` entre alternância, prioridade à entrada esquerda e prioridade à entrada direita.
+- Em modo prioritário, aceitar primeiro a entrada selecionada quando ela tiver item válido e alinhado; usar a outra entrada quando a prioritária estiver vazia ou inválida.
+- Preservar o buffer unitário, a saída frontal e a alternância existentes.
+- Mostrar o modo atual no estado da fábrica; prioridade fixa pode deixar a outra linha esperando enquanto a escolhida estiver continuamente abastecida, e alternância permanece como modo inicial.
+- Salvar `merger_input_priority` no save v21; saves v20 ou anteriores iniciam em alternância e preservam buffers e preferência existentes.
+- Sem construção, receita, item, custo ou painel novo.
+
+Plano: [`update-0.26-prioridade-do-combinador.md`](update-0.26-prioridade-do-combinador.md).
+
+- **Status:** estável. O plano `f8bb8f2` passou no run #66; o código `f1a88d6` passou gameplay, exports Android/Web/Windows, uploads e Pages no run #67.
+
+## Update 0.27 — Cruzamento de esteiras
+
+**Objetivo:** cruzar duas linhas perpendiculares para permitir layouts industriais compactos sem misturar cargas nem bloquear a outra linha.
+
+- Um edifício de um tile contém um canal horizontal e um vertical independentes.
+- Cada canal mantém uma carga e a direção da esteira que a alimentou; continua em linha reta e não transfere itens entre eixos.
+- Cada lado do eixo pode fornecer itens; se os dois lados estiverem carregados, alternar a entrada escolhida.
+- Se a saída de um eixo estiver ausente, desalinhada ou ocupada, reter só aquele item; o outro eixo continua funcionando.
+- Selecionar com `Shift+3`; custo de duas placas de ferro e um circuito. Não precisa girar.
+- Persistir carga, direção e arbitragem dos dois canais em save v22; save v21 inicia canais vazios.
+- Sem imagem ou áudio gerados e sem novas receitas ou materiais.
+
+Plano: [`update-0.27-cruzamento-de-esteiras.md`](update-0.27-cruzamento-de-esteiras.md).
+
+- **Estabilidade:** plano `5ff24ae` aprovado no run #68; código `fbc3f36` aprovado no run #69 com gameplay, exports Android/Web/Windows, uploads e Pages verdes.
+
+## Update 0.28 — Saída automática do depósito
+
+**Objetivo:** permitir que uma fábrica retire automaticamente materiais armazenados e os devolva à rede de esteiras.
+
+- O depósito continua recebendo itens por qualquer lado e o jogador ainda pode recolher todo o conteúdo com `E`.
+- A direção escolhida com `R` antes da colocação indica a única saída automática: uma esteira alinhada e vazia na frente do depósito recebe um item armazenado.
+- A saída percorre os tipos em ordem circular e pula itens ausentes; o próximo tipo é salvo para evitar que itens menos frequentes fiquem presos atrás dos mais comuns.
+- Esteira ausente, desalinhada ou ocupada não altera o conteúdo nem a preferência do depósito.
+- Save v23 conserva a próxima preferência; v22 ou anterior começa pelo primeiro tipo e mantém os itens existentes.
+- Sem novos materiais, imagens ou áudio.
+
+Plano: [`update-0.28-saida-automatica-deposito.md`](update-0.28-saida-automatica-deposito.md).
+
+- **Status:** Update 0.28 estável; plano `581d2e0` (run #70) e código `ebd1f08` (run #71) passaram em gameplay, exports Android/Web/Windows, uploads e Pages.
+
+## Update 0.29 — Filtro de saída do depósito
+
+**Objetivo:** direcionar a saída automática do depósito para um tipo guardado, sem alterar a coleta manual nem a alternância justa quando não há filtro.
+
+- `M` perto do depósito percorre os tipos distintos presentes no estoque, seguindo `STORAGE_ITEM_KINDS`, e então volta para `Sem filtro`.
+- Com filtro ativo, só o item escolhido sai; outros itens ficam guardados. Se o tipo acabar, o filtro continua configurado e aguarda reposição.
+- Sem filtro, conservar o round-robin do Update 0.28. `E` continua recolhendo todo o conteúdo.
+- Save v24 persiste o filtro; v23 ou anterior carrega sem filtro e mantém estoque, direção e preferência circular.
+- Sem novos itens, receitas, imagens ou sons.
+
+Plano: [`update-0.29-filtro-deposito.md`](update-0.29-filtro-deposito.md).
+
+- **Status:** estável; documentação `9112d9c` passou no run #72 e código `4497e03` passou no run #73 com gameplay, exports Android/Web/Windows, uploads e Pages.
