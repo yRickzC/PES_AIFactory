@@ -68,6 +68,20 @@ func _ship_missing_cost(kind: String) -> Dictionary:
 	return missing
 
 
+func _shipyard_material_breakdown(kind: String) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var costs: Dictionary = SHIP_PART_COSTS.get(kind, {})
+	for item_variant in costs:
+		var item := str(item_variant)
+		rows.append({
+			"item": item,
+			"required": int(costs[item]),
+			"carried": int(inventory.get(item, 0)),
+			"depot": _shipyard_depot_count(item),
+		})
+	return rows
+
+
 func _ship_module_placement_valid(cell: Vector2i, kind: String) -> bool:
 	if ship_orbital or not SHIP_PART_COSTS.has(kind):
 		return false

@@ -3,6 +3,7 @@ extends CanvasLayer
 signal action_requested(action: String)
 
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
+const ShipModuleArt = preload("res://scripts/ship_module_icon_art.gd")
 const FINISH_COLORS: Array[Color] = [Color("55734d"), Color("8b6f4e"), Color("668d9d"), Color("a9a78c")]
 const FINISH_NAMES: Array[String] = ["Musgo", "Cobre", "Aço", "Areia"]
 const PART_ROWS: Array[Dictionary] = [
@@ -26,6 +27,7 @@ var _body_scroll: ScrollContainer
 var _body: VBoxContainer
 var _status: Label
 var _stats: Label
+var _flight_readiness: VBoxContainer
 var _board: GridContainer
 var _board_scroll: ScrollContainer
 var _part_row: HBoxContainer
@@ -83,6 +85,9 @@ func setup(game: Node) -> void:
 	_status = _label("Selecione uma peça e toque numa célula livre.")
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body.add_child(_status)
+	_flight_readiness = preload("res://scripts/ship_workshop_readiness.gd").new()
+	_body.add_child(_flight_readiness)
+	_flight_readiness.call("setup", game)
 	var deck_row := HBoxContainer.new()
 	_body.add_child(deck_row)
 	_logic_button = _add_action_button(deck_row, "Deck lógico", "logic")
@@ -166,6 +171,7 @@ func refresh() -> void:
 	if bool(_game.get("ship_orbital")):
 		status_message = "Nave em órbita · casco bloqueado e sem pouso. Gerencie a carga pela oficina; use Mapa para ver a órbita."
 	_status.text = status_message
+	_flight_readiness.call("refresh")
 	var visual_deck := str(_game.get("shipyard_deck")) == "visual"
 	_logic_button.button_pressed = not visual_deck
 	_visual_button.button_pressed = visual_deck
@@ -181,7 +187,8 @@ func refresh() -> void:
 		_finish_buttons[finish_index].disabled = read_only
 		_finish_buttons[finish_index].button_pressed = int(_game.get("shipyard_selected_finish")) == finish_index
 	_refuel_button.disabled = read_only
-	_launch_button.disabled = read_only or bool(_game.get("ship_orbital"))
+	var launch_ready := bool(stats["ready"]) and int(stats["fuel"]) >= 1 and bool(_game.get("orbital_survey_unlocked")) and not bool(_game.get("ship_orbital"))
+	_launch_button.disabled = not launch_ready
 	_map_button.disabled = not bool(_game.get("orbital_survey_unlocked"))
 	_route_button.visible = bool(_game.get("ship_orbital"))
 	_route_button.disabled = not bool(_game.get("ship_orbital"))
@@ -295,6 +302,9 @@ func _add_part_button(label: String, kind: String) -> void:
 	var button := _button(label)
 	button.custom_minimum_size = Vector2(68.0, 46.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.icon = ShipModuleArt.texture_for(kind)
+	button.add_theme_constant_override("icon_max_width", 18)
+	button.tooltip_text = label
 	button.toggle_mode = true
 	button.pressed.connect(func(): _game.call("_select_ship_module", kind); refresh())
 	_part_row.add_child(button)
