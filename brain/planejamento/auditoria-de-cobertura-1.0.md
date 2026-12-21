@@ -1,6 +1,6 @@
 # Auditoria de cobertura para 1.0
 
-## Gaps verificados até o 0.130
+## Cobertura registrada por versão
 
 **Correção de escopo:** o jogo é offline e single-player. As linhas de sessões PvP nos registros 0.87–0.118 documentam uma interpretação anterior e não são requisitos ou critérios de 1.0. A auditoria considera combate contra NPCs e adversários controlados pelo jogo; não exige rede, lobby ou WSS.
 
@@ -49,7 +49,8 @@
 - [x] 0.127 — unir partida vazia, produção e entrega dos componentes, montagem industrial e expedição lunar na mesma rota, sem estoque ou nave preparados pelo teste. 58 grupos locais e Actions #317 (`50773523764`) passaram. Código `163bf0c`. [Plano](update-0.127-rota-industrial-da-nave.md).
 - [x] 0.128 — sincronizar veios entre superfície e caverna em seis corpos, mantendo reservas isoladas e persistentes. 59 verificações e Actions #319 (`50779383523`) passaram. Código `ad7bbb5`. [Plano](update-0.128-veios-multicorpo.md).
 - [x] 0.129 — adicionar planetas temperados às duas galáxias; 60 verificações e Actions #321 (`50785088504`) passaram e publicaram os exports. [Plano](update-0.129-planetas-temperados.md).
-- [x] 0.130 — catálogo visual de companheiros, seleção, habitat e save/load; 61 verificações e Actions #323 (`50794278873`) passaram com Android/Web/Windows/Pages. Portal, wiki e jogo responderam HTTP 200. A revisão visual manual do catálogo continua pendente.
+- [x] 0.130 — catálogo visual de companheiros, seleção, habitat e save/load; 61 verificações e Actions #323 (`50794278873`) passaram com Android/Web/Windows/Pages. Portal, wiki e jogo responderam HTTP 200. A revisão visual manual do catálogo foi transferida ao fechamento 1.0.
 - [x] Updates 0.131–0.138 estáveis: cada pacote passou regressões e Actions; 0.138 encerra no commit `2252936`, run #343, com 68 verificações e exports Android/Web/Windows/Pages publicados.
 - [x] Wiki de sete páginas em `brain/Docs` e página `/jogo/` publicadas juntas; a 0.138 foi revisada em desktop e touch, incluindo inventário, configurações e F3.
-- [ ] Fechamento 1.0: mapear cada linha restante da matriz a regressões já existentes ou acrescentá-las; corrigir o rótulo F3, repetir a suíte, exports e revisão publicada. Não abrir pacote 0.139.
+- [x] Fechamento local 1.0: matriz ligada às regressões acumuladas, F3 lê `application/config/version`, e as 69 verificações locais passaram. Não abrir pacote 0.139.
+- [ ] Aguardando o workflow final para confirmar exports Android/Web/Windows, Pages e revisão publicada em desktop e toque.
