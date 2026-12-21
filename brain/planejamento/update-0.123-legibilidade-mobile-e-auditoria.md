@@ -2,7 +2,7 @@
 
 ## Origem
 
-O 0.122 cobre a rota industrial vazia até o primeiro satélite. A revisão anterior marcou os rótulos do touch em 320×568 como pequenos e pouco nítidos, e a matriz ainda precisa comprovar os controles da interface numa sequência real de jogo.
+O 0.122 cobre a rota industrial vazia até o primeiro satélite. Na publicação, a inspeção em 320×568, 390×844 e 480×320 mostrou a grade de construção em três ou duas linhas com os nomes ocultos; isso faz os ícones ficarem difíceis de distinguir. O desktop 1280×720 continua legível. A matriz também precisa comprovar os controles numa sequência real de jogo.
 
 ## Objetivo
 
@@ -19,13 +19,15 @@ Deixar inventário, construção, interação, combate e configurações fáceis
 
 ## Decisões
 
+- No touch, manter os 12 atalhos em uma única faixa rolável com ícone e rótulo curto visível. O recorte parcial do próximo atalho deve indicar que a faixa continua; os botões permanecem com alvos de pelo menos 44 px.
+
 - O resultado precisa funcionar com toque real e mouse, com informações suficientes sem transformar o jogo em uma lista de instruções.
 - Priorizar contraste, hierarquia e tamanhos legíveis; manter ícones acompanhados de tooltip ou rótulo curto quando o significado não for imediato.
 - Não incluir multiplayer, tutorial obrigatório, imagem gerada ou áudio novo.
 
 ## Verificação e entrega
 
-- [ ] Reproduzir os fluxos nos quatro viewports e registrar capturas antes das correções.
+- [x] Reproduzir a tela inicial publicada nos quatro viewports e registrar capturas antes das correções.
 - [ ] Corrigir texto, controles ou painéis que estejam cortados, sobrepostos, pequenos ou difíceis de descobrir.
 - [ ] Rodar a suíte de gameplay; acrescentar regressões para cada falha corrigida.
 - [ ] Atualizar Graphify e passar Actions com smoke, Android, Web, Windows e Pages.

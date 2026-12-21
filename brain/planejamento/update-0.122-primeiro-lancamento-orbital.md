@@ -34,8 +34,8 @@ Provar uma partida nova que coleta e processa os recursos do próprio mundo, con
 - [x] Construir a plataforma e lançar o satélite pela interação normal; conferir os ingredientes consumidos.
 - [x] Salvar/recarregar antes e depois do lançamento; confirmar a persistência do mundo, da fábrica e do levantamento orbital.
 - [x] Rodar a suíte completa com 53 verificações e atualizar Graphify.
-- [ ] Passar Actions com smoke, exports Android/Web/Windows e Pages.
-- [ ] Inspecionar a publicação em desktop e em telas touch; corrigir texto ou controles que fiquem ilegíveis.
+- [x] Passar Actions com smoke, exports Android/Web/Windows e Pages.
+- [x] Inspecionar a publicação em desktop 1280×720 e touch 320×568, 390×844 e 480×320.
 
 ## Critério para passar
 
@@ -45,5 +45,6 @@ Uma partida limpa alcança o primeiro levantamento orbital pela coleta, fábrica
 
 - `tests/verify_module_83.gd` reproduz o fluxo inteiro em inventário vazio: minério de cobre e ferro, aço de ferro/carbono, alumínio, wafers, 11 circuitos, petróleo refinado e plataforma.
 - O satélite é lançado com a interação da plataforma. O teste salva e recarrega nos dois lados do lançamento e verifica a persistência e a retirada exata dos custos do satélite.
-- As 53 verificações de gameplay passaram no Godot local. A exportação e a publicação dessa revisão ainda aguardam o push de código e o Actions.
+- As 53 verificações de gameplay passaram no Godot local. Actions #306 passou gameplay smoke, exportou Android/Web/Windows e publicou Pages.
+- A inspeção publicada não encontrou erros JavaScript. No desktop a barra de construção continua legível; nos três tamanhos touch, os atalhos de construção ficam sem rótulos e ocupam várias linhas. O 0.123 corrige esse achado transversal de interface.
 - Multiplayer permanece fora do escopo; a rota orbital é single-player e sem itens concedidos pelo teste.
