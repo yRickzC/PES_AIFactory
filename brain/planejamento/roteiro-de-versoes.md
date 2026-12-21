@@ -11,6 +11,6 @@ O registro detalhado está dividido para manter cada arquivo fácil de revisar.
 
 O 0.134 está estável: 64 verificações locais e Actions `50821471021` passaram; Android/Web/Windows foram exportados e Pages publicado. `/`, `/wiki/` e `/jogo/` responderam HTTP 200; o canvas do jogo ficou visível em 1280×720 sem erros JavaScript. A faixa de caverna agora tem fauna determinística, captura, batalha e save v63 com migração v62. O 0.135 está estável com 65 verificações e Actions #337: fábricas continuam ativas em corpos remotos, o estoque fica por planeta e é recolhido no depósito; saves agora usam v64.
 
-O 0.136 conecta a fuga e sabotagem de um residente coagido ao diário persistente de eventos, sem duplicar a consequência que o jogo já aplica.
+O 0.136 conecta a fuga e sabotagem de um residente coagido ao diário persistente de eventos, sem duplicar a consequência que o jogo já aplica. As 66 verificações locais passaram; Actions valida exports e Pages.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.

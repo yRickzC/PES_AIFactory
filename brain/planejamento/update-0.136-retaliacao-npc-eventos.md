@@ -37,7 +37,8 @@ Fazer uma consequência causada por um NPC aparecer como evento de mundo verific
 ## Tarefas
 
 - [x] Publicar este plano em `master` antes da implementação.
-- [ ] Emitir o evento quando a fuga coerciva aplicar a sabotagem já existente.
-- [ ] Cobrir evento, campos, deduplicação e save/load junto das regras sociais atuais.
-- [ ] Atualizar a wiki e a matriz da 1.0 com o resultado observado.
-- [ ] Passar a suíte e validar Android, Web, Windows e Pages.
+- [x] Emitir uma ocorrência resolvida quando a fuga coerciva aplicar a sabotagem já existente.
+- [x] Cobrir participante, profissão, causa, cidade, deduplicação, diário e save/load do evento.
+- [x] Atualizar a wiki e a matriz da 1.0 com o resultado observado.
+- [x] Passar localmente as 66 verificações.
+- [ ] Validar Android, Web, Windows e Pages no Actions depois do push de código.

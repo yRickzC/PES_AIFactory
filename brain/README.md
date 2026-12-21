@@ -12,7 +12,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 - 0.133 está estável: Actions `50813966530` passou o smoke test, exportou Android/Web/Windows e publicou Pages; portal, wiki e jogo respondem HTTP 200. A página foi revisada em desktop 1280×720 e touch 390×844/320×568 sem erros JavaScript.
 - 0.134 está estável: 64 verificações locais e Actions `50821471021` passaram; exports Android/Web/Windows e Pages foram publicados. Portal, wiki e jogo respondem HTTP 200; canvas Web visível em 1280×720, sem erros JavaScript.
 - 0.135 está estável: 65 verificações locais e Actions #337 passaram; Android, Web, Windows e Pages foram publicados. Fábricas em dois corpos continuam produzindo no tempo de jogo, guardam estoque separado e entregam itens ao jogador no depósito local.
-- 0.136 fecha a lacuna entre a fuga e sabotagem de um morador coagido e o diário de eventos persistente.
+- 0.136 está implementado localmente: fuga e sabotagem agora geram uma ocorrência persistente no diário com o morador e a causa. As 66 verificações passaram; exports e Pages aguardam Actions.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 
