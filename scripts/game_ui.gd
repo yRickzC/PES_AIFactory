@@ -319,7 +319,7 @@ func _button(label: String) -> Button:
 	return button
 
 func _build_help() -> void:
-	var help := HelpUI.create(_root, Callable(self, "toggle_help"), _touch_enabled, Callable(_game.get("pvp_session"), "open_panel"))
+	var help := HelpUI.create(_root, Callable(self, "toggle_help"), _touch_enabled, Callable(_game, "open_pvp_panel"))
 	_help_button = help["button"]
 	_help_panel = help["panel"]
 

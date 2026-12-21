@@ -21,7 +21,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 	var title := Label.new()
 	title.text = "COMO JOGAR"
 	title.add_theme_color_override("font_color", Color("f0d69c"))
-	title.add_theme_font_size_override("font_size", 16 if touch_enabled else 18)
+	title.add_theme_font_size_override("font_size", 18 if touch_enabled else 18)
 	var pvp_button: Button
 	var close := IconArt.create_button("close", "Voltar ao jogo", touch_enabled)
 	if touch_enabled:
@@ -34,7 +34,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 		if pvp_callback.is_valid():
 			pvp_button = IconArt.create_button("duel", "Sala PvP", true)
 			pvp_button.text = "PvP"
-			pvp_button.custom_minimum_size = Vector2(68.0, 42.0)
+			pvp_button.custom_minimum_size = Vector2(72.0, 48.0)
 			pvp_button.add_theme_constant_override("icon_max_width", 20)
 			for state in ["normal", "hover", "pressed"]:
 				var pvp_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
@@ -46,7 +46,7 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 			)
 			header.add_child(pvp_button)
 		close.text = ""
-		close.custom_minimum_size = Vector2(42.0, 42.0)
+		close.custom_minimum_size = Vector2(48.0, 48.0)
 		close.add_theme_constant_override("icon_max_width", 20)
 		for state in ["normal", "hover", "pressed"]:
 			var close_style := PanelStyle.make(Color("344b43"), Color("9cae83"))
@@ -81,14 +81,16 @@ static func create(root: Control, toggle_callback: Callable, touch_enabled := fa
 static func _guide_entries(touch_enabled: bool) -> Array[Dictionary]:
 	if touch_enabled:
 		return [
-			{"icon": "joystick", "label": "MOVER · joystick"},
-			{"icon": "interact", "label": "COLHER · toque"},
-			{"icon": "factory", "label": "CONSTRUIR · barra"},
-			{"icon": "backpack", "label": "MOCHILA · itens"},
-			{"icon": "attack", "label": "COMBATE · ações"},
-			{"icon": "leap", "label": "SALTO · amuleto"},
-		{"icon": "routes", "label": "ROTAS · ícone/N", "tooltip": "Ícone no celular ou N após recuperar uma nave"},
-			{"icon": "settings", "label": "AJUSTES · som/escala"},
+			{"icon": "joystick", "label": "MOVER", "tooltip": "Mover com o joystick"},
+			{"icon": "interact", "label": "COLHER", "tooltip": "Toque em um recurso para colher"},
+			{"icon": "factory", "label": "CONSTRUIR", "tooltip": "Toque no terreno e escolha na barra"},
+			{"icon": "backpack", "label": "MOCHILA", "tooltip": "Abrir, arrastar e equipar itens"},
+			{"icon": "attack", "label": "COMBATE", "tooltip": "Atacar, esquivar e usar habilidades"},
+			{"icon": "leap", "label": "SALTO", "tooltip": "Usar o amuleto de salto"},
+			{"icon": "routes", "label": "ROTAS", "tooltip": "Abrir mapa e rotas de navegação"},
+			{"icon": "events", "label": "EVENTOS", "tooltip": "Abrir eventos e avisos do mundo"},
+			{"icon": "settings", "label": "AJUSTES", "tooltip": "Volume, escala da interface e botões"},
+			{"icon": "help", "label": "AJUDA", "tooltip": "Mostrar este guia de controles"},
 		]
 	return [
 		{"icon": "joystick", "label": "MOVER · WASD"},
@@ -118,12 +120,12 @@ static func _guide_card(entry: Dictionary, touch_enabled: bool) -> PanelContaine
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(20.0, 20.0)
+	icon.custom_minimum_size = Vector2(24.0, 24.0) if touch_enabled else Vector2(20.0, 20.0)
 	row.add_child(icon)
 	var label := Label.new()
 	label.text = str(entry["label"])
 	label.add_theme_color_override("font_color", Color("f0d69c"))
-	label.add_theme_font_size_override("font_size", 12 if touch_enabled else 13)
+	label.add_theme_font_size_override("font_size", 14 if touch_enabled else 13)
 	label.clip_text = true
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.tooltip_text = str(entry.get("tooltip", entry["label"]))

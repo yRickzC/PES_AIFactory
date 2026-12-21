@@ -267,6 +267,11 @@ func _ensure_pvp_session() -> void:
 	pvp_session.call("setup", self)
 
 
+func open_pvp_panel() -> void:
+	if is_instance_valid(pvp_session):
+		pvp_session.call("open_panel")
+
+
 func _draw() -> void:
 	if terrain.is_empty():
 		return

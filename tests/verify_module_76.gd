@@ -33,9 +33,12 @@ func _verify_core_46() -> bool:
 	root.add_child(game)
 	await process_frame
 	game.set_process(false)
+	var startup_pvp_session: Node = game.get("pvp_session")
+	game.set("pvp_session", null)
 	var ui: Node = HudUI.new()
 	root.add_child(ui)
 	ui.call("setup", game, true)
+	game.set("pvp_session", startup_pvp_session)
 	await process_frame
 	var build_buttons: Dictionary = ui.get("_build_buttons")
 	var action_buttons: Dictionary = ui.get("_action_buttons")
@@ -109,7 +112,7 @@ func _verify_core_46() -> bool:
 	var touch_help_grid: GridContainer = touch_help_column.get_child(1)
 	var touch_help_pvp: Button = touch_help_header.get_child(2)
 	var touch_help_close: Control = touch_help_header.get_child(3)
-	var touch_help_ok := touch_help_grid.columns == 2 and touch_help_grid.get_child_count() == 8
+	var touch_help_ok := touch_help_grid.columns == 2 and touch_help_grid.get_child_count() == 10
 	var touch_help_pvp_ok := touch_help_pvp.icon != null and touch_help_pvp.text == "PvP" and touch_help_pvp.tooltip_text == "Sala PvP" and touch_help_pvp.custom_minimum_size.y >= 42.0
 	for card_variant in touch_help_grid.get_children():
 		var card: PanelContainer = card_variant
