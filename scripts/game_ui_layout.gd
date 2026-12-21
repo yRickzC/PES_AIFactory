@@ -201,12 +201,29 @@ static func touch_status_text(message: String) -> String:
 	return compact + "…" if not compact.is_empty() else status.left(25) + "…"
 
 
-static func touch_status_message(message: String, fallback: String, climate_alert: String, rumor_objective: String) -> String:
+static func context_hint(game: Node, touch_enabled: bool) -> String:
+	if not str(game.get("selected_building")).is_empty():
+		return "Toque p/ construir" if touch_enabled else "Clique no terreno para construir"
+	if str(game.get("current_layer")) == "cave":
+		return "Ações à direita" if touch_enabled else "Atacar, esquivar ou usar habilidade"
+	return "Toque para colher" if touch_enabled else "Clique em recurso para colher"
+
+
+static func touch_build_feedback(building_name: String, cost: String) -> String:
+	var selection := building_name
+	if not cost.is_empty():
+		selection += " · " + cost
+	return selection + "\nToque no terreno para colocar"
+
+
+static func touch_status_message(message: String, fallback: String, climate_alert: String, rumor_objective: String, build_feedback := "") -> String:
 	if not climate_alert.is_empty():
 		var climate_text := climate_alert if climate_alert.begins_with("Frio ") or climate_alert.begins_with("Calor ") else touch_status_text(climate_alert)
 		return climate_text + ("\n" + touch_status_text(rumor_objective) if not rumor_objective.is_empty() else "")
 	if not message.is_empty():
 		return touch_status_text(message)
+	if not build_feedback.is_empty():
+		return build_feedback
 	if not rumor_objective.is_empty():
 		return touch_status_text(rumor_objective)
 	return touch_status_text(fallback)

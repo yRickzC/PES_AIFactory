@@ -77,9 +77,15 @@ func refresh(game: Node) -> void:
 	var climate_alert := str(game.call("_factory_climate_alert_text", _touch_enabled))
 	var rumor_objective := str(game.call("_scout_rumor_objective_text", _touch_enabled))
 	if _touch_enabled:
-		status = HudLayout.touch_status_message(status, _context_hint(game), climate_alert, rumor_objective)
+		var selected_building := str(game.get("selected_building"))
+		var build_feedback := ""
+		if not selected_building.is_empty():
+			build_feedback = HudLayout.touch_build_feedback(str(game.call("_building_name", selected_building)), str(game.call("_cost_text", game.call("_building_cost", selected_building))))
+		if status.contains("selecionad"):
+			status = ""
+		status = HudLayout.touch_status_message(status, HudLayout.context_hint(game, true), climate_alert, rumor_objective, build_feedback)
 	else:
-		status = _context_hint(game) if status.is_empty() else status
+		status = HudLayout.context_hint(game, false) if status.is_empty() else status
 		if not climate_alert.is_empty():
 			status = climate_alert if status.is_empty() else status + "\n" + climate_alert
 		if not rumor_objective.is_empty():
@@ -355,13 +361,6 @@ func _refresh_build_buttons() -> void:
 		var bg := Color("806943") if selected_kind else Color("344b43")
 		var border := Color("ffe08f") if selected_kind else Color("9cae83")
 		button.add_theme_stylebox_override("normal", PanelStyle.make(bg, border))
-func _context_hint(game: Node) -> String:
-	var selected := str(game.get("selected_building"))
-	if not selected.is_empty():
-		return "Toque p/ construir" if _touch_enabled else "Clique no terreno para construir"
-	if str(game.get("current_layer")) == "cave":
-		return "Ações à direita" if _touch_enabled else "Atacar, esquivar ou usar habilidade"
-	return "Toque para colher" if _touch_enabled else "Clique em recurso para colher"
 func _on_move_direction(direction: Vector2) -> void:
 	if _game != null:
 		(_game.get_node("Player") as Node).call("set_touch_direction", direction)

@@ -28,16 +28,16 @@ Na revisão do 0.118, a grade móvel de construção apareceu inteira, mas os 12
 
 ### Produção
 
-- [ ] Substituir o resumo truncado da seleção por nome curto, custo e instrução de posicionamento na HUD touch.
-- [ ] Manter seleção visual do ícone ativo e mensagens de falta de recursos.
-- [ ] Preservar texto e tooltips no desktop sem alterar as receitas.
+- [x] Substituir o resumo truncado da seleção por nome curto, custo e instrução de posicionamento na HUD touch.
+- [x] Manter seleção visual do ícone ativo e mensagens de falta de recursos.
+- [x] Preservar texto e tooltips no desktop sem alterar as receitas.
 
 ### Verificação e entrega
 
-- [ ] Testar seleção, troca e cancelamento de construção em touch.
-- [ ] Confirmar que nome, custo e instrução cabem em 320×568, 390×844 e 480×320.
-- [ ] Confirmar que falta de material continua explicada e que o highlight acompanha a seleção.
-- [ ] Rodar a suíte completa, Graphify e Actions com exports Android/Web/Windows e Pages.
+- [x] Testar seleção, troca e cancelamento de construção em touch.
+- [ ] Confirmar visualmente que nome, custo e instrução cabem em 320×568, 390×844 e 480×320.
+- [x] Confirmar pela suíte que falta de material continua visível e que a mensagem muda ou some conforme a seleção.
+- [x] Rodar a suíte local completa (50 grupos) e atualizar Graphify; Actions com exports Android/Web/Windows e Pages aguardando o push do código.
 - [ ] Revisar a página publicada sem erros de runtime.
 
 ## Critério para passar
