@@ -9,6 +9,6 @@ O registro detalhado está dividido para manter cada arquivo fácil de revisar.
 
 ## Estado atual
 
-O 0.134 está em validação: 64 verificações locais cobrem fauna determinística nas cavernas de expedição, combate, captura, save v63 e migração v62. Exports Android/Web/Windows e publicação Pages aguardam o workflow após o push; o workspace local não tem templates de export nem Android SDK.
+O 0.134 está estável: 64 verificações locais e Actions `50821471021` passaram; Android/Web/Windows foram exportados e Pages publicado. `/`, `/wiki/` e `/jogo/` responderam HTTP 200; o canvas do jogo ficou visível em 1280×720 sem erros JavaScript. A faixa de caverna agora tem fauna determinística, captura, batalha e save v63 com migração v62. O 0.135 prepara a continuidade de fábricas planetárias enquanto o jogador está em outro corpo.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.

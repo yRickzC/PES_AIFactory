@@ -39,4 +39,5 @@ Levar ao subsolo a ecologia procedural já usada na superfície: animais passivo
 - [x] Ligar desenho, ataque, batalha, captura e resumo da expedição ao estado cavernícola.
 - [x] Persistir fauna restante por corpo em save v63; save v62 sem fauna inicializa o subsolo uma vez.
 - [x] Passar 64 verificações locais no Godot 4.7.2, incluindo posicionamento, captura, batalha, round-trip v63 e migração v62.
-- [ ] Confirmar exports e publicação pelo GitHub Actions. O workspace não tem templates de export do Godot nem Android SDK instalados.
+- [x] Actions `50821471021` passou o smoke test, as 64 verificações e exports Android/Web/Windows; Pages publicou o portal.
+- [x] `/`, `/wiki/` e `/jogo/` responderam HTTP 200. O jogo Web desenhou um canvas visível em 1280×720 sem erros JavaScript.
