@@ -9,6 +9,7 @@ const EXPEDITION_WORLD_SIZE: int = 80
 var planetary_expedition_active: bool = false
 var planetary_expedition_body_id: String = ""
 var planetary_expedition_home_position: Vector2 = Vector2.ZERO
+var planetary_expedition_home_layer: String = "surface"
 var planetary_expedition_return_reserved: bool = false
 var planetary_expedition_surface: Dictionary = {}
 var planetary_expedition_worlds: Dictionary = {}
@@ -19,6 +20,7 @@ func _generate_world() -> void:
 	super._generate_world()
 	planetary_expedition_active = false
 	planetary_expedition_body_id = ""
+	planetary_expedition_home_layer = "surface"
 	planetary_expedition_return_reserved = false
 	planetary_expedition_surface.clear()
 	planetary_expedition_worlds.clear()
@@ -67,6 +69,7 @@ func _deploy_planetary_capsule() -> bool:
 		status_message = str(status["message"])
 		return false
 	planetary_expedition_home_position = player.position
+	planetary_expedition_home_layer = current_layer if ["surface", "cave"].has(current_layer) else "surface"
 	planetary_expedition_body_id = body_id
 	planetary_expedition_return_reserved = true
 	planetary_expedition_active = true
@@ -103,10 +106,11 @@ func _return_from_planetary_expedition() -> bool:
 	ship_fuel -= EXPEDITION_RETURN_FUEL
 	planetary_expedition_active = false
 	planetary_expedition_return_reserved = false
-	current_layer = "surface"
+	current_layer = planetary_expedition_home_layer
 	player.position = planetary_expedition_home_position
 	player.call("set_touch_direction", Vector2.ZERO)
 	planetary_expedition_body_id = ""
+	planetary_expedition_home_layer = "surface"
 	planetary_expedition_surface.clear()
 	if is_instance_valid(planetary_expedition_ui):
 		planetary_expedition_ui.call("close")
@@ -280,7 +284,7 @@ func _serialize_planetary_expedition() -> Dictionary:
 		var body_id := str(body_id_variant)
 		var saved: Dictionary = planetary_expedition_worlds[body_id]
 		world_rows.append({"body_id": body_id, "deposits": (saved.get("deposits", []) as Array).duplicate(true)})
-	return {"worlds": world_rows, "active": planetary_expedition_active, "body_id": planetary_expedition_body_id, "home_player": [planetary_expedition_home_position.x, planetary_expedition_home_position.y], "mission_player": [player.position.x, player.position.y], "return_reserved": planetary_expedition_return_reserved}
+	return {"worlds": world_rows, "active": planetary_expedition_active, "body_id": planetary_expedition_body_id, "home_player": [planetary_expedition_home_position.x, planetary_expedition_home_position.y], "home_layer": planetary_expedition_home_layer, "mission_player": [player.position.x, player.position.y], "return_reserved": planetary_expedition_return_reserved}
 
 
 func _deserialize_planetary_expedition(payload: Dictionary, saved_version: int) -> void:
@@ -288,6 +292,7 @@ func _deserialize_planetary_expedition(payload: Dictionary, saved_version: int) 
 	planetary_expedition_surface.clear()
 	planetary_expedition_active = false
 	planetary_expedition_body_id = ""
+	planetary_expedition_home_layer = "surface"
 	planetary_expedition_return_reserved = false
 	if saved_version < 49:
 		return
@@ -321,12 +326,15 @@ func _deserialize_planetary_expedition(payload: Dictionary, saved_version: int) 
 	var body_id := str(saved.get("body_id", ""))
 	if not EXPEDITION_SURFACE_BODIES.has(body_id) or not ship_orbital or body_id != ship_current_body_id or not bool(surveyed_body_ids.get(body_id, false)) or not ship_modules.values().has("boarding_pod"):
 		return
+	var saved_home_layer := str(saved.get("home_layer", "surface"))
+	planetary_expedition_home_layer = saved_home_layer if ["surface", "cave"].has(saved_home_layer) else "surface"
 	var home_position: Variant = saved.get("home_player", [])
 	planetary_expedition_home_position = _cell_center(spawn_cell)
 	if home_position is Array and home_position.size() >= 2:
 		var candidate_home := Vector2(float(home_position[0]), float(home_position[1]))
 		var home_cell := _world_to_cell(candidate_home)
-		if home_cell.x >= 0 and home_cell.y >= 0 and home_cell.x < WORLD_SIZE and home_cell.y < WORLD_SIZE and int(terrain.get(home_cell, TERRAIN_WATER)) != TERRAIN_WATER:
+		var home_layer_walkable := planetary_expedition_home_layer == "cave" or int(terrain.get(home_cell, TERRAIN_WATER)) != TERRAIN_WATER
+		if home_cell.x >= 0 and home_cell.y >= 0 and home_cell.x < WORLD_SIZE and home_cell.y < WORLD_SIZE and home_layer_walkable:
 			planetary_expedition_home_position = candidate_home
 	var return_reserve := _ship_minimum_return_fuel(body_id)
 	if not bool(saved.get("return_reserved", false)) or return_reserve < 0 or ship_fuel < return_reserve + EXPEDITION_RETURN_FUEL:

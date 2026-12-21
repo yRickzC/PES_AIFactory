@@ -12,6 +12,28 @@ const INTERGALACTIC_SHIPMENT_HISTORY_LIMIT: int = 16
 var intergalactic_cargo_state: Dictionary = {}
 
 
+func _load_game() -> void:
+	super._load_game()
+	if _upgrade_legacy_guardian_rescue_ship():
+		call("_save_game")
+		status_message = "Nave de resgate recebeu scanner e cápsula de expedição."
+
+
+func _upgrade_legacy_guardian_rescue_ship() -> bool:
+	if not boss_defeated or not ship_orbital or ship_modules.size() != 4:
+		return false
+	var legacy_shape := {Vector2i.ZERO: "core", Vector2i.RIGHT: "hull", Vector2i.DOWN: "engine", Vector2i.LEFT: "tank"}
+	for cell in legacy_shape:
+		if str(ship_modules.get(cell, "")) != str(legacy_shape[cell]):
+			return false
+	var additions := {Vector2i.UP: "engine", Vector2i(0, -2): "boarding_pod", Vector2i(0, 2): "tank", Vector2i(0, 3): "engine", Vector2i(2, 0): "orbital_scanner"}
+	for cell in additions:
+		ship_modules[cell] = additions[cell]
+		ship_finishes[cell] = 0
+	ship_fuel += 2
+	return true
+
+
 func _advance_world_events(delta: float) -> void:
 	_sync_intergalactic_cargo_sighting()
 	super._advance_world_events(delta)

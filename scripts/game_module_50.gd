@@ -4,7 +4,7 @@ const PeriodicIndustry = preload("res://scripts/periodic_industry_catalog.gd")
 const WeaponCatalog = preload("res://scripts/player_weapon_catalog.gd")
 const WeaponCombat = preload("res://scripts/player_weapon_combat.gd")
 const PERIODIC_REFINING_MODE: String = "periodic_refining"
-const CURRENT_SAVE_VERSION: int = 60
+const CURRENT_SAVE_VERSION: int = 61
 
 
 func _load_game() -> void:

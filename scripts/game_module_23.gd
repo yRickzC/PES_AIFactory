@@ -37,9 +37,16 @@ func _try_grant_guardian_rescue_ship() -> bool:
 		Vector2i.RIGHT: "hull",
 		Vector2i.DOWN: "engine",
 		Vector2i.LEFT: "tank",
+		Vector2i.UP: "engine",
+		Vector2i(0, -2): "boarding_pod",
+		Vector2i(0, 2): "tank",
+		Vector2i(0, 3): "engine",
+		Vector2i(2, 0): "orbital_scanner",
 	}
-	ship_finishes = {Vector2i.ZERO: 0, Vector2i.RIGHT: 0, Vector2i.DOWN: 0, Vector2i.LEFT: 0}
-	ship_fuel = 3
+	ship_finishes.clear()
+	for cell in ship_modules:
+		ship_finishes[cell] = 0
+	ship_fuel = 5
 	ship_orbital = true
 	orbital_survey_unlocked = true
 	ship_current_body_id = SHIP_HOME_BODY_ID

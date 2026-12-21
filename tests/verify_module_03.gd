@@ -241,7 +241,7 @@ func _verify_core_03() -> bool:
 		return false
 	check_context["legacy_v7"] = JSON.parse_string(check_context["current_save_file"].get_as_text())
 	check_context["current_save_file"].close()
-	if not _expect(check_context["legacy_v7"] is Dictionary and int(check_context["legacy_v7"].get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current creature save should use version 31."):
+	if not _expect(check_context["legacy_v7"] is Dictionary and int(check_context["legacy_v7"].get("save_version", 0)) == CURRENT_SAVE_VERSION, "The current save should use the latest schema version."):
 		return false
 	check_context["legacy_v7"]["save_version"] = 7
 	check_context["legacy_inventory"] = check_context["legacy_v7"].get("inventory", {}).duplicate(true)
