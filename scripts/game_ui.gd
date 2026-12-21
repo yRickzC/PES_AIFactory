@@ -14,6 +14,7 @@ const VirtualStickScript = preload("res://scripts/virtual_stick.gd")
 const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 const SettingsControllerScript = preload("res://scripts/game_ui_settings_controller.gd")
 const ModalVisibility = preload("res://scripts/game_ui_modal_visibility.gd")
+const BuildShortcutScrollScript = preload("res://scripts/game_build_scroll.gd")
 const PLAYER_HP_MAX := 6
 var _game: Node
 var _root: Control
@@ -62,7 +63,6 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_on_settings_changed()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-
 func refresh(game: Node) -> void:
 	_game = game
 	if _top_status == null:
@@ -248,9 +248,9 @@ func toggle_events() -> void:
 		_root.move_child(_events_panel, _root.get_child_count() - 1)
 	refresh(_game)
 func _build_quickbar() -> void:
-	_hotbar_scroll = ScrollContainer.new()
+	_hotbar_scroll = BuildShortcutScrollScript.new()
 	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	_hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; _hotbar_scroll.scroll_deadzone = 10 if _touch_enabled else 0
 	_hotbar_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_hotbar_scroll)
 	_quickbar = HudLayout.create_build_container(_touch_enabled)
@@ -302,6 +302,7 @@ func _add_action_button(parent: Control, label: String, action: String, button_s
 
 func _add_build_button(label: String, kind: String) -> void:
 	var button := _button(label)
+	if _touch_enabled: button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.custom_minimum_size = Vector2(72.0, 44.0) if _touch_enabled else Vector2(60.0, 40.0); button.icon = HudIconArt.texture_for(kind)
 	button.pressed.connect(func(): _game.call("_select_building", kind))
 	button.text = HudIconArt.short_label(kind)

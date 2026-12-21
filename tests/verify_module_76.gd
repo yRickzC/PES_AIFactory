@@ -45,7 +45,7 @@ func _verify_core_46() -> bool:
 	var buttons_readable := not build_buttons.is_empty() and not action_buttons.is_empty()
 	for kind in build_buttons:
 		var button: Button = build_buttons[kind]
-		buttons_readable = buttons_readable and button.custom_minimum_size.x >= 72.0 and button.custom_minimum_size.y >= 44.0 and button.get_theme_font_size("font_size") >= 12
+		buttons_readable = buttons_readable and button.custom_minimum_size.x >= 72.0 and button.custom_minimum_size.y >= 44.0 and button.get_theme_font_size("font_size") >= 12 and button.mouse_filter == Control.MOUSE_FILTER_PASS
 	for action in action_buttons:
 		var button: Button = action_buttons[action]
 		buttons_readable = buttons_readable and button.get_theme_font_size("font_size") >= 13 and button.icon != null and not button.tooltip_text.is_empty()
