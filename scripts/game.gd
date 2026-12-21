@@ -1,4 +1,4 @@
-extends "res://scripts/game_module_53.gd"
+extends "res://scripts/game_module_54.gd"
 
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
 
