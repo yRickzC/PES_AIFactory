@@ -29,6 +29,8 @@ func _verify_core_49() -> bool:
 		gate_found = gate_found or str(edge.get("kind", "")) == "black_hole"
 	var vessel: Dictionary = game.call("_active_intergalactic_cargo_ship")
 	var route_ok := route == repeated_route and connected and gate_found and (route.get("production_chain", []) as Array) == ["iron_ore", "smelter", "iron_plate"] and bool(vessel.get("loaded", false)) and int((vessel.get("manifest", {}) as Dictionary).get("iron_plate", 0)) == 4
+	var initial_factory: Dictionary = game.call("_intergalactic_shipyard_status")
+	var production_ok := int(initial_factory.get("source_produced", 0)) == 4 and int(initial_factory.get("factory_ore_mined", 0)) == 4 and int(initial_factory.get("factory_plates_smelted", 0)) == 4 and int(initial_factory.get("factory_ore_remaining", 0)) > 0
 	game.call("_advance_world_events", 0.1)
 	var cross_event: Dictionary = _find_intergalactic_cargo_event(game, str(vessel.get("shipment_id", "")))
 	var event_ok := not cross_event.is_empty() and str(cross_event.get("route_id", "")) == str(route.get("id", ""))
@@ -43,7 +45,7 @@ func _verify_core_49() -> bool:
 		route_ui.open()
 		route_ui.call("refresh")
 		var cargo_text := str((route_ui.get("_cargo_label") as Label).text)
-		route_ui_ok = cargo_text.contains("G2") and cargo_text.contains("cinturão→estaleiro") and cargo_text.contains("demanda") and cargo_text.contains("casco")
+		route_ui_ok = cargo_text.contains("G2") and cargo_text.contains("cinturão→estaleiro") and cargo_text.contains("demanda") and cargo_text.contains("minério") and cargo_text.contains("fundidas") and cargo_text.contains("casco")
 	var compact_route_layout_ok := is_instance_valid(route_ui)
 	var layout_failures: Array[String] = []
 	if is_instance_valid(route_ui):
@@ -91,16 +93,46 @@ func _verify_core_49() -> bool:
 	game.set("intergalactic_cargo_state", {})
 	game.call("_deserialize_orbital_outpost", {"orbital_outpost": saved_outpost}, 60)
 	var restored_yard: Dictionary = game.call("_intergalactic_shipyard_status")
-	var save_ok := int(restored_yard.get("delivered_units", 0)) == 4 and int(restored_yard.get("repairs_completed", 0)) == 2
+	var save_ok := int(restored_yard.get("delivered_units", 0)) == 4 and int(restored_yard.get("repairs_completed", 0)) == 2 and int(restored_yard.get("factory_ore_mined", 0)) == 4 and int(restored_yard.get("factory_plates_smelted", 0)) == 4
 	game.set("world_day_count", 4)
+	var current_cycle := floori(float(game.call("_cargo_cycle_step")) / float((path.size() - 1) * 2))
+	var legacy_outpost := saved_outpost.duplicate(true)
+	var legacy_cargo: Dictionary = (legacy_outpost.get("intergalactic_cargo", {}) as Dictionary).duplicate(true)
+	legacy_cargo.erase("source_factory")
+	legacy_cargo["source_stock"] = 12
+	legacy_cargo["source_produced"] = 4
+	legacy_outpost["intergalactic_cargo"] = legacy_cargo
+	game.call("_deserialize_orbital_outpost", {"orbital_outpost": legacy_outpost}, 61)
+	var migrated_legacy_factory: Dictionary = game.call("_intergalactic_shipyard_status")
+	var legacy_migration_ok := int(migrated_legacy_factory.get("source_stock", -1)) == 0 and int(migrated_legacy_factory.get("factory_ore_mined", 0)) == 4 and int(migrated_legacy_factory.get("factory_plates_smelted", 0)) == 4 and int(migrated_legacy_factory.get("delivered_units", 0)) == 4
 	game.call("_deserialize_orbital_outpost", {"orbital_outpost": {}}, 59)
 	var migrated_state: Dictionary = game.get("intergalactic_cargo_state")
-	var current_cycle := floori(float(game.call("_cargo_cycle_step")) / float((path.size() - 1) * 2))
-	var migration_ok := int(migrated_state.get("last_departure_cycle", -1)) == current_cycle and int(migrated_state.get("delivered_units", -1)) == 0
+	var migration_factory: Dictionary = migrated_state.get("source_factory", {})
+	var migration_ok := int(migrated_state.get("last_departure_cycle", -1)) == current_cycle and int(migrated_state.get("delivered_units", -1)) == 0 and int(migrated_state.get("source_stock", -1)) == 0 and int(migration_factory.get("total_ore_mined", -1)) == 0
+	game.set("world_day_count", 0)
+	game.set("world_clock", 0.0)
+	var depleted_state: Dictionary = game.call("_new_intergalactic_cargo_state")
+	var depleted_factory: Dictionary = depleted_state.get("source_factory", {})
+	depleted_factory["ore_remaining"] = 0
+	depleted_state["source_factory"] = depleted_factory
+	game.set("intergalactic_cargo_state", depleted_state)
+	game.call("_sync_intergalactic_cargo_logistics")
+	var depleted_vessel: Dictionary = game.call("_active_intergalactic_cargo_ship")
+	var depleted_status: Dictionary = game.call("_intergalactic_shipyard_status")
+	var no_free_cargo := not bool(depleted_vessel.get("loaded", false)) and int(depleted_status.get("source_produced", -1)) == 0 and int(depleted_status.get("factory_ore_remaining", -1)) == 0
+	var partial_state: Dictionary = game.call("_new_intergalactic_cargo_state")
+	var partial_factory: Dictionary = partial_state.get("source_factory", {})
+	partial_factory["ore_remaining"] = 2
+	partial_state["source_factory"] = partial_factory
+	game.set("intergalactic_cargo_state", partial_state)
+	game.call("_sync_intergalactic_cargo_logistics")
+	var partial_vessel: Dictionary = game.call("_active_intergalactic_cargo_ship")
+	var partial_manifest: Dictionary = partial_vessel.get("manifest", {})
+	var partial_production_ok := bool(partial_vessel.get("loaded", false)) and int(partial_manifest.get("iron_plate", 0)) == 2 and int((game.call("_intergalactic_shipyard_status") as Dictionary).get("factory_ore_remaining", -1)) == 0
 	game.queue_free()
 	await process_frame
-	var result_summary := "(route=%s event=%s inspection=%s route_ui=%s layout=%s delivered=%s duplicate=%s save=%s migration=%s layout_failures=%s)" % [route_ok, event_ok, inspection_ok, route_ui_ok, compact_route_layout_ok, delivered_once, no_duplicate, save_ok, migration_ok, layout_failures]
-	if not _expect(route_ok and event_ok and inspection_ok and route_ui_ok and compact_route_layout_ok and delivered_once and no_duplicate and save_ok and migration_ok, "The cross-galaxy cargo ship should follow connected black-hole routes, expose its real production and destination, fit the route controls on narrow touch screens, deliver its plates once, persist yard repairs and avoid retroactive delivery on v59 saves %s." % result_summary):
+	var result_summary := "(route=%s production=%s event=%s inspection=%s route_ui=%s layout=%s delivered=%s duplicate=%s save=%s legacy=%s migration=%s exhausted=%s partial=%s layout_failures=%s)" % [route_ok, production_ok, event_ok, inspection_ok, route_ui_ok, compact_route_layout_ok, delivered_once, no_duplicate, save_ok, legacy_migration_ok, migration_ok, no_free_cargo, partial_production_ok, layout_failures]
+	if not _expect(route_ok and production_ok and event_ok and inspection_ok and route_ui_ok and compact_route_layout_ok and delivered_once and no_duplicate and save_ok and legacy_migration_ok and migration_ok and no_free_cargo and partial_production_ok, "The cross-galaxy cargo ship should follow connected black-hole routes, mine finite ore, smelt only available iron, expose the production chain, fit the route controls, deliver once, intercept cleanly and migrate saves without free cargo %s." % result_summary):
 		return false
 	var raider: Node = MAIN_SCENE.instantiate()
 	root.add_child(raider)

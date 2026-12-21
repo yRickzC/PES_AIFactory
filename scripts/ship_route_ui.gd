@@ -245,7 +245,7 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 	var intergalactic_location := str(bodies.get(intergalactic_body, {}).get("name", intergalactic_body))
 	if compact:
 		var local_status := "interceptado" if bool(vessel.get("intercepted", false)) else "destroço" if bool(vessel.get("disabled", false)) else "em rota" if loaded else "vazio"
-		_cargo_label.text = "Local %s · %d placas de ferro · cascos\nG2 %d · cinturão→estaleiro · demanda %d · Refinaria: combustível refinado %d" % [local_status, quantity, intergalactic_quantity, int(shipyard.get("shipyard_demand", 0)), fuel_cargo]
+		_cargo_label.text = "Local %s · %d placas de ferro · cascos\nG2 %d · cinturão→estaleiro · minério %d · fundidas %d · demanda %d\nRefinaria: combustível refinado %d" % [local_status, quantity, intergalactic_quantity, int(shipyard.get("factory_ore_remaining", 0)), int(shipyard.get("factory_plates_smelted", 0)), int(shipyard.get("shipyard_demand", 0)), fuel_cargo]
 		_cargo_label.custom_minimum_size.y = 44.0
 		_cargo_label.add_theme_font_size_override("font_size", 8)
 	else:
@@ -256,9 +256,9 @@ func _refresh_cargo_status(bodies: Dictionary) -> void:
 	elif not compact and bool(vessel.get("disabled", false)):
 		_cargo_label.text = "%s desabilitado · %d placas no destroço\nOrigem: %s → destino: %s\nHistórico: %s" % [str(route["ship_name"]), quantity, str(route["origin_name"]), str(route["destination_name"]), history]
 	elif not compact and loaded:
-		_cargo_label.text = "%s · %d placas de ferro\n%s: %s → %s: %s\nDemanda: %s\nRota: %s" % [str(route["ship_name"]), quantity, str(route["origin_facility"]), str(route["origin_name"]), str(route["destination_facility"]), str(route["destination_name"]), str(route["demand_reason"]), history]
+		_cargo_label.text = "%s · %d placas de ferro\n%s: %s → %s: %s\nMina: %d minério · %d fundidas · %d reserva · demanda %d\nRota: %s" % [str(route["ship_name"]), quantity, str(route["origin_facility"]), str(route["origin_name"]), str(route["destination_facility"]), str(route["destination_name"]), int(shipyard.get("factory_ore_remaining", 0)), int(shipyard.get("factory_plates_smelted", 0)), int(shipyard.get("source_stock", 0)), int(shipyard.get("shipyard_demand", 0)), history]
 	elif not compact:
-		_cargo_label.text = "%s vazio, retornando de %s\nHistórico: %s" % [str(route["ship_name"]), str(route["destination_name"]), history]
+		_cargo_label.text = "%s vazio · minério %d · fundidas %d · reserva %d\nDemanda %d · retorna de %s\nHistórico: %s" % [str(route["ship_name"]), int(shipyard.get("factory_ore_remaining", 0)), int(shipyard.get("factory_plates_smelted", 0)), int(shipyard.get("source_stock", 0)), int(shipyard.get("shipyard_demand", 0)), str(route["destination_name"]), history]
 	var inspections: Array = _game.get("ship_cargo_inspection_log")
 	if not compact and not inspections.is_empty():
 		var latest: Dictionary = inspections.back()

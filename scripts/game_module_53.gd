@@ -1,6 +1,7 @@
 extends "res://scripts/game_module_52.gd"
 
 const CargoTools = preload("res://scripts/intergalactic_cargo_tools.gd")
+const SourceFactory = preload("res://scripts/intergalactic_source_factory.gd")
 const INTERGALACTIC_CARGO_ID_PREFIX: String = "cargo_g2_"
 const INTERGALACTIC_PRODUCTION_PER_CYCLE: int = 4
 const INTERGALACTIC_SOURCE_CAPACITY: int = 24
@@ -114,6 +115,7 @@ func _new_intergalactic_cargo_state() -> Dictionary:
 		"seed": world_seed,
 		"source_stock": 0,
 		"source_produced": 0,
+		"source_factory": SourceFactory.initial_state(world_seed),
 		"shipyard_stock": 0,
 		"shipyard_demand": INTERGALACTIC_SHIPYARD_DEMAND,
 		"repairs_completed": 0,
@@ -139,8 +141,13 @@ func _queue_intergalactic_shipment(route: Dictionary, state: Dictionary, cycle: 
 	var path: Array = route.get("path", [])
 	var cycle_length := _intergalactic_cycle_length(route)
 	var produced := INTERGALACTIC_PRODUCTION_PER_CYCLE
-	var source_stock := mini(INTERGALACTIC_SOURCE_CAPACITY, int(state.get("source_stock", 0)) + produced)
-	state["source_produced"] = int(state.get("source_produced", 0)) + produced
+	var previous_stock := clampi(int(state.get("source_stock", 0)), 0, INTERGALACTIC_SOURCE_CAPACITY)
+	var factory_state := SourceFactory.clean_state(state.get("source_factory", {}), world_seed)
+	var factory_cycle := SourceFactory.process_cycle(factory_state, cycle, previous_stock, INTERGALACTIC_SOURCE_CAPACITY, INTERGALACTIC_PRODUCTION_PER_CYCLE)
+	factory_state = factory_cycle["state"]
+	var source_stock := mini(INTERGALACTIC_SOURCE_CAPACITY, previous_stock + int(factory_cycle.get("smelted", 0)))
+	state["source_factory"] = factory_state
+	state["source_produced"] = int(state.get("source_produced", 0)) + int(factory_cycle.get("smelted", 0))
 	var reserved := 0
 	var shipments: Dictionary = state.get("shipments", {})
 	for shipment_variant in shipments.values():
@@ -283,9 +290,14 @@ func _active_intergalactic_cargo_ship() -> Dictionary:
 
 func _intergalactic_shipyard_status() -> Dictionary:
 	var state := _intergalactic_cargo_data()
+	var factory: Dictionary = state.get("source_factory", {})
 	return {
 		"source_stock": int(state.get("source_stock", 0)),
 		"source_produced": int(state.get("source_produced", 0)),
+		"factory_ore_remaining": int(factory.get("ore_remaining", 0)),
+		"factory_ore_buffer": int(factory.get("ore_buffer", 0)),
+		"factory_ore_mined": int(factory.get("total_ore_mined", 0)),
+		"factory_plates_smelted": int(factory.get("total_plates_smelted", 0)),
 		"shipyard_stock": int(state.get("shipyard_stock", 0)),
 		"shipyard_demand": int(state.get("shipyard_demand", INTERGALACTIC_SHIPYARD_DEMAND)),
 		"repairs_completed": int(state.get("repairs_completed", 0)),
@@ -365,8 +377,19 @@ func _deserialize_orbital_outpost(payload: Dictionary, saved_version: int) -> vo
 		intergalactic_cargo_state["last_departure_cycle"] = current_cycle
 		return
 	intergalactic_cargo_state = _new_intergalactic_cargo_state()
-	intergalactic_cargo_state["source_stock"] = clampi(int(saved_cargo.get("source_stock", 0)), 0, INTERGALACTIC_SOURCE_CAPACITY)
-	intergalactic_cargo_state["source_produced"] = maxi(0, int(saved_cargo.get("source_produced", 0)))
+	var saved_factory: Variant = saved_cargo.get("source_factory", {})
+	var has_saved_factory: bool = saved_cargo.has("source_factory") and saved_factory is Dictionary
+	var saved_produced := maxi(0, int(saved_cargo.get("source_produced", 0)))
+	var saved_departure := maxi(-1, int(saved_cargo.get("last_departure_cycle", current_cycle)))
+	if has_saved_factory:
+		intergalactic_cargo_state["source_factory"] = SourceFactory.clean_state(saved_factory, world_seed)
+		intergalactic_cargo_state["source_stock"] = clampi(int(saved_cargo.get("source_stock", 0)), 0, INTERGALACTIC_SOURCE_CAPACITY)
+		intergalactic_cargo_state["source_produced"] = saved_produced
+	else:
+		var migrated_factory := SourceFactory.migrate_legacy(world_seed, saved_produced, saved_departure)
+		intergalactic_cargo_state["source_factory"] = migrated_factory
+		intergalactic_cargo_state["source_stock"] = 0
+		intergalactic_cargo_state["source_produced"] = int(migrated_factory.get("total_plates_smelted", 0))
 	intergalactic_cargo_state["shipyard_stock"] = clampi(int(saved_cargo.get("shipyard_stock", 0)), 0, INTERGALACTIC_SHIPYARD_REPAIR_COST - 1)
 	intergalactic_cargo_state["shipyard_demand"] = clampi(int(saved_cargo.get("shipyard_demand", INTERGALACTIC_SHIPYARD_DEMAND)), 0, INTERGALACTIC_SHIPYARD_DEMAND)
 	intergalactic_cargo_state["repairs_completed"] = maxi(0, int(saved_cargo.get("repairs_completed", 0)))
