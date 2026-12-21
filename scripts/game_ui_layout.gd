@@ -26,16 +26,14 @@ static func responsive_layout(viewport_size: Vector2, display_size: Vector2, tou
 	return layout
 
 
-static func touch_build_columns(display_size: Vector2, touch_enabled: bool) -> int:
-	if not touch_enabled:
-		return 12
-	return 6 if display_size.x >= 360.0 and display_size.y <= 500.0 else 4
+static func touch_build_columns(_display_size: Vector2, _touch_enabled: bool) -> int:
+	return 12
 
 
 static func create_build_container(touch_enabled: bool) -> Container:
 	if touch_enabled:
 		var grid := GridContainer.new()
-		grid.columns = 4
+		grid.columns = 12
 		grid.add_theme_constant_override("h_separation", 3)
 		grid.add_theme_constant_override("v_separation", 3)
 		return grid
@@ -56,14 +54,22 @@ static func apply_rects(controls: Dictionary, layout: Dictionary) -> void:
 			var grid: Node = control.get_child(0)
 			if grid is GridContainer:
 				grid.columns = int(layout.get("build_columns", 4))
-				var separator := 3.0
-				var cell_width := (rect.size.x - separator * float(grid.columns - 1)) / float(grid.columns)
 				for button in grid.get_children():
 					if button is Button:
-						button.custom_minimum_size = Vector2(cell_width, float(layout.get("build_button_height", 48.0)))
-						button.add_theme_font_size_override("font_size", 10 if cell_width < 78.0 else 12)
-						button.add_theme_constant_override("icon_max_width", roundi(minf(18.0, cell_width * 0.3)))
-						button.text = str(button.get_meta("short_label", button.text)) if cell_width >= 78.0 else ""
+						var button_height := float(layout.get("build_button_height", 48.0))
+						var scrollable_touch := bool(layout.get("build_scrollable", false))
+						if scrollable_touch:
+							button.custom_minimum_size = Vector2(72.0, button_height)
+							button.add_theme_font_size_override("font_size", 12)
+							button.add_theme_constant_override("icon_max_width", 18)
+							button.text = str(button.get_meta("short_label", button.text))
+						else:
+							var separator := 3.0
+							var cell_width := (rect.size.x - separator * float(grid.columns - 1)) / float(grid.columns)
+							button.custom_minimum_size = Vector2(cell_width, button_height)
+							button.add_theme_font_size_override("font_size", 10 if cell_width < 78.0 else 12)
+							button.add_theme_constant_override("icon_max_width", roundi(minf(18.0, cell_width * 0.3)))
+							button.text = str(button.get_meta("short_label", button.text)) if cell_width >= 78.0 else ""
 						for state in ["normal", "hover", "pressed"]:
 							var style := button.get_theme_stylebox(state) as StyleBoxFlat
 							if style != null:
@@ -101,8 +107,8 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var touch_landscape := touch_enabled and (landscape_override if build_columns_override > 0 else width > height)
 	var build_columns := build_columns_override if build_columns_override > 0 else touch_build_columns(Vector2(width, height), touch_enabled)
-	var build_rows := ceili(12.0 / float(build_columns))
-	var compact_landscape := touch_landscape and build_columns == 6
+	var build_rows := 1 if touch_enabled else ceili(12.0 / float(build_columns))
+	var compact_landscape := touch_landscape and height <= 360.0
 	var build_button_height := 44.0 if compact_landscape else 48.0 if touch_enabled else 60.0
 	var buildbar_height := build_rows * build_button_height + (build_rows - 1) * (3.0 if touch_enabled else 0.0)
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(1000.0, width - margin * 2.0)
@@ -166,6 +172,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		"settings": settings,
 		"buildbar": buildbar,
 		"build_columns": build_columns,
+		"build_scrollable": touch_enabled,
 		"build_button_height": build_button_height,
 		"touch_landscape": touch_landscape,
 		"hotbar": hotbar,

@@ -249,7 +249,7 @@ func toggle_events() -> void:
 	refresh(_game)
 func _build_quickbar() -> void:
 	_hotbar_scroll = ScrollContainer.new()
-	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if _touch_enabled else ScrollContainer.SCROLL_MODE_AUTO
+	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	_hotbar_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_hotbar_scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	_root.add_child(_hotbar_scroll)

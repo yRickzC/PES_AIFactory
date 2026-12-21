@@ -51,7 +51,7 @@ func _verify_core_46() -> bool:
 		buttons_readable = buttons_readable and button.get_theme_font_size("font_size") >= 13 and button.icon != null and not button.tooltip_text.is_empty()
 	var buildbar: ScrollContainer = ui.get("_hotbar_scroll")
 	var quickbar: Container = ui.get("_quickbar")
-	var toolbar_layouts_ok := quickbar is GridContainer and build_buttons.size() == 12 and buildbar.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED
+	var toolbar_layouts_ok := quickbar is GridContainer and build_buttons.size() == 12 and buildbar.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
 	var toolbar_layout_failures: Array[String] = []
 	if quickbar is GridContainer:
 		for viewport_size in sizes:
@@ -59,14 +59,14 @@ func _verify_core_46() -> bool:
 			NarrowHudLayout.apply_rects({"buildbar": buildbar}, layout)
 			await process_frame
 			var bar_rect: Rect2 = layout["buildbar"]
-			var sample_ok: bool = quickbar.columns == int(layout["build_columns"]) and bar_rect.position.x >= 0.0 and bar_rect.end.x <= viewport_size.x and bar_rect.end.y <= viewport_size.y and (layout["hotbar"] as Rect2).position.y >= (layout["buildbar"] as Rect2).end.y
+			var sample_ok: bool = quickbar.columns == 12 and buildbar.get_h_scroll_bar().max_value > 0.0 and bar_rect.position.x >= 0.0 and bar_rect.end.x <= viewport_size.x and bar_rect.end.y <= viewport_size.y and (layout["hotbar"] as Rect2).position.y >= (layout["buildbar"] as Rect2).end.y
 			if not sample_ok:
 				toolbar_layout_failures.append("%s bar=%s expected=%s hotbar=%s columns=%d" % [viewport_size, bar_rect, layout["buildbar"], layout["hotbar"], quickbar.columns])
 			toolbar_layouts_ok = toolbar_layouts_ok and sample_ok
 			for button_variant in build_buttons.values():
 				var build_button: Control = button_variant
 				var build_rect := Rect2(build_button.position, build_button.size)
-				var button_fits := build_rect.position.x >= 0.0 and build_rect.end.x <= bar_rect.size.x and build_rect.position.y >= 0.0 and build_rect.end.y <= bar_rect.size.y
+				var button_fits := build_rect.size.x >= 72.0 and build_rect.size.y >= 44.0 and build_rect.position.y >= 0.0 and build_rect.end.y <= bar_rect.size.y and not (button_variant as Button).text.is_empty()
 				if not button_fits:
 					toolbar_layout_failures.append("%s button=%s rect=%s bar=%s" % [viewport_size, (button_variant as Button).text, build_rect, bar_rect])
 				toolbar_layouts_ok = toolbar_layouts_ok and button_fits
