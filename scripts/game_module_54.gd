@@ -1,13 +1,18 @@
 extends "res://scripts/game_module_53.gd"
 
 const SHIPYARD_DEPOT_RANGE: int = 3
+const REMOTE_FACTORY_TICK_SECONDS: float = 1.0
 
 var shipyard_supply_anchor: Vector2i = Vector2i(-1, -1)
+var _remote_factory_tick_timer: float = 0.0
+var _remote_factory_simulating: bool = false
 
 
 func _generate_world() -> void:
 	super._generate_world()
 	shipyard_supply_anchor = Vector2i(-1, -1)
+	_remote_factory_tick_timer = 0.0
+	_remote_factory_simulating = false
 
 
 func _open_ship_workshop(pad_cell: Vector2i) -> void:
@@ -160,3 +165,191 @@ func _build_ship_module(cell: Vector2i, kind: String) -> void:
 		return
 	if not transfers.is_empty():
 		status_message += " Materiais de depósito local usados."
+
+
+func _advance_factory(delta: float) -> void:
+	super._advance_factory(delta)
+	if _remote_factory_simulating or delta <= 0.0:
+		return
+	_remote_factory_tick_timer += delta
+	if _remote_factory_tick_timer < REMOTE_FACTORY_TICK_SECONDS:
+		return
+	var elapsed := _remote_factory_tick_timer
+	_remote_factory_tick_timer = 0.0
+	var body_ids := _inactive_factory_world_ids()
+	if body_ids.is_empty():
+		return
+	_remote_factory_simulating = true
+	for body_id in body_ids:
+		_advance_remote_factory_body(body_id, elapsed)
+	_remote_factory_simulating = false
+
+
+func _inactive_factory_world_ids() -> Array[String]:
+	var body_ids: Array[String] = []
+	for body_id_variant in planetary_expedition_worlds.keys():
+		var body_id := str(body_id_variant)
+		if not EXPEDITION_SURFACE_BODIES.has(body_id):
+			continue
+		if body_id == planetary_expedition_body_id and _on_planetary_surface():
+			continue
+		var state: Dictionary = planetary_expedition_worlds[body_id]
+		var factory_rows: Variant = state.get("factory_buildings", [])
+		if body_id == planetary_expedition_body_id and planetary_expedition_active and not planetary_expedition_surface.is_empty():
+			factory_rows = _serialize_remote_factory_buildings(planetary_expedition_surface.get("buildings", {}))
+		if factory_rows is Array and not factory_rows.is_empty():
+			body_ids.append(body_id)
+	body_ids.sort()
+	return body_ids
+
+
+func _advance_remote_factory_body(body_id: String, delta: float) -> void:
+	var previous := {
+		"body_id": planetary_expedition_body_id,
+		"surface": planetary_expedition_surface,
+		"cavern": planetary_expedition_cavern,
+		"active": planetary_expedition_active,
+		"layer": planetary_expedition_layer,
+		"current_layer": current_layer,
+		"inventory": inventory,
+		"status": status_message,
+	}
+	var is_loaded_surface := bool(previous["active"]) and str(previous["body_id"]) == body_id and not (str(previous["current_layer"]) == "expedition" and str(previous["layer"]) == "surface")
+	planetary_expedition_body_id = body_id
+	if not is_loaded_surface:
+		var report := _get_orbital_survey_report(body_id)
+		if report.is_empty():
+			_restore_remote_factory_context(previous)
+			return
+		var generator = PlanetaryExpeditionWorld.new()
+		planetary_expedition_surface = generator.generate(world_seed, body_id, str(report.get("body_class", "moon")), report, EXPEDITION_WORLD_SIZE)
+		_apply_saved_planetary_deposits()
+		_apply_saved_planetary_factory()
+	planetary_expedition_active = true
+	planetary_expedition_layer = "surface"
+	current_layer = "expedition"
+	var state: Dictionary = planetary_expedition_worlds.get(body_id, {})
+	inventory = _normalize_remote_factory_stock(state.get("factory_stock", {}))
+	_advance_planetary_factory_surface(delta)
+	state = (planetary_expedition_worlds.get(body_id, {}) as Dictionary).duplicate(true)
+	state["deposits"] = _serialize_remote_factory_deposits(planetary_expedition_surface.get("resources", {}))
+	state["factory_buildings"] = _serialize_remote_factory_buildings(planetary_expedition_surface.get("buildings", {}))
+	state["lava_foundations"] = _serialize_remote_lava_foundations(planetary_expedition_surface.get("lava_foundations", {}))
+	state["factory_stock"] = _normalize_remote_factory_stock(inventory)
+	planetary_expedition_worlds[body_id] = state
+	_restore_remote_factory_context(previous)
+
+
+func _restore_remote_factory_context(previous: Dictionary) -> void:
+	planetary_expedition_body_id = str(previous.get("body_id", ""))
+	planetary_expedition_surface = previous.get("surface", {})
+	planetary_expedition_cavern = previous.get("cavern", {})
+	planetary_expedition_active = bool(previous.get("active", false))
+	planetary_expedition_layer = str(previous.get("layer", "surface"))
+	current_layer = str(previous.get("current_layer", "surface"))
+	inventory = previous.get("inventory", {})
+	status_message = str(previous.get("status", ""))
+
+
+func _serialize_remote_factory_deposits(value: Variant) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	if not value is Dictionary:
+		return rows
+	for cell_variant in value:
+		var cell: Vector2i = cell_variant
+		var deposit: Dictionary = value[cell]
+		rows.append({"x": cell.x, "y": cell.y, "kind": str(deposit.get("kind", "")), "remaining": clampi(int(deposit.get("remaining", 0)), 0, 1000000), "maximum": clampi(int(deposit.get("maximum", 1)), 1, 1000000)})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["y"]) < int(b["y"]) if int(a["y"]) != int(b["y"]) else int(a["x"]) < int(b["x"])
+	)
+	return rows
+
+
+func _normalize_remote_factory_stock(value: Variant) -> Dictionary:
+	var stock: Dictionary = {}
+	if not value is Dictionary:
+		return stock
+	for item_variant in value:
+		var item := str(item_variant)
+		var count := clampi(int(value[item_variant]), 0, 1000000)
+		if STORAGE_ITEM_KINDS.has(item) and count > 0:
+			stock[item] = count
+	return stock
+
+
+func _save_active_planetary_surface() -> void:
+	super._save_active_planetary_surface()
+	if not planetary_expedition_active or planetary_expedition_surface.is_empty():
+		return
+	var state: Dictionary = planetary_expedition_worlds.get(planetary_expedition_body_id, {}).duplicate(true)
+	state["factory_stock"] = _normalize_remote_factory_stock(state.get("factory_stock", {}))
+	planetary_expedition_worlds[planetary_expedition_body_id] = state
+
+
+func _serialize_planetary_expedition() -> Dictionary:
+	var payload := super._serialize_planetary_expedition()
+	var rows: Array = payload.get("worlds", [])
+	for row_variant in rows:
+		if not row_variant is Dictionary:
+			continue
+		var row: Dictionary = row_variant
+		var state: Dictionary = planetary_expedition_worlds.get(str(row.get("body_id", "")), {})
+		row["factory_stock"] = _normalize_remote_factory_stock(state.get("factory_stock", {}))
+	payload["worlds"] = rows
+	return payload
+
+
+func _deserialize_planetary_expedition(payload: Dictionary, saved_version: int) -> void:
+	var expedition: Variant = payload.get("planetary_expedition", {})
+	var rows: Array = expedition.get("worlds", []) if expedition is Dictionary else []
+	super._deserialize_planetary_expedition(payload, saved_version)
+	if saved_version < 64:
+		return
+	for row_variant in rows:
+		if not row_variant is Dictionary:
+			continue
+		var row: Dictionary = row_variant
+		var body_id := str(row.get("body_id", ""))
+		if not EXPEDITION_SURFACE_BODIES.has(body_id):
+			continue
+		var state: Dictionary = planetary_expedition_worlds.get(body_id, {}).duplicate(true)
+		state["factory_stock"] = _normalize_remote_factory_stock(row.get("factory_stock", {}))
+		planetary_expedition_worlds[body_id] = state
+
+
+func _collect_storage_depot(cell: Vector2i) -> void:
+	if not planetary_expedition_active:
+		super._collect_storage_depot(cell)
+		return
+	var nested_factory_context := current_layer == "surface"
+	var previous: Dictionary = {} if nested_factory_context else _enter_planetary_factory_context()
+	var collected := 0
+	if buildings.has(cell) and str(buildings[cell].get("kind", "")) == "storage_depot":
+		var state: Dictionary = planetary_expedition_worlds.get(planetary_expedition_body_id, {}).duplicate(true)
+		var stock := _normalize_remote_factory_stock(state.get("factory_stock", {}))
+		for item_variant in stock:
+			var item := str(item_variant)
+			var count := int(stock[item])
+			inventory[item] = int(inventory.get(item, 0)) + count
+			collected += count
+		state["factory_stock"] = {}
+		planetary_expedition_worlds[planetary_expedition_body_id] = state
+	super._collect_storage_depot(cell)
+	if not nested_factory_context:
+		_leave_planetary_factory_context(previous)
+	if collected > 0:
+		status_message = "Recolhidos %d itens da fábrica deste corpo." % collected
+
+
+func _expedition_factory_summary() -> String:
+	var summary := super._expedition_factory_summary()
+	if not planetary_expedition_active:
+		return summary
+	var state: Dictionary = planetary_expedition_worlds.get(planetary_expedition_body_id, {})
+	var stock := _normalize_remote_factory_stock(state.get("factory_stock", {}))
+	var count := 0
+	for value in stock.values():
+		count += int(value)
+	if count <= 0:
+		return summary
+	return "%s · %d itens prontos no depósito local" % [summary, count]

@@ -145,6 +145,14 @@ func _advance_factory(delta: float) -> void:
 		super._advance_factory(delta)
 		return
 	super._advance_factory(delta)
+	_advance_planetary_factory_surface(delta)
+	_remote_factory_ui_timer += delta
+	if _remote_factory_ui_timer >= REMOTE_FACTORY_UI_REFRESH_SECONDS:
+		_remote_factory_ui_timer = 0.0
+		_refresh_planetary_factory_ui()
+
+
+func _advance_planetary_factory_surface(delta: float) -> void:
 	var previous := _enter_planetary_factory_context()
 	var powered_consumers := _advance_power_grid(delta)
 	var cells: Array = buildings.keys()
@@ -163,10 +171,6 @@ func _advance_factory(delta: float) -> void:
 			continue
 		_advance_factory_processing(cell, building, kind, delta)
 	_leave_planetary_factory_context(previous)
-	_remote_factory_ui_timer += delta
-	if _remote_factory_ui_timer >= REMOTE_FACTORY_UI_REFRESH_SECONDS:
-		_remote_factory_ui_timer = 0.0
-		_refresh_planetary_factory_ui()
 
 
 func is_walkable(world_position: Vector2) -> bool:
