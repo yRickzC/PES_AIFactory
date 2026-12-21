@@ -31,4 +31,5 @@ Fazer o jogo Web funcionar como jogo touch em retrato: câmera próxima, comando
 - [x] Inspecionar a página publicada com Playwright em touch real emulado nos retratos 390×844, 320×568 e paisagem 844×390; confirmar joystick e reproduzir HUD estreito, ações apertadas e escala distante.
 - [x] Implementar detecção touch no Web, atalhos superiores em duas colunas, ações somente com ícones, zoom mobile 20% maior e bootstrap de HUD separado para manter `game_module_17.gd` abaixo de 400 linhas.
 - [x] As 63 verificações locais passaram; layout e alvos foram cobertos em 320×568 e 390×844.
-- [ ] Validar a página publicada e os exports após Actions.
+- [x] Actions `50813966530` passou as 63 verificações, exportou Android/Web/Windows e publicou Pages.
+- [x] A página `/jogo/` foi revisada em 1280×720, 390×844 e 320×568. O canvas abriu em todos os tamanhos e o navegador não registrou erros JavaScript.
