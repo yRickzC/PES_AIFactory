@@ -364,7 +364,8 @@ O quadro acompanha tarefas pequenas, verificáveis e ligadas a uma versão. Não
 - [x] 0.95 — segunda arma craftável com habilidade distinta e resposta limitada do guardião a esquivas repetidas. Estável no código `340ddd2`, Actions `50581701682`; [`update-0.95-armas-e-habilidades.md`](update-0.95-armas-e-habilidades.md).
 - [x] 0.96–0.97 — registro histórico de equipamento usado no combate entre instâncias; o combate offline com entidades do jogo continua sendo a cobertura desejada. Códigos `019dce5` / `34b7a14`.
 - [x] 0.126 — oficina orbital com custos por origem, prontidão, montagem e expedição lunar a partir de um checkpoint. 57 verificações; Actions #315 publicou Android/Web/Windows e Pages; código `850ec53`.
-- [ ] 0.127 — provar a produção e entrega dos materiais, montagem e expedição lunar numa só partida iniciada vazia. Plano: [`update-0.127-rota-industrial-da-nave.md`](update-0.127-rota-industrial-da-nave.md).
+- [x] 0.127 — produção dos materiais, montagem e expedição lunar numa só partida iniciada vazia; 58 verificações e Actions #317 passaram. Plano: [`update-0.127-rota-industrial-da-nave.md`](update-0.127-rota-industrial-da-nave.md).
+- [ ] 0.128 — testar veios de superfície/caverna nos seis corpos exploráveis, o isolamento entre corpos e o save/load após mineração. Plano: [`update-0.128-veios-multicorpo.md`](update-0.128-veios-multicorpo.md).
 - [ ] Antes de 1.0 — concluir cidades, relações, profissões, trabalho na fábrica e rotas morais de coerção, fuga e sabotagem.
 - [ ] Antes de 1.0 — ampliar o mundo procedural para planetas e luas habitáveis/inóspitos, biomas e camadas sincronizadas com veios equivalentes de superfície e caverna.
 - [ ] Antes de 1.0 — incluir clima térmico por planeta; máquinas incompatíveis devem parar até serem protegidas ou aquecidas por uma rede de aquecedores.

@@ -31,8 +31,8 @@ Provar uma única partida offline, iniciada sem itens nem construções, que usa
 - [x] Provar a produção das quantidades requeridas sem estoque de teste injetado.
 - [x] Confirmar máquinas e correias nas linhas de produção e a coleta dos materiais no inventário, sem injetar estoque de teste.
 - [x] Completar a rota de montagem, lançamento, Lua, mineração, save/load e retorno usando os controles reais das oficinas.
-- [ ] Revisar a publicação em 1280×720, 390×844 e 480×320 na auditoria final; este pacote não altera a interface.
-- [x] Passar os 58 grupos locais; o workflow Android/Web/Windows e Pages fica pendente do push de código.
+- [x] Revisar a publicação em 1280×720, 390×844 e 480×320: portal/wiki/jogo abriram sem erro JavaScript; a mochila abriu por toque no mobile, e no desktop a coleta de um recurso seguida de drag-and-drop moveu o item da hotbar para a grade.
+- [x] Passar os 58 grupos locais; Actions #317 (`50773523764`) publicou Android, Web, Windows e Pages após o push de código `163bf0c`.
 
 ## Critério para passar
 

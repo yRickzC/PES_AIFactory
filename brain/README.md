@@ -9,7 +9,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 ## Estado atual
 
 - O jogo desejado é offline e single-player. Entidades com aparência de jogador são NPCs ou adversários controlados pelo jogo.
-- 0.126 estável: 57 verificações locais passaram e Actions #315 publicou Android, Web, Windows e Pages. A oficina orbital mostra custos por origem e prontidão de voo; uma nave modular completou a viagem lunar e voltou a partir de um checkpoint. O 0.127 vai provar a mesma rota contínua desde uma partida vazia.
+- 0.127 estável: 58 verificações locais passaram e Actions #317 publicou Android, Web, Windows e Pages. Uma partida vazia produziu os materiais, montou a nave, chegou à Lua, minerou, salvou/carregou e voltou. A revisão Web confirmou mochila arrastável no desktop e abertura por toque no mobile; a auditoria ponta a ponta do escopo continua.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 
