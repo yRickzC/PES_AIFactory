@@ -1,7 +1,7 @@
 # Graph Report - workspace  (2026-12-21)
 
 ## Corpus Check
-- 148 files · ~131,645 words
+- 148 files · ~131,652 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 708 file(s) not represented in the graph (top: .import 265, .gd 220, .uid 219)
 - WARNING: 708 of 1149 files seen (62%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
@@ -12,7 +12,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4d0e20f7`
+- Built from commit: `774f0fd2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - Update 0.19 — Montadora de circuitos
 - Android App Bundle
 - Quadro de tarefas
-- Update 0.131 — Fauna nas expedições planetárias
+- Update 0.131 — Origem e progressão de companheiros por corpo
 - Update 0.28 — Saída automática do depósito
 - Propostas e riscos do assistente
 - Update 0.6 — Expansão da vila e defesa
@@ -230,9 +230,9 @@ Nodes (3): Android App Bundle, Google Play Store, Android release key
 Cohesion: 0.04
 Nodes (49): Arte e áudio, Auditoria de cobertura para 1.0, Backlog depois de 0.6, Design, Documentação, Documentação, Documentação, Documentação (+41 more)
 
-### Community 9 - "Update 0.131 — Fauna nas expedições planetárias"
+### Community 9 - "Update 0.131 — Origem e progressão de companheiros por corpo"
 Cohesion: 0.25
-Nodes (7): Critérios de saída, Decisões, Escopo, Fora deste pacote, Objetivo, Origem, Update 0.131 — Fauna nas expedições planetárias
+Nodes (7): Critérios de saída, Decisões, Escopo, Fora deste pacote, Objetivo, Origem, Update 0.131 — Origem e progressão de companheiros por corpo
 
 ### Community 10 - "Update 0.28 — Saída automática do depósito"
 Cohesion: 0.18
@@ -791,16 +791,16 @@ Nodes (5): Afinidades e progressão, Amuleto de vínculo, Escopo fechado, HUD, c
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes-0.1-a-0.29.md`?**
-  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Visão do jogo` be split into smaller, more focused modules?**
   _Cohesion score 0.05 - nodes in this community are weakly interconnected._
 - **Should `Update 0.19 — Montadora de circuitos` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `Quadro de tarefas` be split into smaller, more focused modules?**
+  _Cohesion score 0.04081632653061224 - nodes in this community are weakly interconnected._
