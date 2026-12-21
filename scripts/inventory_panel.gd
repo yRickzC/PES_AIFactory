@@ -31,7 +31,6 @@ var _selected_slot: int = -1
 var _layout_signature: String = ""
 var _selected_recipe_action := "craft_pickaxe"
 
-
 func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void:
 	_game = game
 	_touch_enabled = touch_enabled
@@ -162,10 +161,8 @@ func setup(game: Node, touch_enabled: bool, display_width: float = -1.0) -> void
 	_select_recipe(_selected_recipe_action)
 	refresh_inventory()
 
-
 static func uses_stacked_layout(display_width: float) -> bool:
 	return display_width <= 380.0
-
 
 func configure_panel_width(panel_width: float) -> void:
 	_panel_width_hint = maxf(1.0, panel_width)
@@ -173,7 +170,6 @@ func configure_panel_width(panel_width: float) -> void:
 		_title_label.visible = not (_touch_enabled and _panel_width_hint < 260.0)
 	if _grid != null:
 		refresh_inventory()
-
 
 func _toggle_page() -> void:
 	var show_recipes := not _recipe_page.visible
@@ -183,7 +179,6 @@ func _toggle_page() -> void:
 	_view_toggle.tooltip_text = "Voltar ao inventário" if show_recipes else "Abrir receitas"
 	if not show_recipes:
 		refresh_inventory()
-
 
 func _build_equipment_preview(parent: Control) -> void:
 	var side := VBoxContainer.new()
@@ -203,7 +198,6 @@ func _build_equipment_preview(parent: Control) -> void:
 	_equipment_panel.call("setup", _game, _touch_enabled, self)
 	side.add_child(_equipment_panel)
 
-
 func _build_crafting(parent: Control) -> void:
 	var craft := VBoxContainer.new()
 	craft.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -211,22 +205,18 @@ func _build_crafting(parent: Control) -> void:
 	parent.add_child(craft)
 	_recipe_book.call("build_preview", craft)
 
-
 func _on_recipe_pressed(action: String) -> void:
 	_select_recipe(action)
 	if _recipe_page.visible:
 		_toggle_page()
 	action_requested.emit(action)
 
-
 func _select_recipe(action: String) -> void:
 	_selected_recipe_action = action
 	_recipe_book.call("select_recipe", action)
 
-
 func open() -> void:
 	refresh_inventory()
-
 
 func refresh_inventory() -> void:
 	if _game == null or _grid == null:
@@ -266,12 +256,10 @@ func refresh_inventory() -> void:
 	else:
 		_update_summary(inventory)
 
-
 func _add_slot(parent_grid: GridContainer, index: int, layout: Array, item_slot_side: float) -> void:
 	var slot: Button = InventorySlotScript.new()
 	slot.call("bind", self, index, layout[index], index == _selected_slot, _touch_enabled, item_slot_side)
 	parent_grid.add_child(slot)
-
 
 func _slot_view_width() -> float:
 	if _panel_width_hint > 0.0:
@@ -282,17 +270,14 @@ func _slot_view_width() -> float:
 		return minf(420.0 if _touch_enabled else 780.0, maxf(1.0, get_viewport_rect().size.x - 20.0))
 	return 320.0 if _touch_enabled else 1280.0
 
-
 static func backpack_columns_for_width(panel_width: float, touch_enabled: bool) -> int:
 	if not touch_enabled:
 		return LayoutOps.BACKPACK_COLUMNS
 	var grid_width := maxf(1.0, panel_width - 50.0)
 	return clampi(floori((grid_width + 2.0) / 50.0), 3, LayoutOps.BACKPACK_COLUMNS)
 
-
 static func quickbar_columns_for_width(panel_width: float, touch_enabled: bool) -> int:
 	return mini(LayoutOps.HOTBAR_SLOT_COUNT, backpack_columns_for_width(panel_width, true)) if touch_enabled else LayoutOps.HOTBAR_SLOT_COUNT
-
 
 static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float:
 	if not touch_enabled:
@@ -302,28 +287,22 @@ static func slot_side_for_width(view_width: float, touch_enabled: bool) -> float
 	var slot_gaps := float(columns - 1) * 2.0
 	return clampf((grid_width - slot_gaps) / columns, 48.0, 76.0)
 
-
 static func quickbar_slot_side_for_width(panel_width: float, touch_enabled: bool) -> float:
 	return slot_side_for_width(panel_width, touch_enabled)
-
 
 func _clear_slots(parent_grid: GridContainer) -> void:
 	for child in parent_grid.get_children():
 		parent_grid.remove_child(child)
 		child.queue_free()
 
-
 static func normalize_layout(saved_layout: Array, inventory: Dictionary) -> Array:
 	return LayoutOps.normalize_layout(saved_layout, inventory)
-
 
 static func move_stacks(saved_layout: Array, source_index: int, target_index: int) -> Array:
 	return LayoutOps.move_stacks(saved_layout, source_index, target_index)
 
-
 static func split_stack(saved_layout: Array, slot_index: int) -> Array:
 	return LayoutOps.split_stack(saved_layout, slot_index)
-
 
 static func split_stack_amount(saved_layout: Array, slot_index: int, requested_amount: int = 0) -> Array:
 	return LayoutOps.split_stack_amount(saved_layout, slot_index, requested_amount)
@@ -361,18 +340,15 @@ func _on_slot_pressed(index: int) -> void:
 	_selected_slot = -1
 	refresh_inventory()
 
-
 func _split_stack(index: int, one_item: bool = false) -> void:
 	if index < 0:
 		return
 	_apply_layout(split_stack_amount(_game.get("inventory_layout"), index, 1 if one_item else 0))
 	refresh_inventory()
 
-
 func _apply_layout(layout: Array) -> void:
 	_game.set("inventory_layout", layout.duplicate(true))
 	_layout_signature = ""
-
 
 func _update_summary(inventory: Dictionary) -> void:
 	var kinds := 0
@@ -383,10 +359,8 @@ func _update_summary(inventory: Dictionary) -> void:
 			total += int(amount)
 	_summary.text = "%d tipos · %d itens" % [kinds, total]
 
-
 func _display_name(item_id: String) -> String:
 	return str(_game.call("_item_name", item_id)) if _game != null else item_id
-
 
 func _label(value: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -394,7 +368,6 @@ func _label(value: String, font_size: int, color: Color) -> Label:
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	return label
-
 
 func _button(value: String) -> Button:
 	var button := Button.new()

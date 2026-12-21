@@ -22,3 +22,7 @@
 - Sem campanha narrativa obrigatória. A progressão é sistêmica e os eventos dão contexto às rotas.
 - A versão é fechada quando a suíte acumulada passa, o F3 mostra `1.0` no desktop, os exports Android/Web/Windows passam e as rotas públicas `/`, `/wiki/` e `/jogo/` respondem após o deploy.
 - A suíte verifica os sistemas e fluxos representativos da versão; o espaço de combinações do gerador procedural não é finito nem coberto exaustivamente.
+
+## Publicação
+
+Actions #345, commit `93bad19`, passou o smoke test, exportou Android/Web/Windows e publicou Pages. `/`, `/wiki/` e `/jogo/` responderam HTTP 200. O jogo publicado abriu em 1280×720 e 390×844 sem erros JavaScript; o F3 exibiu a metadata `1.0` no desktop.

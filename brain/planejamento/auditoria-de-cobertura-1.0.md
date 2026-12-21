@@ -52,5 +52,5 @@
 - [x] 0.130 — catálogo visual de companheiros, seleção, habitat e save/load; 61 verificações e Actions #323 (`50794278873`) passaram com Android/Web/Windows/Pages. Portal, wiki e jogo responderam HTTP 200. A revisão visual manual do catálogo foi transferida ao fechamento 1.0.
 - [x] Updates 0.131–0.138 estáveis: cada pacote passou regressões e Actions; 0.138 encerra no commit `2252936`, run #343, com 68 verificações e exports Android/Web/Windows/Pages publicados.
 - [x] Wiki de sete páginas em `brain/Docs` e página `/jogo/` publicadas juntas; a 0.138 foi revisada em desktop e touch, incluindo inventário, configurações e F3.
-- [x] Fechamento local 1.0: matriz ligada às regressões acumuladas, F3 lê `application/config/version`, e as 69 verificações locais passaram. Não abrir pacote 0.139.
-- [ ] Aguardando o workflow final para confirmar exports Android/Web/Windows, Pages e revisão publicada em desktop e toque.
+- [x] Fechamento 1.0: matriz ligada às regressões acumuladas, F3 lê `application/config/version`, e 69 verificações locais passaram. Actions #345 no commit `93bad19` passou smoke, exports Android/Web/Windows e Pages.
+- [x] Publicação final: `/`, `/wiki/` e `/jogo/` respondem HTTP 200; Web publicado abriu em 1280×720 e 390×844 sem erros JavaScript, e F3 mostra `1.0` no desktop.

@@ -25,15 +25,16 @@
 - Campanha narrativa obrigatória. A progressão vem de sistemas e eventos.
 - Teste exaustivo de todas as combinações possíveis de geração procedural.
 
-## Validação local
+## Validação final
 
 - [x] `godot --headless --path . --script tests/verify_game.gd` — 69 verificações passaram em Godot 4.7.2.
 - [x] Scripts abaixo de 400 linhas; `game_module_18.gd` tem 389 linhas.
 - [x] `graphify update .` — grafo atualizado com 1.810 nós.
 - [x] Revisar a matriz e sincronizar a wiki local.
-- [ ] Passar workflow de exports e deploy no GitHub Actions.
-- [ ] Conferir `/`, `/wiki/` e `/jogo/` e revisar o jogo publicado em desktop e toque.
+- [x] Actions #345, commit `93bad19`: smoke, export Android/Web/Windows, artefatos e deploy Pages passaram.
+- [x] `/`, `/wiki/` e `/jogo/` respondem HTTP 200.
+- [x] Playwright abriu o jogo publicado em 1280×720 e 390×844; sem erros JavaScript. No desktop, F3 mostra `Dados do desenvolvedor 1.0`.
 
 ## Critério de encerramento
 
-O release só fica marcado como estável depois do Actions verde para smoke, Android, Web, Windows e Pages, com as três rotas públicas respondendo e a revisão visual publicada sem cortes ou erros de JavaScript.
+Release 1.0 estável e publicado em `master`. A suíte cobre as rotas representativas do protótipo e a interface publicada abriu em desktop e touch. O gerador não tem todas as permutações cobertas por teste, e o escopo não inclui multiplayer ou campanha narrativa.
