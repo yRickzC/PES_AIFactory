@@ -43,4 +43,4 @@ Manter as fábricas de superfícies visitadas produzindo durante o tempo de jogo
 - [x] Implementar tick limitado que reutiliza extração, energia, clima, transporte e receitas da fábrica da superfície.
 - [x] Verificar dois corpos produzindo separadamente, inventário global intacto, coleta no depósito, save/load v64, migração v63 e um único tick no corpo ativo.
 - [x] Passar localmente as 65 verificações; os testes existentes de superfície mantêm as checagens de energia, clima e lava.
-- [ ] Aguardar Actions para exports Android/Web/Windows, Pages e revisão da wiki publicada.
+- [x] Actions #337 passou gameplay, exports Android/Web/Windows e Pages; portal, wiki e jogo responderam HTTP 200 e a wiki publicada mostra a fábrica por planeta.
