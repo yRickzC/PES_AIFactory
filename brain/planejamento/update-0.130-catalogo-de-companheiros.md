@@ -27,11 +27,15 @@ Dar ao jogador uma janela visual, clara e responsiva para consultar e selecionar
 
 ## Verificação e entrega
 
-- [ ] O botão tem ícone, tooltip, foco correto e abre/fecha o catálogo no desktop e no mobile.
-- [ ] Lista vazia e coleção com vários companheiros mostram estado legível; retratos, nível, vínculo, habitat e habilidade correspondem aos dados reais.
-- [ ] Selecionar um cartão atualiza o companheiro de batalha; salvar/carregar preserva seleção e identidade.
-- [ ] O painel cabe e rola em desktop, mobile e compacto sem ficar atrás de outra janela.
-- [ ] As 61 verificações locais passam; Actions publica Android/Web/Windows/Pages; a janela é conferida no jogo Web publicado.
+- [x] O botão tem ícone e tooltip; abre/fecha no desktop e no mobile.
+- [x] O estado vazio e a coleção mostram retratos, nível, vínculo, habitat, habilidade, evolução e amuleto conforme os dados.
+- [x] Selecionar um cartão atualiza o companheiro; save/load preserva seleção, identidade e habitat.
+- [x] Layouts e rolagem cabem em desktop, mobile e compacto sem colisão com navegação ou buildbar.
+- [ ] As 61 verificações locais passaram; Actions #323 ainda precisa publicar Android/Web/Windows/Pages e a janela precisa de revisão visual ao vivo.
+
+## Implementação local
+
+O painel ficou em `scripts/companion_catalog_panel.gd`, separado do HUD. A verificação 61 confirma retratos, estado vazio, seleção, dados de habitat persistidos e rolagem responsiva. Os exports e a revisão visual publicada continuam pendentes até Actions #323.
 
 ## Critério para passar
 

@@ -313,6 +313,7 @@ func _serialize_wild_creature(creature: Dictionary) -> Dictionary:
 		"damage": int(creature.get("damage", 1)),
 		"ability_name": str(creature.get("ability_name", "Ritmo Selvagem")),
 		"color_index": int(creature.get("color_index", 0)),
+		"habitat_biome": str(creature.get("habitat_biome", "")),
 		"state": str(creature.get("state", "roaming")),
 		"hunger": float(creature.get("hunger", 0.0)),
 		"think_timer": float(creature.get("think_timer", 0.0)),

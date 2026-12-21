@@ -94,15 +94,18 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var settings := Rect2(Vector2(help.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var events := Rect2(Vector2(settings.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var inventory := Rect2(Vector2(events.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
+	var companions := Rect2(Vector2(inventory.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	if narrow_portrait:
 		var right_column_x := width - margin - nav_button_width
 		var left_column_x := right_column_x - gap - nav_button_width
 		var second_row_y := margin + nav_button_width + gap
 		inventory = Rect2(Vector2(left_column_x, margin), Vector2(nav_button_width, widget_height))
 		events = Rect2(Vector2(right_column_x, margin), Vector2(nav_button_width, widget_height))
+		companions = Rect2(Vector2(right_column_x, second_row_y + nav_button_width + gap), Vector2(nav_button_width, widget_height))
 		settings = Rect2(Vector2(left_column_x, second_row_y), Vector2(nav_button_width, widget_height))
 		help = Rect2(Vector2(right_column_x, second_row_y), Vector2(nav_button_width, widget_height))
-	var status_width := minf(460.0, maxf(1.0, inventory.position.x - margin - gap))
+	var status_edge := inventory.position.x if narrow_portrait else companions.position.x
+	var status_width := minf(460.0, maxf(1.0, status_edge - margin - gap))
 	var status_height := 98.0 if narrow_portrait else 56.0 if touch_enabled and height <= 500.0 else 72.0 if touch_enabled else 116.0
 	var status := Rect2(Vector2(margin, margin), Vector2(status_width, status_height))
 	var touch_landscape := touch_enabled and (landscape_override if build_columns_override > 0 else width > height)
@@ -113,7 +116,8 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var buildbar_height := build_rows * build_button_height + (build_rows - 1) * (3.0 if touch_enabled else 0.0)
 	var buildbar_width := width - margin * 2.0 if touch_enabled else minf(1000.0, width - margin * 2.0)
 	var buildbar_x := margin if touch_enabled else (width - buildbar_width) * 0.5
-	var buildbar := Rect2(Vector2(buildbar_x, status.end.y + 4.0), Vector2(buildbar_width, buildbar_height))
+	var buildbar_top := companions.end.y + 4.0 if narrow_portrait else status.end.y + 4.0
+	var buildbar := Rect2(Vector2(buildbar_x, buildbar_top), Vector2(buildbar_width, buildbar_height))
 	var hotbar_width := width - margin * 2.0 if touch_enabled else minf(470.0, width - margin * 2.0)
 	var hotbar_x := margin if touch_enabled else (width - hotbar_width) * 0.5
 	var hotbar_y := height - margin - 48.0 if not touch_enabled else height - margin - 250.0
@@ -164,11 +168,16 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var settings_width := minf(settings_max_width, width - margin * 2.0)
 	var settings_height := minf(620.0, height - margin * 2.0)
 	var settings_panel := Rect2(Vector2((width - settings_width) * 0.5, (height - settings_height) * 0.5), Vector2(settings_width, settings_height))
+	var companion_max_width := 460.0 if touch_enabled else 780.0
+	var companion_width := minf(companion_max_width, width - margin * 2.0)
+	var companion_height := minf(620.0, height - margin * 2.0)
+	var companion_panel := Rect2(Vector2((width - companion_width) * 0.5, (height - companion_height) * 0.5), Vector2(companion_width, companion_height))
 	return {
 		"status": status,
 		"inventory": inventory,
 		"help": help,
 		"events": events,
+		"companions": companions,
 		"settings": settings,
 		"buildbar": buildbar,
 		"build_columns": build_columns,
@@ -186,6 +195,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 		"help_panel": help_panel,
 		"events_panel": events_panel,
 		"settings_panel": settings_panel,
+		"companions_panel": companion_panel,
 	}
 
 

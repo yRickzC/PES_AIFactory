@@ -37,6 +37,8 @@ func _capture_nearest_creature() -> void:
 	wild["state"] = "resting"
 	wild["rest_timer"] = 0.0
 	wild["recovery_timer"] = 0.0
+	var habitat_cell: Vector2i = _world_to_cell(Vector2(wild.get("position", player.global_position)))
+	wild["habitat_biome"] = str(biomes.get(habitat_cell, wild.get("habitat_biome", "highlands")))
 	creature_catalog.append(wild.duplicate(true))
 	wild_creatures.erase(creature_id)
 	if selected_companion_id.is_empty():

@@ -32,6 +32,7 @@ func _deserialize_companion(row: Dictionary) -> Dictionary:
 		"ability_name": str(row.get("ability_name", stats["ability_name"])),
 		"affinity": str(stats["affinity"]),
 		"color_index": posmod(int(row.get("color_index", stats["color_index"])), 5),
+		"habitat_biome": str(row.get("habitat_biome", "")),
 		"bond_xp": bond_xp,
 		"evolution_stage": evolution_stage,
 		"bond_charm_equipped": bool(row.get("bond_charm_equipped", false)),

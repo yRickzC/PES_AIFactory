@@ -1,7 +1,6 @@
 extends CanvasLayer
 signal action_requested(action: String)
 signal modal_state_changed(modal_open: bool)
-
 const PanelStyle = preload("res://scripts/ui_panel_style.gd")
 const HudLayout = preload("res://scripts/game_ui_layout.gd")
 const HelpUI = preload("res://scripts/game_ui_help.gd")
@@ -15,6 +14,7 @@ const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 const SettingsControllerScript = preload("res://scripts/game_ui_settings_controller.gd")
 const ModalVisibility = preload("res://scripts/game_ui_modal_visibility.gd")
 const BuildShortcutScrollScript = preload("res://scripts/game_build_scroll.gd")
+const CompanionCatalogScript = preload("res://scripts/companion_catalog_panel.gd")
 const PLAYER_HP_MAX := 6
 var _game: Node
 var _root: Control
@@ -38,10 +38,12 @@ var _action_buttons: Dictionary = {}
 var _inventory_button: Button
 var _help_button: Button
 var _events_button: Button
+var _companion_catalog: Control
 var _settings_ui: RefCounted
 var _build_buttons: Dictionary = {}
 var _last_selected_building := ""
 var _last_modal_open := false
+
 func setup(game: Node, enable_touch: bool) -> void:
 	_game = game
 	_touch_enabled = enable_touch
@@ -56,6 +58,11 @@ func setup(game: Node, enable_touch: bool) -> void:
 	if _touch_enabled:
 		_build_touch_controls()
 	_build_help()
+	_companion_catalog = CompanionCatalogScript.new()
+	_companion_catalog.call("setup", _game, self, _touch_enabled)
+	_companion_catalog.connect("open_requested", Callable(self, "_open_companions"))
+	_companion_catalog.connect("close_requested", Callable(self, "close_modal"))
+	_root.add_child(_companion_catalog)
 	_settings_ui = SettingsControllerScript.new()
 	_settings_ui.call("setup", _root, _touch_enabled)
 	_settings_ui.connect("open_requested", Callable(self, "_open_settings"))
@@ -63,6 +70,7 @@ func setup(game: Node, enable_touch: bool) -> void:
 	_on_settings_changed()
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
 func refresh(game: Node) -> void:
 	_game = game
 	if _top_status == null:
@@ -104,20 +112,30 @@ func refresh(game: Node) -> void:
 			_market_panel.call("refresh", game)
 	if _events_panel != null and _events_panel.visible:
 		_events_panel.call("refresh", game)
-	_refresh_inventory_button()
-	_refresh_event_button()
+	if _companion_catalog != null and _companion_catalog.call("is_open"):
+		if _inventory_open or _help_open or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible):
+			_companion_catalog.call("close")
+		else:
+			_companion_catalog.call("refresh", game)
+	_inventory_button.icon = HudIconArt.texture_for("close" if _inventory_open else "backpack")
+	_inventory_button.tooltip_text = "Fechar inventário" if _inventory_open else "Inventário"
+	var active_events := 0
+	for event in _game.call("_get_world_event_history"):
+		if str(event.get("state", "")) == "active": active_events += 1
+	_events_button.icon = HudIconArt.texture_for("close" if _events_panel.visible else "events"); _events_button.text = str(active_events) if active_events > 0 else ""; _events_button.tooltip_text = "Eventos ativos: %d" % active_events if active_events > 0 else "Eventos"
 	_refresh_build_buttons()
 	var modal_open := is_modal_open()
-	ModalVisibility.apply(not modal_open, [_status_panel, _inventory_button, _events_button, _help_button, _hotbar_scroll, _item_hotbar], _settings_ui.call("button"), _stick, _action_pad)
+	ModalVisibility.apply(not modal_open, [_status_panel, _inventory_button, _events_button, _help_button, _companion_catalog.call("button"), _hotbar_scroll, _item_hotbar], _settings_ui.call("button"), _stick, _action_pad)
 	if modal_open != _last_modal_open:
 		_last_modal_open = modal_open
 		modal_state_changed.emit(modal_open)
-
 func contains_screen_point(point: Vector2) -> bool: return _contains_point(_root, point)
-func is_modal_open() -> bool: return _inventory_open or _help_open or bool(_game.get("ship_routes_open")) or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible)
+func is_modal_open() -> bool: return _inventory_open or _help_open or bool(_game.get("ship_routes_open")) or (_settings_ui != null and _settings_ui.call("is_open")) or (_npc_panel != null and _npc_panel.visible) or (_market_panel != null and _market_panel.visible) or (_events_panel != null and _events_panel.visible) or (_companion_catalog != null and _companion_catalog.call("is_open"))
 func close_modal() -> void:
 	if _settings_ui != null and _settings_ui.call("is_open"):
 		_settings_ui.call("close")
+	elif _companion_catalog != null and _companion_catalog.call("is_open"):
+		_companion_catalog.call("close"); refresh(_game)
 	elif _market_panel != null and _market_panel.visible:
 		_game.call("_close_village_market", "Banca fechada.")
 	elif _events_panel != null and _events_panel.visible:
@@ -212,7 +230,6 @@ func _build_top_status() -> void:
 	_events_button = HudIconArt.create_button("events", "Eventos", _touch_enabled)
 	_events_button.pressed.connect(toggle_events)
 	_root.add_child(_events_button)
-
 func _build_inventory() -> void:
 	_inventory_panel = InventoryPanelScript.new()
 	_inventory_panel.call("setup", _game, _touch_enabled)
@@ -247,6 +264,12 @@ func toggle_events() -> void:
 		_events_panel.call("refresh", _game)
 		_root.move_child(_events_panel, _root.get_child_count() - 1)
 	refresh(_game)
+func _open_companions() -> void:
+	_settings_ui.call("close")
+	_companion_catalog.call("open")
+	_on_move_direction(Vector2.ZERO)
+	_companion_catalog.call("refresh", _game)
+	refresh(_game)
 func _build_quickbar() -> void:
 	_hotbar_scroll = BuildShortcutScrollScript.new()
 	_hotbar_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -271,13 +294,11 @@ func _build_item_hotbar() -> void:
 	_item_hotbar = ItemHotbarScript.new()
 	_item_hotbar.call("setup", _game, _touch_enabled)
 	_root.add_child(_item_hotbar)
-
 func _on_npc_action(action: String) -> void:
 	_npc_panel.visible = false
 	if action != "npc_close":
 		action_requested.emit(action)
 	refresh(_game)
-
 func _build_touch_controls() -> void:
 	_stick = VirtualStickScript.new()
 	_stick.custom_minimum_size = Vector2(136.0, 136.0)
@@ -290,7 +311,6 @@ func _build_touch_controls() -> void:
 	_root.add_child(_action_pad)
 	var action_button_size := Vector2(86.0, 28.0 if get_viewport().get_visible_rect().size.y <= 500.0 else 38.0)
 	for action in [["Atacar", "attack"], ["Usar", "interact"], ["Esquiva", "dodge"], ["Poder", "skill"], ["Caverna", "cave"], ["Comer", "eat"], ["Salto", "jump"], ["", "routes"]]: _add_action_button(_action_pad, action[0], action[1], action_button_size)
-
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
 	var button := _button(label)
 	button.custom_minimum_size = button_size
@@ -299,7 +319,6 @@ func _add_action_button(parent: Control, label: String, action: String, button_s
 	parent.add_child(button)
 	button.name = action; button.icon = HudIconArt.texture_for("leap" if action == "jump" else action); button.add_theme_constant_override("icon_max_width", 24 if action == "routes" else 18); button.tooltip_text = {"attack": "Atacar", "interact": "Interagir", "dodge": "Esquivar", "skill": "Usar habilidade", "cave": "Caverna", "eat": "Comer", "jump": "Salto duplo", "routes": "Rotas orbitais"}.get(action, label); _action_buttons[action] = button
 	return button
-
 func _add_build_button(label: String, kind: String) -> void:
 	var button := _button(label)
 	if _touch_enabled: button.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -312,7 +331,6 @@ func _add_build_button(label: String, kind: String) -> void:
 	button.add_theme_font_size_override("font_size", 12 if _touch_enabled else 11)
 	_build_buttons[kind] = button
 	_quickbar.add_child(button)
-
 func _button(label: String) -> Button:
 	var button := Button.new()
 	button.text = label
@@ -324,32 +342,15 @@ func _button(label: String) -> Button:
 	button.add_theme_stylebox_override("hover", PanelStyle.make(Color("496452"), Color("d2bb80")))
 	button.add_theme_stylebox_override("pressed", PanelStyle.make(Color("806943"), Color("eed18d")))
 	return button
-
 func _build_help() -> void:
 	var help := HelpUI.create(_root, Callable(self, "toggle_help"), _touch_enabled, Callable(_game, "open_pvp_panel"))
 	_help_button = help["button"]
 	_help_panel = help["panel"]
-
 func _on_inventory_panel_action(action: String) -> void:
 	if action == "close_inventory":
 		toggle_inventory()
 	else:
 		action_requested.emit(action)
-
-func _refresh_inventory_button() -> void:
-	if _inventory_button == null:
-		return
-	_inventory_button.icon = HudIconArt.texture_for("close" if _inventory_open else "backpack")
-	_inventory_button.tooltip_text = "Fechar inventário" if _inventory_open else "Inventário"
-
-func _refresh_event_button() -> void:
-	var active := 0
-	for event in _game.call("_get_world_event_history"):
-		if str(event.get("state", "")) == "active":
-			active += 1
-	_events_button.icon = HudIconArt.texture_for("close" if _events_panel.visible else "events")
-	_events_button.text = str(active) if active > 0 else ""
-	_events_button.tooltip_text = "Eventos ativos: %d" % active if active > 0 else "Eventos"
 
 func _refresh_build_buttons() -> void:
 	var selected := str(_game.get("selected_building"))
@@ -365,7 +366,6 @@ func _refresh_build_buttons() -> void:
 func _on_move_direction(direction: Vector2) -> void:
 	if _game != null:
 		(_game.get_node("Player") as Node).call("set_touch_direction", direction)
-
 func _open_settings() -> void:
 	_inventory_open = false
 	_help_open = false
@@ -378,9 +378,9 @@ func _open_settings() -> void:
 	_root.move_child(_settings_ui.call("panel"), _root.get_child_count() - 1)
 	refresh(_game)
 func _on_settings_changed() -> void:
-	if _touch_enabled and _stick != null:
-		_stick.set("sensitivity", _settings_ui.call("stick_sensitivity"))
+	if _touch_enabled and _stick != null: _stick.set("sensitivity", _settings_ui.call("stick_sensitivity"))
 	_layout()
+
 func _layout() -> void:
 	if _root == null:
 		return
@@ -388,7 +388,7 @@ func _layout() -> void:
 	var display_size := HudLayout.display_area_size(Vector2(DisplayServer.window_get_size()))
 	var layout: Dictionary = HudLayout.responsive_layout(get_viewport().get_visible_rect().size, display_size, _touch_enabled, scale, float(_settings_ui.call("touch_button_scale")) if _settings_ui != null else 1.0)
 	_root.scale = Vector2.ONE * float(layout["scale_factor"])
-	var controls := {"status": _status_panel, "inventory": _inventory_button, "help": _help_button, "events": _events_button, "settings": _settings_ui.call("button"), "buildbar": _hotbar_scroll, "hotbar": _item_hotbar, "inventory_panel": _inventory_panel, "npc_panel": _npc_panel, "market_panel": _market_panel, "events_panel": _events_panel, "help_panel": _help_panel, "settings_panel": _settings_ui.call("panel")}
+	var controls := {"status": _status_panel, "inventory": _inventory_button, "help": _help_button, "events": _events_button, "companions": _companion_catalog.call("button"), "settings": _settings_ui.call("button"), "buildbar": _hotbar_scroll, "hotbar": _item_hotbar, "inventory_panel": _inventory_panel, "npc_panel": _npc_panel, "market_panel": _market_panel, "events_panel": _events_panel, "help_panel": _help_panel, "settings_panel": _settings_ui.call("panel"), "companions_panel": _companion_catalog.call("panel")}
 	if _touch_enabled:
 		controls["stick"] = _stick
 		controls["actions"] = _action_pad
