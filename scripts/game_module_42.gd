@@ -201,8 +201,9 @@ func _advance_wildlife(delta: float) -> void:
 
 
 func _begin_expedition_fauna_context() -> Dictionary:
-	var context := {"home_wildlife": wild_creatures, "layer": current_layer, "fauna_context": expedition_fauna_context}
+	var context := {"home_wildlife": wild_creatures, "home_biomes": biomes, "layer": current_layer, "fauna_context": expedition_fauna_context}
 	wild_creatures = (planetary_expedition_surface.get("creatures", {}) as Dictionary).duplicate(true)
+	biomes = (planetary_expedition_surface.get("biomes", {}) as Dictionary).duplicate(true)
 	current_layer = "surface"
 	expedition_fauna_context = true
 	return context
@@ -211,6 +212,7 @@ func _begin_expedition_fauna_context() -> Dictionary:
 func _end_expedition_fauna_context(context: Dictionary) -> void:
 	planetary_expedition_surface["creatures"] = wild_creatures.duplicate(true)
 	wild_creatures = context.get("home_wildlife", {})
+	biomes = context.get("home_biomes", {})
 	current_layer = str(context.get("layer", "expedition"))
 	expedition_fauna_context = bool(context.get("fauna_context", false))
 
@@ -219,9 +221,15 @@ func _capture_nearest_creature() -> void:
 	if current_layer != "expedition":
 		super._capture_nearest_creature()
 		return
+	var previous_catalog_size := creature_catalog.size()
 	var context := _begin_expedition_fauna_context()
 	super._capture_nearest_creature()
 	_end_expedition_fauna_context(context)
+	if creature_catalog.size() > previous_catalog_size:
+		var captured_index := creature_catalog.size() - 1
+		var captured: Dictionary = creature_catalog[captured_index]
+		captured["origin_body_id"] = planetary_expedition_body_id
+		creature_catalog[captured_index] = captured
 	if is_instance_valid(planetary_expedition_ui):
 		planetary_expedition_ui.call("refresh")
 

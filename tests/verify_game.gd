@@ -1,4 +1,4 @@
-extends "res://tests/verify_module_92.gd"
+extends "res://tests/verify_module_93.gd"
 
 
 func _initialize() -> void:
@@ -7,12 +7,12 @@ func _initialize() -> void:
 
 func _run_checks() -> void:
 	check_context.clear()
-	for check_index in range(1, 62):
+	for check_index in range(1, 63):
 		var method_name := "_verify_core_%02d" % check_index
 		print("Running %s" % method_name)
 		if not await call(method_name):
 			push_error("Verification failed in %s." % method_name)
 			quit(1)
 			return
-	print("All 61 gameplay checks passed, including temperate worlds and the companion catalog across eight explorable bodies.")
+	print("All 62 gameplay checks passed, including companion origin and progression across multiple expedition bodies.")
 	quit(0)

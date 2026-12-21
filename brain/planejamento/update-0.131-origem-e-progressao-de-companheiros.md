@@ -26,6 +26,15 @@ Fechar o percurso de companheiros entre superfícies de dois ou mais corpos: cap
 - A partida continua offline e single-player. Entidades com aparência de jogador são NPCs/adversários controlados pelo jogo.
 - Não gerar imagem ou som; usar os retratos e ícones já existentes.
 
+## Implementação local
+
+- [x] O contexto de fauna usa o mapa de biomas do corpo ativo durante a captura e restaura o mapa natal ao sair do contexto.
+- [x] Criaturas capturadas em expedições guardam `origin_body_id`; saves antigos sem o campo assumem `home_world`.
+- [x] O catálogo mostra uma identificação curta do corpo de origem.
+- [x] A nova regressão cobre captura em Lua e mundo árido, vitória em ambos, desbloqueio de habilidade, evolução, bloqueio de captura/batalha em caverna e save/load.
+- [x] As 62 verificações locais passaram; todos os arquivos GDScript tocados ficaram abaixo de 400 linhas.
+- [ ] Actions precisa confirmar Android, Web, Windows e Pages após o push de código.
+
 ## Critérios de saída
 
 - Capturas realizadas em dois corpos exibem bioma e corpo de origem corretos no catálogo, com espécies e IDs independentes.

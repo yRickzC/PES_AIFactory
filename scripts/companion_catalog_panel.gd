@@ -174,6 +174,7 @@ func _make_card(creature: Dictionary) -> Button:
 	card.focus_mode = Control.FOCUS_NONE
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	card.set_meta("creature_id", creature_id)
+	card.set_meta("origin_body_id", str(creature.get("origin_body_id", "home_world")))
 	var background := Color("40573f") if selected else Color("2d4037")
 	var border := Color("f4d47a") if selected else Color("718a69")
 	card.add_theme_stylebox_override("normal", PanelStyle.make(background, border))
@@ -202,6 +203,8 @@ func _make_card(creature: Dictionary) -> Button:
 	var habitat := str(creature.get("habitat_biome", ""))
 	var affinity := str(creature.get("affinity", _game.call("_creature_affinity", str(creature.get("template", "grazer")))))
 	content.add_child(_make_label("%s · %s" % [_habitat_name(habitat), affinity.capitalize()], 10, Color("cbd6b7")))
+	var origin := _origin_body_label(str(creature.get("origin_body_id", "home_world")))
+	content.add_child(_make_label("✦ %s" % origin, 9, Color("a6c2a2")))
 	var ability := str(creature.get("ability_name", "Habilidade")) if bool(creature.get("ability_unlocked", false)) else "Vínculo %d / 2" % int(creature.get("bond_xp", 0))
 	var marks := "★ " if selected else ""
 	if int(creature.get("evolution_stage", 0)) > 0:
@@ -210,6 +213,17 @@ func _make_card(creature: Dictionary) -> Button:
 		marks += "Amuleto · "
 	content.add_child(_make_label(marks + ability, 10, Color("f0d688")))
 	return card
+
+
+func _origin_body_label(body_id: String) -> String:
+	var labels := {
+		"home_world": "Mundo natal", "moon_orbit": "Lua", "dry_orbit": "Árido",
+		"ice_orbit": "Gélido", "temperate_orbit": "Temperado", "g2_moon_orbit": "Lua II",
+		"g2_dry_orbit": "Árido II", "g2_ice_orbit": "Gélido II", "g2_temperate_orbit": "Temperado II",
+	}
+	if labels.has(body_id):
+		return str(labels[body_id])
+	return body_id.replace("_orbit", "").replace("_", " ").capitalize() if not body_id.is_empty() else "Origem desconhecida"
 
 
 func _card_heading(creature: Dictionary) -> HBoxContainer:

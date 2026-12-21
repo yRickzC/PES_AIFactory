@@ -342,6 +342,7 @@ func _serialize_companion(creature: Dictionary) -> Dictionary:
 	row.erase("target_id")
 	row["evolution_stage"] = clampi(int(creature.get("evolution_stage", 0)), 0, 1)
 	row["bond_charm_equipped"] = bool(creature.get("bond_charm_equipped", false))
+	row["origin_body_id"] = str(creature.get("origin_body_id", "home_world"))
 	return row
 
 
