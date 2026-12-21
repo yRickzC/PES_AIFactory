@@ -14,7 +14,8 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 - 0.135 está estável: 65 verificações locais e Actions #337 passaram; Android, Web, Windows e Pages foram publicados. Fábricas em dois corpos continuam produzindo no tempo de jogo, guardam estoque separado e entregam itens ao jogador no depósito local.
 - 0.136 está estável: 66 verificações e Actions #339 passaram; Android, Web, Windows e Pages foram publicados. Fuga e sabotagem agora aparecem como ocorrência persistente ligada ao morador e à causa.
 - 0.137 estável: 67 verificações e Actions #341 passaram; Android, Web, Windows e Pages publicados. A tabela mostra a saída e o consumidor industrial dos 118 elementos.
-- 0.138 em validação: o manifesto da nave registra embarque, entrega e processamento orbital; 68 verificações locais passaram. Falta o Actions publicar Android/Web/Windows e Pages.
+- 0.138 estável: manifesto da nave registra embarque, entrega e processamento orbital; 68 verificações locais e Actions #343 passaram; Android, Web, Windows e Pages publicados.
+- 1.0 é o próximo e último pacote deste escopo. O fechamento revisa a matriz, corrige a versão do painel F3 e repete a suíte, exports e inspeção Web; não abre outro 0.x.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 
@@ -23,6 +24,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 - [Visão do jogo](planejamento/visao-do-jogo.md) — fantasia, pilares, regras de design e escopo offline.
 - [Caderno de sistemas](planejamento/sistemas.md) — geração procedural, recursos, indústria, fauna, NPCs, combate, eventos e universo.
 - [Roadmap de versões](planejamento/roteiro-de-versoes.md) — pacotes entregues, progresso até 1.0 e histórico detalhado.
+- [Fechamento 1.0](planejamento/update-1.0-fechamento-final.md) — auditoria final, versão F3, regressões e publicação.
 - [Tarefas e gaps](planejamento/tarefas.md) — estado verificável dos requisitos e trabalho pendente.
 - [Ideias do assistente](ideias-assistente/) — propostas próprias, separadas dos requisitos do usuário.
 

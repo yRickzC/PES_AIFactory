@@ -15,6 +15,8 @@ O 0.136 conecta a fuga e sabotagem de um residente coagido ao diário persistent
 
 O 0.137 está estável: 67 verificações e Actions #341 passaram; Android, Web, Windows e Pages foram publicados. A tabela mostra a rota industrial dos 118 elementos até casco, combustível, gerador ou scanner.
 
-O 0.138 registra no porão da nave a origem de cada lote e onde foi entregue ou processado em órbita. As 68 verificações locais passaram; Actions e publicação ainda estão pendentes.
+O 0.138 registra no porão da nave a origem de cada lote e onde foi entregue ou processado em órbita. As 68 verificações locais e Actions #343 passaram; Android, Web, Windows e Pages foram publicados.
+
+A 1.0 é o próximo e último pacote: fechar a matriz de cobertura, alinhar a versão mostrada no painel F3 e repetir as verificações finais. Não abrir 0.139.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.

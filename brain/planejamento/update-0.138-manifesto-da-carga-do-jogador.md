@@ -39,4 +39,8 @@ Registrar a cadeia real da carga do jogador: onde foi embarcada, em qual corpo f
 - [x] Mostrar origem/último destino na oficina.
 - [x] Cobrir viagem real entre dois corpos e os resultados de descarga/processamento; 68 verificações locais passaram.
 - [x] Atualizar wiki e matriz com evidência observada.
-- [ ] Validar o pacote no workflow e no Pages.
+- [x] Validar o pacote no workflow e no Pages: Actions #343 passou 68 verificações, exportou Android/Web/Windows e publicou Pages.
+
+## Resultado estável
+
+Em `master` no commit `2252936`. Além da suíte local, a revisão Web confirmou inventário e configurações em touch 390×844, painel F3 em desktop 1280×720 e zero erros JavaScript. O painel F3 ainda mostra um número antigo (`0.79`); isso fica corrigido e verificado no fechamento 1.0.

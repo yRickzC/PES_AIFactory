@@ -18,7 +18,7 @@ Esta matriz transforma a visão do usuário em verificações rastreáveis. O jo
 
 ## Decisão imediata
 
-O 0.134 passou 64 verificações e Actions `50821471021`; o 0.135 passou 65 e Actions #337; o 0.136 passou 66 e Actions #339. O 0.137 passou 67 verificações e Actions #341, e publicou Android, Web, Windows e Pages. O 0.138 passou 68 verificações locais cobrindo o manifesto da carga do jogador; Actions e Pages ainda estão pendentes. A revisão visual do catálogo 0.130 e a auditoria ponta a ponta do escopo offline continuam abertas. Implementações de rede/PvP anteriores são históricas e não entram nos critérios de fechamento.
+O 0.134 passou 64 verificações e Actions `50821471021`; o 0.135 passou 65 e Actions #337; o 0.136 passou 66 e Actions #339. O 0.137 passou 67 verificações e Actions #341. O 0.138 passou 68 verificações e Actions #343, publicando Android, Web, Windows e Pages; a inspeção do Web confirmou inventário e configurações touch, painel F3 no desktop e zero erros JavaScript. A 1.0 consolida a evidência existente, corrige o rótulo de versão F3 que ainda dizia 0.79 e repete a verificação final. Implementações de rede/PvP anteriores são históricas e não entram nos critérios de fechamento.
 
 ## Regra de fechamento
 

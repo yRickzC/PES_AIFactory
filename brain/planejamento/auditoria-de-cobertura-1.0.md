@@ -50,6 +50,6 @@
 - [x] 0.128 — sincronizar veios entre superfície e caverna em seis corpos, mantendo reservas isoladas e persistentes. 59 verificações e Actions #319 (`50779383523`) passaram. Código `ad7bbb5`. [Plano](update-0.128-veios-multicorpo.md).
 - [x] 0.129 — adicionar planetas temperados às duas galáxias; 60 verificações e Actions #321 (`50785088504`) passaram e publicaram os exports. [Plano](update-0.129-planetas-temperados.md).
 - [x] 0.130 — catálogo visual de companheiros, seleção, habitat e save/load; 61 verificações e Actions #323 (`50794278873`) passaram com Android/Web/Windows/Pages. Portal, wiki e jogo responderam HTTP 200. A revisão visual manual do catálogo continua pendente.
-- [ ] 0.131 — implementação local pronta: captura em dois corpos preserva origem, a batalha eleva vínculo até habilidade/evolução, caverna não consome bio-selo e save/load mantém o catálogo; 62 verificações passaram. Actions do código pendente. [Plano](update-0.131-origem-e-progressao-de-companheiros.md).
-- [ ] Atualizar e consolidar a wiki HTML já existente em `brain/Docs` com o GDD e a progressão até 1.0; manter a página para jogar o build Web e revisar o conjunto ao vivo na publicação final.
-- [ ] Verificar a cobertura ponta a ponta restante da visão offline (progressão, cidades, indústria, espaço, eventos e entidades controladas pelo jogo) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
+- [x] Updates 0.131–0.138 estáveis: cada pacote passou regressões e Actions; 0.138 encerra no commit `2252936`, run #343, com 68 verificações e exports Android/Web/Windows/Pages publicados.
+- [x] Wiki de sete páginas em `brain/Docs` e página `/jogo/` publicadas juntas; a 0.138 foi revisada em desktop e touch, incluindo inventário, configurações e F3.
+- [ ] Fechamento 1.0: mapear cada linha restante da matriz a regressões já existentes ou acrescentá-las; corrigir o rótulo F3, repetir a suíte, exports e revisão publicada. Não abrir pacote 0.139.
