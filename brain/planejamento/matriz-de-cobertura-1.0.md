@@ -18,7 +18,7 @@ Esta matriz transforma a visão do usuário em verificações rastreáveis. O jo
 
 ## Decisão imediata
 
-O 0.131 passou as 62 verificações locais e Actions `50800409982` publicou Android, Web, Windows e Pages; portal, wiki e jogo respondem HTTP 200. O 0.132 passou 62 verificações locais e aguarda Android/Web/Windows/Pages no Actions. A revisão visual manual do catálogo permanece pendente. A auditoria de ponta a ponta do escopo offline continua aberta. Implementações de rede/PvP nas versões anteriores são históricas e não entram nos critérios de fechamento.
+O 0.132 passou as 62 verificações e Actions `50808354334` publicou Android, Web, Windows e Pages; portal, wiki e jogo respondem HTTP 200. A revisão publicada em mobile revelou clipping do HUD, zoom distante e joystick ausente; isso bloqueia a jogabilidade Web em retrato e está planejado para 0.133. A revisão visual manual do catálogo 0.130 e a auditoria ponta a ponta do escopo offline continuam abertas. Implementações de rede/PvP nas versões anteriores são históricas e não entram nos critérios de fechamento.
 
 ## Regra de fechamento
 

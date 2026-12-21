@@ -41,8 +41,8 @@ Fazer a remessa intergaláctica depender de uma linha remota de mineração e fu
 - [x] Salvar a instalação dentro do estado da carga; saves anteriores descartam a reserva presumida ainda na origem, preservam remessas existentes e não repetem produção antiga.
 - [x] Atualizar o save para v62 e cobrir produção, exaustão, lote parcial, entrega, interceptação, save/load e migração.
 - [x] As 62 verificações locais passaram no Godot 4.7.2; `game_module_53.gd` e `ship_route_ui.gd` continuam com 399 linhas cada.
-- [ ] Actions ainda precisa confirmar Android, Web, Windows e Pages após o push de código.
+- [x] Actions `50808354334` confirmou smoke, as 62 verificações, exports Android/Web/Windows e publicação de Pages.
 
 ## Registro de execução
 
-A produção presumida de quatro placas por ciclo foi substituída por mineração de depósito finito, buffer de minério e fundição 1:1. A carga parcial acompanha a produção disponível; entrega/interceptação consomem o manifesto uma vez. A produção e o estado do estaleiro aparecem no painel de rotas. O workflow ainda precisa confirmar a build publicada.
+A produção presumida de quatro placas por ciclo foi substituída por mineração de depósito finito, buffer de minério e fundição 1:1. A carga parcial acompanha a produção disponível; entrega/interceptação consomem o manifesto uma vez. A produção e o estado do estaleiro aparecem no painel de rotas. Actions `50808354334` aprovou os testes, os três exports e publicou Pages; portal, wiki e jogo retornaram HTTP 200.
