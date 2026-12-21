@@ -34,9 +34,9 @@ Registrar a cadeia real da carga do jogador: onde foi embarcada, em qual corpo f
 
 ## Tarefas
 
-- [ ] Registrar lotes e histórico ao carregar, descarregar e processar itens.
-- [ ] Persistir manifesto no projeto da nave e validar saves sem manifesto.
-- [ ] Mostrar origem/último destino na oficina.
-- [ ] Cobrir viagem real entre dois corpos e os resultados de descarga/processamento.
-- [ ] Atualizar wiki e matriz com evidência observada.
+- [x] Registrar lotes e histórico ao carregar, descarregar e processar itens.
+- [x] Persistir manifesto no projeto da nave e validar saves sem manifesto.
+- [x] Mostrar origem/último destino na oficina.
+- [x] Cobrir viagem real entre dois corpos e os resultados de descarga/processamento; 68 verificações locais passaram.
+- [x] Atualizar wiki e matriz com evidência observada.
 - [ ] Validar o pacote no workflow e no Pages.

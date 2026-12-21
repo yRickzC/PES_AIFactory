@@ -239,6 +239,9 @@ func _refresh_cargo_controls(ship_ready: bool) -> void:
 	_cargo_load_button.disabled = not can_edit or not ship_ready or capacity <= used or int(inventory.get(kind, 0)) <= 0
 	_cargo_unload_button.disabled = not can_edit or int(cargo.get(kind, 0)) <= 0
 	_cargo_summary.text = "Carga da nave: %d/%d itens · %d massa" % [used, capacity, int(stats.get("cargo_mass", 0))]
+	var manifest_summary := str(_game.call("_ship_cargo_manifest_summary"))
+	if not manifest_summary.is_empty():
+		_cargo_summary.text += "\n" + manifest_summary
 
 
 func _on_cargo_item_selected(index: int) -> void:

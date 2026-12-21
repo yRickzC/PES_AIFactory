@@ -1,11 +1,13 @@
 extends "res://scripts/game_module_33.gd"
 
+const ShipCargoManifest = preload("res://scripts/ship_cargo_manifest.gd")
 const SHIP_CARGO_UNITS_PER_MASS: int = 8
 const SHIP_CARGO_HOLD_CAPACITY: int = 24
 var _ship_foundry_ui_refresh_timer: float = 0.0
 
 var ship_cargo: Dictionary = {}
 var ship_cargo_selected_item: String = ""
+var ship_cargo_manifest = ShipCargoManifest.new()
 
 
 func _ship_stats() -> Dictionary:
@@ -43,12 +45,14 @@ func _ship_cargo_unit_count() -> int:
 func _serialize_ship_design() -> Dictionary:
 	var design: Dictionary = super._serialize_ship_design()
 	design["cargo"] = ship_cargo.duplicate(true)
+	design["cargo_manifest"] = ship_cargo_manifest.serialize()
 	return design
 
 
 func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
 	ship_cargo.clear()
 	ship_cargo_selected_item = ""
+	ship_cargo_manifest = ShipCargoManifest.new()
 	super._deserialize_ship_design(payload, saved_version)
 	var saved_ship: Variant = payload.get("ship_design", {})
 	if saved_version < 37 or not saved_ship is Dictionary:
@@ -60,6 +64,7 @@ func _deserialize_ship_design(payload: Dictionary, saved_version: int) -> void:
 			var amount := clampi(int(saved_cargo[item_variant]), 0, 99999)
 			if amount > 0 and STORAGE_ITEM_KINDS.has(item):
 				ship_cargo[item] = amount
+	ship_cargo_manifest.restore(saved_ship.get("cargo_manifest", {}), ship_cargo, STORAGE_ITEM_KINDS)
 	var item_kinds := _ship_cargo_available_items()
 	if not item_kinds.is_empty():
 		ship_cargo_selected_item = item_kinds[0]
@@ -98,8 +103,8 @@ func _advance_ship_foundry(delta: float) -> void:
 		ship_foundry_progress += elapsed
 		time_remaining -= elapsed
 		if ship_foundry_progress >= SHIP_FOUNDRY_SECONDS_PER_BATCH:
-			_consume_ship_cargo("iron_ore")
-			_consume_ship_cargo("carbon_ore")
+			_consume_ship_cargo("iron_ore", "steel_plate")
+			_consume_ship_cargo("carbon_ore", "steel_plate")
 			ship_cargo["steel_plate"] = int(ship_cargo.get("steel_plate", 0)) + 1
 			ship_foundry_progress = 0.0
 			produced = true
@@ -113,12 +118,13 @@ func _ship_foundry_has_recipe() -> bool:
 	return int(ship_cargo.get("iron_ore", 0)) > 0 and int(ship_cargo.get("carbon_ore", 0)) > 0
 
 
-func _consume_ship_cargo(item: String) -> void:
+func _consume_ship_cargo(item: String, processed_as: String = "") -> void:
 	var remaining := int(ship_cargo.get(item, 0)) - 1
 	if remaining > 0:
 		ship_cargo[item] = remaining
 	else:
 		ship_cargo.erase(item)
+	_complete_ship_cargo_manifest_lot(item, "processed", processed_as)
 
 
 func _ship_foundry_work_summary() -> String:
@@ -166,7 +172,7 @@ func _advance_ship_hydroponics(delta: float) -> void:
 		ship_hydroponics_progress += elapsed
 		time_remaining -= elapsed
 		if ship_hydroponics_progress >= SHIP_HYDROPONICS_SECONDS_PER_BATCH:
-			_consume_ship_cargo("crop_seed")
+			_consume_ship_cargo("crop_seed", "field_food")
 			ship_cargo["crop_seed"] = int(ship_cargo.get("crop_seed", 0)) + 1
 			ship_cargo["field_food"] = int(ship_cargo.get("field_food", 0)) + 2
 			ship_hydroponics_progress = 0.0
@@ -219,6 +225,7 @@ func _transfer_item_to_ship(item: String) -> bool:
 		return false
 	ship_cargo[item] = int(ship_cargo.get(item, 0)) + 1
 	inventory[item] = int(inventory[item]) - 1
+	_record_ship_cargo_load(item)
 	status_message = "+1 %s carregado na nave (%d/%d)." % [_item_name(item), _ship_cargo_unit_count(), int(stats["cargo_capacity"])]
 	return true
 
@@ -234,6 +241,7 @@ func _transfer_item_from_ship(item: String) -> bool:
 	ship_cargo[item] = amount - 1
 	if int(ship_cargo[item]) <= 0:
 		ship_cargo.erase(item)
+	_complete_ship_cargo_manifest_lot(item, "delivered")
 	inventory[item] = int(inventory.get(item, 0)) + 1
 	status_message = "+1 %s retirado do porão da nave." % _item_name(item)
 	return true
@@ -278,3 +286,24 @@ func _remove_ship_module(cell: Vector2i) -> void:
 			status_message = "Retire carga antes de desmontar esse porão."
 			return
 	super._remove_ship_module(cell)
+
+
+func _record_ship_cargo_load(item_id: String) -> void:
+	var origin_id := ship_current_body_id if not ship_current_body_id.is_empty() else SHIP_HOME_BODY_ID
+	ship_cargo_manifest.record_load(item_id, origin_id, _ship_manifest_body_name(origin_id), world_day_count)
+
+
+func _complete_ship_cargo_manifest_lot(item_id: String, result: String, processed_as: String = "") -> void:
+	ship_cargo_manifest.complete(item_id, result, processed_as, ship_cargo, ship_current_body_id, _ship_manifest_body_name(ship_current_body_id), world_day_count)
+
+
+func _ship_manifest_body_name(body_id: String) -> String:
+	if body_id.is_empty():
+		return "órbita desconhecida"
+	var bodies: Dictionary = _local_star_system().get("bodies", {})
+	var body: Dictionary = bodies.get(body_id, {})
+	return str(body.get("name", body_id))
+
+
+func _ship_cargo_manifest_summary() -> String:
+	return ship_cargo_manifest.summary(Callable(self, "_item_name"))

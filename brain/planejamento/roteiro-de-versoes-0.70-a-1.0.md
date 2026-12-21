@@ -153,7 +153,7 @@ Plano: [`update-0.90-analise-espectral-e-usos-periodicos.md`](update-0.90-analis
 
 ## Caminho restante até 1.0
 
-A 0.1–0.137 têm pacotes estáveis. O 0.137 passou 67 verificações e Actions #341, com Android/Web/Windows e Pages publicados; a tabela mostra a saída industrial e o consumidor dos 118 elementos. A revisão visual manual do catálogo 0.130 e as auditorias ponta a ponta do escopo offline seguem abertas. A próxima lacuna concreta está na carga da nave do jogador: origem e destino não ficam registrados quando itens atravessam órbitas ou são processados em fundição/hidroponia. O 0.138 vai tornar persistente o manifesto da própria nave. A 1.0 só será usada quando todo o escopo offline estiver implementado e estável.
+A 0.1–0.137 têm pacotes estáveis. O 0.137 passou 67 verificações e Actions #341, com Android/Web/Windows e Pages publicados; a tabela mostra a saída industrial e o consumidor dos 118 elementos. A revisão visual manual do catálogo 0.130 e as auditorias ponta a ponta do escopo offline seguem abertas. O 0.138 implementa o manifesto da nave do jogador: 68 verificações locais cobrem embarque, viagem, entrega, processamento, save/load e carga legada; Actions ainda precisa confirmar os exports e Pages. A 1.0 só será usada quando todo o escopo offline estiver implementado e estável.
 
 **Correção de escopo:** o jogo é offline e single-player. As implementações de sessão/PvP entre jogadores registradas nas versões 0.87–0.118 vieram de uma leitura equivocada do pedido por entidades que parecem jogadores. Essas notas permanecem como histórico do que foi publicado, mas multiplayer, rede, salas e combate entre jogadores não fazem parte do produto desejado nem bloqueiam a 1.0. Entidades humanoides ou com aparência de jogador são NPCs/adversários controlados pelo jogo.
 
@@ -209,7 +209,7 @@ A 0.1–0.137 têm pacotes estáveis. O 0.137 passou 67 verificações e Actions
 - **0.135:** estável — fábricas visitadas continuam produzindo durante a exploração de outro corpo, usando clima, energia e depósitos locais; save v64. 65 verificações e Actions #337 passaram.
 - **0.136:** estável — fuga e sabotagem de morador coagido viram ocorrência persistente no diário, vinculada à causa e ao NPC. 66 verificações e Actions #339 passaram; Android/Web/Windows e Pages publicados. [Plano](update-0.136-retaliacao-npc-eventos.md).
 - **0.137:** estável — catálogo periódico mostra a saída de refino e o consumidor real de cada elemento. As 67 verificações cobrem 118 entradas e destinos em casco, combustível, gerador e scanner; Actions #341 passou smoke, exports e Pages. [Plano](update-0.137-rotas-industriais-periodicas.md).
-- **0.138:** em planejamento — manifesto persistente para a carga da nave do jogador, com origem, entrega e processamento orbital. [Plano](update-0.138-manifesto-da-carga-do-jogador.md).
+- **0.138:** implementação concluída localmente — manifesto persistente para a carga da nave do jogador, com origem, entrega e processamento orbital; 68 verificações passaram. Falta Actions e Pages. [Plano](update-0.138-manifesto-da-carga-do-jogador.md).
 - **1.0:** marco final. Só será declarado depois que a matriz confirmar implementação e estabilidade de cada requisito do usuário, incluindo a wiki HTML com a página do build Web jogável.
 
 Os números são pacotes de conteúdo, não prazo automático. Se a auditoria encontrar um gap real, ele ganha outro 0.x antes da 1.0; propostas próprias do assistente continuam bloqueadas até esse fechamento.
