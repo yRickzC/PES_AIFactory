@@ -16,7 +16,7 @@ As referências dadas pelo usuário incluem a liberdade de exploração e constr
 3. **Mundo vivo e procedural:** planetas, biomas, depósitos, dungeons, espécies, aldeias, rotas comerciais e eventos devem surgir de regras e sementes reproduzíveis, não de um mapa de campanha pré-montado.
 4. **Combate e progressão legíveis:** armas com habilidades, defesa consistente, inimigos com padrões aprendíveis, equipamentos e acessórios que mudam a forma de jogar.
 5. **Eventos com causa:** ataques, comércio e encontros devem ter origem e consequência compreensíveis. Um cargueiro deve transportar algo que alguém produziu e outro lugar realmente precisa.
-6. **Competição entre jogadores:** PvP faz parte da visão do jogo, junto das rotas solo de construção e exploração. Formato, persistência e infraestrutura ainda precisam de decisão própria antes da implementação.
+6. **Entidades com aparência de jogador:** NPCs, rivais e adversários humanoides são controlados pelo jogo e participam da simulação offline; não são jogadores conectados.
 7. **Conteúdo incremental:** a visão completa é grande. Cada versão deve ser um pacote fechável, estável e jogável, com escopo menor que a visão total.
 
 ## Referências e interação
@@ -93,9 +93,11 @@ Uma rota de carga é uma relação simulada: origem que produz, destino que cons
 
 O mapa estratégico não revela regiões distantes sem observação: ampliar a visão global exige um satélite ativo ou uma nave, dando função de exploração e custo tecnológico a essa informação. Buracos negros podem conectar escalas ou regiões distantes do universo, mas seu funcionamento e custo de viagem continuam como decisão de design; não devem tornar combustível e logística irrelevantes.
 
-## PvP e cooperação
+## Jogo offline e entidades com aparência de jogador
 
-PvP é um pilar de produto: jogadores poderão competir enquanto constroem, exploram ou protegem suas rotas. A primeira fatia definida é uma sala direta de duas pessoas, com anfitrião autoritativo e transporte WebSocket na rede local, sem matchmaking ou serviço pago. O Update 0.87 sincroniza seed/corpo e posição; o 0.88 valida combate, derrota, desconexão e reentrada. Essa primeira prova foi executada em duas instâncias Godot locais. O cliente Web publicado em HTTPS precisa de servidor WSS; GitHub Pages não fornece essa retransmissão, então PvP pela página ainda não está comprovado. Estado compartilhado de fábrica, partidas persistentes e acesso pela Internet continuam decisões em aberto. Não prometer as rotas até haver evidência reproduzível.
+O jogo é single-player e funciona offline. Não há PvP entre jogadores, cooperação online, lobby, matchmaking nem servidor de rede no escopo. A expressão “entidades que parecem um jogador” descreve entidades controladas pelo jogo, como NPCs, habitantes, exploradores, rivais e adversários humanoides. Elas podem ter aparência, profissão, relações e comportamento próprios, seguindo os sistemas de NPCs, criaturas, dungeons e eventos.
+
+As entregas 0.87–0.118 que implementaram salas de rede, combate entre jogadores e interfaces de PvP foram uma interpretação incorreta do termo. Permanecem no histórico técnico das versões que já foram enviadas, mas não são requisitos da visão, da matriz de fechamento ou da 1.0. A auditoria da 1.0 deve avaliar combate e eventos contra entidades simuladas pelo jogo, em uma partida offline.
 
 ## Arte, som e custo de produção
 
