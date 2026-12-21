@@ -31,11 +31,12 @@ Dar ao jogador uma janela visual, clara e responsiva para consultar e selecionar
 - [x] O estado vazio e a coleção mostram retratos, nível, vínculo, habitat, habilidade, evolução e amuleto conforme os dados.
 - [x] Selecionar um cartão atualiza o companheiro; save/load preserva seleção, identidade e habitat.
 - [x] Layouts e rolagem cabem em desktop, mobile e compacto sem colisão com navegação ou buildbar.
-- [ ] As 61 verificações locais passaram; Actions #323 ainda precisa publicar Android/Web/Windows/Pages e a janela precisa de revisão visual ao vivo.
+- [x] As 61 verificações locais passaram; Actions #323 (`50794278873`) publicou Android, Web, Windows e Pages. Portal, wiki e jogo responderam HTTP 200.
+- [ ] Revisão visual do catálogo no jogo publicado: a captura automatizada do canvas Web não terminou; manter a inspeção visual no fechamento da matriz 1.0.
 
 ## Implementação local
 
-O painel ficou em `scripts/companion_catalog_panel.gd`, separado do HUD. A verificação 61 confirma retratos, estado vazio, seleção, dados de habitat persistidos e rolagem responsiva. Os exports e a revisão visual publicada continuam pendentes até Actions #323.
+O painel ficou em `scripts/companion_catalog_panel.gd`, separado do HUD. A verificação 61 confirma retratos, estado vazio, seleção, dados de habitat persistidos e rolagem responsiva. Actions #323 passou os exports Android/Web/Windows e publicou o portal, a wiki e o jogo. A revisão visual manual do catálogo continua pendente para a auditoria final.
 
 ## Critério para passar
 

@@ -1,6 +1,6 @@
 # Auditoria de cobertura para 1.0
 
-## Gaps verificados após o 0.126
+## Gaps verificados até o 0.130
 
 **Correção de escopo:** o jogo é offline e single-player. As linhas de sessões PvP nos registros 0.87–0.118 documentam uma interpretação anterior e não são requisitos ou critérios de 1.0. A auditoria considera combate contra NPCs e adversários controlados pelo jogo; não exige rede, lobby ou WSS.
 
@@ -46,6 +46,10 @@
 - [x] 0.124 — equipar a nave recuperada com scanner, cápsula e combustível para uma expedição lunar; provar levantamento, descida, mineração, subida, volta à base e migração da antiga nave de resgate. 55 verificações locais e Actions #311 (`50736823871`) passaram; Android, Web, Windows e Pages publicados. Código `def20ce`. [Plano](update-0.124-capsula-de-resgate.md).
 - [x] 0.125 — permitir que correias abasteçam depósitos locais usados para montar os módulos da nave na oficina orbital, conectando diretamente a fábrica ao estaleiro. 56 verificações locais e Actions #313 (`50741099720`) passaram; Android, Web, Windows e Pages publicados. A oficina abriu em fixture Godot e a Web publicada foi conferida em desktop, retrato e landscape touch sem erros JavaScript. Código `15010e2`. [Plano](update-0.125-estaleiro-abastecido.md).
 - [x] 0.126 — provar os custos por origem, prontidão, montagem e expedição lunar com retorno a partir de um checkpoint de estaleiro. 57 verificações locais; Actions #315 (`50748666860`) publicou Android/Web/Windows e Pages. Código `850ec53`. [Registro](update-0.126-primeira-nave-industrial.md).
-- [ ] 0.127 — unir partida vazia, produção e entrega dos componentes, montagem industrial e expedição lunar na mesma rota, sem estoque ou nave preparados pelo teste. [Plano](update-0.127-rota-industrial-da-nave.md).
+- [x] 0.127 — unir partida vazia, produção e entrega dos componentes, montagem industrial e expedição lunar na mesma rota, sem estoque ou nave preparados pelo teste. 58 grupos locais e Actions #317 (`50773523764`) passaram. Código `163bf0c`. [Plano](update-0.127-rota-industrial-da-nave.md).
+- [x] 0.128 — sincronizar veios entre superfície e caverna em seis corpos, mantendo reservas isoladas e persistentes. 59 verificações e Actions #319 (`50779383523`) passaram. Código `ad7bbb5`. [Plano](update-0.128-veios-multicorpo.md).
+- [x] 0.129 — adicionar planetas temperados às duas galáxias; 60 verificações e Actions #321 (`50785088504`) passaram e publicaram os exports. [Plano](update-0.129-planetas-temperados.md).
+- [x] 0.130 — catálogo visual de companheiros, seleção, habitat e save/load; 61 verificações e Actions #323 (`50794278873`) passaram com Android/Web/Windows/Pages. Portal, wiki e jogo responderam HTTP 200. A revisão visual manual do catálogo continua pendente.
+- [ ] 0.131 — levar captura e batalhas automáticas às superfícies das expedições e provar progressão por mais de um corpo; salvar a origem da criatura e preservar vínculo/evolução. [Plano](update-0.131-fauna-nas-expedicoes.md).
 - [ ] Atualizar e consolidar a wiki HTML já existente em `brain/Docs` com o GDD e a progressão até 1.0; manter a página para jogar o build Web e revisar o conjunto ao vivo na publicação final.
 - [ ] Verificar a cobertura ponta a ponta restante da visão offline (progressão, cidades, indústria, espaço, eventos e entidades controladas pelo jogo) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
