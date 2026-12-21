@@ -1,18 +1,18 @@
 # Graph Report - workspace  (2026-12-21)
 
 ## Corpus Check
-- 135 files · ~126,519 words
+- 136 files · ~127,278 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 622 file(s) not represented in the graph (top: .import 211, .gd 204, .uid 203)
-- WARNING: 622 of 989 files seen (63%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 623 file(s) not represented in the graph (top: .import 211, .gd 205, .uid 203)
+- WARNING: 623 of 993 files seen (63%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1672 nodes · 1775 edges · 137 communities (135 shown, 2 thin omitted)
+- 1681 nodes · 1785 edges · 138 communities (136 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c8e7552f`
+- Built from commit: `9c887a50`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -152,6 +152,7 @@
 - Update 0.106 — PvP legível e escalável no mobile
 - Update 0.117 — Grade de construção mobile
 - Update 0.119 — Feedback de construção touch
+- Update 0.123 — Legibilidade mobile e auditoria de uso
 
 ## God Nodes (most connected - your core abstractions)
 1. `Roadmap de versões` - 84 edges
@@ -178,7 +179,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (137 total, 2 thin omitted)
+## Communities (138 total, 2 thin omitted)
 
 ### Community 0 - "godot-build.yml"
 Cohesion: 0.20
@@ -665,8 +666,8 @@ Cohesion: 0.29
 Nodes (6): Escopo, Estado, Objetivo, Origem e auditoria, Update 0.105 — Biomas visíveis na expedição, Verificação
 
 ### Community 121 - "Update 0.122 — Do circuito ao primeiro lançamento orbital"
-Cohesion: 0.25
-Nodes (7): Critério para passar, Decisões, Escopo do jogador, Objetivo, Origem, Update 0.122 — Do circuito ao primeiro lançamento orbital, Verificação e entrega
+Cohesion: 0.22
+Nodes (8): Critério para passar, Decisões, Escopo do jogador, Objetivo, Origem, Resultado local, Update 0.122 — Do circuito ao primeiro lançamento orbital, Verificação e entrega
 
 ### Community 122 - "Update 0.107 — Fábrica orbital e clima local"
 Cohesion: 0.29
@@ -720,22 +721,26 @@ Nodes (10): Critério para passar, Documentação, Escopo, Origem, Pesquisa e de
 Cohesion: 0.20
 Nodes (10): Critério para passar, Documentação, Escopo, Origem, Pesquisa e decisões, Produção, Registro da entrega, Tarefas (+2 more)
 
+### Community 137 - "Update 0.123 — Legibilidade mobile e auditoria de uso"
+Cohesion: 0.25
+Nodes (7): Critério para passar, Decisões, Escopo, Objetivo, Origem, Update 0.123 — Legibilidade mobile e auditoria de uso, Verificação e entrega
+
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1261 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1268 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Roadmap de versões` connect `Roadmap de versões` to `roteiro-de-versoes.md`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
+  _High betweenness centrality (0.091) - this node is a cross-community bridge._
 - **What connects `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export` to the rest of the system?**
   _9 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Update 0.7 — Veículo terrestre e combustível` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Why does `Quadro de tarefas` connect `Quadro de tarefas` to `tarefas.md`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
 - **Should `Visão do jogo` be split into smaller, more focused modules?**

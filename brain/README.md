@@ -9,7 +9,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 ## Estado atual
 
 - O jogo desejado é offline e single-player. Entidades com aparência de jogador são NPCs ou adversários controlados pelo jogo.
-- 0.121 estável; 0.122 planejado para demonstrar o primeiro lançamento orbital a partir de uma partida vazia.
+- 0.121 estável; 0.122 passou as 53 verificações locais do caminho vazio até o satélite e aguarda Actions/exportação; 0.123 planeja a auditoria de legibilidade touch.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 
