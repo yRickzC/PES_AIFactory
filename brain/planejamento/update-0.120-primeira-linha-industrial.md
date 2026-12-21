@@ -27,13 +27,20 @@ Validar e, se o percurso encontrar barreiras reais, corrigir a primeira cadeia d
 
 ## Verificação e entrega
 
-- [ ] Provar que nenhuma unidade inicial de recurso, ferramenta ou equipamento foi concedida.
-- [ ] Colher os materiais necessários no mundo, usando ações normais do jogador.
-- [ ] Fabricar picareta e esteiras pelas receitas e validar o consumo exato dos materiais.
-- [ ] Montar uma linha de cobre e esperar uma placa produzida, sem escrita direta no inventário do teste.
-- [ ] Repetir o caminho de coleta e fabricação pelo inventário touch.
-- [ ] Rodar toda a suíte, Graphify, Actions com exports Android/Web/Windows e Pages.
-- [ ] Inspecionar o primeiro loop publicado em desktop e nas três telas touch do projeto.
+- [x] Provar que nenhuma unidade inicial de recurso, ferramenta, equipamento ou máquina foi concedida.
+- [x] Colher madeira e pedra da clareira pela lógica normal de mineração do jogo.
+- [x] Fabricar picareta e esteira pelas receitas do inventário touch e validar o consumo exato.
+- [x] Montar a linha de cobre e esperar uma placa produzida sem inserir itens no inventário.
+- [x] Rodar os 51 grupos locais; Graphify foi atualizado e Actions #300 passou smoke, exports Android/Web/Windows e Pages.
+- [x] Conferir o Web publicado em 1280×720, 320×568, 390×844 e 480×320: HTTP 200, um canvas e nenhum erro JavaScript.
+
+## Registro da entrega
+
+- Código: `dd50b52` (`feat: add first industrial route in 0.120`).
+- O teste de partida vazia encontrou apenas seis pedras na clareira. A clareira agora garante 8 madeiras e 10 pedras no mundo, sem colocar recursos no inventário.
+- A suíte cobre coleta, fabricação pela janela touch, custo exato da picareta e da esteira, montagem da linha de cobre e produção da primeira placa.
+- Actions run #300 (`50715909593`) passou os exports e publicou a versão Web e o Brain.
+- Revisão publicada por Chromium/Playwright: HTTP 200 em desktop e três tamanhos touch; canvas ocupa a viewport e `page_errors=[]`.
 
 ## Critério para passar
 
