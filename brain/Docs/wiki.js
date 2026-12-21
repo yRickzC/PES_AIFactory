@@ -4,7 +4,7 @@ const wikiPages = [
   { file: "mundo.html", title: "Mundo e exploração", terms: "planeta bioma superfície caverna depósito seed procedural" },
   { file: "industria.html", title: "Indústria e espaço", terms: "fábrica mineração elementos trem nave carga combustível foguete" },
   { file: "vida.html", title: "Criaturas, NPCs e combate", terms: "fauna entidades jogador captura cidade chefe arma equipamento" },
-  { file: "progresso.html", title: "Progressão", terms: "roadmap versões 0.1 0.121 0.122 0.123 0.124 0.125 0.126 0.127 0.128 veios sincronizados multicorpo nave industrial partida vazia 1.0 timeline" },
+  { file: "progresso.html", title: "Progressão", terms: "roadmap versões 0.1 0.121 0.122 0.123 0.124 0.125 0.126 0.127 0.128 0.129 veios sincronizados multicorpo planeta temperado nave industrial partida vazia 1.0 timeline" },
   { file: "fechamento.html", title: "Escopo da 1.0", terms: "matriz audit gaps estado critérios estável" }
 ];
 

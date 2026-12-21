@@ -23,7 +23,8 @@ Provar que lua, mundo árido e mundo gelado, nas duas galáxias atualmente explo
 - [x] Os seis corpos têm links de caverna válidos e reservas isoladas.
 - [x] Mineração alternada entre caverna e superfície atualiza os dois lados do veio.
 - [x] Save/load dos seis corpos preserva as reservas independentes; a rota retorna à nave.
-- [x] 59 verificações locais passaram. O workflow Android, Web, Windows e Pages e a conferência publicada aguardam o push de código.
+- [x] 59 verificações locais passaram; Actions #319 (`50779383523`) passou smoke, Android, Web, Windows e Pages após o push `ad7bbb5`.
+- [x] Portal, wiki, progresso, escopo 1.0 e jogo Web responderam em 200 nos tamanhos 1280×720, 390×844 e 480×320; sem erros JavaScript e com o canvas presente.
 
 ## Critério para passar
 

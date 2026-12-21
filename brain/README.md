@@ -9,7 +9,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 ## Estado atual
 
 - O jogo desejado é offline e single-player. Entidades com aparência de jogador são NPCs ou adversários controlados pelo jogo.
-- 0.127 estável: 58 verificações locais passaram e Actions #317 publicou Android, Web, Windows e Pages. Uma partida vazia produziu os materiais, montou a nave, chegou à Lua, minerou, salvou/carregou e voltou. A revisão Web confirmou mochila arrastável no desktop e abertura por toque no mobile; a auditoria ponta a ponta do escopo continua.
+- 0.128 estável: 59 verificações locais passaram e Actions #319 publicou Android, Web, Windows e Pages. A geração, mineração sincronizada e persistência dos veios passaram nos seis corpos exploráveis; a publicação foi conferida em desktop, retrato e landscape compacto. A 1.0 continua aberta para os gaps restantes da matriz.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 

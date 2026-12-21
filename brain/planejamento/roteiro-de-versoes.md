@@ -9,6 +9,6 @@ O registro detalhado está dividido para manter cada arquivo fácil de revisar.
 
 ## Estado atual
 
-O 0.127 está concluído e estável: uma partida vazia produziu os materiais, montou a nave, chegou à Lua, minerou, salvou/carregou e voltou; 58 verificações locais passaram e Actions #317 publicou Android, Web, Windows e Pages. A mochila arrastável funcionou na publicação desktop, e a janela abriu por toque no mobile. O 0.128 vai ampliar a regressão de veios sincronizados para todos os corpos exploráveis atuais.
+O 0.128 está concluído e estável: 59 verificações locais passaram e Actions #319 publicou Android, Web, Windows e Pages. Veios de superfície e caverna foram validados nos seis corpos exploráveis, com mineração nos dois sentidos, isolamento entre corpos e save/load. O 0.129 vai ampliar a geração para um planeta temperado procedural em cada galáxia.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.
