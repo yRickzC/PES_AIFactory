@@ -1,4 +1,6 @@
 extends "res://scripts/game_module_16.gd"
+const HudLayout = preload("res://scripts/game_ui_layout.gd")
+const HudBootstrap = preload("res://scripts/game_hud_bootstrap.gd")
 
 func _load_game() -> void:
 	var recovered_rescue_ship := false
@@ -343,38 +345,7 @@ func _load_game() -> void:
 	_sync_tree_canopies()
 
 func _create_hud() -> void:
-	var canvas := CanvasLayer.new()
-	canvas.layer = 5
-	add_child(canvas)
-	var panel := Panel.new()
-	hud_panel = panel
-	panel.position = Vector2(16.0, 16.0)
-	panel.size = Vector2(660.0, 744.0)
-	panel.visible = false
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.035, 0.045, 0.055, 0.94)
-	panel_style.border_color = Color("b7c7a4")
-	panel_style.set_border_width_all(1)
-	panel_style.set_corner_radius_all(8)
-	panel.add_theme_stylebox_override("panel", panel_style)
-	canvas.add_child(panel)
-	hud_label = Label.new()
-	hud_label.position = Vector2(14.0, 10.0)
-	hud_label.size = Vector2(630.0, 724.0)
-	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hud_label.add_theme_color_override("font_color", Color("f2f0df"))
-	hud_label.add_theme_font_size_override("font_size", 14)
-	panel.add_child(hud_label)
-	var ui_script := preload("res://scripts/game_ui.gd")
-	game_ui = ui_script.new()
-	add_child(game_ui)
-	game_ui.action_requested.connect(_on_mobile_action)
-	game_ui.setup(self, OS.has_feature("mobile") or DisplayServer.is_touchscreen_available())
-	raid_alarm_player = AudioStreamPlayer.new()
-	raid_alarm_player.name = "VillageRaidAlarm"
-	raid_alarm_player.stream = load("res://assets/audio/village_raid_alert.wav")
-	raid_alarm_player.bus = "SFX"
-	add_child(raid_alarm_player)
+	HudBootstrap.create(self)
 
 func _wildlife_hud_text() -> String:
 	var companion_index := _companion_index(selected_companion_id)

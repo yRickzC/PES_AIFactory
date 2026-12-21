@@ -12,7 +12,7 @@ func _verify_core_44() -> bool:
 	var mobile_status_rect: Rect2 = mobile_layout["status"]
 	var mobile_build_rect: Rect2 = mobile_layout["buildbar"]
 	var compact_status_rect: Rect2 = compact_layout["status"]
-	var layout_ok := is_equal_approx(mobile_status_rect.size.y, 72.0) and is_equal_approx(mobile_build_rect.position.y, 86.0) and compact_status_rect.size.y <= 56.0
+	var layout_ok := is_equal_approx(mobile_status_rect.size.y, 98.0) and is_equal_approx(mobile_build_rect.position.y, 170.0) and compact_status_rect.size.y <= 56.0
 	var starter_hint := MobileStatusLayout.touch_status_text("Colha madeira e pedra, fabrique ferramentas e monte sua primeira esteira.")
 	var harvest_hint := MobileStatusLayout.touch_status_text("+1 pedra (3 restantes na jazida).")
 	var climate_hint := MobileStatusLayout.touch_status_message("", "Toque para colher", "A máquina está fria e pausada.", "")

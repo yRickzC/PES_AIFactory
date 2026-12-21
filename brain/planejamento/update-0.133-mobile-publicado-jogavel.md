@@ -2,7 +2,7 @@
 
 ## Lacuna confirmada
 
-A inspeção da página publicada em 390×844 mostrou o HUD de desktop espremido no topo, a barra de construção cortada depois de poucos botões, o mundo afastado demais e nenhum controle direcional visível. O jogo carrega sem erro JavaScript, mas essa tela não oferece uma partida mobile clara.
+A primeira captura em 390×844 não ativou emulação touch; por isso, a ausência do joystick nela era um falso alarme. Com touch emulado, o joystick aparece. A revisão correta mostrou o estado que precisava de ajuste: os cinco atalhos do topo deixam só 100 px para o status em retrato, os rótulos e ícones das ações espremem o painel no canto e a câmera deixa o personagem pequeno na tela.
 
 ## Objetivo
 
@@ -11,9 +11,9 @@ Fazer o jogo Web funcionar como jogo touch em retrato: câmera próxima, comando
 ## Escopo
 
 1. Revisar a interface real em desktop 1280×720, mobile 390×844 e retrato estreito 320×568.
-2. Exibir joystick virtual e ações de toque enquanto o dispositivo aceita toque; manter movimento, ataque/interação e construção disponíveis sem teclado.
-3. Reorganizar status e ações de construção em retrato para não reduzir texto a poucos pixels nem cortar comandos. Usar navegação compacta/rolável ou páginas de ferramentas quando necessário.
-4. Definir zoom mobile próximo ao jogador, independente do tamanho do mundo, sem quebrar o zoom e a escala configurável no desktop.
+2. Detectar toque no Web por pontos de toque e ponteiro coarse, além dos recursos mobile nativos. Manter joystick e ações disponíveis sem teclado.
+3. Reorganizar os atalhos superiores em duas colunas nos retratos estreitos, liberando largura para o status. Usar ícones com dicas de ação no painel de combate.
+4. Aproximar a câmera touch em 20%, sem alterar zoom e escala do desktop.
 5. Verificar inventário, mochila, configurações, ajuda e menus de contexto em retrato e paisagem; manter drag-and-drop e alvos touch confortáveis.
 6. Adicionar regressões para visibilidade dos controles, limites do HUD, escala da câmera e abertura das janelas em diferentes viewports.
 7. Manter cada script GDScript alterado com até 400 linhas; atualizar Graphify após a implementação.
@@ -28,6 +28,7 @@ Fazer o jogo Web funcionar como jogo touch em retrato: câmera próxima, comando
 
 ## Registro de execução
 
-- [ ] Inspecionar os quatro tamanhos/orientações e reproduzir os defeitos observados na build publicada.
-- [ ] Implementar os ajustes de escala e layout touch e cobri-los com regressões.
-- [ ] Validar novamente a build local e a publicação após o workflow.
+- [x] Inspecionar a página publicada com Playwright em touch real emulado nos retratos 390×844, 320×568 e paisagem 844×390; confirmar joystick e reproduzir HUD estreito, ações apertadas e escala distante.
+- [x] Implementar detecção touch no Web, atalhos superiores em duas colunas, ações somente com ícones, zoom mobile 20% maior e bootstrap de HUD separado para manter `game_module_17.gd` abaixo de 400 linhas.
+- [x] As 63 verificações locais passaram; layout e alvos foram cobertos em 320×568 e 390×844.
+- [ ] Validar a página publicada e os exports após Actions.

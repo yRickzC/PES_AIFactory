@@ -9,6 +9,21 @@ static func scale_factor(viewport_size: Vector2, display_size: Vector2, _touch_e
 	return maxf(1.0, maxf(width_scale, height_scale))
 
 
+static func supports_touch(mobile_feature: bool, display_touch: bool, browser_touch: bool) -> bool:
+	return mobile_feature or display_touch or browser_touch
+
+
+static func touch_available() -> bool:
+	var browser_touch := false
+	if OS.has_feature("web"):
+		browser_touch = bool(JavaScriptBridge.eval("navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches"))
+	return supports_touch(OS.has_feature("mobile"), DisplayServer.is_touchscreen_available(), browser_touch)
+
+
+static func touch_camera_zoom(zoom: Vector2, touch_enabled: bool) -> Vector2:
+	return zoom * 1.2 if touch_enabled else zoom
+
+
 static func display_area_size(fallback_size: Vector2) -> Vector2:
 	if not OS.has_feature("web"):
 		return fallback_size
@@ -89,7 +104,7 @@ static func calculate(viewport_size: Vector2, touch_enabled: bool, touch_button_
 	var gap := 6.0
 	var nav_button_width := 48.0 if touch_enabled else 42.0
 	var widget_height := 48.0 if touch_enabled else 42.0
-	var narrow_portrait := touch_enabled and width < 360.0 and height > width
+	var narrow_portrait := touch_enabled and width < 440.0 and height > width
 	var help := Rect2(Vector2(width - margin - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var settings := Rect2(Vector2(help.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))
 	var events := Rect2(Vector2(settings.position.x - gap - nav_button_width, margin), Vector2(nav_button_width, widget_height))

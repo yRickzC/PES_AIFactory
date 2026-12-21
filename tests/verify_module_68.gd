@@ -2,7 +2,6 @@ extends "res://tests/verify_module_67.gd"
 
 const HudIconArt = preload("res://scripts/game_ui_icon_art.gd")
 const ActionIds := ["attack", "interact", "dodge", "skill", "cave", "eat", "jump", "routes"]
-const ActionLabels := {"attack": "Atacar", "interact": "Usar", "dodge": "Esquiva", "skill": "Poder", "cave": "Caverna", "eat": "Comer", "jump": "Salto", "routes": ""}
 const BuildIds := ["drill", "belt", "smelter", "advanced_drill", "wall", "watchtower", "settlement_beacon", "residential_house", "rover", "farm_plot", "pumpjack", "cooler"]
 
 
@@ -23,7 +22,7 @@ func _verify_core_38() -> bool:
 	var actions_ok := action_buttons.size() == ActionIds.size()
 	for action_id in ActionIds:
 		var button: Button = action_buttons.get(action_id)
-		actions_ok = actions_ok and button != null and button.icon != null and button.text == ActionLabels[action_id] and not button.tooltip_text.is_empty()
+		actions_ok = actions_ok and button != null and button.icon != null and button.text.is_empty() and not button.tooltip_text.is_empty()
 	var build_buttons: Dictionary = touch_ui.get("_build_buttons")
 	var builds_ok := build_buttons.size() == BuildIds.size()
 	for build_id in BuildIds:
@@ -39,4 +38,4 @@ func _verify_core_38() -> bool:
 	touch_ui.queue_free()
 	game.queue_free()
 	await process_frame
-	return _expect(art_ok and actions_ok and builds_ok and activation_ok and width_ok and compact_no_overlap, "The touch HUD should show 16px action/building icons with concise labels, accessible tooltips and no compact-screen overlap (art=%s actions=%s builds=%s active=%s width=%s compact=%s)." % [art_ok, actions_ok, builds_ok, activation_ok, width_ok, compact_no_overlap])
+	return _expect(art_ok and actions_ok and builds_ok and activation_ok and width_ok and compact_no_overlap, "The touch HUD should show clear action/building icons, tooltips, comfortable targets and no compact-screen overlap (art=%s actions=%s builds=%s active=%s width=%s compact=%s)." % [art_ok, actions_ok, builds_ok, activation_ok, width_ok, compact_no_overlap])

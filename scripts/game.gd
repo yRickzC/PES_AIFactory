@@ -1,7 +1,5 @@
 extends "res://scripts/game_module_54.gd"
 
-const HudLayout = preload("res://scripts/game_ui_layout.gd")
-
 func _ready() -> void:
 	y_sort_enabled = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -9,9 +7,10 @@ func _ready() -> void:
 	_generate_world()
 	player.position = _cell_center(spawn_cell)
 	normal_camera_zoom = camera.zoom * 1.3
-	var touch_enabled := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	var touch_enabled := HudLayout.touch_available()
 	var screen_scale := HudLayout.scale_factor(get_viewport_rect().size, Vector2(DisplayServer.window_get_size()), touch_enabled)
 	normal_camera_zoom *= sqrt(screen_scale)
+	normal_camera_zoom = HudLayout.touch_camera_zoom(normal_camera_zoom, touch_enabled)
 	camera.zoom = normal_camera_zoom
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
@@ -44,7 +43,7 @@ func _process(delta: float) -> void:
 
 
 func _toggle_debug_hud() -> void:
-	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or hud_panel == null:
+	if HudLayout.touch_available() or hud_panel == null:
 		return
 	debug_hud_open = not debug_hud_open
 	hud_panel.visible = debug_hud_open
@@ -105,7 +104,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F3:
-			if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+			if HudLayout.touch_available():
 				return
 			if event.shift_pressed:
 				_select_building("power_generator")

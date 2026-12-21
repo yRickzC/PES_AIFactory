@@ -312,7 +312,7 @@ func _build_touch_controls() -> void:
 	var action_button_size := Vector2(86.0, 28.0 if get_viewport().get_visible_rect().size.y <= 500.0 else 38.0)
 	for action in [["Atacar", "attack"], ["Usar", "interact"], ["Esquiva", "dodge"], ["Poder", "skill"], ["Caverna", "cave"], ["Comer", "eat"], ["Salto", "jump"], ["", "routes"]]: _add_action_button(_action_pad, action[0], action[1], action_button_size)
 func _add_action_button(parent: Control, label: String, action: String, button_size := Vector2(78.0, 46.0)) -> Button:
-	var button := _button(label)
+	var button := _button("" if _touch_enabled else label)
 	button.custom_minimum_size = button_size
 	button.add_theme_font_size_override("font_size", 13 if _touch_enabled else 11)
 	button.pressed.connect(func(): action_requested.emit(action))
