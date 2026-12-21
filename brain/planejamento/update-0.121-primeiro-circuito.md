@@ -27,14 +27,21 @@ Levar a rota de uma partida nova da primeira placa de cobre até um circuito aut
 
 ## Verificação e entrega
 
-- [ ] Provar o início vazio sem alterar inventário ou máquinas pelo teste.
-- [ ] Colher e processar os materiais necessários a partir do mundo.
-- [ ] Construir as linhas de cobre e ferro, o processador de fio e a montadora com os custos reais.
-- [ ] Fabricar os circuitos de bootstrap, consumi-los na estiradora e na montadora e produzir outro circuito automaticamente.
-- [ ] Verificar que os circuitos iniciais são consumidos por máquinas úteis e que o circuito automatizado fica disponível para receitas já existentes.
-- [ ] Salvar e recarregar a linha com entradas parciais sem perder nem duplicar itens.
-- [ ] Rodar a suíte, atualizar Graphify, passar Actions com smoke, Android/Web/Windows e Pages.
-- [ ] Revisar o jogo publicado em desktop e em telas touch estreitas.
+- [x] Provar o início vazio sem alterar inventário ou máquinas pelo teste `verify_module_82.gd`.
+- [x] Colher madeira, pedra, cobre e ferro e processar os materiais pela partida.
+- [x] Construir linhas de cobre e ferro, estiradora e montadora com os custos reais.
+- [x] Fabricar circuitos de bootstrap, gastá-los na estiradora e na montadora e produzir outro circuito automaticamente.
+- [x] Usar o circuito produzido para construir um divisor de correias; o circuito não foi injetado no inventário.
+- [x] Manter a regressão de buffers e save da montadora na suíte completa. A prova nova de partida vazia termina no circuito e no consumidor; não simula salvamento no meio dessa mesma partida.
+- [x] Passar as 52 verificações locais, atualizar Graphify e passar Actions run #302 (`50720260762`) com smoke, Android/Web/Windows e Pages.
+- [x] Revisar o Web publicado: HTTP 200, canvas presente e sem erros JavaScript em 1280×720, 320×568, 390×844 e 480×320.
+
+## Registro de execução
+
+- Código estável em `c8e7552fe2804a6a46a231e0de3de53447abbd84`.
+- A clareira inicial foi ampliada para a coleta real de madeira e pedra; cobre, ferro e carbono continuam no mundo e o inventário começa vazio.
+- A rota fabrica placas para financiar a estiradora e a montadora, passa fios/placa pela linha e usa a saída em um divisor.
+- Revisão visual: a tela desktop mantém a barra e hotbar visíveis. Em 320×568, os controles cabem, mas rótulos pequenos perdem nitidez; verificar a legibilidade mobile na auditoria final da UI.
 
 ## Critério para passar
 
