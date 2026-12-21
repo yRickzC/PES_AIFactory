@@ -39,12 +39,12 @@ Na revisão ao vivo do 0.117, os atalhos de construção, a mochila e as configu
 
 ### Verificação e entrega
 
-- [ ] Verificar abrir/fechar ajuda e todos os dez cartões em 320×568, 390×844 e 480×320.
-- [ ] Verificar que os cartões não cobrem o jogador nem os controles quando a ajuda fecha, e que a UI permanece dentro do viewport.
-- [ ] Abrir a sala PvP pela ajuda touch e conferir que o atalho não cobre mochila, ajuda, grade, hotbar, joystick ou ações.
-- [ ] Conferir mochila e configurações em touch e testar a legenda de teclado no desktop.
-- [ ] Rodar a suíte completa com Godot 4.4.1 e `graphify update .`.
-- [ ] Publicar Android, Web, Windows e Pages e revisar os quatro viewports sem erros de runtime.
+- [x] Verificar abrir/fechar ajuda e todos os dez cartões em 320×568, 390×844 e 480×320.
+- [x] Verificar que os cartões não cobrem o jogador nem os controles quando a ajuda fecha, e que a UI permanece dentro do viewport.
+- [x] Abrir a sala PvP pela ajuda touch e conferir que o atalho não cobre mochila, ajuda, grade, hotbar, joystick ou ações.
+- [x] Conferir mochila e configurações em touch e testar a legenda de teclado no desktop.
+- [x] Rodar a suíte completa com Godot 4.4.1 e `graphify update .`.
+- [x] Publicar Android, Web, Windows e Pages e revisar os quatro viewports sem erros de runtime.
 
 ## Critério para passar
 
@@ -54,4 +54,6 @@ Um jogador mobile consegue associar cada ícone do topo e cada ação principal 
 
 - A revisão visual publicada abriu a ajuda, o inventário e as configurações em 320×568. As preferências de áudio, escala da interface e tamanho dos botões já estavam disponíveis.
 - A primeira abertura da ajuda não mostrava PvP. A causa era o callback criado antes da sessão PvP; agora a chamada passa pelo nó do jogo e resolve a sessão no toque.
-- A suíte local completa passou em Godot 4.7.2 após a correção. Falta repetir a inspeção no build publicado e confirmar o Actions com Godot 4.4.1 e exports.
+- A suíte local completa passou em Godot 4.7.2. A suíte de gameplay do Actions passou com Godot 4.4.1; os exports Android, Web e Windows e Pages foram publicados no run `50699519912`.
+- A publicação respondeu HTTP 200 e sem erros JavaScript em 320×568, 390×844 e 480×320. Os dez cartões apareceram; o PvP abriu pelo cabeçalho e o botão X fechou a ajuda. No desktop 1280×720, Ajuda e F3 responderam sem erro.
+- A primeira tentativa com dez cartões excedeu a altura disponível em 13 px no landscape curto. Reduzi espaçamentos e mantive alvos de 44 px; o run final passou. Código `69766e2`.
