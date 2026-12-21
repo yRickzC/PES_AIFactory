@@ -1,17 +1,10 @@
 extends RefCounted
 
-const OUTPUT_BY_SOURCE := {
-	"mineral": "structural_alloy",
-	"volatile": "refined_fuel",
-	"radioactive": "isotope_cell",
-	"anomaly": "resonance_lattice",
-}
-
-const SOURCE_BY_OUTPUT := {
-	"structural_alloy": "mineral",
-	"refined_fuel": "volatile",
-	"isotope_cell": "radioactive",
-	"resonance_lattice": "anomaly",
+const ROUTE_BY_SOURCE := {
+	"mineral": {"output": "structural_alloy", "consumer": "hull", "label": "casco da nave"},
+	"volatile": {"output": "refined_fuel", "consumer": "fuel_and_generator", "label": "tanques da nave e gerador"},
+	"radioactive": {"output": "isotope_cell", "consumer": "generator", "label": "gerador elétrico"},
+	"anomaly": {"output": "resonance_lattice", "consumer": "orbital_scanner", "label": "scanner orbital"},
 }
 
 
@@ -20,11 +13,39 @@ static func source_order() -> Array[String]:
 
 
 static func output_for_source(source: String) -> String:
-	return str(OUTPUT_BY_SOURCE.get(source, ""))
+	var route: Dictionary = ROUTE_BY_SOURCE.get(source, {})
+	return str(route.get("output", ""))
 
 
 static func source_for_output(item_id: String) -> String:
-	return str(SOURCE_BY_OUTPUT.get(item_id, ""))
+	for source in source_order():
+		if output_for_source(source) == item_id:
+			return source
+	return ""
+
+
+static func consumer_for_source(source: String) -> String:
+	var route: Dictionary = ROUTE_BY_SOURCE.get(source, {})
+	return str(route.get("consumer", ""))
+
+
+static func consumer_label_for_source(source: String) -> String:
+	var route: Dictionary = ROUTE_BY_SOURCE.get(source, {})
+	return str(route.get("label", ""))
+
+
+static func route_for_source(source: String) -> Dictionary:
+	var route: Dictionary = ROUTE_BY_SOURCE.get(source, {})
+	if route.is_empty():
+		return {}
+	return route.duplicate(true)
+
+
+static func route_summary(source: String) -> String:
+	var route := route_for_source(source)
+	if route.is_empty():
+		return "Sem destino industrial"
+	return "%s → %s" % [str(route.get("output", "")), str(route.get("label", ""))]
 
 
 static func new_item_ids() -> Array[String]:

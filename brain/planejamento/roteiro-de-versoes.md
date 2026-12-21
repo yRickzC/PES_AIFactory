@@ -13,6 +13,6 @@ O 0.134 está estável: 64 verificações locais e Actions `50821471021` passara
 
 O 0.136 conecta a fuga e sabotagem de um residente coagido ao diário persistente de eventos, sem duplicar a consequência que o jogo já aplica. As 66 verificações e Actions #339 passaram; Android, Web, Windows e Pages foram publicados.
 
-O 0.137 vai fechar a lacuna visível no catálogo periódico: explicar e verificar a rota de cada um dos 118 elementos até um uso real em casco, combustível, gerador ou scanner, sem criar 118 receitas diferentes.
+O 0.137 explica no catálogo a rota industrial de cada um dos 118 elementos até um uso real em casco, combustível, gerador ou scanner. As 67 verificações locais passaram; Actions valida exports e Pages.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.

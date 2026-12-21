@@ -1,5 +1,7 @@
 extends "res://scripts/game_module_09.gd"
 
+const PeriodicIndustryRoutes = preload("res://scripts/periodic_industry_catalog.gd")
+
 func _interact_farm_plot(cell: Vector2i) -> void:
 	if current_layer != "surface" or not buildings.has(cell) or str(buildings[cell].get("kind", "")) != "farm_plot":
 		return
@@ -160,7 +162,9 @@ func _element_catalog_hud_text() -> String:
 	var selected: Dictionary = periodic_elements[element_catalog_selection]
 	var first_visible := clampi(element_catalog_selection - 4, 0, maxi(0, periodic_elements.size() - 9))
 	var lines: Array[String] = ["Tabela periódica · %d/%d descobertos" % [_element_catalog_discovery_count(), periodic_elements.size()]]
-	lines.append("Origem: %s · Produto: %s" % [_element_source_name(str(selected.get("source", "mineral"))).capitalize(), _item_name(str(selected.get("product_id", "")))])
+	var source := str(selected.get("source", "mineral"))
+	lines.append("Origem: %s · Produto: %s" % [_element_source_name(source).capitalize(), _item_name(str(selected.get("product_id", "")))])
+	lines.append("Uso industrial: %s → %s" % [_item_name(PeriodicIndustryRoutes.output_for_source(source)), PeriodicIndustryRoutes.consumer_label_for_source(source)])
 	for element_index in range(first_visible, mini(periodic_elements.size(), first_visible + 9)):
 		var element: Dictionary = periodic_elements[element_index]
 		var item_id := str(element.get("item_id", ""))

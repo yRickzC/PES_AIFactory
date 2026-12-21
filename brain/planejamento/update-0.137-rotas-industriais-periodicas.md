@@ -31,8 +31,16 @@ Fazer o catálogo explicar de onde sai cada barra, em que a fundição a transfo
 
 ## Tarefas
 
-- [ ] Definir as rotas reutilizáveis e ligar cada saída aos consumidores já existentes.
-- [ ] Mostrar a rota na tabela periódica.
-- [ ] Cobrir catálogo, refino, consumo e save existente com regressão.
-- [ ] Atualizar wiki e matriz com o resultado observado.
+- [x] Definir as rotas reutilizáveis e ligar cada saída aos consumidores já existentes.
+- [x] Mostrar a rota na tabela periódica.
+- [x] Cobrir catálogo, refino, consumo e save existente com regressão.
+- [x] Atualizar wiki e matriz com o resultado observado.
+- [x] Passar localmente as 67 verificações, incluindo as 118 rotas.
 - [ ] Validar o pacote no workflow e no Pages.
+
+## Registro de execução
+
+- A fundição mantém quatro rotas compartilhadas; não foram criadas 118 receitas.
+- A tabela mostra a saída industrial e o consumidor do elemento selecionado.
+- As 67 verificações locais passaram, incluindo casco, combustível/gerador, célula isotópica e scanner.
+- Android, Web, Windows e Pages aguardam o workflow do push de código.
