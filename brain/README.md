@@ -9,7 +9,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 ## Estado atual
 
 - O jogo desejado é offline e single-player. Entidades com aparência de jogador são NPCs ou adversários controlados pelo jogo.
-- 0.128 estável: 59 verificações locais passaram e Actions #319 publicou Android, Web, Windows e Pages. A versão 0.129 adiciona dois planetas temperados e agora passa 60 verificações locais, cobrindo oito corpos; exports e Pages aguardam a execução do workflow do código.
+- 0.129 estável: 60 verificações locais passaram; Actions #321 publicou Android, Web, Windows e Pages. Dois planetas temperados foram adicionados e os veios, save/load e rotas estão cobertos nos oito corpos exploráveis. Portal, wiki e jogo publicados responderam HTTP 200.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 

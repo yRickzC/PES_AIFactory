@@ -9,6 +9,6 @@ O registro detalhado está dividido para manter cada arquivo fácil de revisar.
 
 ## Estado atual
 
-O 0.128 está concluído e estável: 59 verificações locais passaram e Actions #319 publicou Android, Web, Windows e Pages. Veios de superfície e caverna foram validados nos seis corpos exploráveis, com mineração nos dois sentidos, isolamento entre corpos e save/load. O 0.129 adiciona um planeta temperado procedural em cada galáxia; as 60 verificações locais passaram, e exports/Pages aguardam a validação do workflow deste push.
+O 0.129 está concluído e estável: 60 verificações locais passaram e Actions #321 publicou Android, Web, Windows e Pages. Os dois planetas temperados completam oito corpos exploráveis com clima, biomas, fauna, rotas e veios ligados; portal, wiki e jogo publicados responderam HTTP 200. O 0.130 vai tornar o catálogo de companheiros visível e fácil de usar em desktop e mobile.
 
 A 1.0 só será declarada quando todos os requisitos offline do usuário tiverem evidência de código, situação jogável, regressão e publicação. A partida permanece single-player; entidades com aparência de jogador são NPCs e adversários do mundo. As sessões/PvP entre jogadores registradas em versões antigas são histórico técnico, fora do produto.
