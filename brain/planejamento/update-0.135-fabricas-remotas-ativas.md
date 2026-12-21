@@ -14,9 +14,11 @@ Manter as fábricas de superfícies visitadas produzindo durante o tempo de jogo
 2. Preservar a cadeia real de minério finito, buffer, fundidora e logística; sem energia, combustível ou proteção térmica, as máquinas pausam segundo as regras atuais.
 3. Atualizar fábricas em tempo de jogo enquanto o jogador estiver em outra camada ou corpo. Não usar relógio de parede nem simular períodos com o jogo fechado.
 4. Manter a superfície em que o jogador está usando o ciclo normal, sem atualizar a mesma fábrica duas vezes. Limitar custo por ciclo e tratar retornos atrasados sem produzir carga explosiva em um único frame.
-5. Persistir edifícios, reservas, energia, buffers e progresso parcial de ciclo antes de trocar de corpo ou salvar. Manter cada fábrica ligada ao ID do seu planeta.
-6. Reaplicar clima e fundação do planeta original ao simular uma fábrica distante. Não permitir que uma máquina produza sobre lava ou frio sem as proteções já exigidas pela superfície.
-7. Preservar saves v63. Só aumentar a versão de save se a nova simulação exigir campos que não possam ser derivados com segurança do estado atual.
+5. Manter os produtos gerados fora do corpo no estoque da própria fábrica planetária. Não acrescentar mercadorias remotamente ao inventário global do jogador.
+6. Permitir recolher o estoque acumulado ao interagir com um depósito da fábrica naquele corpo. Mostrar na janela de expedição quando há itens remotos prontos.
+7. Persistir edifícios, reservas, energia, buffers, estoque local e progresso parcial de ciclo por ID de planeta.
+8. Reaplicar clima e fundação do planeta original ao simular uma fábrica distante. Não permitir que uma máquina produza sobre lava ou frio sem as proteções já exigidas pela superfície.
+9. Migrar save v63 para v64 com estoque remoto vazio; preservar edifícios, depósitos e cargas existentes.
 
 ## Fora deste pacote
 
@@ -29,9 +31,10 @@ Manter as fábricas de superfícies visitadas produzindo durante o tempo de jogo
 
 - Uma fábrica de outro corpo avança durante o tempo de jogo e transforma somente recursos realmente disponíveis.
 - Minério, combustível, energia e capacidade de buffers são conservados; não surgem itens no inventário do jogador.
+- Produtos de saída remotos ficam no planeta de origem e só entram no inventário depois de recolhidos num depósito local.
 - Máquina fria, sem energia ou sobre lava sem fundação não avança. Proteção correta permite retomar a produção.
 - Voltar ao corpo não duplica nem reinicia o ciclo; o depósito e os buffers refletem o tempo simulado.
-- Save/load v63 preserva vários corpos sem misturar recursos ou atualizar duas vezes a superfície ativa.
+- Save/load v64 preserva estoques e fábricas de vários corpos; v63 migra sem criar mercadorias; nenhuma superfície ativa recebe tick duplicado.
 - A suíte completa, exports Android/Web/Windows e Pages passam; a wiki mostra que fábricas continuam no tempo de jogo, sem prometer produção offline.
 
 ## Registro de execução

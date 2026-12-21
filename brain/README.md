@@ -11,7 +11,7 @@ Memória de projeto entre conversas e etapas de desenvolvimento. O conteúdo dis
 - O jogo desejado é offline e single-player. Entidades com aparência de jogador são NPCs ou adversários controlados pelo jogo.
 - 0.133 está estável: Actions `50813966530` passou o smoke test, exportou Android/Web/Windows e publicou Pages; portal, wiki e jogo respondem HTTP 200. A página foi revisada em desktop 1280×720 e touch 390×844/320×568 sem erros JavaScript.
 - 0.134 está estável: 64 verificações locais e Actions `50821471021` passaram; exports Android/Web/Windows e Pages foram publicados. Portal, wiki e jogo respondem HTTP 200; canvas Web visível em 1280×720, sem erros JavaScript.
-- 0.135 é o próximo pacote: manter fábricas de superfícies visitadas produzindo durante o tempo de jogo enquanto o jogador está em outro corpo, preservando energia, clima, minérios finitos e estado por planeta.
+- 0.135 é o próximo pacote: manter fábricas visitadas produzindo no tempo de jogo em outros corpos; preservar energia, clima, minérios finitos e estoque por planeta, recolhido num depósito local.
 - 1.0 ainda não foi fechada. A [matriz de cobertura](planejamento/matriz-de-cobertura-1.0.md) lista o que já tem evidência e as auditorias ponta a ponta restantes.
 - As salas e mecânicas entre jogadores registradas em 0.87–0.118 foram uma interpretação equivocada. Elas permanecem como histórico técnico, mas não são requisito nem bloqueio da 1.0.
 
