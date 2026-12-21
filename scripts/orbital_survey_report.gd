@@ -38,12 +38,15 @@ func _body_class(body_id: String) -> String:
 		return "arid"
 	if body_id.ends_with("_ice_orbit"):
 		return "ice"
+	if body_id.ends_with("_temperate_orbit"):
+		return "temperate"
 	if body_id.ends_with("_belt_orbit"):
 		return "belt"
 	match body_id:
 		"home_orbit": return "home"
 		"moon_orbit": return "moon"
 		"dry_orbit": return "arid"
+		"temperate_orbit": return "temperate"
 		"ice_orbit": return "ice"
 		"belt_orbit": return "belt"
 	return "rocky"
@@ -59,6 +62,7 @@ func _stable_seed(world_seed: int, body_id: String, salt: int) -> int:
 func _atmosphere(body_class: String) -> String:
 	match body_class:
 		"home": return "respirável"
+		"temperate": return "respirável"
 		"moon": return "rarefeita"
 		"arid": return "seca e rarefeita"
 		"ice": return "fina e congelada"
@@ -69,6 +73,7 @@ func _atmosphere(body_class: String) -> String:
 func _habitability(body_class: String) -> String:
 	match body_class:
 		"home": return "habitável sem traje"
+		"temperate": return "habitável sem traje especial"
 		"moon": return "baixa; traje recomendado"
 		"arid": return "baixa; traje obrigatório"
 		"ice": return "hostil; aquecimento necessário"
@@ -89,6 +94,9 @@ func _average_temperature(body_class: String, rng: RandomNumberGenerator) -> int
 		"ice":
 			baseline = -88
 			spread = 12
+		"temperate":
+			baseline = 18
+			spread = 9
 		"rocky":
 			baseline = -5
 			spread = 32
@@ -118,6 +126,7 @@ func _biome_weights(body_class: String) -> Array[Dictionary]:
 		"moon": return [{"id": "highlands", "weight": 5.0}, {"id": "frozen", "weight": 3.0}, {"id": "desert", "weight": 2.0}, {"id": "volcanic", "weight": 1.0}]
 		"arid": return [{"id": "desert", "weight": 6.0}, {"id": "highlands", "weight": 3.0}, {"id": "volcanic", "weight": 2.0}, {"id": "forest", "weight": 0.4}]
 		"ice": return [{"id": "frozen", "weight": 7.0}, {"id": "highlands", "weight": 3.0}, {"id": "forest", "weight": 0.7}, {"id": "desert", "weight": 0.3}]
+		"temperate": return [{"id": "forest", "weight": 6.0}, {"id": "highlands", "weight": 3.0}, {"id": "desert", "weight": 1.5}, {"id": "volcanic", "weight": 0.3}]
 		"rocky": return [{"id": "highlands", "weight": 3.0}, {"id": "forest", "weight": 2.0}, {"id": "desert", "weight": 2.0}, {"id": "frozen", "weight": 1.0}]
 	return [{"id": "forest", "weight": 4.0}, {"id": "desert", "weight": 2.0}, {"id": "highlands", "weight": 2.0}, {"id": "frozen", "weight": 1.0}, {"id": "volcanic", "weight": 1.0}]
 
@@ -154,6 +163,8 @@ func _element_weight(body_class: String, element: Dictionary) -> float:
 			weight = 2.0 if source == "mineral" else 1.25 if source == "radioactive" else 0.8
 		"moon":
 			weight = 1.8 if source == "mineral" else 1.0 if source == "radioactive" else 0.75
+		"temperate":
+			weight = 1.7 if source == "mineral" else 1.0 if source == "volatile" else 0.65
 		_:
 			weight = 1.5 if source == "mineral" else 1.0 if source == "volatile" else 0.7
 	return weight * (0.35 + 3.65 / sqrt(float(maxi(1, int(element.get("z", 1))))))

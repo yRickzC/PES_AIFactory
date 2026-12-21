@@ -12,7 +12,7 @@ func _verify_core_48() -> bool:
 	var system: Dictionary = game.call("_local_star_system")
 	var repeated: Dictionary = game.call("_local_star_system")
 	var bodies: Dictionary = system["bodies"]
-	var local_ids := ["home_orbit", "moon_orbit", "dry_orbit", "ice_orbit", "belt_orbit"]
+	var local_ids := ["home_orbit", "moon_orbit", "dry_orbit", "temperate_orbit", "ice_orbit", "belt_orbit"]
 	var every_id_present := true
 	for body_id_variant in local_ids:
 		every_id_present = every_id_present and bodies.has(str(body_id_variant)) and bodies.has("g2_" + str(body_id_variant))
@@ -22,7 +22,7 @@ func _verify_core_48() -> bool:
 			var body_name := str(body_variant.get("name", ""))
 			body_names[body_name] = true
 	var galaxies: Array = system.get("galaxies", [])
-	var generation_ok: bool = bodies.size() == 10 and system["routes"].size() == 11 and galaxies.size() == 2 and body_names.size() == 10 and every_id_present and system == repeated
+	var generation_ok: bool = bodies.size() == 12 and system["routes"].size() == 15 and galaxies.size() == 2 and body_names.size() == 12 and every_id_present and system == repeated
 	var different_seed_game: Node = MAIN_SCENE.instantiate()
 	root.add_child(different_seed_game)
 	await process_frame
@@ -47,7 +47,7 @@ func _verify_core_48() -> bool:
 	for child in destination_list.get_children():
 		if child is Label and str(child.text).begins_with("GALÁXIA"):
 			galaxy_headings += 1
-	var map_ui_ok := destination_buttons.size() == 10 and galaxy_headings == 2 and str(destination_buttons["g2_moon_orbit"].text).contains("G2")
+	var map_ui_ok := destination_buttons.size() == 12 and galaxy_headings == 2 and str(destination_buttons["g2_moon_orbit"].text).contains("G2") and destination_buttons.has("temperate_orbit") and destination_buttons.has("g2_temperate_orbit")
 	var outward: Dictionary = game.call("_ship_route_preview", "g2_home_orbit")
 	var gate_ok := bool(outward.get("can_travel", false)) and str(outward.get("route_kind", "")) == "black_hole" and int(outward.get("cost", -1)) == 1 and int(outward.get("return_fuel", -1)) == 1 and int(outward.get("required_fuel", -1)) == 2
 	game.call("_select_ship_route_destination", "g2_home_orbit")

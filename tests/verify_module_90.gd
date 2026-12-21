@@ -1,6 +1,6 @@
 extends "res://tests/verify_module_88.gd"
 
-const BODY_IDS_59: Array[String] = ["moon_orbit", "dry_orbit", "ice_orbit", "g2_moon_orbit", "g2_dry_orbit", "g2_ice_orbit"]
+const BODY_IDS_59: Array[String] = ["moon_orbit", "dry_orbit", "temperate_orbit", "ice_orbit", "g2_moon_orbit", "g2_dry_orbit", "g2_temperate_orbit", "g2_ice_orbit"]
 
 
 func _verify_core_59() -> bool:
@@ -50,7 +50,7 @@ func _verify_core_59() -> bool:
 	var success := all_bodies_valid and saved_rows_match and active_restored and current_body_restored and safe_return and first_body_restored
 	if not success:
 		print("0.128 multi-body vein audit: valid=%s rows=%s active=%s current=%s return=%s first=%s results=%s" % [all_bodies_valid, saved_rows_match, active_restored, current_body_restored, safe_return, first_body_restored, body_results])
-	return _expect(success, "Update 0.128 should keep surface and cavern veins deterministic, linked, body-specific and persistent across all six explorable bodies.")
+	return _expect(success, "Update 0.129 should keep surface and cavern veins deterministic, linked, body-specific and persistent across all eight explorable bodies.")
 
 
 func _core59_audit_body(game: Node, body_id: String, body_index: int) -> Dictionary:

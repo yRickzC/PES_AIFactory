@@ -6,7 +6,7 @@ func _verify_ship_routes(game: Node) -> bool:
 	var first_system: Dictionary = game.call("_local_star_system")
 	var repeated_system: Dictionary = game.call("_local_star_system")
 	var bodies: Dictionary = first_system["bodies"]
-	if not _expect(str(first_system["star_name"]) == str(repeated_system["star_name"]) and bodies == repeated_system["bodies"] and bodies.size() == 10 and first_system["routes"].size() == 11, "A world seed should create the same two galaxies, ten orbital bodies and route graph every time."):
+	if not _expect(str(first_system["star_name"]) == str(repeated_system["star_name"]) and bodies == repeated_system["bodies"] and bodies.size() == 12 and first_system["routes"].size() == 15, "A world seed should create the same two galaxies, twelve orbital bodies and route graph every time."):
 		return false
 	game.set("world_seed", 77422)
 	var different_system: Dictionary = game.call("_local_star_system")
@@ -33,7 +33,7 @@ func _verify_ship_routes(game: Node) -> bool:
 	var surface_player_position: Vector2 = game.get_node("Player").position
 	game.call("_ensure_ship_routes_open")
 	var route_ui: CanvasLayer = game.get("ship_route_ui")
-	if not _expect(bool(game.get("ship_routes_open")) and route_ui.visible and (route_ui.get("_destination_buttons") as Dictionary).size() == 10, "Launching a ship should open a touch-ready map of both galaxies."):
+	if not _expect(bool(game.get("ship_routes_open")) and route_ui.visible and (route_ui.get("_destination_buttons") as Dictionary).size() == 12, "Launching a ship should open a touch-ready map of both galaxies."):
 		return false
 	if not _expect(str((route_ui.get("_current_label") as Label).text).contains(str(first_system["star_name"])) and str((route_ui.get("_destination_buttons") as Dictionary)["moon_orbit"].text).contains("UA"), "The route screen should name its star and show each destination's orbital distance."):
 		return false

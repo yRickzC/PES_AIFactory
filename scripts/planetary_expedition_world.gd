@@ -88,6 +88,8 @@ func _body_biome(body_class: String, temperature: float, moisture: float, region
 			return "volcanic" if region > 0.64 and temperature > 0.65 else "highlands" if region > 0.35 else "desert"
 		"ice":
 			return "highlands" if region > 0.62 else "frozen"
+		"temperate":
+			return "volcanic" if region > 0.84 and temperature > 0.7 else "forest" if moisture > 0.54 else "highlands" if moisture > 0.3 else "desert"
 		"rocky":
 			return "highlands" if region > 0.4 else "desert" if moisture < 0.4 else "forest"
 	return "frozen" if temperature < 0.27 else "desert" if moisture < 0.34 else "forest"

@@ -26,12 +26,13 @@ Adicionar um planeta temperado a cada galáxia atual, com atmosfera, temperatura
 
 ## Verificação e entrega
 
-- [ ] Os dois sistemas contêm um corpo temperado nomeado proceduralmente e rotas válidas de ida e volta.
-- [ ] Levantamento, temperatura, atmosfera, biomas, terreno e depósitos repetem por seed.
-- [ ] Ambos os planetas permitem expedição; mineração em superfície/caverna sincroniza e persiste por corpo.
-- [ ] Saves anteriores e atuais continuam carregando sem perder nave, rota ou progresso.
-- [ ] 60 verificações locais passam; Android, Web, Windows e Pages passam; destino novo conferido na publicação.
+- [x] Os dois sistemas contêm um corpo temperado nomeado proceduralmente e rotas válidas de ida e volta.
+- [x] Levantamento, temperatura, atmosfera, biomas, terreno e depósitos repetem por seed; fauna é gerada nos dois planetas.
+- [x] Ambos os planetas permitem expedição; mineração em superfície/caverna sincroniza e persiste por corpo nos testes de oito corpos.
+- [x] Saves anteriores e atuais continuam carregando sem perder nave, rota ou progresso.
+- [x] As 60 verificações locais passam.
+- [ ] Actions publica Android, Web, Windows e Pages; conferir os dois destinos na versão publicada.
 
 ## Critério para passar
 
-Os dois planetas temperados são destinos jogáveis e proceduralmente reprodutíveis, com clima legível, rota orbital, caverna vinculada e save/load seguro. A 1.0 permanece aberta para os outros gaps da matriz.
+Os dois planetas temperados são destinos jogáveis e proceduralmente reprodutíveis, com clima legível, rota orbital, caverna vinculada e save/load seguro. As verificações locais passaram; o pacote só fecha como estável depois que Actions e a revisão publicada passarem. A 1.0 permanece aberta para os outros gaps da matriz.

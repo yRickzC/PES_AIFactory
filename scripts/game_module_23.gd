@@ -8,12 +8,15 @@ const LOCAL_ROUTE_EDGES: Array[Dictionary] = [
 	{"from": "home_orbit", "to": "dry_orbit", "distance": 1.25},
 	{"from": "moon_orbit", "to": "dry_orbit", "distance": 0.8},
 	{"from": "dry_orbit", "to": "ice_orbit", "distance": 1.6},
+	{"from": "dry_orbit", "to": "temperate_orbit", "distance": 1.05},
+	{"from": "temperate_orbit", "to": "ice_orbit", "distance": 1.45},
 	{"from": "ice_orbit", "to": "belt_orbit", "distance": 0.9},
 ]
 const LOCAL_BODY_BLUEPRINTS: Array[Dictionary] = [
 	{"id": "home_orbit", "kind": "planeta inicial", "distance": 1.0, "radius": 0.12},
 	{"id": "moon_orbit", "kind": "lua rochosa", "distance": 0.62, "radius": 0.2},
 	{"id": "dry_orbit", "kind": "planeta árido", "distance": 1.25, "radius": 0.29},
+	{"id": "temperate_orbit", "kind": "planeta temperado", "distance": 1.92, "radius": 0.34},
 	{"id": "ice_orbit", "kind": "planeta gelado", "distance": 2.8, "radius": 0.39},
 	{"id": "belt_orbit", "kind": "cinturão de asteroides", "distance": 3.45, "radius": 0.47},
 ]

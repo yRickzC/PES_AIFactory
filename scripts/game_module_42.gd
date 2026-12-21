@@ -5,6 +5,7 @@ const EXPEDITION_FAUNA_MAX_DISTANCE: float = 27.0
 const EXPEDITION_FAUNA_TEMPLATES: Dictionary = {
 	"moon": ["skitter", "grazer", "stalker", "skitter", "stalker", "grazer"],
 	"arid": ["skitter", "stalker", "skitter", "grazer", "skitter", "stalker"],
+	"temperate": ["grazer", "grazer", "stalker", "skitter", "grazer", "stalker"],
 	"ice": ["grazer", "stalker", "skitter", "grazer", "stalker", "skitter"],
 }
 
