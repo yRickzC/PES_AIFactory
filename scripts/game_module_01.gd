@@ -253,7 +253,7 @@ func _generate_world() -> void:
 				elif iron_signal > 0.57 and rng.randf() < 0.13 * _resource_spawn_multiplier(biome, "iron_ore"):
 					_set_resource(cell, "iron_ore", rng.randi_range(14, 28))
 
-	# A small guaranteed clearing and starter resources keep this seed playable.
+	# Guaranteed resources cover the first tools and copper processing line without granting inventory.
 	for dy in range(-3, 4):
 		for dx in range(-3, 4):
 			var safe_cell := spawn_cell + Vector2i(dx, dy)
@@ -262,8 +262,8 @@ func _generate_world() -> void:
 			if abs(dx) <= 1 and abs(dy) <= 1:
 				resources.erase(safe_cell)
 
-	_set_resource(spawn_cell + Vector2i(-2, 2), "wood", 6)
-	_set_resource(spawn_cell + Vector2i(-2, -2), "stone", 6)
+	_set_resource(spawn_cell + Vector2i(-2, 2), "wood", 8)
+	_set_resource(spawn_cell + Vector2i(-2, -2), "stone", 10)
 	var starter_ore := spawn_cell + Vector2i(5, 0)
 	for dx in range(3, 9):
 		for dy in range(-6, 7):
