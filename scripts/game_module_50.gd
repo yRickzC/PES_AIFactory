@@ -85,8 +85,27 @@ func _smelter_input_ores(ore_buffer: Dictionary, product_kind: String) -> Array:
 
 
 func _smelter_accepts_belt_input(smelter: Dictionary, item_id: String) -> bool:
-	if _normalize_smelter_recipe_mode(smelter.get("smelter_recipe_mode", "automatic")) == PERIODIC_REFINING_MODE:
+	var mode := _normalize_smelter_recipe_mode(smelter.get("smelter_recipe_mode", "automatic"))
+	if mode == PERIODIC_REFINING_MODE:
 		return periodic_element_by_product_id.has(item_id)
+	var ore_buffer: Dictionary = smelter.get("ore_buffer", {})
+	match mode:
+		"steel_plate":
+			if item_id == "iron_ore":
+				return int(ore_buffer.get(item_id, 0)) < 1
+			if item_id == "carbon_ore":
+				return int(ore_buffer.get(item_id, 0)) < 1
+			return false
+		"nichrome_bar":
+			if item_id == NICKEL_ORE_ID or item_id == CHROMIUM_ORE_ID:
+				return int(ore_buffer.get(item_id, 0)) < 2
+			return false
+		"bronze_bar":
+			if item_id == "copper_ore":
+				return int(ore_buffer.get(item_id, 0)) < 2
+			if item_id == TIN_ORE_ID:
+				return int(ore_buffer.get(item_id, 0)) < 1
+			return false
 	return super._smelter_accepts_belt_input(smelter, item_id)
 
 

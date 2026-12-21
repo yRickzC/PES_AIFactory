@@ -4,7 +4,7 @@ func _verify_core_53() -> bool:
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	var game: Node = MAIN_SCENE.instantiate()
-	game.set("world_seed", 73122)
+	game.set("world_seed", 73123)
 	root.add_child(game)
 	await process_frame
 	await process_frame
@@ -36,13 +36,13 @@ func _verify_core_53() -> bool:
 
 	var resources: Dictionary = game.get("resources")
 	var first_iron := _nearest_resource_cell(game, "iron_ore", Vector2i(40, 40))
-	var steel_sources := _nearest_steel_sources(game, first_iron, Vector2i(40, 40))
+	var steel_sources := _nearest_steel_sources(game, first_iron, Vector2i(40, 40), 23)
 	var remote_iron: Vector2i = steel_sources.get("iron", Vector2i(-1, -1))
 	var remote_carbon: Vector2i = steel_sources.get("carbon", Vector2i(-1, -1))
 	var copper := _nearest_resource_cell(game, "copper_ore", Vector2i(40, 40))
 	var aluminum := _nearest_resource_cell(game, "aluminum_ore", Vector2i(40, 40))
 	var silicon := _nearest_resource_cell(game, "silicon_ore", Vector2i(40, 40))
-	var steel_ready := await _build_steel_line(game, inventory_panel, remote_iron, remote_carbon, 8)
+	var steel_ready := await _build_steel_line(game, inventory_panel, remote_iron, remote_carbon, 23)
 	var copper_ready := steel_ready and await _build_single_ore_line(game, inventory_panel, copper, "copper_plate", 11)
 	var iron_ready := copper_ready and await _build_single_ore_line(game, inventory_panel, first_iron, "iron_plate", 24)
 	var aluminum_ready := iron_ready and await _build_single_ore_line(game, inventory_panel, aluminum, "aluminum_plate", 5)
@@ -89,11 +89,22 @@ func _verify_core_53() -> bool:
 	var launch_survived_reload := bool(game.get("orbital_survey_unlocked")) and (game.get("buildings") as Dictionary).has(pad_cell)
 	if not (prelaunch_saved and launched_from_play and launch_costs_spent and launch_survived_reload):
 		print("0.122 launch checkpoint: pad=%s stock=%s pre_costs=%s saved=%s launched=%s spent=%s reload=%s status=%s items=%s" % [pad_built, cost_stock_ready, prelaunch_costs, prelaunch_saved, launched_from_play, launch_costs_spent, launch_survived_reload, str(game.get("status_message")), _orbital_test_inventory(game)])
-	touch_ui.queue_free()
-	game.queue_free()
+	var route_ready := prelaunch_saved and launched_from_play and launch_costs_spent and launch_survived_reload
+	if route_ready:
+		game.visible = false
+		touch_ui.visible = false
+		game.set_process(false)
+		touch_ui.set_process(false)
+		check_context["empty_start_ship_route_game"] = game
+		check_context["empty_start_ship_route_ui"] = touch_ui
+		check_context["empty_start_ship_route_pad"] = pad_cell
+		check_context["empty_start_ship_route_started_empty"] = empty_start
+	else:
+		touch_ui.queue_free()
+		game.queue_free()
 	if FileAccess.file_exists(SAVE_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	return _expect(prelaunch_saved and launched_from_play and launch_costs_spent and launch_survived_reload, "Update 0.122 should save a crafted orbital loadout, launch through the pad interaction, spend exact costs and restore the unlocked survey (%s/%s/%s/%s)." % [prelaunch_saved, launched_from_play, launch_costs_spent, launch_survived_reload])
+	return _expect(route_ready, "Update 0.122 should save a crafted orbital loadout, launch through the pad interaction, spend exact costs and restore the unlocked survey (%s/%s/%s/%s)." % [prelaunch_saved, launched_from_play, launch_costs_spent, launch_survived_reload])
 
 
 func _collect_world_item(game: Node, item: String, target: int) -> bool:
@@ -143,7 +154,7 @@ func _build_single_ore_line(game: Node, inventory_panel: Control, deposit: Vecto
 	var direction := int(layout["direction"])
 	var belt_cell: Vector2i = layout["belt"]
 	var smelter_cell: Vector2i = layout["smelter"]
-	if not await _touch_craft_recipe(inventory_panel, "craft_belt", 1):
+	if int((game.get("inventory") as Dictionary).get("belt", 0)) < 1 and not await _touch_craft_recipe(inventory_panel, "craft_belt", 1):
 		return false
 	if not _place_oriented_building(game, deposit, "drill", direction) or not _place_oriented_building(game, belt_cell, "belt", direction) or not _place_oriented_building(game, smelter_cell, "smelter", direction):
 		return false
@@ -227,14 +238,14 @@ func _find_smelter_output_direction(game: Node, smelter: Vector2i, first_path: A
 	return -1
 
 
-func _nearest_steel_sources(game: Node, excluded_iron: Vector2i, reference: Vector2i) -> Dictionary:
+func _nearest_steel_sources(game: Node, excluded_iron: Vector2i, reference: Vector2i, minimum_stock: int = 8) -> Dictionary:
 	var resources: Dictionary = game.get("resources")
 	var iron_cells: Array[Vector2i] = []
 	var carbon_cells: Array[Vector2i] = []
 	for cell_variant in resources:
 		var cell: Vector2i = cell_variant
 		var deposit: Dictionary = resources[cell]
-		if int(deposit.get("remaining", 0)) < 8:
+		if int(deposit.get("remaining", 0)) < minimum_stock:
 			continue
 		if str(deposit.get("kind", "")) == "iron_ore" and cell != excluded_iron:
 			iron_cells.append(cell)
