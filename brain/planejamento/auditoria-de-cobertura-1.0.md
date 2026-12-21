@@ -1,6 +1,6 @@
 # Auditoria de cobertura para 1.0
 
-## Gaps verificados após o 0.99
+## Gaps verificados após o 0.126
 
 **Correção de escopo:** o jogo é offline e single-player. As linhas de sessões PvP nos registros 0.87–0.118 documentam uma interpretação anterior e não são requisitos ou critérios de 1.0. A auditoria considera combate contra NPCs e adversários controlados pelo jogo; não exige rede, lobby ou WSS.
 
@@ -45,6 +45,7 @@
 - [x] 0.123 — manter os 12 rótulos de construção visíveis numa faixa touch que responde a toque e deslize; revisar inventário/configurações por toque e F3 no desktop. 54 verificações passaram; Actions #309 (`50732341717`) publicou Android, Web, Windows e Pages. Revisão publicada em 320×568, 390×844, 480×320 e 1280×720; `/wiki/` e o link de jogo respondem. Código `d217913`. [Plano](update-0.123-legibilidade-mobile-e-auditoria.md).
 - [x] 0.124 — equipar a nave recuperada com scanner, cápsula e combustível para uma expedição lunar; provar levantamento, descida, mineração, subida, volta à base e migração da antiga nave de resgate. 55 verificações locais e Actions #311 (`50736823871`) passaram; Android, Web, Windows e Pages publicados. Código `def20ce`. [Plano](update-0.124-capsula-de-resgate.md).
 - [x] 0.125 — permitir que correias abasteçam depósitos locais usados para montar os módulos da nave na oficina orbital, conectando diretamente a fábrica ao estaleiro. 56 verificações locais e Actions #313 (`50741099720`) passaram; Android, Web, Windows e Pages publicados. A oficina abriu em fixture Godot e a Web publicada foi conferida em desktop, retrato e landscape touch sem erros JavaScript. Código `15010e2`. [Plano](update-0.125-estaleiro-abastecido.md).
-- [ ] 0.126 — completar a rota industrial de partida vazia até nave modular, expedição lunar e retorno, com custos por fonte e prontidão de voo legíveis. [Plano](update-0.126-primeira-nave-industrial.md).
+- [x] 0.126 — provar os custos por origem, prontidão, montagem e expedição lunar com retorno a partir de um checkpoint de estaleiro. 57 verificações locais; Actions #315 (`50748666860`) publicou Android/Web/Windows e Pages. Código `850ec53`. [Registro](update-0.126-primeira-nave-industrial.md).
+- [ ] 0.127 — unir partida vazia, produção e entrega dos componentes, montagem industrial e expedição lunar na mesma rota, sem estoque ou nave preparados pelo teste. [Plano](update-0.127-rota-industrial-da-nave.md).
 - [ ] Atualizar e consolidar a wiki HTML já existente em `brain/Docs` com o GDD e a progressão até 1.0; manter a página para jogar o build Web e revisar o conjunto ao vivo na publicação final.
 - [ ] Verificar a cobertura ponta a ponta restante da visão offline (progressão, cidades, indústria, espaço, eventos e entidades controladas pelo jogo) e abrir novos 0.x se algum requisito ainda não tiver evidência estável.
