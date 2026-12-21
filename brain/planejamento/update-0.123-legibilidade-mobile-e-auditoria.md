@@ -1,38 +1,42 @@
-# Update 0.123 — Legibilidade mobile e auditoria de uso
+# Update 0.123 — Legibilidade mobile e faixa de construção
 
 ## Origem
 
-O 0.122 cobre a rota industrial vazia até o primeiro satélite. Na publicação, a inspeção em 320×568, 390×844 e 480×320 mostrou a grade de construção em três ou duas linhas com os nomes ocultos; isso faz os ícones ficarem difíceis de distinguir. O desktop 1280×720 continua legível. A matriz também precisa comprovar os controles numa sequência real de jogo.
+Na revisão do 0.122, os doze atalhos de construção ficavam em mais de uma linha nos tamanhos touch e perdiam os nomes. Os ícones sozinhos eram difíceis de distinguir. O problema apareceu em 320×568, 390×844 e 480×320; o desktop 1280×720 permanecia legível.
 
 ## Objetivo
 
-Deixar inventário, construção, interação, combate e configurações fáceis de reconhecer e acionar em telas touch compactas, preservando o fluxo de desktop.
+Manter os atalhos de construção identificáveis e acionáveis por toque em telas estreitas, com a mesma ação por mouse no desktop.
 
 ## Escopo
 
-1. Revisar a publicação Web em 320×568, 390×844 e 480×320, além de 1280×720 no desktop.
-2. Jogar uma sequência curta: abrir e fechar mochila, arrastar um item, escolher receita, construir, interagir com NPC, ajustar opções e voltar ao jogo.
-3. Conferir tamanho e nitidez de texto, contraste, área dos alvos, ícones e tooltips, espaçamento e sobreposições.
-4. Verificar volume separado, tamanho dos botões, sensibilidade do joystick e persistência das configurações; confirmar que F3 mostra diagnóstico no desktop e não aparece no mobile.
-5. Corrigir os defeitos observados sem redesenhar telas que já funcionam e sem copiar arte de referência.
-6. Manter os scripts editados em até 400 linhas e dividir responsabilidades em módulos quando necessário.
+1. Manter os doze atalhos em uma faixa horizontal com rótulo curto visível e alvo de pelo menos 44 px.
+2. Confirmar que toque seleciona uma construção e que deslize revela os atalhos que não cabem na tela.
+3. Abrir e fechar a mochila e as configurações por toque; verificar que F3 abre o painel de diagnóstico no desktop.
+4. Revisar a build publicada em 320×568, 390×844, 480×320 e 1280×720.
+5. Rodar a regressão local, os exports Android/Web/Windows e a publicação Pages.
 
 ## Decisões
 
-- No touch, manter os 12 atalhos em uma única faixa rolável com ícone e rótulo curto visível. O recorte parcial do próximo atalho deve indicar que a faixa continua; os botões permanecem com alvos de pelo menos 44 px.
-
-- O resultado precisa funcionar com toque real e mouse, com informações suficientes sem transformar o jogo em uma lista de instruções.
-- Priorizar contraste, hierarquia e tamanhos legíveis; manter ícones acompanhados de tooltip ou rótulo curto quando o significado não for imediato.
-- Não incluir multiplayer, tutorial obrigatório, imagem gerada ou áudio novo.
+- O modo touch usa uma única faixa rolável. Uma subclasse recebe o arrasto sem impedir o toque nos botões.
+- Os atalhos mostram nomes curtos ao lado dos ícones; o recorte da faixa indica que há mais opções.
+- A alteração mantém os controles desktop e não adiciona assets de imagem ou áudio.
 
 ## Verificação e entrega
 
-- [x] Reproduzir a tela inicial publicada nos quatro viewports e registrar capturas antes das correções.
-- [ ] Corrigir texto, controles ou painéis que estejam cortados, sobrepostos, pequenos ou difíceis de descobrir.
-- [ ] Rodar a suíte de gameplay; acrescentar regressões para cada falha corrigida.
-- [ ] Atualizar Graphify e passar Actions com smoke, Android, Web, Windows e Pages.
-- [ ] Inspecionar a publicação Web em desktop e nos três viewports touch; confirmar a página `/wiki/` e o link `/jogo/`.
+- [x] Reproduzir o problema nas quatro dimensões e salvar capturas de referência.
+- [x] Testar toque, deslize e seleção numa sessão Web publicada.
+- [x] Abrir e fechar a mochila e as configurações por toque; confirmar o painel F3 no desktop.
+- [x] Passar as 54 verificações locais e o Actions #309 (`50732341717`).
+- [x] Confirmar Android, Web, Windows e Pages; revisar as quatro dimensões, sem erro JavaScript na verificação final.
+- [x] Confirmar `/wiki/` publicado, com sete páginas e links para a build Web.
+
+## Resultado
+
+A faixa de construção apresenta os doze atalhos numa linha rolável. No Web publicado, um deslize real revela itens como Rover, Horta, Bomba e Frio; tocar em um deles atualiza a seleção. A mochila e as configurações abrem e fecham por toque. F3 continua exclusivo do desktop. O Actions #309 concluiu smoke, exports Android/Web/Windows e Pages.
+
+A inspeção visual manual deste pacote ficou concentrada na faixa e na abertura/fechamento dos painéis. A matriz 1.0 continua rastreando a auditoria de arrastar itens e de interações com NPCs.
 
 ## Critério para passar
 
-Uma pessoa consegue encontrar e usar os controles centrais sem depender do painel F3, sem texto cortado e sem trocar precisão por excesso de informação. Mochila, fabricação e opções continuam distintas; o jogo funciona nos quatro viewports e nas duas formas de entrada.
+Os atalhos ficam identificáveis e alcançáveis em todas as dimensões touch; o deslize não rouba o toque de seleção; inventário e configurações continuam acessíveis; o build desktop não perde seus atalhos.

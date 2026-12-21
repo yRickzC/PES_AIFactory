@@ -1,18 +1,18 @@
 # Graph Report - workspace  (2026-12-21)
 
 ## Corpus Check
-- 136 files · ~127,387 words
+- 137 files · ~128,101 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 623 file(s) not represented in the graph (top: .import 211, .gd 205, .uid 203)
-- WARNING: 623 of 997 files seen (62%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 647 file(s) not represented in the graph (top: .import 229, .gd 208, .uid 206)
+- WARNING: 647 of 1051 files seen (62%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 1681 nodes · 1785 edges · 138 communities (136 shown, 2 thin omitted)
+- 1690 nodes · 1795 edges · 139 communities (137 shown, 2 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `5d77d987`
+- Built from commit: `d2179133`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -153,6 +153,7 @@
 - Update 0.117 — Grade de construção mobile
 - Update 0.119 — Feedback de construção touch
 - Update 0.123 — Legibilidade mobile e auditoria de uso
+- Update 0.124 — Cápsula de resgate e primeira expedição
 
 ## God Nodes (most connected - your core abstractions)
 1. `Roadmap de versões` - 84 edges
@@ -179,7 +180,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (138 total, 2 thin omitted)
+## Communities (139 total, 2 thin omitted)
 
 ### Community 0 - "godot-build.yml"
 Cohesion: 0.20
@@ -722,12 +723,16 @@ Cohesion: 0.20
 Nodes (10): Critério para passar, Documentação, Escopo, Origem, Pesquisa e decisões, Produção, Registro da entrega, Tarefas (+2 more)
 
 ### Community 137 - "Update 0.123 — Legibilidade mobile e auditoria de uso"
+Cohesion: 0.22
+Nodes (8): Critério para passar, Decisões, Escopo, Objetivo, Origem, Resultado, Update 0.123 — Legibilidade mobile e faixa de construção, Verificação e entrega
+
+### Community 138 - "Update 0.124 — Cápsula de resgate e primeira expedição"
 Cohesion: 0.25
-Nodes (7): Critério para passar, Decisões, Escopo, Objetivo, Origem, Update 0.123 — Legibilidade mobile e auditoria de uso, Verificação e entrega
+Nodes (7): Critério para passar, Decisões, Escopo, Objetivo, Origem, Update 0.124 — Cápsula de resgate e primeira expedição, Verificação e entrega
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `GitHub Actions artifacts`, `Pull request`, `Windows x86_64 export`, `Android ARM64`, `Android debug signing` (+4 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1268 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1275 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -743,7 +748,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `Update 0.14 — Energia industrial básica` be split into smaller, more focused modules?**
   _Cohesion score 0.125 - nodes in this community are weakly interconnected._
+- **Why does `Update 0.70 — Reforma visual, interfaces e começo do zero` connect `Update 0.70 — Reforma visual, interfaces e começo do zero` to `tarefas.md`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `Visão do jogo` be split into smaller, more focused modules?**
   _Cohesion score 0.05 - nodes in this community are weakly interconnected._
-- **Should `Update 0.19 — Montadora de circuitos` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
