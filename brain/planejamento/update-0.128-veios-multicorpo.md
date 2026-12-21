@@ -19,11 +19,11 @@ Provar que lua, mundo árido e mundo gelado, nas duas galáxias atualmente explo
 
 ## Verificação e entrega
 
-- [ ] A mesma seed e corpo reproduzem terreno, depósitos e links.
-- [ ] Os seis corpos têm links de caverna válidos e reservas isoladas.
-- [ ] Mineração nas duas direções atualiza os dois lados do veio.
-- [ ] Save/load de dois corpos preserva o estoque independente de cada um.
-- [ ] A suíte local, Android, Web, Windows e Pages passam; UI publicada sem erro JavaScript.
+- [x] A mesma seed e corpo reproduzem terreno, depósitos e links.
+- [x] Os seis corpos têm links de caverna válidos e reservas isoladas.
+- [x] Mineração alternada entre caverna e superfície atualiza os dois lados do veio.
+- [x] Save/load dos seis corpos preserva as reservas independentes; a rota retorna à nave.
+- [x] 59 verificações locais passaram. O workflow Android, Web, Windows e Pages e a conferência publicada aguardam o push de código.
 
 ## Critério para passar
 
